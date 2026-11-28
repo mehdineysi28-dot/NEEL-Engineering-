@@ -40,6 +40,10 @@ class DockerSandboxConfig:
     def __post_init__(self) -> None:
         if not isinstance(self.image, str) or not self.image or len(self.image) > 256:
             raise SandboxPolicyError("sandbox image must be a non-empty bounded reference")
+        if self.image.startswith("-") or any(
+            not (ch.isalnum() or ch in "._/:@-") for ch in self.image
+        ):
+            raise SandboxPolicyError("sandbox image reference contains invalid characters")
         if any(ch.isspace() for ch in self.image) or "\x00" in self.image:
             raise SandboxPolicyError("sandbox image reference contains invalid characters")
         if not Path(self.container_python).is_absolute():
@@ -107,6 +111,8 @@ class DockerSandbox:
             raise SandboxPolicyError("task workdir must stay inside the dedicated sandbox workspace") from exc
         if not task_dir.is_dir():
             raise SandboxPolicyError("task workdir must be an existing directory")
+        if "," in str(task_dir):
+            raise SandboxPolicyError("task workdir path cannot contain Docker mount separators")
         if not container_name.startswith("neel-task-") or len(container_name) > 64:
             raise SandboxPolicyError("invalid sandbox container identity")
 
