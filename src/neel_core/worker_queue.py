@@ -116,6 +116,10 @@ class PersistentTaskQueue:
                 db.execute("ALTER TABLE worker_tasks ADD COLUMN project_id TEXT")
             db.execute("CREATE INDEX IF NOT EXISTS idx_worker_tasks_owner ON worker_tasks(owner_id, created_at)")
             db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_worker_tasks_owner_state "
+                "ON worker_tasks(owner_id, state)"
+            )
+            db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_worker_tasks_claim "
                 "ON worker_tasks(state, lease_until, created_at)"
             )
