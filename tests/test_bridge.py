@@ -235,6 +235,16 @@ class BridgeTests(unittest.TestCase):
         status, _ = self.call(signature_override="0" * 64)
         self.assertEqual(status, "401 Unauthorized")
 
+    def test_malformed_signature_is_rejected_before_hmac_comparison(self):
+        for malformed in ("short", "g" * 64, "é" * 64, "0" * 65):
+            with self.subTest(signature=malformed[:8]):
+                status, response = self.call(
+                    signature_override=malformed,
+                    nonce="nonce_bad_signature_" + str(len(malformed)).zfill(4),
+                )
+                self.assertEqual(status, "401 Unauthorized")
+                self.assertEqual(response["error"], "missing or invalid authentication headers")
+
     def test_request_id_body_conflict_is_rejected(self):
         self.call()
         body = json.dumps({
