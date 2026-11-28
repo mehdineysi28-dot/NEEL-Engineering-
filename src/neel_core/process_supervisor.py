@@ -70,12 +70,10 @@ class ProcessSupervisor:
             raise ValueError("max_restarts must be between 0 and 100")
         if isinstance(restart_window_seconds, bool) or not isinstance(restart_window_seconds, int) or restart_window_seconds < 1:
             raise ValueError("restart_window_seconds must be a positive integer")
-        for value, name in (
-            (restart_backoff_seconds, "restart_backoff_seconds"),
-            (shutdown_timeout_seconds, "shutdown_timeout_seconds"),
-        ):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0.05 or value > 300:
-                raise ValueError(f"{name} must be between 0.05 and 300 seconds")
+        if isinstance(restart_backoff_seconds, bool) or not isinstance(restart_backoff_seconds, (int, float)) or not 0 <= restart_backoff_seconds <= 300:
+            raise ValueError("restart_backoff_seconds must be between 0 and 300 seconds")
+        if isinstance(shutdown_timeout_seconds, bool) or not isinstance(shutdown_timeout_seconds, (int, float)) or not 0.05 <= shutdown_timeout_seconds <= 300:
+            raise ValueError("shutdown_timeout_seconds must be between 0.05 and 300 seconds")
         if start_method not in multiprocessing.get_all_start_methods():
             raise ValueError("unsupported multiprocessing start method")
         if not isinstance(handlers, dict) or not handlers:
