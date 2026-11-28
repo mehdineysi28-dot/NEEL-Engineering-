@@ -516,6 +516,8 @@ class NEELChatAPI:
             if self.project_memory is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
             try:
+                if not self.project_memory.project_exists(self.username, project_match.group(1)):
+                    return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
                 records = self.project_memory.list_records(self.username, project_match.group(1))
                 return self._respond(start_response, "200 OK", {
                     "project_id": project_match.group(1), "memory": records
