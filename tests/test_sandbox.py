@@ -13,6 +13,7 @@ from neel_core.sandbox import (
     BubblewrapSandbox,
     SandboxPolicy,
     SandboxPolicyError,
+    SandboxResult,
     SandboxUnavailable,
 )
 
@@ -40,6 +41,30 @@ class SandboxTests(unittest.TestCase):
         with patch("neel_core.sandbox.shutil.which", side_effect=lambda name: None if name == "bwrap" else "/usr/bin/prlimit"):
             with self.assertRaises(SandboxUnavailable):
                 BubblewrapSandbox(self.root, self.policy)
+
+    def test_verify_runtime_requires_a_successful_isolated_process(self):
+        sandbox = self.make_sandbox()
+        success = SandboxResult(0, b"", b"", False, False)
+        with patch.object(sandbox, "run", return_value=success) as run:
+            self.assertIs(sandbox.verify_runtime(), success)
+            run.assert_called_once_with(str(self.executable), ())
+
+    def test_verify_runtime_fails_closed_on_nonzero_or_timeout(self):
+        sandbox = self.make_sandbox()
+        for result in (
+            SandboxResult(1, b"", b"namespace denied", False, False),
+            SandboxResult(-1, b"", b"", True, False),
+            SandboxResult(-1, b"", b"", False, False, True),
+        ):
+            with self.subTest(result=result):
+                with patch.object(sandbox, "run", return_value=result):
+                    with self.assertRaises(SandboxUnavailable):
+                        sandbox.verify_runtime()
+
+    def test_verify_runtime_rejects_non_allowlisted_probe(self):
+        sandbox = self.make_sandbox()
+        with self.assertRaises(SandboxPolicyError):
+            sandbox.verify_runtime("/usr/bin/false")
 
     def test_non_allowlisted_executable_is_rejected(self):
         sandbox = self.make_sandbox()
