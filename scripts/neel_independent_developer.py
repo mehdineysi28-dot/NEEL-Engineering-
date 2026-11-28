@@ -37,7 +37,7 @@ def main() -> int:
         return 2
     try:
         agent = IndependentDeveloper.from_env()
-        report = agent.prepare_mission(
+        report = agent.prepare_advanced_mission(
             mission,
             ROOT,
             output / "workspace",
