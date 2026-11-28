@@ -1,6 +1,7 @@
 import multiprocessing
 import tempfile
 import time
+import threading
 import unittest
 from pathlib import Path
 
@@ -89,6 +90,53 @@ class WorkerRuntimeTests(unittest.TestCase):
             WorkerRuntime(self.queue, "worker-runtime-08", {"bad-name!": _echo})
         with self.assertRaises(ValueError):
             WorkerRuntime(self.queue, "worker-runtime-09", {"echo": _echo}, lease_seconds=2)
+
+
+    def test_runtime_renews_lease_during_long_handler(self):
+        self.queue.enqueue(
+            "runtime-heartbeat-01", {"operation": "echo", "payload": {"value": "long"}},
+            now=int(time.time()),
+        )
+        calls = []
+        original = self.queue.heartbeat
+        def recording_heartbeat(*args, **kwargs):
+            calls.append(True)
+            return original(*args, **kwargs)
+        self.queue.heartbeat = recording_heartbeat
+        runtime = WorkerRuntime(
+            self.queue, "worker-heartbeat-01", {"echo": lambda p, c: (time.sleep(0.2) or {"ok": True})},
+            lease_seconds=5, heartbeat_interval_seconds=0.05,
+        )
+        result = runtime.run_once()
+        self.assertEqual(result["status"], "completed")
+        self.assertTrue(calls)
+
+    def test_owner_cancellation_signals_handler_and_blocks_completion(self):
+        task_id = "runtime-cancel-01"
+        self.queue.enqueue(
+            task_id, {"operation": "wait", "payload": {}},
+            now=int(time.time()), owner_id="owner-cancel",
+        )
+        started = threading.Event()
+        outcome = {}
+        def cooperative_handler(payload, context):
+            started.set()
+            self.assertTrue(context.cancel_event.wait(timeout=3))
+            return {"should_not_commit": True}
+        runtime = WorkerRuntime(
+            self.queue, "worker-cancel-01", {"wait": cooperative_handler},
+            lease_seconds=5, heartbeat_interval_seconds=0.05,
+        )
+        thread = threading.Thread(target=lambda: outcome.update(runtime.run_once()))
+        thread.start()
+        self.assertTrue(started.wait(timeout=3))
+        self.assertTrue(self.queue.cancel_for_owner(task_id, "owner-cancel", now=int(time.time())))
+        thread.join(timeout=3)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(outcome["status"], "cancelled")
+        task = self.queue.get(task_id)
+        self.assertEqual(task["state"], "failed")
+        self.assertEqual(task["error_code"], "cancelled")
 
     def test_multiple_processes_contend_for_one_task_atomically(self):
         self.enqueue("runtime-process-01")
