@@ -20,7 +20,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             def __init__(self, workspace, policy):
                 captured["workspace"] = workspace
                 captured["policy"] = policy
-            def run_with_input_files(self, executable, args, input_files):
+            def run_with_input_files(self, executable, args, input_files, *, cancel_event=None):
                 captured["executable"] = executable
                 captured["args"] = args
                 captured["input_files"] = input_files
@@ -51,7 +51,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
         class FakeSandbox:
             def __init__(self, workspace, policy):
                 pass
-            def run_with_input_files(self, executable, args, input_files):
+            def run_with_input_files(self, executable, args, input_files, *, cancel_event=None):
                 return denied
         with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
             with self.assertRaises(SandboxUnavailable):
