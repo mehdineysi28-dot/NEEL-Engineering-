@@ -137,6 +137,29 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(status_b, "200 OK")
         self.assertNotEqual(response_a["task_id"], response_b["task_id"])
 
+    def test_same_nonce_is_scoped_to_authenticated_client(self):
+        self.app.client_keys["second-client"] = b"c" * 32
+        body_a = json.dumps({
+            "request_id": "request-nonce-a",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "first"}},
+        }).encode()
+        body_b = json.dumps({
+            "request_id": "request-nonce-b",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "second"}},
+        }).encode()
+        shared_nonce = "nonce_shared_across_clients_01"
+        status_a, response_a = self.call(
+            body=body_a, nonce=shared_nonce,
+            client_id="test-client", secret=self.secret,
+        )
+        status_b, response_b = self.call(
+            body=body_b, nonce=shared_nonce,
+            client_id="second-client", secret=b"c" * 32,
+        )
+        self.assertEqual(status_a, "200 OK")
+        self.assertEqual(status_b, "200 OK")
+        self.assertNotEqual(response_a["task_id"], response_b["task_id"])
+
     def test_non_finite_calculation_input_is_rejected(self):
         body = json.dumps({
             "request_id": "request-nan-001",
