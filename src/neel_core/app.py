@@ -35,7 +35,12 @@ def build_bridge_from_environment() -> NEELBridge:
     engine = TaskEngine(
         audit,
         owner_id=owner_id,
-        approval_authority=ApprovalAuthority(approval_secret),
+        approval_authority=ApprovalAuthority(
+            approval_secret,
+            nonce_store=ApprovalNonceStore(
+                "approval-nonces.sqlite3", workspace_guard=workspace_guard
+            ),
+        ),
     )
     return NEELBridge.from_environment(engine, store, audit)
 
