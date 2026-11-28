@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from neel_core.bridge import BridgeStore
 from neel_core.task_api import NEELTaskAPI
 from neel_core.worker_queue import PersistentTaskQueue
+from neel_core.worker_runtime import WorkerRuntime
 
 
 class FakeStore:
@@ -107,6 +108,25 @@ class TaskAPITests(unittest.TestCase):
             "operation": "analyze_text", "payload": {"text": "hello"},
         }, csrf=False)
         self.assertEqual(status, "403 Forbidden")
+
+
+    def test_task_runs_through_queue_worker_and_owner_status_api(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "task_id": "task-api-e2e1",
+            "operation": "calculate",
+            "payload": {"action": "add", "a": 7, "b": 5},
+        })
+        self.assertEqual(status, "202 Accepted")
+        runtime = WorkerRuntime(
+            self.queue, "task-api-worker",
+            {"calculate": lambda payload, context: {"result": payload["a"] + payload["b"]}},
+        )
+        outcome = runtime.run_once(now=101)
+        self.assertEqual(outcome["status"], "completed")
+        status, body = self.request("GET", "/api/v1/tasks/task-api-e2e1")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["status"], "completed")
+        self.assertEqual(body["result"], {"result": 12})
 
     def test_unsupported_operation_is_rejected(self):
         status, body = self.request("POST", "/api/v1/tasks", {
