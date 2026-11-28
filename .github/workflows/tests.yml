@@ -203,6 +203,71 @@ jobs:
           assert not ({"used_nonces", "requests", "client_attempts"} & tables), tables
           assert not Path("/var/lib/neel/bridge.sqlite3").exists()
           PY
+      - name: Run signed Bridge task through the isolated Worker
+        run: |
+          docker compose exec -T neel python - <<'PY'
+          import json
+          import time
+          import urllib.request
+
+          from neel_core.bridge import sign_request
+
+          key_id = "ci-client"
+          secret = bytes.fromhex("b" * 64)
+          nonce_counter = 0
+
+          def signed_post(path, payload):
+              global nonce_counter
+              nonce_counter += 1
+              body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+              timestamp = str(int(time.time()))
+              nonce = f"ci-bridge-runtime-nonce-{nonce_counter:04d}"
+              signature = sign_request(secret, "POST", path, timestamp, nonce, body, key_id)
+              request = urllib.request.Request(
+                  "http://127.0.0.1:8765" + path,
+                  data=body,
+                  headers={
+                      "Content-Type": "application/json",
+                      "X-NEEL-Key-Id": key_id,
+                      "X-NEEL-Timestamp": timestamp,
+                      "X-NEEL-Nonce": nonce,
+                      "X-NEEL-Signature": signature,
+                  },
+                  method="POST",
+              )
+              with urllib.request.urlopen(request, timeout=5) as response:
+                  return response.status, json.loads(response.read().decode("utf-8"))
+
+          status, accepted = signed_post("/v1/tasks", {
+              "request_id": "ci-bridge-runtime-task-001",
+              "task": {
+                  "title": "CI concrete volume smoke test",
+                  "operation": "concrete_volume",
+                  "payload": {"length_m": 5, "width_m": 4, "thickness_m": 0.2},
+              },
+          })
+          assert status == 202, (status, accepted)
+          task_id = accepted["task_id"]
+
+          deadline = time.monotonic() + 20
+          result = None
+          attempt = 0
+          while time.monotonic() < deadline:
+              status, result = signed_post("/v1/tasks/status", {
+                  "request_id": f"ci-bridge-runtime-status-{attempt:03d}",
+                  "task_id": task_id,
+              })
+              assert status == 200, (status, result)
+              if result["status"] in {"completed", "failed", "cancelled"}:
+                  break
+              attempt += 1
+              time.sleep(0.5)
+
+          assert result is not None and result["status"] == "completed", result
+          assert result["result"]["volume_m3"] == 4.0, result
+          assert result["result"]["volume_liters"] == 4000.0, result
+          print("Signed Bridge → queue → isolated Worker → Bridge status: passed")
+          PY
       - name: Show smoke-test logs on failure
         if: failure()
         run: docker compose logs --no-color neel worker || true
