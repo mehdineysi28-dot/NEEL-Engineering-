@@ -90,7 +90,7 @@ class ChatStore:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS sessions(
                     token_hash TEXT PRIMARY KEY, csrf_hash TEXT NOT NULL,
-                    previous_csrf_hash TEXT,
+                    previous_csrf_hash TEXT, previous_csrf_expires_at INTEGER,
                     created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS conversations(
@@ -126,6 +126,8 @@ class ChatStore:
             session_columns = {row["name"] for row in db.execute("PRAGMA table_info(sessions)")}
             if "previous_csrf_hash" not in session_columns:
                 db.execute("ALTER TABLE sessions ADD COLUMN previous_csrf_hash TEXT")
+            if "previous_csrf_expires_at" not in session_columns:
+                db.execute("ALTER TABLE sessions ADD COLUMN previous_csrf_expires_at INTEGER")
             columns = {row["name"] for row in db.execute("PRAGMA table_info(conversations)")}
             if "project_id" not in columns:
                 db.execute("ALTER TABLE conversations ADD COLUMN project_id TEXT")
@@ -149,8 +151,8 @@ class ChatStore:
         with closing(self.connect()) as db:
             db.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
             db.execute(
-                "INSERT INTO sessions(token_hash, csrf_hash, previous_csrf_hash, created_at, expires_at) VALUES(?,?,?,?,?)",
-                (self.digest(token), self.digest(csrf), None, now, now + SESSION_TTL),
+                "INSERT INTO sessions(token_hash, csrf_hash, previous_csrf_hash, previous_csrf_expires_at, created_at, expires_at) VALUES(?,?,?,?,?,?)",
+                (self.digest(token), self.digest(csrf), None, None, now, now + SESSION_TTL),
             )
             db.commit()
         return token, csrf
@@ -159,7 +161,7 @@ class ChatStore:
         now = int(self.clock())
         with closing(self.connect()) as db:
             row = db.execute(
-                "SELECT token_hash, csrf_hash, previous_csrf_hash, expires_at FROM sessions WHERE token_hash=? AND expires_at>=?",
+                "SELECT token_hash, csrf_hash, previous_csrf_hash, previous_csrf_expires_at, expires_at FROM sessions WHERE token_hash=? AND expires_at>=?",
                 (self.digest(token), now),
             ).fetchone()
             return row
@@ -167,8 +169,11 @@ class ChatStore:
     def rotate_csrf(self, token_hash: str) -> str:
         csrf = secrets.token_urlsafe(32)
         with closing(self.connect()) as db:
-            db.execute("UPDATE sessions SET previous_csrf_hash=csrf_hash, csrf_hash=? WHERE token_hash=?",
-                       (self.digest(csrf), token_hash))
+            db.execute(
+                "UPDATE sessions SET previous_csrf_hash=csrf_hash, "
+                "previous_csrf_expires_at=?, csrf_hash=? WHERE token_hash=?",
+                (int(self.clock()) + 60, self.digest(csrf), token_hash),
+            )
             db.commit()
         return csrf
 
@@ -343,6 +348,8 @@ class NEELChatAPI:
         previous_hash = session["previous_csrf_hash"]
         previous_ok = (
             previous_hash is not None
+            and session["previous_csrf_expires_at"] is not None
+            and int(self.clock()) <= int(session["previous_csrf_expires_at"])
             and hmac.compare_digest(supplied_hash, previous_hash)
         )
         return current_ok or previous_ok
