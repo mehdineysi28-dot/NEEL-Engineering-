@@ -131,9 +131,9 @@ class ProjectMemoryStore:
         key = self._identity(key, "key")
         if not _KEY_RE.fullmatch(key):
             raise ProjectMemoryError("key contains unsupported characters")
-        if kind not in _KINDS:
+        if not isinstance(kind, str) or kind not in _KINDS:
             raise ProjectMemoryError("unsupported memory kind")
-        if source_type not in _SOURCES:
+        if not isinstance(source_type, str) or source_type not in _SOURCES:
             raise ProjectMemoryError("unsupported source type")
         if source_ref is not None:
             source_ref = self._identity(source_ref, "source_ref")
@@ -143,7 +143,7 @@ class ProjectMemoryStore:
             raise ProjectMemoryError("confidence must be between 0 and 1")
         if status is None:
             status = "confirmed" if source_type == "user_confirmed" else "proposed"
-        if status not in _STATUSES:
+        if not isinstance(status, str) or status not in _STATUSES:
             raise ProjectMemoryError("unsupported record status")
         if status == "confirmed" and source_type != "user_confirmed":
             raise ProjectMemoryError("only explicitly user-confirmed records can be confirmed")
@@ -174,6 +174,7 @@ class ProjectMemoryStore:
     def get_record(self, owner_id: str, project_id: str, record_id: str) -> dict:
         owner_id = self._identity(owner_id, "owner_id")
         project_id = self._identity(project_id, "project_id")
+        record_id = self._identity(record_id, "record_id")
         with closing(self.connect()) as db:
             row = db.execute("""
                 SELECT * FROM memory_records
@@ -204,9 +205,9 @@ class ProjectMemoryStore:
         project_id = self._identity(project_id, "project_id")
         if type(limit) is not int or not 1 <= limit <= 500:
             raise ProjectMemoryError("limit must be between 1 and 500")
-        if not isinstance(statuses, tuple) or any(s not in _STATUSES for s in statuses):
+        if not isinstance(statuses, tuple) or any(not isinstance(s, str) or s not in _STATUSES for s in statuses):
             raise ProjectMemoryError("invalid statuses")
-        if kind is not None and kind not in _KINDS:
+        if kind is not None and (not isinstance(kind, str) or kind not in _KINDS):
             raise ProjectMemoryError("unsupported memory kind")
         placeholders = ",".join("?" for _ in statuses)
         if not statuses:
