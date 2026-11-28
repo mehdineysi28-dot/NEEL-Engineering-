@@ -118,5 +118,20 @@ class ProjectMemoryStoreTests(unittest.TestCase):
         self.assertEqual(len(self.store.search("owner-a", "project-a", "100%")), 1)
 
 
+    def test_unhashable_manifest_fields_are_rejected_as_domain_errors(self):
+        for kwargs in (
+            {"kind": []},
+            {"source_type": []},
+            {"status": []},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ProjectMemoryError):
+                    self.add(**kwargs)
+
+    def test_unhashable_status_filter_is_rejected(self):
+        with self.assertRaises(ProjectMemoryError):
+            self.store.list_records("owner-a", "project-a", statuses=([],))
+
+
 if __name__ == "__main__":
     unittest.main()
