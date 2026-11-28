@@ -21,28 +21,33 @@ The default bind address is loopback. For remote access, deploy behind a TLS-ter
 ## Authentication
 Signed requests use:
 - `X-NEEL-Timestamp`: Unix seconds (±300 seconds by default)
-- `X-NEEL-Nonce`: unique random value (max 128 chars)
+- `X-NEEL-Nonce`: unique URL-safe token (1–128 characters)
 - `X-NEEL-Signature`: lowercase hex HMAC-SHA256
-- `Idempotency-Key`: unique request key
+- `Idempotency-Key`: unique URL-safe request key (1–128 characters)
 
 The signature is HMAC-SHA256 over UTF-8:
-`METHOD\nPATH\nTIMESTAMP\nNONCE\nSHA256_HEX(BODY)`
+`METHOD\nREQUEST_TARGET\nTIMESTAMP\nNONCE\nSHA256_HEX(BODY)`
 
-The nonce and idempotency records are persisted in SQLite. Secrets must be delivered through environment/secret management, never committed.
+The request target includes the query string. Nonces and idempotency records are persisted in SQLite. Secrets must be delivered through environment/secret management, never committed.
 
 ## Endpoints
 - `GET /health`: liveness check; intentionally returns no secrets or system details.
 - `POST /v1/tasks`: authenticated task intake. JSON schema:
   `{"task_type":"engineering.request|development.request|system.status","payload":{}}`
 
-The endpoint validates and queues requests in SQLite. **It does not execute tasks or connect to NEEL Core yet.** A separately permissioned worker/adapter is required before queued work can run. This is deliberate: no arbitrary shell, Python, filesystem, or network execution is exposed by the bridge.
+The parser rejects duplicate object keys, non-standard JSON constants, invalid UTF-8, unexpected envelope keys, and invalid field types. Request bodies have a configurable size limit and socket read timeout.
 
-## Tests
+The endpoint validates and queues requests in SQLite. **It does not execute tasks or connect to NEEL Core yet.** A separately permissioned worker/adapter is required before queued work can run. No arbitrary shell, Python, filesystem, or network execution is exposed by the bridge.
+
+## Tests and CI
 From this directory:
 `python -m unittest discover -s tests -v`
 
+GitHub Actions runs the unit and local HTTP integration suite on pushes to `main` and `feat/**`, pull requests to `main`, and manual dispatch.
+
 ## Current limitations
 - No TLS termination in the process; use a trusted reverse proxy.
-- No production rate limiter yet; apply reverse-proxy limits before internet exposure.
+- No production rate limiter or bounded worker pool yet; apply reverse-proxy limits and resource controls before internet exposure.
 - Queue processing and authenticated task-status retrieval are not implemented.
 - Deploy with a dedicated OS account and restricted filesystem permissions.
+- A successful local test or CI run is not a security certification.
