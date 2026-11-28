@@ -1,5 +1,4 @@
-"""Gunicorn/WSGI entry point. Requires NEEL environment configuration."""
+"""Gunicorn/WSGI entry point for the integrated NEEL application."""
+from .app import build_application_from_environment
 
-from .app import build_bridge_from_environment
-
-application = build_bridge_from_environment()
+application = build_application_from_environment()
