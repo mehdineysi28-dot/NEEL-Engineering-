@@ -26,7 +26,7 @@ class SequenceProvider:
                 "summary": "Add a tiny module for evidence testing",
                 "files": [{
                     "path": "src/example.py",
-                    "content": "VALUE = 7\\n",
+                    "content": "VALUE = 7\n",
                 }],
             },
         ]
@@ -41,7 +41,7 @@ class AdvancedIndependentDeveloperTests(unittest.TestCase):
             root = Path(temp)
             source = root / "repo"
             (source / "src").mkdir(parents=True)
-            (source / "src" / "existing.py").write_text("VALUE = 1\\n", encoding="utf-8")
+            (source / "src" / "existing.py").write_text("VALUE = 1\n", encoding="utf-8")
             workspace = root / "proposal" / "workspace"
             agent = AdvancedIndependentDeveloper(SequenceProvider())
 
@@ -59,9 +59,9 @@ class AdvancedIndependentDeveloperTests(unittest.TestCase):
             self.assertEqual(report["status"], "review_only")
             self.assertEqual(report["agent_version"], "2.0.0")
             self.assertFalse(report["git_write"])
-            self.assertFalse(report["execution"] != "not_run")
+            self.assertEqual(report["execution"], "not_run")
             self.assertEqual(evidence["diff"]["sha256"], agent._sha256(diff))
-            self.assertEqual(evidence["changed_files"][0]["sha256"], agent._sha256(b"VALUE = 7\\n"))
+            self.assertEqual(evidence["changed_files"][0]["sha256"], agent._sha256(b"VALUE = 7\n"))
             self.assertGreaterEqual(len(audit), 4)
             self.assertFalse((source / "src" / "example.py").exists())
             self.assertIn("VALUE = 7", diff.decode("utf-8"))
