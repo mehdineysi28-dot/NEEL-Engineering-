@@ -2,9 +2,9 @@ name: NEEL Core Tests
 
 on:
   push:
-    branches: ["main", "feature/**"]
+    branches: ["main", "feature/**", "hardening/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "feature/**"]
 
 jobs:
   test:
