@@ -1,0 +1,91 @@
+name: NEEL Five-Minute Engineering Mission
+
+on:
+  push:
+    branches:
+      - "test/neel-five-minute-mission-20261129"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-five-minute-mission
+  cancel-in-progress: true
+
+jobs:
+  engineering-mission:
+    name: Audit Development Agent safety and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout isolated mission branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Compile the development-agent modules
+        run: python -m compileall -q src/neel_core/development_agent.py src/neel_core/development_core.py src/neel_core/worker_queue.py tests/test_development_agent.py
+
+      - name: Install NEEL core package
+        run: python -m pip install --disable-pip-version-check -e .
+
+      - name: Run development mission manager tests
+        run: python -m unittest discover -s tests -p 'test_development_agent.py' -v
+
+      - name: Verify read-only safety invariants
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("src/neel_core/development_agent.py").read_text()
+          required = [
+              '"mode": "read_only_planning"',
+              '"repository_write": False',
+              '"shell_execution": False',
+              '"network_access": False',
+              '"secret_access": False',
+              '"automatic_commit_or_push": False',
+              '"merge_or_deploy": False',
+              '"owner_approval_required_for_changes": True',
+              '"patch_workspace_not_enabled"',
+              '"sandbox_host_not_verified"',
+          ]
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit("Missing safety invariants: " + ", ".join(missing))
+          print("PASS: read-only mode, no shell/network/secrets/writes, owner approval gate")
+          PY
+
+      - name: Produce mission report
+        if: always()
+        run: |
+          mkdir -p mission-report
+          {
+            echo "# NEEL Five-Minute Mission"
+            echo
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Python: $(python --version 2>&1 || true)"
+            echo "- Mission: compile Development Agent modules, run focused unit tests, verify safety invariants."
+            echo "- Scope: read-only; no source changes, secrets, commits, merge, or deployment."
+            echo
+            echo "## Result"
+            if [ "$MISSION_RESULT" = "success" ]; then
+              echo "All mission steps passed."
+            else
+              echo "One or more mission steps failed; inspect workflow logs."
+            fi
+          } > mission-report/REPORT.md
+        env:
+          MISSION_RESULT: ${{ job.status }}
+
+      - name: Upload mission report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-five-minute-mission-report
+          path: mission-report/REPORT.md
+          if-no-files-found: warn
+          retention-days: 7
