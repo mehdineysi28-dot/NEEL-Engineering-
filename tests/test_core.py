@@ -109,6 +109,34 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(WorkspaceViolation):
             workspace.resolve("escape/secret.txt")
 
+    def test_durable_approval_nonce_survives_authority_restart(self):
+        from neel_core.security import ApprovalNonceStore
+        state = WorkspaceGuard(self.root / "approval-state")
+        task = Task("Deploy", "deploy")
+        first_store = ApprovalNonceStore("approvals.sqlite3", workspace_guard=state)
+        first_authority = ApprovalAuthority(b"z" * 32, nonce_store=first_store)
+        approval = first_authority.issue(task, "owner-1", now=1000)
+        self.assertTrue(first_authority.verify_and_consume(task, approval, "owner-1", now=1001))
+        reopened_store = ApprovalNonceStore("approvals.sqlite3", workspace_guard=state)
+        restarted_authority = ApprovalAuthority(b"z" * 32, nonce_store=reopened_store)
+        self.assertFalse(restarted_authority.verify_and_consume(task, approval, "owner-1", now=1002))
+        self.assertEqual((state.root / "approvals.sqlite3").stat().st_mode & 0o777, 0o600)
+
+    def test_durable_approval_nonce_is_single_use_across_store_instances(self):
+        from neel_core.security import ApprovalNonceStore
+        state = WorkspaceGuard(self.root / "approval-race-state")
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1", now=1000)
+        stores = [
+            ApprovalAuthority(b"x" * 32, nonce_store=ApprovalNonceStore("approvals.sqlite3", workspace_guard=state))
+            for _ in range(2)
+        ]
+        def consume(index):
+            return stores[index % 2].verify_and_consume(task, approval, "owner-1", now=1001)
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            outcomes = list(pool.map(consume, range(32)))
+        self.assertEqual(sum(outcomes), 1)
+
     def test_owner_approval_is_single_use_under_concurrency(self):
         task = Task("Deploy", "deploy")
         approval = self.authority.issue(task, "owner-1", now=1000)
