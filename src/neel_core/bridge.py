@@ -395,7 +395,7 @@ class NEELBridge:
                     return self._respond(start_response, "200 OK", response)
                 result = self._execute_task(self.engine, data)
                 response = {"request_id": request_id, **result}
-                self.store.complete(request_id, response, key_id)
+                self.store.complete(request_id, response, key_id, claim["owner_token"])
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
             except Exception as exc:
@@ -409,7 +409,7 @@ class NEELBridge:
                     "error": error_code,
                     "error_id": error_id,
                 }
-                self.store.complete(request_id, response, key_id)
+                self.store.complete(request_id, response, key_id, claim["owner_token"])
                 self.audit.record(
                     "bridge_request_failed", request_id=request_id,
                     client_id=key_id, error_id=error_id,
