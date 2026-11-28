@@ -8,6 +8,7 @@ from typing import Any, Callable
 from uuid import uuid4
 
 from .chat_api import NEELChatAPI
+from .development_agent import DevelopmentMissionError, DevelopmentMissionManager
 from .worker_queue import PersistentTaskQueue, QueueConflict
 
 
@@ -33,6 +34,7 @@ class NEELTaskAPI:
     ) -> None:
         self.chat_api = chat_api
         self.queue = queue
+        self.development_missions = DevelopmentMissionManager(queue, clock=clock)
         self.clock = clock
         self.enable_sandbox_python = (
             os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
@@ -96,7 +98,7 @@ class NEELTaskAPI:
                 project_id = data.get("project_id")
                 if not isinstance(task_id, str) or not _TASK_ID.fullmatch(task_id):
                     raise ValueError("invalid task id")
-                if operation not in {"calculate", "analyze_text", "concrete_volume", "sandbox_python"} or not isinstance(payload, dict):
+                if operation not in {"calculate", "analyze_text", "concrete_volume", "sandbox_python", "development_plan"} or not isinstance(payload, dict):
                     raise ValueError("unsupported operation or invalid payload")
                 if operation == "sandbox_python" and not self.enable_sandbox_python:
                     raise ValueError("sandbox Python execution is disabled")
@@ -115,6 +117,10 @@ class NEELTaskAPI:
                 elif operation == "analyze_text":
                     if set(payload) != {"text"} or not isinstance(payload["text"], str) or len(payload["text"]) > 20000:
                         raise ValueError("invalid text-analysis payload")
+                elif operation == "development_plan":
+                    request = payload.get("request")
+                    if set(payload) != {"request"} or not isinstance(request, str) or not request.strip() or len(request) > 4000:
+                        raise ValueError("invalid development mission request")
                 elif operation == "sandbox_python":
                     code = payload.get("code")
                     if set(payload) != {"code"} or not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 32768 or "\x00" in code:
@@ -133,13 +139,21 @@ class NEELTaskAPI:
                 if not self.chat_api.store.claim_chat_attempt(owner_rate_key):
                     return self._respond(start_response, "429 Too Many Requests", {"error": "task_rate_limited"})
 
-                result = self.queue.enqueue(
-                    task_id,
-                    {"operation": operation, "payload": payload},
-                    now=int(self.clock()),
-                    owner_id=self.chat_api.username,
-                    project_id=project_id,
-                )
+                if operation == "development_plan":
+                    result = self.development_missions.submit(
+                        task_id,
+                        owner_id=self.chat_api.username,
+                        project_id=project_id or "general",
+                        request=payload["request"],
+                    )
+                else:
+                    result = self.queue.enqueue(
+                        task_id,
+                        {"operation": operation, "payload": payload},
+                        now=int(self.clock()),
+                        owner_id=self.chat_api.username,
+                        project_id=project_id,
+                    )
                 return self._respond(start_response, "202 Accepted", {
                     "task_id": task_id,
                     "status": result["state"],
@@ -148,7 +162,7 @@ class NEELTaskAPI:
                 })
             except QueueConflict:
                 return self._respond(start_response, "409 Conflict", {"error": "task_id_conflict"})
-            except (ValueError, TypeError, KeyError):
+            except (ValueError, TypeError, KeyError, DevelopmentMissionError):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_task_request"})
 
         if method == "GET" and status_match:
