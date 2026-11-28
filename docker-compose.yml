@@ -30,6 +30,36 @@ services:
       retries: 3
       start_period: 15s
 
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "-m", "neel_core.worker_service"]
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NEEL_STATE_DIR: /var/lib/neel
+      NEEL_BRIDGE_DB: bridge.sqlite3
+      NEEL_WORKER_ID: neel-worker-01
+    volumes:
+      - neel_state:/var/lib/neel
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 512m
+    cpus: 1.0
+    networks:
+      - neel_private
+    depends_on:
+      neel:
+        condition: service_started
+
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
