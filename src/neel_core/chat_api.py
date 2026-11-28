@@ -183,21 +183,22 @@ class ChatStore:
                        (ip_hash, int(self.clock())))
             db.commit()
 
-    def chat_allowed(self, token_hash: str) -> bool:
+    def claim_chat_attempt(self, owner_hash: str) -> bool:
+        """Atomically enforce the per-owner chat window across concurrent sessions."""
         now = int(self.clock())
         with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM chat_attempts WHERE attempted_at < ?", (now-CHAT_WINDOW,))
             count = db.execute(
                 "SELECT COUNT(*) FROM chat_attempts WHERE token_hash=? AND attempted_at>=?",
-                (token_hash, now-CHAT_WINDOW),
+                (owner_hash, now-CHAT_WINDOW),
             ).fetchone()[0]
-            return count < CHAT_MAX_REQUESTS
-
-    def record_chat_attempt(self, token_hash: str) -> None:
-        with closing(self.connect()) as db:
-            db.execute("INSERT INTO chat_attempts VALUES(?,?)",
-                       (token_hash, int(self.clock())))
+            if count >= CHAT_MAX_REQUESTS:
+                db.rollback()
+                return False
+            db.execute("INSERT INTO chat_attempts VALUES(?,?)", (owner_hash, now))
             db.commit()
+            return True
 
     def claim_file_upload_attempt(self, owner_hash: str) -> bool:
         """Atomically enforce the per-owner upload window under concurrent requests."""
@@ -480,8 +481,6 @@ class NEELChatAPI:
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             # A per-owner quota prevents bypass by creating additional sessions.
             owner_rate_key = self.store.digest(self.username)
-            if not self.store.chat_allowed(owner_rate_key):
-                return self._respond(start_response, "429 Too Many Requests", {"error": "chat_rate_limited"})
             try:
                 data = self._json_body(environ)
                 if set(data) - {"message", "conversation_id"}:
@@ -490,7 +489,6 @@ class NEELChatAPI:
                 conversation_id = data.get("conversation_id")
                 if not isinstance(message, str) or not message.strip() or len(message) > MAX_MESSAGE:
                     raise ValueError("invalid message")
-                self.store.record_chat_attempt(owner_rate_key)
                 owner_id = self.username
                 if conversation_id is None:
                     conversation_id = self.store.create_conversation(owner_id)
@@ -499,6 +497,8 @@ class NEELChatAPI:
                     raise ValueError("invalid conversation id")
                 else:
                     history = self.store.conversation_messages(conversation_id, owner_id)
+                if not self.store.claim_chat_attempt(owner_rate_key):
+                    return self._respond(start_response, "429 Too Many Requests", {"error": "chat_rate_limited"})
                 messages = [ChatMessage("system", self.system_prompt), *history[-18:], ChatMessage("user", message)]
                 reply = self.provider.complete(messages)
                 self.store.append_exchange(conversation_id, owner_id, message, reply)
