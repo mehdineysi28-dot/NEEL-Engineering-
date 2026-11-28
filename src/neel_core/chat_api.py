@@ -591,6 +591,7 @@ class NEELChatAPI:
                 if not self.store.claim_chat_attempt(owner_rate_key):
                     return self._respond(start_response, "429 Too Many Requests", {"error": "chat_rate_limited"})
                 system_prompt = self.system_prompt
+                if selected_project_id is not None:
                     records = self.project_memory.list_records(owner_id, selected_project_id, statuses=("confirmed",), limit=100)
                     if records:
                         memory_payload = [
