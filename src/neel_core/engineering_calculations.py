@@ -21,7 +21,7 @@ def validate_rectangular_concrete_volume(payload: dict[str, Any]) -> tuple[float
         value = payload[key]
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(f"{key} must be a numeric value in metres")
-        if not math.isfinite(value) or value <= 0 or value > MAX_DIMENSION_M:
+        if value <= 0 or value > MAX_DIMENSION_M or not math.isfinite(value):
             raise ValueError(f"{key} must be finite and between 0 and {MAX_DIMENSION_M} metres")
         values.append(float(value))
     return values[0], values[1], values[2]

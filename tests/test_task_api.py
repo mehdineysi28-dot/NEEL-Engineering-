@@ -9,6 +9,7 @@ from neel_core.bridge import BridgeStore
 from neel_core.task_api import NEELTaskAPI
 from neel_core.worker_queue import PersistentTaskQueue
 from neel_core.worker_runtime import WorkerRuntime
+from neel_core.worker_service import concrete_volume
 
 
 class FakeStore:
@@ -160,6 +161,12 @@ class TaskAPITests(unittest.TestCase):
         self.assertEqual(body["status"], "queued")
         task = self.queue.get_for_owner("task-concrete-001", "owner-one")
         self.assertEqual(task["payload"]["operation"], "concrete_volume")
+        runtime = WorkerRuntime(self.queue, "concrete-worker", {"concrete_volume": concrete_volume})
+        outcome = runtime.run_once(now=101)
+        self.assertEqual(outcome["status"], "completed")
+        status, result = self.request("GET", "/api/v1/tasks/task-concrete-001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(result["result"]["volume_m3"], 4.0)
 
     def test_concrete_volume_rejects_invalid_dimensions(self):
         status, body = self.request("POST", "/api/v1/tasks", {

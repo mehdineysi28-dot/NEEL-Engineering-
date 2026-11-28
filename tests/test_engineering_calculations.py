@@ -21,7 +21,7 @@ class RectangularConcreteVolumeTests(unittest.TestCase):
         self.assertEqual(accepted, payload)
 
     def test_dimensions_must_be_positive_finite_and_bounded(self):
-        for value in (0, -1, float("inf"), float("-inf"), float("nan"), 1001):
+        for value in (0, -1, float("inf"), float("-inf"), float("nan"), 1001, 10**1000):
             with self.subTest(value=value):
                 with self.assertRaises(ValueError):
                     validate_rectangular_concrete_volume({
