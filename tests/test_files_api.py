@@ -2,6 +2,7 @@ import io
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
@@ -93,6 +94,23 @@ class FileAPITests(unittest.TestCase):
         status, data, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
         self.assertEqual(status, "400 Bad Request")
         self.assertEqual(data["error"], "invalid_upload")
+
+    def test_concurrent_upload_claims_cannot_exceed_owner_limit(self):
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            outcomes = list(pool.map(
+                lambda _: self.store.claim_file_upload_attempt("owner-key"),
+                range(20),
+            ))
+        self.assertEqual(sum(outcomes), 5)
+
+    def test_upload_rejects_malformed_multipart_header(self):
+        body, _ = self.multipart(b"%PDF-1.7\\nminimal")
+        status, _, _ = self.request(
+            "POST", "/api/v1/files", body,
+            "multipart/form-data; boundary=bad\\r\\nX-Injected: yes",
+            self.csrf,
+        )
+        self.assertEqual(status, "400 Bad Request")
 
     def test_upload_attempts_are_rate_limited_per_owner(self):
         for _ in range(5):
