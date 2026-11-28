@@ -152,9 +152,15 @@ class OpenAICompatibleChatProvider:
             },
             method="POST",
         )
-        raw = self._transport(
-            request, self._config.timeout_seconds, self._config.max_response_bytes
-        )
+        try:
+            raw = self._transport(
+                request, self._config.timeout_seconds, self._config.max_response_bytes
+            )
+        except ProviderRequestError:
+            raise
+        except Exception:
+            # Injected transports and alternate HTTP stacks must not leak internals.
+            raise ProviderRequestError("model provider request failed") from None
         if not isinstance(raw, bytes) or len(raw) > self._config.max_response_bytes:
             raise ProviderRequestError("model provider response is invalid or too large")
         try:
