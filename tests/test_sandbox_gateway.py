@@ -12,9 +12,10 @@ class FakeQueue:
         self.error_code = error_code
         self.enqueued = None
         self.cancelled = False
+        self.recent = []
 
     def list_for_owner(self, owner_id, *, limit):
-        return []
+        return self.recent[:limit]
 
     def enqueue(self, task_id, payload, **kwargs):
         self.enqueued = (task_id, payload, kwargs)
@@ -88,6 +89,24 @@ class SandboxGatewayTests(unittest.TestCase):
         response = request(app, "POST", "/api/v1/sandbox/execute", body={"source": "print(1)"})
         self.assertEqual(response["status"], "503 Service Unavailable")
         self.assertEqual(response["body"]["error"], "sandbox_unavailable")
+
+    def test_gateway_rate_limits_recent_tasks(self):
+        queue = FakeQueue()
+        queue.recent = [{"created_at": 999, "state": "completed"} for _ in range(10)]
+        app = NEELSandboxGateway(queue, "t" * 32, clock=lambda: 1000)
+        response = request(app, "POST", "/api/v1/sandbox/execute", body={"source": "print(1)"})
+        self.assertEqual(response["status"], "429 Too Many Requests")
+        self.assertEqual(response["body"]["error"], "sandbox_rate_limited")
+        self.assertIsNone(queue.enqueued)
+
+    def test_gateway_limits_concurrent_active_tasks(self):
+        queue = FakeQueue()
+        queue.recent = [{"created_at": 999, "state": "running"} for _ in range(2)]
+        app = NEELSandboxGateway(queue, "t" * 32, clock=lambda: 1000)
+        response = request(app, "POST", "/api/v1/sandbox/execute", body={"source": "print(1)"})
+        self.assertEqual(response["status"], "429 Too Many Requests")
+        self.assertEqual(response["body"]["error"], "sandbox_capacity_reached")
+        self.assertIsNone(queue.enqueued)
 
     def test_gateway_fails_closed_without_a_configured_token(self):
         app = NEELSandboxGateway(FakeQueue(), None)
