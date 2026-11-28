@@ -238,3 +238,13 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **Signed Bridge-to-Worker runtime proof:** run [46175407007](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175407007) submitted a real HMAC-signed concrete-volume task to the live API container, received `202 Accepted`, observed the network-isolated Worker complete it, and retrieved the result through a separately signed Bridge status request: `4.0 m³ / 4000 L`. The job then cleaned up its temporary containers and volumes.
+
+
+## 2026-11-28 — Worker graceful shutdown hardening
+
+- WorkerRuntime now receives the supervisor stop event and refuses to claim new tasks after shutdown begins.
+- Its heartbeat thread checks shutdown independently of lease renewal cadence (maximum 100 ms polling interval).
+- Cooperative handlers receive cancellation; after they return, still-owned work is requeued with retryable `worker_shutdown` and no result is committed.
+- Tests cover pre-claim shutdown, a heartbeat interval longer than the supervisor shutdown deadline, and a spawned ProcessSupervisor integration test for active-task requeue.
+- This is process lifecycle management, not OS sandbox isolation. Non-cooperative handlers remain subject to the supervisor's bounded terminate/kill deadline. Bubblewrap host isolation remains separately unproven.
+- Exact PR head `ec0a9f8a3b3d9d9ead2b4c606e632fc30e58d32f` passed CI run [46175668163](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175668163): **241 tests passed, 1 host-dependent Bubblewrap integration test skipped**; PWA checks, Compose/Docker smoke test, container/database isolation, signed Bridge-to-Worker task execution, and Caddy validation all passed.
