@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from uuid import uuid4
 
+from .agent_registry import AgentRegistryError, SpecialistAgentRegistry, build_default_registry
+
 
 class SpecialistRole(str, Enum):
     ARCHITECTURE = "architect"
@@ -37,6 +39,7 @@ class TaskPlan:
     needs_clarification: bool = False
     clarification_question: str | None = None
     execution_ready: bool = False
+    agent_id: str | None = None
 
 
 # Persian and English terms are intentionally explicit and conservative.
@@ -93,7 +96,19 @@ _REVIEW_ORDER = (
 
 
 class TaskOrchestrator:
-    """Turns a request into a deterministic, auditable specialist work plan."""
+    """Routes requests only to enabled, registered specialist manifests."""
+
+    _ROLE_AGENT_IDS = {
+        SpecialistRole.ARCHITECTURE: "architecture_assistant",
+        SpecialistRole.DRAWING: "drawing_reader",
+        SpecialistRole.STRUCTURAL: "structural_assistant",
+        SpecialistRole.ESTIMATION: "quantity_surveyor",
+        SpecialistRole.SITE_QUALITY: "site_quality_assistant",
+        SpecialistRole.PLANNING: "construction_planner",
+    }
+
+    def __init__(self, registry: SpecialistAgentRegistry | None = None) -> None:
+        self.registry = registry if registry is not None else build_default_registry()
 
     def plan(self, request: str) -> TaskPlan:
         if not isinstance(request, str):
@@ -122,7 +137,29 @@ class TaskOrchestrator:
                 ),
             )
 
-        selected = [role for role in _REVIEW_ORDER if role in matched]
+        selected: list[SpecialistRole] = []
+        for role in _REVIEW_ORDER:
+            if role not in matched:
+                continue
+            agent_id = self._ROLE_AGENT_IDS[role]
+            try:
+                self.registry.get(agent_id)
+            except AgentRegistryError:
+                continue
+            selected.append(role)
+
+        if not selected:
+            return TaskPlan(
+                plan_id=str(uuid4()),
+                original_request=request,
+                steps=(),
+                status="needs_clarification",
+                needs_clarification=True,
+                clarification_question=(
+                    "عامل تخصصی مربوط به این درخواست در حال حاضر فعال نیست؛ "
+                    "لطفاً موضوع دیگری انتخاب کن یا عامل را پس از بررسی مالک فعال کن."
+                ),
+            )
         steps: list[WorkStep] = []
         previous_id: str | None = None
         for role in selected:
@@ -135,6 +172,7 @@ class TaskOrchestrator:
                 title=title,
                 scope=scope,
                 depends_on=dependencies,
+                agent_id=self._ROLE_AGENT_IDS[role],
             ))
             previous_id = step_id
 
