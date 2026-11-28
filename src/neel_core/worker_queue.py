@@ -242,7 +242,22 @@ class PersistentTaskQueue:
             "error_code": row["error_code"],
             "owner_id": row["owner_id"],
             "project_id": row["project_id"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
         }
+
+    def list_for_owner(self, owner_id: str, *, limit: int = 50) -> list[dict[str, Any]]:
+        """List a bounded set of tasks belonging to one authenticated owner."""
+        if not isinstance(owner_id, str) or not owner_id or len(owner_id) > 128:
+            raise ValueError("invalid owner_id")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValueError("limit must be between 1 and 100")
+        with closing(self.store._connect()) as db:
+            rows = db.execute(
+                "SELECT task_id FROM worker_tasks WHERE owner_id=? ORDER BY created_at DESC, task_id LIMIT ?",
+                (owner_id, limit),
+            ).fetchall()
+        return [task for row in rows if (task := self.get(row["task_id"])) is not None]
 
     def get_for_owner(self, task_id: str, owner_id: str) -> dict[str, Any] | None:
         """Return a task only when it belongs to the authenticated owner."""
