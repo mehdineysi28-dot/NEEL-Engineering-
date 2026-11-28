@@ -12,8 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from neel_core.independent_developer import IndependentDeveloper
-from neel_core.sandbox import BubblewrapSandbox, SandboxPolicy
+from neel_core.advanced_independent_developer import AdvancedIndependentDeveloper
+from neel_core.docker_sandbox import create_sandbox
+from neel_core.sandbox import SandboxPolicy
 
 
 class DeterministicProofProvider:
@@ -77,13 +78,13 @@ def main() -> int:
             (source / "src" / "seed.py").write_text("SEED = True\n", encoding="utf-8")
             workspace = temp_root / "isolated-workspace"
 
-            agent = IndependentDeveloper(DeterministicProofProvider())
+            agent = AdvancedIndependentDeveloper(DeterministicProofProvider())
             mission = (
                 "Create a Python program that calculates and prints the area of a "
                 "6 by 7 rectangle. Also create a separate network-isolation probe "
                 "that reports NETWORK_BLOCKED when outbound networking is unavailable."
             )
-            prepared = agent.prepare_mission(mission, source, workspace)
+            prepared = agent.prepare_advanced_mission(mission, source, workspace)
             report["generated_by_independent_developer"] = True
             report["agent_status"] = prepared["status"]
             report["agent_changed_files"] = prepared["changed_files"]
@@ -107,8 +108,13 @@ def main() -> int:
                 max_processes=8,
                 max_open_files=32,
             )
-            sandbox = BubblewrapSandbox(workspace, policy)
+            sandbox = create_sandbox(
+                workspace,
+                policy,
+                backend="docker",
+            )
             preflight = sandbox.verify_runtime(python)
+            report["sandbox_backend"] = "docker"
             report["sandbox_preflight"] = "passed"
             report["sandbox_preflight_exit_code"] = preflight.returncode
 
@@ -145,8 +151,8 @@ def main() -> int:
                 raise RuntimeError("sandbox_network_isolation_probe_failed")
 
             report["security_checks"] = {
-                "bubblewrap_preflight": True,
-                "generated_code_ran_in_bubblewrap": True,
+                "docker_preflight": True,
+                "generated_code_ran_in_docker_container": True,
                 "network_unavailable_from_sandbox": True,
                 "source_checkout_unchanged": report["source_unchanged"],
                 "no_shell_command_from_model": True,
