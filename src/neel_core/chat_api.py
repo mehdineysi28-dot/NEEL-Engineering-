@@ -39,7 +39,7 @@ class ChatAPIConfigurationError(RuntimeError):
 
 def hash_password(password: str, *, salt: bytes | None = None) -> str:
     """Create a PBKDF2-SHA256 verifier for offline provisioning."""
-    if not isinstance(password, str) or len(password) < 14:
+    if not isinstance(password, str) or len(password) < 14 or len(password) > 1024:
         raise ValueError("password must contain at least 14 characters")
     salt = salt or secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 310_000)
@@ -47,6 +47,8 @@ def hash_password(password: str, *, salt: bytes | None = None) -> str:
 
 
 def _verify_password(password: str, verifier: str) -> bool:
+    if not isinstance(password, str) or len(password) > 1024:
+        return False
     try:
         salt_hex, digest_hex = verifier.split("$", 1)
         salt, expected = bytes.fromhex(salt_hex), bytes.fromhex(digest_hex)
