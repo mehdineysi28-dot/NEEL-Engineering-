@@ -689,3 +689,11 @@ This is a disposable CI runtime smoke test, not a production deployment. No real
 
 
 - آخرین CI روی head مستندات نیز run [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431) است: 238 تست موفق و 1 Skip؛ assertion مالکیت فهرست PWA نیز در این اجرا پاس شد.
+
+
+### Final CI hygiene verification
+
+- Latest full run on code head [46176464848](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46176464848) passed all three jobs.
+- `git diff --check` passed against the PR base; Python `compileall` passed before unit tests.
+- Python suite: **238 passed, 1 skipped**.
+- Live Docker Compose checks passed, including signed Bridge execution, PWA session/CSRF task submission, owner-scoped listing, isolated Worker, database/secret separation and cleanup.

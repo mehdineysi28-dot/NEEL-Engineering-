@@ -244,3 +244,6 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - آخرین اجرای CI روی head مستندات: [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431)، شامل assertion صریح که فهرست وظایف PWA فقط وظیفه همان مالک را نشان می‌دهد.
+
+
+- **CI hygiene:** latest full run [46176464848](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46176464848) also passed `git diff --check` against the PR base and `python -m compileall -q src tests`, in addition to the 238-test suite and live container checks.
