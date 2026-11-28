@@ -60,6 +60,25 @@ class NEELTaskAPI:
             if not self.chat_api._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
 
+        if method == "GET" and path == "/api/v1/tasks":
+            tasks = self.queue.list_for_owner(self.chat_api.username, limit=100)
+            return self._respond(start_response, "200 OK", {
+                "tasks": [
+                    {
+                        "task_id": task["task_id"],
+                        "status": "cancelled" if task["state"] == "failed" and task["error_code"] == "cancelled" else task["state"],
+                        "operation": task["payload"].get("operation"),
+                        "payload": task["payload"].get("payload"),
+                        "attempts": task["attempts"],
+                        "error": task["error_code"],
+                        "result": task["result"],
+                        "project_id": task["project_id"],
+                        "created_at": task["created_at"],
+                    }
+                    for task in tasks
+                ]
+            })
+
         if method == "POST" and path == "/api/v1/tasks":
             try:
                 data = self.chat_api._json_body(environ)
