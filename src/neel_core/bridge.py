@@ -30,6 +30,7 @@ MAX_BODY_BYTES = 64 * 1024
 CLIENT_RATE_WINDOW_SECONDS = 60
 CLIENT_RATE_MAX_REQUESTS = 60
 CLIENT_MAX_PENDING_REQUESTS = 10
+COMPLETED_REQUEST_RETENTION_SECONDS = 30 * 24 * 60 * 60
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 
@@ -127,6 +128,7 @@ class BridgeStore:
             )""")
             db.execute("CREATE INDEX IF NOT EXISTS client_attempts_time ON client_attempts(client_id, attempted_at)")
             db.execute("CREATE INDEX IF NOT EXISTS requests_client_state ON requests(client_id, state)")
+            db.execute("CREATE INDEX IF NOT EXISTS requests_state_created ON requests(state, created_at)")
 
 
     def _connect(self) -> sqlite3.Connection:
@@ -142,6 +144,12 @@ class BridgeStore:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            # Idempotency response cache is retained for 30 days; current exposed
+            # operations are read-only/calculation-only and safe to recompute after expiry.
+            db.execute(
+                "DELETE FROM requests WHERE state='completed' AND created_at < ?",
+                (now - COMPLETED_REQUEST_RETENTION_SECONDS,),
+            )
             try:
                 # Nonces are unique per authenticated client, not globally.
                 nonce_key = hashlib.sha256(
