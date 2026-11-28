@@ -104,7 +104,14 @@ def main() -> None:
         workspace_root=state_dir,
         database_relative_path=str(database_path),
         worker_id_prefix=os.environ.get("NEEL_WORKER_ID", "neel-worker"),
-        handlers={"calculate": calculate, "analyze_text": analyze_text, "concrete_volume": concrete_volume, "sandbox_python": sandbox_python},
+        handlers={
+            "calculate": calculate,
+            "analyze_text": analyze_text,
+            "concrete_volume": concrete_volume,
+            **({"sandbox_python": sandbox_python}
+               if os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
+               else {}),
+        },
         worker_count=int(os.environ.get("NEEL_WORKER_COUNT", "1")),
         lease_seconds=60,
         poll_interval=0.25,
