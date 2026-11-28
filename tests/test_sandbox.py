@@ -47,7 +47,7 @@ class SandboxTests(unittest.TestCase):
         success = SandboxResult(0, b"", b"", False, False)
         with patch.object(sandbox, "run", return_value=success) as run:
             self.assertIs(sandbox.verify_runtime(), success)
-            run.assert_called_once_with(str(self.executable), ())
+            run.assert_called_once_with(self.policy.allowed_executables[0], ())
 
     def test_verify_runtime_fails_closed_on_nonzero_or_timeout(self):
         sandbox = self.make_sandbox()
