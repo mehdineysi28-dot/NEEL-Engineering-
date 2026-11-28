@@ -15,9 +15,22 @@ from neel_core.independent_developer import IndependentDeveloper, ModelUnavailab
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mission", required=True, help="Bounded development mission")
+    mission_group = parser.add_mutually_exclusive_group(required=True)
+    mission_group.add_argument("--mission", help="Bounded development mission")
+    mission_group.add_argument("--mission-file", help="UTF-8 file containing a bounded development mission")
     parser.add_argument("--output", default="neel-mission-output")
     args = parser.parse_args()
+    if args.mission_file:
+        try:
+            mission = Path(args.mission_file).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            print(json.dumps({"status": "blocked", "reason": "mission_file_unavailable"}))
+            return 3
+    else:
+        mission = args.mission
+    if not mission.strip() or len(mission) > 4000:
+        print(json.dumps({"status": "blocked", "reason": "mission_must_contain_1_to_4000_characters"}))
+        return 3
     output = Path(args.output).resolve()
     if output.exists():
         print("Refusing to overwrite an existing output directory.", file=sys.stderr)
@@ -25,7 +38,7 @@ def main() -> int:
     try:
         agent = IndependentDeveloper.from_env()
         report = agent.prepare_mission(
-            args.mission,
+            mission,
             ROOT,
             output / "workspace",
         )
