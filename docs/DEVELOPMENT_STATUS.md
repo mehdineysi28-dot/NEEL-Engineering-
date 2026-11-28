@@ -604,3 +604,6 @@ This changes the queue database location for new deployments. Existing deploymen
 - خروجی حجم بر حسب مترمکعب و لیتر، ابعاد ورودی، فرضیات و برچسب `engineering_review_required` دارد.
 - بازشوها، پرت بتن، شکل‌های غیرمستطیلی، وزن آرماتور، طراحی سازه و تأیید آیین‌نامه‌ای در این عملیات لحاظ نمی‌شوند.
 - رابط PWA نیز فرم جداگانه‌ای برای ثبت همین محاسبه در صف واقعی سرور دارد.
+
+
+- PWA cache version advanced to `neel-pwa-shell-v13` with the new server-side concrete-volume form so installed clients discard the older cached shell and load the updated interface.
