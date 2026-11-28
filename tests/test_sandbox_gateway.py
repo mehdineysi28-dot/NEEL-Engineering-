@@ -17,7 +17,14 @@ class FakeQueue:
     def list_for_owner(self, owner_id, *, limit):
         return self.recent[:limit]
 
-    def enqueue(self, task_id, payload, **kwargs):
+    def enqueue_with_owner_limits(self, task_id, payload, **kwargs):
+        now = kwargs["now"]
+        recent_count = sum(1 for item in self.recent if item.get("created_at", 0) >= now - kwargs["window_seconds"])
+        active_count = sum(1 for item in self.recent if item.get("state") in {"queued", "running"})
+        if recent_count >= kwargs["max_recent"]:
+            return {"created": False, "reason": "rate_limited"}
+        if active_count >= kwargs["max_active"]:
+            return {"created": False, "reason": "capacity_reached"}
         self.enqueued = (task_id, payload, kwargs)
         return {"created": True, "state": "queued", "attempts": 0}
 
