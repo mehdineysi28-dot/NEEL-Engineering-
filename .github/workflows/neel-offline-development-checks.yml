@@ -42,6 +42,7 @@ jobs:
 
       - name: Run complete offline unit test suite
         run: |
+          set -o pipefail
           mkdir -p neel-offline-evidence
           python -m unittest discover -s tests -v 2>&1 | tee neel-offline-evidence/unit-tests.log
 
