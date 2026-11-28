@@ -11,6 +11,7 @@ from pathlib import Path
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
 from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxUnavailable
+from .development_agent import build_read_only_development_plan
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -133,6 +134,7 @@ def main() -> None:
             "calculate": calculate,
             "analyze_text": analyze_text,
             "concrete_volume": concrete_volume,
+            "development_plan": build_read_only_development_plan,
             **({"sandbox_python": sandbox_python}
                if os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
                else {}),
