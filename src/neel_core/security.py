@@ -5,6 +5,7 @@ import hmac
 import json
 import secrets
 import time
+from threading import Lock
 
 from .models import ApprovalDecision, RiskLevel, Task
 
@@ -27,7 +28,8 @@ class ApprovalAuthority:
             raise ValueError("ttl_seconds must be between 1 and 900")
         self._secret = secret
         self.ttl_seconds = ttl_seconds
-        self._used_nonces: set[str] = set()
+        self._used_nonces: dict[str, int] = {}
+        self._nonce_lock = Lock()
 
     @staticmethod
     def _message(task_id: str, owner_id: str, expires_at: int, nonce: str) -> bytes:
@@ -54,7 +56,7 @@ class ApprovalAuthority:
         current = int(time.time()) if now is None else now
         if decision.expires_at < current or decision.expires_at > current + self.ttl_seconds:
             return False
-        if not decision.nonce or decision.nonce in self._used_nonces:
+        if not decision.nonce:
             return False
         message = self._message(
             decision.task_id, decision.owner_id, decision.expires_at, decision.nonce
@@ -62,7 +64,14 @@ class ApprovalAuthority:
         expected = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, decision.signature):
             return False
-        self._used_nonces.add(decision.nonce)
+        # Atomic consume prevents concurrent requests from replaying one approval.
+        with self._nonce_lock:
+            expired = [nonce for nonce, expiry in self._used_nonces.items() if expiry < current]
+            for nonce in expired:
+                self._used_nonces.pop(nonce, None)
+            if decision.nonce in self._used_nonces:
+                return False
+            self._used_nonces[decision.nonce] = decision.expires_at
         return True
 
 
