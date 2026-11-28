@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 import time
+from uuid import uuid4
 from pathlib import Path
 from typing import Any, Callable
 from wsgiref.util import setup_testing_defaults
@@ -66,7 +67,7 @@ class BridgeStore:
             try:
                 # Nonces are unique per authenticated client, not globally.
                 nonce_key = hashlib.sha256(
-                    (client_id + "\\0" + nonce).encode("utf-8")
+                    (client_id + "\0" + nonce).encode("utf-8")
                 ).hexdigest()
                 # Consume every authenticated nonce, including idempotent retries.
                 db.execute(
@@ -99,10 +100,12 @@ class BridgeStore:
     def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
         with self._connect() as db:
-            db.execute(
+            cursor = db.execute(
                 "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
                 (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
             )
+            if cursor.rowcount != 1:
+                raise BridgeConflict("request is not pending or no longer exists")
 
 
 def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> bytes:
@@ -286,10 +289,24 @@ class NEELBridge:
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
             except Exception as exc:
-                response = {"request_id": request_id, "status": "failed", "error": str(exc)}
+                # Never expose exception text: it may contain paths, payloads or secrets.
+                error_id = uuid4().hex
+                is_client_error = isinstance(exc, (ValueError, TypeError))
+                error_code = "invalid_request" if is_client_error else "task_execution_failed"
+                response = {
+                    "request_id": request_id,
+                    "status": "failed",
+                    "error": error_code,
+                    "error_id": error_id,
+                }
                 self.store.complete(request_id, response, key_id)
-                self.audit.record("bridge_request_failed", request_id=request_id, client_id=key_id, error=str(exc))
-                return self._respond(start_response, "400 Bad Request", response)
+                self.audit.record(
+                    "bridge_request_failed", request_id=request_id,
+                    client_id=key_id, error_id=error_id,
+                    error_type=type(exc).__name__,
+                )
+                status = "400 Bad Request" if is_client_error else "500 Internal Server Error"
+                return self._respond(start_response, status, response)
         except BridgeAuthError as exc:
             return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
         except BridgeConflict as exc:
