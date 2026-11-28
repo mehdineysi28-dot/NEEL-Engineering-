@@ -506,3 +506,17 @@
 
 ## مسیر تکمیل
 برای معیارهای پذیرش و وابستگی‌های اجرایی به [END_TO_END_COMPLETION_PLAN.md](END_TO_END_COMPLETION_PLAN.md) مراجعه شود. این سند هیچ‌یک از موارد بالا را عملیاتی اعلام نمی‌کند.
+
+
+---
+
+## پیشرفت اجرایی PR #6 — 2026-11-28
+
+- شاخه کاری: `work/end-to-end-completion-v0.3`
+- آخرین head آزموده‌شده: `1ad170e7d9bf310c944b54ab1124c157240bff87`
+- GitHub Actions run [46172302764](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172302764): **222 آزمون موفق، 1 آزمون Skip شده**؛ PWA static checks و deployment config checks نیز موفق.
+- API مالک‌محور ثبت/فهرست/وضعیت/لغو وظیفه، owner/project scoping در صف، PWA server task desk، Worker service مستقل Compose و heartbeat/cancellation cooperative در Worker Runtime به شاخه کاری افزوده شده‌اند.
+- تست end-to-end در CI مسیر API → Queue → Worker → owner-scoped status را پوشش می‌دهد.
+- تست Bubblewrap واقعی هنوز به علت محدودیت user namespace میزبان CI اجرا نشده است.
+- Bridge HMAC `/v1/tasks` هنوز به صف متصل نیست؛ Worker فقط calculate/analyze_text را مجاز می‌داند؛ sandbox به Worker متصل نشده؛ Android/provider/deployment واقعی انجام نشده است.
+- این تغییرات در PR #6 Draft قرار دارند و هنوز به شاخه امنیتی مبنا یا main ادغام نشده‌اند.
