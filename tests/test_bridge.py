@@ -280,5 +280,50 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(response["error"], "invalid_json")
 
 
+
+class BridgeStoreWorkspaceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "private-state"
+        from neel_core.workspace import WorkspaceGuard
+        self.guard = WorkspaceGuard(self.root)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_database_is_created_inside_guarded_workspace_with_private_mode(self):
+        store = BridgeStore("nested/bridge.sqlite3", workspace_guard=self.guard)
+        database = self.root / "nested" / "bridge.sqlite3"
+        self.assertTrue(database.is_file())
+        self.assertFalse(database.is_symlink())
+        self.assertEqual(database.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(store.path, str(database))
+        self.assertEqual(self.root.stat().st_mode & 0o777, 0o700)
+
+    def test_database_path_outside_workspace_is_rejected(self):
+        outside = Path(self.temp.name) / "outside.sqlite3"
+        with self.assertRaises(PermissionError):
+            BridgeStore(outside, workspace_guard=self.guard)
+        self.assertFalse(outside.exists())
+
+    def test_database_symlink_is_rejected(self):
+        outside = Path(self.temp.name) / "outside.sqlite3"
+        outside.write_bytes(b"not a database")
+        (self.root / "linked.sqlite3").symlink_to(outside)
+        with self.assertRaises(PermissionError):
+            BridgeStore("linked.sqlite3", workspace_guard=self.guard)
+        self.assertEqual(outside.read_bytes(), b"not a database")
+
+    def test_database_can_claim_and_complete_after_reopen(self):
+        store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
+        claim = store.claim("request-durable-01", "a" * 64, "nonce_durable_000001", 1000, "client")
+        self.assertFalse(claim["replay"])
+        store.complete("request-durable-01", {"status": "done"}, "client")
+        reopened = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
+        replay = reopened.claim("request-durable-01", "a" * 64, "nonce_durable_000002", 1001, "client")
+        self.assertTrue(replay["replay"])
+        self.assertEqual(replay["response"]["status"], "done")
+
+
 if __name__ == "__main__":
     unittest.main()
