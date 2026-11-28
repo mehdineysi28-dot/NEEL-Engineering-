@@ -5,14 +5,14 @@ import threading
 import unittest
 from pathlib import Path
 
-from neel_core import BridgeStore, WorkspaceGuard
-from neel_core.worker_queue import PersistentTaskQueue
+from neel_core.workspace import WorkspaceGuard
+from neel_core.worker_queue import PersistentTaskQueue, QueueStore
 from neel_core.worker_runtime import WorkerRuntime
 
 
 def _process_claim(database_root: str, worker_id: str, output) -> None:
     guard = WorkspaceGuard(Path(database_root))
-    store = BridgeStore("queue.sqlite3", workspace_guard=guard)
+    store = QueueStore("queue.sqlite3", workspace_guard=guard)
     queue = PersistentTaskQueue(store)
     output.put(queue.claim(worker_id, now=101, lease_seconds=30))
 
@@ -26,7 +26,7 @@ class WorkerRuntimeTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / "state"
         self.guard = WorkspaceGuard(self.root)
-        self.store = BridgeStore("queue.sqlite3", workspace_guard=self.guard)
+        self.store = QueueStore("queue.sqlite3", workspace_guard=self.guard)
         self.queue = PersistentTaskQueue(self.store)
 
     def tearDown(self):
