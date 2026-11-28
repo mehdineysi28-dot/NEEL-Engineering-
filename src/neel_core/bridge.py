@@ -1,0 +1,249 @@
+"""Authenticated WSGI bridge for a deliberately small, safe task surface.
+
+This is an integration MVP. Deploy only behind TLS and a private network boundary.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import sqlite3
+import time
+from pathlib import Path
+from typing import Any, Callable
+from wsgiref.util import setup_testing_defaults
+
+from .audit import JsonlAuditLog
+from .engine import TaskEngine
+from .models import Task, TaskStatus
+
+
+MAX_BODY_BYTES = 64 * 1024
+REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
+NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+
+
+class BridgeAuthError(PermissionError):
+    pass
+
+
+class BridgeConflict(RuntimeError):
+    pass
+
+
+class BridgeStore:
+    """SQLite-backed nonce and idempotency store with transactional claims."""
+
+    def __init__(self, path: str | Path) -> None:
+        self.path = str(path)
+        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+        with self._connect() as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("""CREATE TABLE IF NOT EXISTS used_nonces (
+                nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL
+            )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS requests (
+                request_id TEXT PRIMARY KEY, body_hash TEXT NOT NULL,
+                state TEXT NOT NULL, response_json TEXT,
+                created_at INTEGER NOT NULL
+            )""")
+
+    def _connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        return db
+
+    def claim(self, request_id: str, body_hash: str, nonce: str, now: int) -> dict[str, Any]:
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            row = db.execute(
+                "SELECT body_hash, state, response_json FROM requests WHERE request_id=?",
+                (request_id,),
+            ).fetchone()
+            if row:
+                if row["body_hash"] != body_hash:
+                    db.rollback()
+                    raise BridgeConflict("request_id was already used with a different body")
+                if row["state"] == "completed":
+                    db.commit()
+                    return {"replay": True, "response": json.loads(row["response_json"])}
+                db.rollback()
+                raise BridgeConflict("request is already being processed")
+            try:
+                db.execute(
+                    "INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)",
+                    (nonce, now + 300),
+                )
+                db.execute(
+                    "INSERT INTO requests(request_id, body_hash, state, created_at) VALUES(?, ?, 'pending', ?)",
+                    (request_id, body_hash, now),
+                )
+            except sqlite3.IntegrityError as exc:
+                db.rollback()
+                raise BridgeAuthError("nonce has already been used") from exc
+            db.commit()
+            return {"replay": False}
+
+    def complete(self, request_id: str, response: dict[str, Any]) -> None:
+        with self._connect() as db:
+            db.execute(
+                "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
+                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), request_id),
+            )
+
+
+def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes) -> bytes:
+    body_hash = hashlib.sha256(body).hexdigest()
+    return "\n".join([method.upper(), path, timestamp, nonce, body_hash]).encode("utf-8")
+
+
+def sign_request(secret: bytes, method: str, path: str, timestamp: str, nonce: str, body: bytes) -> str:
+    return hmac.new(
+        secret, canonical_request(method, path, timestamp, nonce, body), hashlib.sha256
+    ).hexdigest()
+
+
+class NEELBridge:
+    """Small WSGI app; client_keys maps key IDs to >=32-byte shared secrets."""
+
+    def __init__(
+        self, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog,
+        client_keys: dict[str, bytes], *, clock: Callable[[], float] = time.time,
+    ) -> None:
+        if not client_keys or any(len(secret) < 32 for secret in client_keys.values()):
+            raise ValueError("At least one client key of 32+ bytes is required")
+        self.engine, self.store, self.audit = engine, store, audit
+        self.client_keys, self.clock = dict(client_keys), clock
+
+    @classmethod
+    def from_environment(cls, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog):
+        raw = os.environ.get("NEEL_BRIDGE_CLIENT_KEYS", "")
+        if not raw:
+            raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS is not configured")
+        try:
+            values = json.loads(raw)
+            keys = {str(k): bytes.fromhex(v) for k, v in values.items()}
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS must be a JSON object of hex secrets") from exc
+        return cls(engine, store, audit, keys)
+
+    def _authenticate(self, environ: dict[str, Any], path: str, body: bytes) -> tuple[str, str, str]:
+        key_id = environ.get("HTTP_X_NEEL_KEY_ID", "")
+        timestamp = environ.get("HTTP_X_NEEL_TIMESTAMP", "")
+        nonce = environ.get("HTTP_X_NEEL_NONCE", "")
+        signature = environ.get("HTTP_X_NEEL_SIGNATURE", "")
+        secret = self.client_keys.get(key_id)
+        if secret is None or not timestamp.isdigit() or not NONCE_RE.fullmatch(nonce):
+            raise BridgeAuthError("missing or invalid authentication headers")
+        now = int(self.clock())
+        sent = int(timestamp)
+        if abs(now - sent) > 60:
+            raise BridgeAuthError("request timestamp is outside the allowed window")
+        expected = sign_request(secret, environ.get("REQUEST_METHOD", "GET"), path, timestamp, nonce, body)
+        if not hmac.compare_digest(expected, signature):
+            raise BridgeAuthError("invalid request signature")
+        return key_id, timestamp, nonce
+
+    @staticmethod
+    def _execute_task(engine: TaskEngine, data: dict[str, Any]) -> dict[str, Any]:
+        if set(data) - {"request_id", "task"}:
+            raise ValueError("unknown top-level request fields")
+        task_data = data.get("task")
+        if not isinstance(task_data, dict) or set(task_data) - {"title", "operation", "payload"}:
+            raise ValueError("task must contain only title, operation and payload")
+        title, operation, payload = task_data.get("title"), task_data.get("operation"), task_data.get("payload", {})
+        if not isinstance(title, str) or not isinstance(operation, str) or not isinstance(payload, dict):
+            raise ValueError("invalid task fields")
+        if len(title) > 200 or len(operation) > 64:
+            raise ValueError("task fields exceed limits")
+        task = Task(title=title, operation=operation, payload=payload, requested_by="bridge")
+        def handler(item: Task):
+            p = item.payload
+            if item.operation == "calculate":
+                action = p.get("action")
+                a, b = p.get("a"), p.get("b")
+                if action not in {"add", "subtract", "multiply", "divide"}:
+                    raise ValueError("unsupported calculation action")
+                if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+                    raise ValueError("a and b must be numeric")
+                if action == "divide" and b == 0:
+                    raise ValueError("division by zero")
+                return {"result": {"add": lambda: a+b, "subtract": lambda: a-b,
+                                   "multiply": lambda: a*b, "divide": lambda: a/b}[action]()}
+            if item.operation == "analyze_text":
+                text = p.get("text")
+                if not isinstance(text, str) or len(text) > 20000:
+                    raise ValueError("text must be a string up to 20000 characters")
+                return {"characters": len(text), "words": len(text.split())}
+            raise ValueError("operation is not exposed by the bridge")
+        result = engine.execute(task, handler)
+        return {
+            "task_id": result.task_id, "status": result.status.value,
+            "risk": result.risk.value, "output": result.output, "error": result.error,
+        }
+
+    def __call__(self, environ, start_response):
+        setup_testing_defaults(environ)
+        method = environ.get("REQUEST_METHOD", "GET").upper()
+        path = environ.get("PATH_INFO", "/")
+        if method == "GET" and path == "/health":
+            payload = {"status": "ok", "service": "neel-bridge", "protocol_version": "1"}
+            return self._respond(start_response, "200 OK", payload)
+        if method != "POST" or path != "/v1/tasks":
+            return self._respond(start_response, "404 Not Found", {"error": "not_found"})
+        try:
+            try:
+                length = int(environ.get("CONTENT_LENGTH") or "0")
+            except ValueError:
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_content_length"})
+            if length < 1 or length > MAX_BODY_BYTES:
+                return self._respond(start_response, "413 Payload Too Large", {"error": "invalid_body_size"})
+            body = environ["wsgi.input"].read(length)
+            if len(body) != length:
+                return self._respond(start_response, "400 Bad Request", {"error": "incomplete_body"})
+            key_id, timestamp, nonce = self._authenticate(environ, path, body)
+            try:
+                data = json.loads(body)
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_json"})
+            if not isinstance(data, dict):
+                return self._respond(start_response, "400 Bad Request", {"error": "json_object_required"})
+            request_id = data.get("request_id")
+            if not isinstance(request_id, str) or not REQUEST_ID_RE.fullmatch(request_id):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_request_id"})
+            body_hash = hashlib.sha256(body).hexdigest()
+            claim = self.store.claim(request_id, body_hash, nonce, int(self.clock()))
+            if claim["replay"]:
+                return self._respond(start_response, "200 OK", claim["response"])
+            try:
+                result = self._execute_task(self.engine, data)
+                response = {"request_id": request_id, **result}
+                self.store.complete(request_id, response)
+                self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
+                return self._respond(start_response, "200 OK", response)
+            except Exception as exc:
+                response = {"request_id": request_id, "status": "failed", "error": str(exc)}
+                self.store.complete(request_id, response)
+                self.audit.record("bridge_request_failed", request_id=request_id, client_id=key_id, error=str(exc))
+                return self._respond(start_response, "400 Bad Request", response)
+        except BridgeAuthError as exc:
+            return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
+        except BridgeConflict as exc:
+            return self._respond(start_response, "409 Conflict", {"error": str(exc)})
+        except Exception:
+            self.audit.record("bridge_internal_error", path=path)
+            return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})
+
+    @staticmethod
+    def _respond(start_response, status: str, data: dict[str, Any]):
+        body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        start_response(status, [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+            ("Cache-Control", "no-store"),
+            ("X-Content-Type-Options", "nosniff"),
+        ])
+        return [body]
