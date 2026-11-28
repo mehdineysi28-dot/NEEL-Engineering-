@@ -1,8 +1,8 @@
 # ممیزی یکپارچه و برنامه تکمیل دستیار مهندسی | نیل
 
-> تاریخ ممیزی: 2026-11-28
-> شاخه مبنای این کار: `security/chat-bridge-hardening-v0.2`
-> شاخه کاری: `work/end-to-end-completion-v0.3`
+> تاریخ ممیزی: 2026-11-28  
+> شاخه مبنای این کار: `security/chat-bridge-hardening-v0.2`  
+> شاخه کاری: `work/end-to-end-completion-v0.3`  
 > هدف: تکمیل هماهنگ محصول موجود؛ نه ایجاد پروژه‌ای تازه.
 
 ## 1. وضعیت قطعی فعلی
@@ -244,3 +244,8 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - آخرین اجرای CI روی head مستندات: [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431)، شامل assertion صریح که فهرست وظایف PWA فقط وظیفه همان مالک را نشان می‌دهد.
+
+
+## 2026-11-28 — Bubblewrap deployment preflight
+
+A fail-closed `BubblewrapSandbox.verify_runtime()` probe checks more than binary presence: it executes only the explicitly allowlisted `/usr/bin/true` through the actual Bubblewrap path and raises `SandboxUnavailable` on timeout or any non-zero result. The Worker can opt into this startup gate with `NEEL_REQUIRE_BUBBLEWRAP=1`; default behavior remains unchanged until the deployment host is verified. This gate does **not** register an untrusted-code handler or prove full containment. Before enabling arbitrary agent execution, a separate reviewed adapter, host-compatible integration test, and end-to-end escape/secret-visibility tests are still required.
