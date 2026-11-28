@@ -76,6 +76,37 @@ class WorkspaceGuardTests(unittest.TestCase):
             self.guard.ensure_parent("linked-dir/new.txt")
         self.assertFalse((outside_dir / "new.txt").exists())
 
+    def test_ensure_directory_creates_private_directory(self):
+        target = self.guard.ensure_directory("sandbox")
+        self.assertTrue(target.is_dir())
+        self.assertEqual(target.stat().st_mode & 0o777, 0o700)
+
+    def test_ensure_directory_rejects_final_symlink_without_chmod_target(self):
+        outside = Path(self.temp.name) / "outside-dir"
+        outside.mkdir()
+        (self.root / "linked-dir").symlink_to(outside, target_is_directory=True)
+        before = outside.stat().st_mode & 0o777
+        with self.assertRaises(WorkspaceViolation):
+            self.guard.ensure_directory("linked-dir")
+        self.assertEqual(outside.stat().st_mode & 0o777, before)
+
+    def test_unlink_file_uses_safe_parent_and_missing_ok(self):
+        target = self.root / "safe.txt"
+        target.write_text("data", encoding="utf-8")
+        self.guard.unlink_file("safe.txt")
+        self.assertFalse(target.exists())
+        self.guard.unlink_file("missing.txt", missing_ok=True)
+
+    def test_unlink_file_rejects_symlink_parent(self):
+        outside = Path(self.temp.name) / "outside-dir"
+        outside.mkdir()
+        secret = outside / "secret.txt"
+        secret.write_text("safe", encoding="utf-8")
+        (self.root / "linked-dir").symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(WorkspaceViolation):
+            self.guard.unlink_file("linked-dir/secret.txt")
+        self.assertEqual(secret.read_text(encoding="utf-8"), "safe")
+
     def test_resolve_rejects_escape(self):
         with self.assertRaises(WorkspaceViolation):
             self.guard.resolve("../../outside")
