@@ -12,6 +12,8 @@ import os
 import re
 import sqlite3
 import time
+from contextlib import closing
+from uuid import uuid4
 from pathlib import Path
 from typing import Any, Callable
 from wsgiref.util import setup_testing_defaults
@@ -20,11 +22,34 @@ from .audit import JsonlAuditLog
 from .engine import TaskEngine
 from .models import Task, TaskStatus
 from .orchestrator import TaskOrchestrator
+from .workspace import WorkspaceGuard
 
 
 MAX_BODY_BYTES = 64 * 1024
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _parse_strict_json(body: bytes) -> Any:
+    """Decode UTF-8 JSON while rejecting duplicate keys and NaN/Infinity."""
+    return json.loads(
+        body.decode("utf-8"),
+        object_pairs_hook=_unique_json_object,
+        parse_constant=_reject_json_constant,
+    )
 
 
 class BridgeAuthError(PermissionError):
@@ -38,11 +63,44 @@ class BridgeConflict(RuntimeError):
 class BridgeStore:
     """SQLite-backed nonce and idempotency store with transactional claims."""
 
-    def __init__(self, path: str | Path) -> None:
-        self.path = str(path)
-        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        pending_timeout_seconds: int = 300,
+        workspace_guard: WorkspaceGuard | None = None,
+    ) -> None:
+        if pending_timeout_seconds < 30:
+            raise ValueError("pending_timeout_seconds must be at least 30")
+        self.pending_timeout_seconds = pending_timeout_seconds
+        self.workspace_guard = workspace_guard
+        requested = Path(path).expanduser()
+        if workspace_guard is not None:
+            if requested.is_absolute():
+                try:
+                    requested = requested.relative_to(workspace_guard.root)
+                except ValueError as exc:
+                    raise PermissionError("Bridge database must be inside the guarded workspace") from exc
+            self._relative_db_path = requested
+            workspace_guard.ensure_parent(requested)
+            fd = workspace_guard.open_file(
+                requested, os.O_RDWR | os.O_CREAT, 0o600
+            )
+            try:
+                os.fchmod(fd, 0o600)
+            finally:
+                os.close(fd)
+            self.path = str(workspace_guard.root / requested)
+        else:
+            self._relative_db_path = None
+            self.path = str(requested)
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+            if Path(self.path).is_symlink():
+                raise PermissionError("Bridge database path must not be a symlink")
+        with closing(self._connect()) as db:
+            db.execute("PRAGMA busy_timeout=10000")
             db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS used_nonces (
                 nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL
             )""")
@@ -55,25 +113,31 @@ class BridgeStore:
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA busy_timeout=10000")
+        db.execute("PRAGMA synchronous=FULL")
         return db
 
     def claim(self, request_id: str, body_hash: str, nonce: str, now: int, client_id: str) -> dict[str, Any]:
         # Idempotency keys are scoped to the authenticated client.
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
             try:
+                # Nonces are unique per authenticated client, not globally.
+                nonce_key = hashlib.sha256(
+                    (client_id + "\0" + nonce).encode("utf-8")
+                ).hexdigest()
                 # Consume every authenticated nonce, including idempotent retries.
                 db.execute(
                     "INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)",
-                    (nonce, now + 300),
+                    (nonce_key, now + 300),
                 )
             except sqlite3.IntegrityError as exc:
                 db.rollback()
                 raise BridgeAuthError("nonce has already been used") from exc
             row = db.execute(
-                "SELECT body_hash, state, response_json FROM requests WHERE request_id=?",
+                "SELECT body_hash, state, response_json, created_at FROM requests WHERE request_id=?",
                 (storage_id,),
             ).fetchone()
             if row:
@@ -83,6 +147,15 @@ class BridgeStore:
                 if row["state"] == "completed":
                     db.commit()
                     return {"replay": True, "response": json.loads(row["response_json"])}
+                if now - int(row["created_at"]) >= self.pending_timeout_seconds:
+                    # Bridge-exposed operations are intentionally short-running.
+                    # Expired claims can be recovered after a process crash/restart.
+                    db.execute(
+                        "UPDATE requests SET created_at=? WHERE request_id=? AND state='pending'",
+                        (now, storage_id),
+                    )
+                    db.commit()
+                    return {"replay": False, "recovered": True}
                 db.rollback()
                 raise BridgeConflict("request is already being processed")
             db.execute(
@@ -94,11 +167,13 @@ class BridgeStore:
 
     def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
-        with self._connect() as db:
-            db.execute(
+        with closing(self._connect()) as db:
+            cursor = db.execute(
                 "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
                 (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
             )
+            if cursor.rowcount != 1:
+                raise BridgeConflict("request is not pending or no longer exists")
 
 
 def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> bytes:
@@ -231,8 +306,8 @@ class NEELBridge:
                 return self._respond(start_response, "400 Bad Request", {"error": "incomplete_body"})
             key_id, timestamp, nonce = self._authenticate(environ, path, body)
             try:
-                data = json.loads(body)
-            except (UnicodeDecodeError, json.JSONDecodeError):
+                data = _parse_strict_json(body)
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_json"})
             if not isinstance(data, dict):
                 return self._respond(start_response, "400 Bad Request", {"error": "json_object_required"})
@@ -282,10 +357,24 @@ class NEELBridge:
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
             except Exception as exc:
-                response = {"request_id": request_id, "status": "failed", "error": str(exc)}
+                # Never expose exception text: it may contain paths, payloads or secrets.
+                error_id = uuid4().hex
+                is_client_error = isinstance(exc, (ValueError, TypeError))
+                error_code = "invalid_request" if is_client_error else "task_execution_failed"
+                response = {
+                    "request_id": request_id,
+                    "status": "failed",
+                    "error": error_code,
+                    "error_id": error_id,
+                }
                 self.store.complete(request_id, response, key_id)
-                self.audit.record("bridge_request_failed", request_id=request_id, client_id=key_id, error=str(exc))
-                return self._respond(start_response, "400 Bad Request", response)
+                self.audit.record(
+                    "bridge_request_failed", request_id=request_id,
+                    client_id=key_id, error_id=error_id,
+                    error_type=type(exc).__name__,
+                )
+                status = "400 Bad Request" if is_client_error else "500 Internal Server Error"
+                return self._respond(start_response, status, response)
         except BridgeAuthError as exc:
             return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
         except BridgeConflict as exc:
