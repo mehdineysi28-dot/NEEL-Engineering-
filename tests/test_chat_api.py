@@ -197,6 +197,18 @@ class ChatAPITests(unittest.TestCase):
         )
         self.assertEqual(status, "200 OK")
 
+    def test_previous_csrf_token_expires_after_overlap_window(self):
+        old_token = self.csrf
+        status, _, _ = self.request("GET", "/api/v1/session")
+        self.assertEqual(status, "200 OK")
+        self.now += 61
+        status, data, _ = self.request(
+            "POST", "/api/v1/chat", {"message": "expired token"},
+            csrf=old_token,
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(data["error"], "csrf_rejected")
+
     def test_logout_revokes_session(self):
         status, _, _ = self.request("POST", "/api/v1/logout", {}, csrf=self.csrf)
         self.assertEqual(status, "200 OK")
