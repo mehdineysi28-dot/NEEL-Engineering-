@@ -1,7 +1,10 @@
+import os
 import unittest
+from unittest.mock import patch
 
+from neel_core.sandbox import SandboxUnavailable
 from neel_core.worker_runtime import WorkerContext
-from neel_core.worker_service import analyze_text, calculate, concrete_volume
+from neel_core.worker_service import analyze_text, calculate, concrete_volume, main
 
 
 class WorkerServiceHandlerTests(unittest.TestCase):
@@ -32,6 +35,15 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             analyze_text({"text": "one two"}, self.context),
             {"characters": 7, "words": 2},
         )
+
+    def test_required_bubblewrap_preflight_failure_prevents_worker_start(self):
+        with patch.dict(os.environ, {"NEEL_REQUIRE_BUBBLEWRAP": "1"}):
+            with patch("neel_core.worker_service.BubblewrapSandbox") as sandbox_type:
+                sandbox_type.return_value.verify_runtime.side_effect = SandboxUnavailable("no namespaces")
+                with patch("neel_core.worker_service.ProcessSupervisor") as supervisor_type:
+                    with self.assertRaises(SandboxUnavailable):
+                        main()
+                    supervisor_type.assert_not_called()
 
     def test_concrete_volume_rectangular_prism(self):
         result = concrete_volume(
