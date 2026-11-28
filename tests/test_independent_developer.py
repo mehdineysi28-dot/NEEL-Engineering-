@@ -75,6 +75,16 @@ class IndependentDeveloperTests(unittest.TestCase):
             OpenAICompatibleProvider("http://example.test/api","key","model")
         with self.assertRaises(ModelUnavailable):
             OpenAICompatibleProvider.from_env()
+    def test_provider_failure_removes_temporary_workspace(self):
+        class BrokenProvider:
+            def complete(self, *, system, user):
+                raise RuntimeError("simulated provider outage")
+        with self.assertRaises(RuntimeError):
+            IndependentDeveloper(BrokenProvider()).prepare_mission(
+                "test provider failure", self.source, self.workspace
+            )
+        self.assertFalse(self.workspace.exists())
+
     def test_end_to_end_does_not_execute_or_push(self):
         provider = FakeProvider({"summary":"fix","files":[{"path":"src/neel_core/sample.py","content":"def value():\n    return 9\n"}]})
         report = IndependentDeveloper(provider).prepare_mission("Fix function",self.source,self.workspace)
