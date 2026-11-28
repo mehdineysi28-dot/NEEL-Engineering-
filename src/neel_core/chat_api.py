@@ -365,7 +365,7 @@ class NEELChatAPI:
         file_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})", path)
         project_match = re.fullmatch(r"/api/v1/projects/([A-Za-z0-9_.:-]{1,160})/memory", path)
         allowed_paths = {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat", "/api/v1/files", "/api/v1/projects"}
-        if path not in allowed_paths and file_match is None:
+        if path not in allowed_paths and file_match is None and project_match is None:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         if method in {"POST", "DELETE"}:
             if environ.get("HTTP_ORIGIN") != self.public_origin:
