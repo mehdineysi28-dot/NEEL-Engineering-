@@ -1,9 +1,12 @@
+import os
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 from neel_core.sandbox import SandboxResult, SandboxUnavailable
 
 from neel_core.worker_runtime import WorkerContext
-from neel_core.worker_service import analyze_text, calculate, concrete_volume, sandbox_python
+from neel_core.worker_service import analyze_text, calculate, concrete_volume, main, sandbox_python
 
 
 class WorkerServiceHandlerTests(unittest.TestCase):
@@ -61,6 +64,58 @@ class WorkerServiceHandlerTests(unittest.TestCase):
         with patch("neel_core.worker_service.BubblewrapSandbox", side_effect=SandboxUnavailable("unavailable")):
             with self.assertRaises(SandboxUnavailable):
                 sandbox_python({"code": "print('hello')"}, self.context)
+
+    def test_worker_startup_preflights_bubblewrap_before_enabling_handler(self):
+        with tempfile.TemporaryDirectory() as state_dir:
+            environment = {
+                "NEEL_STATE_DIR": state_dir,
+                "NEEL_QUEUE_DB": "worker.sqlite3",
+                "NEEL_ENABLE_SANDBOX_PYTHON": "1",
+                "NEEL_REQUIRE_BUBBLEWRAP": "0",
+            }
+            with patch.dict(os.environ, environment, clear=True), \
+                 patch("neel_core.worker_service.signal.signal"), \
+                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
+                main()
+            sandbox.assert_called_once()
+            sandbox.return_value.verify_runtime.assert_called_once_with(sys.executable)
+            handlers = supervisor.call_args.kwargs["handlers"]
+            self.assertIn("sandbox_python", handlers)
+
+    def test_worker_startup_fails_closed_if_bubblewrap_preflight_fails(self):
+        with tempfile.TemporaryDirectory() as state_dir:
+            environment = {
+                "NEEL_STATE_DIR": state_dir,
+                "NEEL_QUEUE_DB": "worker.sqlite3",
+                "NEEL_ENABLE_SANDBOX_PYTHON": "1",
+                "NEEL_REQUIRE_BUBBLEWRAP": "0",
+            }
+            with patch.dict(os.environ, environment, clear=True), \
+                 patch("neel_core.worker_service.signal.signal"), \
+                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
+                sandbox.return_value.verify_runtime.side_effect = SandboxUnavailable("host namespace denied")
+                with self.assertRaises(SandboxUnavailable):
+                    main()
+            supervisor.assert_not_called()
+
+    def test_worker_startup_does_not_preflight_or_register_sandbox_by_default(self):
+        with tempfile.TemporaryDirectory() as state_dir:
+            environment = {
+                "NEEL_STATE_DIR": state_dir,
+                "NEEL_QUEUE_DB": "worker.sqlite3",
+                "NEEL_ENABLE_SANDBOX_PYTHON": "0",
+                "NEEL_REQUIRE_BUBBLEWRAP": "0",
+            }
+            with patch.dict(os.environ, environment, clear=True), \
+                 patch("neel_core.worker_service.signal.signal"), \
+                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
+                main()
+            sandbox.assert_not_called()
+            handlers = supervisor.call_args.kwargs["handlers"]
+            self.assertNotIn("sandbox_python", handlers)
 
     def test_calculate_add(self):
         self.assertEqual(
