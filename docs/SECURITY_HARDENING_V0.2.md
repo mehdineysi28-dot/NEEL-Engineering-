@@ -50,7 +50,7 @@
 - رد تکمیل درخواست با fencing token قدیمی پس از بازیابی lease.
 - سهمیه نرخ کلاینت و سقف درخواست‌های pending به‌صورت مستقل برای هر کلاینت.
 - رد استفاده مجدد از تأیید مالک برای task دارای همان ID ولی payload/عملیات متفاوت.
-- پایداری مصرف nonce تأیید مالک پس از restart و جلوگیری از replay هم‌زمان بین دو نمونه Authority.
+- پایداری مصرف nonce تأیید مالک پس از restart، رقابت چند thread، دو نمونه Authority و چند process مستقل.
 - سخت‌سازی مستقل parent directory و مجوز پایگاه‌داده ChatStore و ProjectMemoryStore.
 - رد symlink در پوشه Sandbox و پوشه objects فایل‌ها، سقف مجموع فایل‌های ورودی و سخت‌سازی مستقل factory مربوط به Chat API.
 - پاک‌سازی رکوردهای idempotency تکمیل‌شده منقضی.
