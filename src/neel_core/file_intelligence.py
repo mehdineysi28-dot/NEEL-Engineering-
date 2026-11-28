@@ -46,7 +46,7 @@ def extract_pdf(content: bytes) -> dict[str, Any]:
         used = 0
         for index, page in enumerate(reader.pages):
             text = page.extract_text() or ""
-            text = re.sub(r"[\t\r ]+, " ", text)
+            text = re.sub(r"[\t\r ]+", " ", text)
             text = re.sub(r"\n{3,}", "\n\n", text).strip()
             text = text[:_PAGE_TEXT_LIMIT]
             remaining = MAX_EXTRACTED_CHARS - used
