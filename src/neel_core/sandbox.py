@@ -1,0 +1,189 @@
+"""Fail-closed Linux process sandbox using bubblewrap and prlimit.
+
+This is an opt-in execution boundary for explicitly allowlisted executables.
+It is not a container runtime and must be validated on the deployment kernel.
+No shell is used; network namespaces are disabled, the namespace root is a
+fresh tmpfs with only selected runtime directories mounted read-only, and each
+task receives a private ephemeral writable workspace.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Mapping, Sequence
+
+from .workspace import WorkspaceGuard
+
+
+class SandboxUnavailable(RuntimeError):
+    """Raised when required OS isolation primitives are unavailable."""
+
+
+class SandboxPolicyError(ValueError):
+    """Raised when a requested execution violates the sandbox policy."""
+
+
+@dataclass(frozen=True)
+class SandboxPolicy:
+    allowed_executables: tuple[str, ...]
+    timeout_seconds: int = 30
+    memory_limit_bytes: int = 512 * 1024 * 1024
+    cpu_seconds: int = 20
+    max_output_bytes: int = 1024 * 1024
+    max_processes: int = 16
+    max_open_files: int = 64
+
+    def __post_init__(self) -> None:
+        if not self.allowed_executables:
+            raise SandboxPolicyError("at least one executable must be explicitly allowlisted")
+        normalized = []
+        for executable in self.allowed_executables:
+            if not isinstance(executable, str) or not os.path.isabs(executable):
+                raise SandboxPolicyError("allowlisted executable paths must be absolute")
+            normalized.append(os.path.realpath(executable))
+        if len(set(normalized)) != len(normalized):
+            raise SandboxPolicyError("duplicate executable paths are not allowed")
+        object.__setattr__(self, "allowed_executables", tuple(normalized))
+        limits = (
+            ("timeout_seconds", self.timeout_seconds, 1, 3600),
+            ("memory_limit_bytes", self.memory_limit_bytes, 16 * 1024 * 1024, 16 * 1024**3),
+            ("cpu_seconds", self.cpu_seconds, 1, 3600),
+            ("max_output_bytes", self.max_output_bytes, 1024, 64 * 1024 * 1024),
+            ("max_processes", self.max_processes, 1, 256),
+            ("max_open_files", self.max_open_files, 16, 4096),
+        )
+        for name, value, minimum, maximum in limits:
+            if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+                raise SandboxPolicyError(f"{name} must be between {minimum} and {maximum}")
+
+
+@dataclass(frozen=True)
+class SandboxResult:
+    returncode: int
+    stdout: bytes
+    stderr: bytes
+    timed_out: bool
+    output_truncated: bool
+
+
+class BubblewrapSandbox:
+    """Run a fixed executable with Linux namespaces, resource limits and no network."""
+
+    def __init__(
+        self,
+        workspace: str | Path,
+        policy: SandboxPolicy,
+        *,
+        environment: Mapping[str, str] | None = None,
+    ) -> None:
+        if os.name != "posix" or not Path("/proc").is_dir():
+            raise SandboxUnavailable("sandbox currently requires a Linux host")
+        self.guard = WorkspaceGuard(workspace)
+        self.workspace = self.guard.root / ".sandbox-work"
+        self.workspace.mkdir(mode=0o700, exist_ok=True)
+        os.chmod(self.workspace, 0o700)
+        self.policy = policy
+        self.environment = dict(environment or {})
+        for key, value in self.environment.items():
+            if not isinstance(key, str) or not key or not key.replace("_", "a").isalnum() or not key[0].isalpha():
+                raise SandboxPolicyError("environment variable names must be simple identifiers")
+            if not isinstance(value, str) or "\x00" in value:
+                raise SandboxPolicyError("environment values must be NUL-free strings")
+        self.bwrap = shutil.which("bwrap")
+        self.prlimit = shutil.which("prlimit")
+        if not self.bwrap or not self.prlimit:
+            raise SandboxUnavailable("both bubblewrap (bwrap) and prlimit are required; refusing unsandboxed execution")
+
+    def _build_command(self, executable: str, args: Sequence[str], workdir: str | Path | None = None) -> list[str]:
+        resolved = os.path.realpath(executable)
+        if resolved not in self.policy.allowed_executables:
+            raise SandboxPolicyError("executable is not allowlisted")
+        if not Path(resolved).is_file() or not os.access(resolved, os.X_OK):
+            raise SandboxPolicyError("allowlisted executable is missing or not executable")
+        if not isinstance(args, (list, tuple)) or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
+            raise SandboxPolicyError("arguments must be a sequence of NUL-free strings")
+        if not Path(resolved).is_relative_to("/usr"):
+            raise SandboxPolicyError("only executables installed under /usr are currently supported")
+        task_dir = Path(workdir).resolve() if workdir is not None else self.workspace
+        try:
+            task_dir.relative_to(self.workspace)
+        except ValueError as exc:
+            raise SandboxPolicyError("task workdir must stay inside the dedicated sandbox workspace") from exc
+        if not task_dir.is_dir():
+            raise SandboxPolicyError("task workdir must be an existing directory")
+        command = [
+            self.prlimit,
+            f"--as={self.policy.memory_limit_bytes}",
+            f"--cpu={self.policy.cpu_seconds}",
+            f"--fsize={self.policy.max_output_bytes}",
+            f"--nproc={self.policy.max_processes}",
+            f"--nofile={self.policy.max_open_files}",
+            "--",
+            self.bwrap,
+            "--die-with-parent",
+            "--new-session",
+            "--unshare-all",
+            "--tmpfs", "/",
+            "--dir", "/usr",
+            "--ro-bind", "/usr", "/usr",
+            "--dir", "/etc",
+            "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache",
+            "--dir", "/lib",
+            "--ro-bind-try", "/lib", "/lib",
+            "--dir", "/lib64",
+            "--ro-bind-try", "/lib64", "/lib64",
+            "--dev", "/dev",
+            "--proc", "/proc",
+            "--tmpfs", "/tmp",
+            "--tmpfs", "/workspace",
+            "--bind", str(task_dir), "/workspace",
+            "--chdir", "/workspace",
+            "--clearenv",
+            "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin",
+            "--setenv", "HOME", "/tmp",
+        ]
+        for key, value in sorted(self.environment.items()):
+            command.extend(["--setenv", key, value])
+        command.extend(["--", resolved, *args])
+        return command
+
+    def run(self, executable: str, args: Sequence[str] = ()) -> SandboxResult:
+        # Each task receives a fresh writable directory; private state, DBs and audit logs are not mounted.
+        with tempfile.TemporaryDirectory(prefix="task-", dir=self.workspace) as task_dir:
+            command = self._build_command(executable, args, task_dir)
+            return self._run_command(command)
+
+    def _run_command(self, command: list[str]) -> SandboxResult:
+        # Temporary files avoid buffering unbounded child output in Python memory.
+        with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+            try:
+                completed = subprocess.run(
+                    command,
+                    stdin=subprocess.DEVNULL,
+                    stdout=stdout_file,
+                    stderr=stderr_file,
+                    timeout=self.policy.timeout_seconds,
+                    check=False,
+                    close_fds=True,
+                    env={"PATH": "/usr/bin:/bin"},
+                )
+                returncode = completed.returncode
+                timed_out = False
+            except subprocess.TimeoutExpired:
+                returncode = -1
+                timed_out = True
+            stdout_file.seek(0)
+            stderr_file.seek(0)
+            stdout_raw = stdout_file.read(self.policy.max_output_bytes + 1)
+            stderr_raw = stderr_file.read(self.policy.max_output_bytes + 1)
+            output_truncated = (
+                len(stdout_raw) > self.policy.max_output_bytes
+                or len(stderr_raw) > self.policy.max_output_bytes
+            )
+            stdout = stdout_raw[:self.policy.max_output_bytes]
+            stderr = stderr_raw[:self.policy.max_output_bytes]
+            return SandboxResult(returncode, stdout, stderr, timed_out, output_truncated)

@@ -104,5 +104,28 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(sum(results), 1)
 
 
+    def test_guarded_audit_log_writes_inside_workspace(self):
+        workspace = WorkspaceGuard(self.root / "guarded-state")
+        audit = JsonlAuditLog("audit/events.jsonl", workspace_guard=workspace)
+        audit.record("guarded_event", detail="safe")
+        rows = [json.loads(line) for line in (workspace.root / "audit/events.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(rows[0]["event"], "guarded_event")
+
+    def test_guarded_audit_log_rejects_final_symlink(self):
+        workspace = WorkspaceGuard(self.root / "guarded-state")
+        outside = self.root / "outside-audit.jsonl"
+        outside.write_text("outside\n", encoding="utf-8")
+        audit = JsonlAuditLog("audit.jsonl", workspace_guard=workspace)
+        (workspace.root / "audit.jsonl").symlink_to(outside)
+        with self.assertRaises(WorkspaceViolation):
+            audit.record("must_not_escape")
+        self.assertEqual(outside.read_text(encoding="utf-8"), "outside\n")
+
+    def test_guarded_audit_log_rejects_path_outside_workspace(self):
+        workspace = WorkspaceGuard(self.root / "guarded-state")
+        with self.assertRaises(PermissionError):
+            JsonlAuditLog(self.root / "outside.jsonl", workspace_guard=workspace)
+
+
 if __name__ == "__main__":
     unittest.main()

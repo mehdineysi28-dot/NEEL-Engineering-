@@ -1,43 +1,149 @@
 # وضعیت توسعه دستیار مهندسی | نیل
 
-## انجام‌شده در این شاخه
-- هسته وظایف، مدل ریسک و ثبت رویداد JSONL
+## وضعیت این شاخه
+- شاخه: `hardening/bridge-security-v0.1`
+- شاخه مبنا: `feature/neel-core-v0.1`
+- Pull Request: [#3 — Harden NEEL Bridge nonce isolation](https://github.com/mehdineysi28-dot/NEEL-Engineering-/pull/3)
+- وضعیت PR: باز و Draft؛ هنوز merge نشده است.
+- آخرین اجرای تأییدشده GitHub Actions: **۶۰ آزمون موفق** در commit `ce52a8a240e02d595f1352283c2e436e944760fe`؛ تست‌ها با `unittest discover` اجرا شده‌اند.
+
+## قابلیت‌های پیاده‌سازی‌شده
+- مدل وظیفه، طبقه‌بندی ریسک، ثبت رویداد JSONL و موتور اجرای محدود
 - تأیید مالک با HMAC-SHA256، انقضا و مصرف اتمیک nonce برای جلوگیری از replay هم‌زمان
-- محافظ مسیر workspace و پیش‌فرض امن برای عملیات ناشناخته
+- محافظ مسیر workspace با API descriptor-based به نام `open_file()` با `dir_fd` و `O_NOFOLLOW` برای رد symlink در همه اجزای مسیر، و `ensure_parent()` برای ایجاد پوشه والد با descriptor. API روی پلتفرم فاقد قابلیت‌های لازم fail-closed است. ثبت audit اکنون در حالت factory از همین محافظ استفاده می‌کند و تست رد symlink برای فایل audit اضافه شده؛ سایر مسیرهای فایل‌محور و SQLite هنوز به این API منتقل نشده‌اند و race-test واقعی/OS sandbox باقی است.
 - NEEL Bridge به‌صورت WSGI MVP:
-  - احراز هویت درخواست با HMAC-SHA256 و پنجره زمانی ۶۰ ثانیه
-  - امضای وابسته به شناسه کلاینت
+  - احراز هویت HMAC-SHA256 با پنجره زمانی ۶۰ ثانیه و امضای وابسته به شناسه کلاینت
   - سقف اندازه بدنه ۶۴ کیلوبایت
-  - nonce و idempotency store مبتنی بر SQLite
-  - جداسازی idempotency بین کلاینت‌ها
-  - جلوگیری از اجرای مجدد درخواست کامل‌شده
-  - endpoint سلامت و endpoint ثبت task
-  - عملیات محدود به محاسبه ساده و تحلیل شمارش متن
+  - nonce و idempotency store مبتنی بر SQLite و scoped per client
+  - جلوگیری از اجرای مجدد درخواست تکمیل‌شده
+  - بازیابی claimهای pending پس از انقضای lease پیش‌فرض ۳۰۰ ثانیه
+  - بررسی rowcount هنگام تکمیل درخواست و رد وضعیت نامعتبر
+  - حذف متن خام exception از پاسخ Bridge و ثبت نوع خطا/شناسه رخداد به‌جای جزئیات حساس
+  - endpoint سلامت، task و برنامه‌ریزی تخصصی
+  - عملیات task محدود به محاسبه ساده و شمارش متن؛ بدون shell یا اجرای کد دلخواه
   - رد ورودی‌های عددی غیرمتناهی و فیلدهای ناشناخته
-  - بازگرداندن وضعیت HTTP ناموفق برای taskهای شکست‌خورده
-- factory ساخت برنامه از متغیرهای محیطی
-- نقطه ورود WSGI برای Gunicorn و وابستگی سرور اختیاری
-- راهنمای پروتکل و پیکربندی/استقرار شامل اجرای محدود روی loopback
-- آزمون‌های واحد و یکپارچگی برای هسته، Bridge و factory
-- GitHub Actions برای اجرای خودکار تست‌ها
+  - پاسخ HTTP ناموفق برای taskهای شکست‌خورده
+- factory ساخت برنامه از متغیرهای محیطی و نقطه ورود WSGI برای Gunicorn
+- راهنمای پروتکل و استقرار با الزام TLS، شبکه خصوصی، rate limiting در proxy و محدودیت‌های lease
+- موتور ارجاع تخصصی قواعد‌محور به شش نقش؛ درخواست مبهم سؤال روشن‌کننده می‌گیرد و درخواست چندتخصصی به گام‌های وابسته تقسیم می‌شود.
+
+## نتایج تست
+- GitHub Actions در commit `36b58cc7004144d11432dce359851bb3ce6afa43`: **۴۰ آزمون موفق**.
+- GitHub Actions در commit `1ad053ab8372ae7842d7ec95f18e1bbd0c040278`: **۵۶ آزمون موفق**؛ شامل رد کلیدهای تکراری JSON و NaN/Infinity.
+- آخرین GitHub Actions در commit `ce52a8a240e02d595f1352283c2e436e944760fe`: **۶۰ آزمون موفق**؛ شامل آزمون محل پایگاه داده در Workspace محافظت‌شده، رد مسیر خارج از Workspace، رد Symlink و بازیابی نتیجه پس از بازگشایی SQLite. [گزارش اجرا](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46150803941).
+- آزمون‌ها شامل هسته، تأیید مالک، Bridge، nonce و idempotency، جداسازی کلاینت‌ها، خطای redaction، بازیابی pending، تکمیل درخواست و مسیریابی متخصص‌ها هستند.
+- این نتیجه تست واحد/یکپارچگی است؛ تست بار، تست استقرار واقعی و ممیزی مستقل محسوب نمی‌شود.
 
 ## محدودیت‌ها و کارهای باز
-- Bridge هنوز روی سرور یا دستگاه مالک نصب و اجرا نشده؛ اتصال واقعی ChatGPT به آن برقرار نیست
-- استقرار باید پشت TLS و شبکه خصوصی باشد؛ reverse proxy و پیکربندی production هنوز انجام نشده‌اند
-- مدیریت و چرخش کلیدها از secret manager باید تکمیل شود
-- تأیید مالک از UI/کانال احراز هویت‌شده هنوز به Bridge متصل نشده است
-- ۲۵ آزمون فعلی در GitHub Actions موفق هستند؛ تست بار، تست هم‌زمانی چند worker و بازیابی pendingها نیازمند تکمیل است
-- rate limiting باید در لایه استقرار اضافه شود
-- sandbox اجرای کد و ابزارها، صف پایدار و احراز هویت کاربران هنوز ساخته نشده‌اند
-- رابط فارسی/صوتی و ماژول‌های مهندسی عمران هنوز ساخته نشده‌اند
+- Bridge هنوز روی سرور یا دستگاه مالک نصب و اجرا نشده؛ اتصال واقعی ChatGPT به آن برقرار نیست.
+- استقرار production، TLS، reverse proxy، secret manager، پایش و backup/restore هنوز انجام نشده‌اند.
+- بازیابی lease برای عملیات کوتاه فعلی طراحی شده است. پیش از افزودن عملیات طولانی یا دارای اثر جانبی باید fencing token/heartbeat و جلوگیری از اجرای تکراری تقویت شود.
+- تست چند worker، تست بار و تست crash/restart واقعی هنوز انجام نشده‌اند.
+- API descriptor-based اولیه به WorkspaceGuard اضافه شده، اما باید همه مسیرهای فایل‌محور حساس به آن منتقل شوند و race-test واقعی، بررسی پلتفرم‌ها و ایزوله‌سازی OS تکمیل شود؛ تا آن زمان اجرای عملیات filesystem پرخطر در محیط غیرقابل اعتماد مجاز نیست.
+- rate limiting و محدودیت headerها باید در reverse proxy اعمال و تست شوند.
+- workflow اصلی GitHub Actions با `contents: read`، timeout، concurrency و pin کردن checkout/setup-python به commit SHA سخت‌سازی شده است؛ این تغییر نیازمند بازبینی دوره‌ای نسخه actionها و اجرای CI است.
+- مدیریت/چرخش کلیدها و اتصال تأیید مالک از UI/کانال احراز هویت‌شده به Bridge کامل نشده است.
+- sandbox اجرای کد، صف پایدار، احراز هویت کاربران، رابط فارسی/صوتی و ماژول‌های مهندسی عمران هنوز تکمیل نشده‌اند.
 
 ## هشدار امنیتی
-این یک MVP توسعه‌ای است، نه سرویس آماده انتشار عمومی. آن را بدون TLS، محدودسازی شبکه، secret management، پایش، سخت‌سازی concurrency و بازبینی امنیتی مستقل روی اینترنت منتشر نکنید. Bridge هیچ shell یا اجرای کد دلخواهی ارائه نمی‌دهد.
-
+این شاخه یک MVP توسعه‌ای است، نه سرویس آماده انتشار عمومی. آن را بدون TLS، محدودسازی شبکه، secret management، پایش، تست concurrency/recovery و بازبینی امنیتی مستقل روی اینترنت منتشر نکنید. Bridge هیچ shell یا اجرای کد دلخواهی ارائه نمی‌دهد.
 
 ## موتور ارجاع تخصصی (مرحله برنامه‌ریزی)
 - ماژول `neel_core.orchestrator` برای مسیریابی قواعد‌محور درخواست‌ها به شش نقش تخصصی اضافه شده است.
 - درخواست‌های چندتخصصی به گام‌های مرتب و وابستگی‌های روشن تبدیل می‌شوند.
 - درخواست مبهم به‌جای ارجاع حدسی، سؤال روشن‌کننده دریافت می‌کند.
 - این موتور فعلاً فقط برنامه می‌سازد؛ هیچ عامل تخصصی را اجرا نمی‌کند و `execution_ready=false` باقی می‌ماند.
-- آزمون‌های اختصاصی برای مسیریابی فارسی/انگلیسی، وابستگی مراحل و ورودی نامعتبر اضافه شده‌اند.
+
+
+## ادامه سخت‌سازی در 2026-11-28
+- `JsonlAuditLog` اکنون حالت اختیاری `WorkspaceGuard` دارد؛ در این حالت فایل لاگ با descriptor امن و مجوز `0600` باز می‌شود و symlink نهایی رد می‌شود.
+- `build_bridge_from_environment()` از WorkspaceGuard برای پوشه state استفاده می‌کند و audit log را از مسیر نسبی داخل همان workspace می‌سازد.
+- تست‌های جدید: ثبت audit داخل workspace، رد symlink فایل audit، و رد مسیر audit خارج از workspace.
+- Workflow اصلی: دسترسی `contents: read`، timeout و concurrency محدود؛ actionهای checkout و setup-python به SHA ثابت pin شدند.
+- اجرای CI برای commitهای این مرحله در حال انجام/نیازمند نتیجه نهایی است؛ تا زمان مشاهده conclusion نهایی، موفقیت این تغییرات ادعا نمی‌شود.
+- محدودیت باقیمانده: مسیر SQLite در BridgeStore هنوز از API descriptor-based استفاده نمی‌کند؛ سایر مسیرهای فایل‌محور نیز باید بررسی شوند.
+
+
+## نتیجه نهایی دور فعلی CI
+- Commit: `1ad053ab8372ae7842d7ec95f18e1bbd0c040278`
+- GitHub Actions run: `46150562514`
+- نتیجه: **success — 56 tests passed**.
+- در همین دور، یک شکست CI به‌علت انتظار قدیمی تست NaN (انتظار `invalid_request` به‌جای `invalid_json`) مشاهده شد؛ تست با رفتار صحیح parser سخت‌گیر اصلاح شد و اجرای بعدی ۵۶ تست را با موفقیت گذراند.
+
+
+## سخت‌سازی پایگاه داده SQLite — 2026-11-28
+- `BridgeStore` اکنون اتصال‌های SQLite را در تمام مسیرهای claim/complete با `contextlib.closing` می‌بندد؛ context manager خود sqlite3 به‌تنهایی اتصال را نمی‌بست.
+- حالت WorkspaceGuard: مسیر DB باید نسبی یا داخل workspace باشد؛ فایل DB با `O_NOFOLLOW` از طریق WorkspaceGuard ایجاد/باز و مجوز فایل روی `0600` تنظیم می‌شود.
+- `WorkspaceGuard` ریشه workspace را با مجوز `0700` محدود می‌کند تا فایل‌های SQLite و sidecarهای WAL/SHM در پوشه خصوصی قرار گیرند.
+- factory برنامه اکنون SQLite را داخل همان state workspace می‌سازد و متغیر `NEEL_BRIDGE_DB` دیگر مسیر خارج از workspace را نمی‌تواند تحمیل کند.
+- چهار تست جدید برای مجوز فایل و پوشه، مسیر خارج از workspace، symlink و دوام claim/completion پس از بازگشایی Store افزوده شد.
+- CI روی commit `ce52a8a240e02d595f1352283c2e436e944760fe`: **۶۰ تست موفق**.
+- محدودیت مهم: SQLite همچنان فایل را از طریق pathname خودش باز می‌کند و sidecarهای WAL/SHM را مدیریت می‌کند؛ خصوصی‌سازی directory مرز دفاعی را بهتر می‌کند اما جایگزین بررسی SQLite VFS یا sandbox سیستم‌عامل نیست. تست multi-process، crash/restart واقعی، backup/restore و رقابت فایل‌سیستم هنوز لازم‌اند.
+
+
+## هسته صف وظایف و Worker — 2026-11-28
+- ماژول جدید `neel_core.worker_queue.PersistentTaskQueue` بر پایه همان SQLite محافظت‌شده Bridge اضافه شد.
+- enqueue پایدار و idempotent است: شناسه تکراری با payload یکسان همان وظیفه را برمی‌گرداند؛ payload متفاوت با همان شناسه رد می‌شود.
+- claim با تراکنش `BEGIN IMMEDIATE` انجام می‌شود تا چند Worker نتوانند یک وظیفه را هم‌زمان تصاحب کنند.
+- Lease دارای زمان انقضا و fencing token افزایشی است؛ تصاحب مجدد پس از انقضا token را افزایش می‌دهد.
+- heartbeat، complete و fail فقط برای Worker مالک با fencing token فعلی و Lease معتبر پذیرفته می‌شوند.
+- retry محدود است؛ وظیفه پس از عبور از max_attempts به failed می‌رود، از جمله Lease منقضی‌شده در آخرین تلاش.
+- صف بعد از بازگشایی Store از همان پایگاه داده بازیابی می‌شود.
+- API عمومی `PersistentTaskQueue` و `QueueConflict` از پکیج صادر شده است.
+- این پیاده‌سازی تحویل at-least-once می‌دهد، نه exactly-once. عملیات جانبی Worker باید idempotent باشد و سامانه مقصد برای جلوگیری از اثر Worker قدیمی، fencing token را بررسی کند.
+- هنوز Worker loop اجرایی، heartbeat زمان‌بندی‌شده، sandbox، چندپردازشی واقعی و اتصال صف به Bridge endpoint ساخته نشده‌اند.
+- تست‌های جدید در `tests/test_worker_queue.py`: enqueue/idempotency، رقابت claim، fencing، heartbeat، retry limit، بازیابی Lease و دوام پس از بازگشایی DB.
+
+
+## نتیجه CI صف Worker — 2026-11-28
+- Commit نهایی این دور: `14a8d00244bb67083d611cc97b0a3bfafb3be589`.
+- GitHub Actions run `46151066796`: **success — 70 tests passed**.
+- آزمون‌ها شامل claim هم‌زمان هشت Worker، fencing token پس از انقضای Lease، رد heartbeat/complete از Worker قدیمی، heartbeat معتبر، محدودیت retry و بازیابی صف پس از بازگشایی SQLite هستند.
+- این نتیجه، تست خودکار CI است و هنوز جایگزین تست چندپردازشی واقعی، crash injection یا تست اثرات جانبی خارجی نیست.
+
+
+## اجرای واقعی Worker — 2026-11-28
+- ماژول `neel_core.worker_runtime.WorkerRuntime` اضافه شد؛ Worker یک وظیفه را از صف claim می‌کند و آن را فقط به handler ثبت‌شده در allowlist می‌سپارد.
+- payload باید envelope دقیق `operation` و `payload` داشته باشد؛ نام عملیات از ورودی کاربر به import یا اجرای پویا تبدیل نمی‌شود.
+- handler فقط می‌تواند نتیجه از نوع object برگرداند؛ خطاهای داخلی به کد عمومی `handler_failed` تبدیل می‌شوند و متن exception به خروجی Worker نشت نمی‌کند.
+- عملیات ثبت‌نشده با `unsupported_operation` به‌صورت غیرقابل retry شکست می‌خورد.
+- `run_forever(stop_event)` برای polling و توقف کنترل‌شده بین وظایف اضافه شد؛ وظیفه جاری اجازه تکمیل دارد.
+- `WorkerContext` شامل task_id، worker_id، fencing_token، attempt و lease_until است و API عمومی پکیج آن را export می‌کند.
+- تست چندپردازه‌ای واقعی با ۶ process مستقل و SQLite مشترک اضافه شد؛ فقط یک process موفق به claim یک وظیفه می‌شود.
+- تست‌های runtime: اجرای handler مجاز، رد عملیات ثبت‌نشده، sanitization خطا، envelope نامعتبر، نتیجه نامعتبر، صف خالی، اعتبارسنجی تنظیمات و رقابت چندپردازه‌ای.
+- GitHub Actions run `46151382326` روی commit `14780c5eb6793af0913542dd22c9b405865acdf2`: **success — 78 tests passed**.
+- محدودیت مهم: Worker Runtime فعلاً synchronous و مناسب handlerهای کوتاه و قابل محدودسازی است؛ heartbeat زمان اجرا، cancellation داخل handler، process supervisor، sandbox سیستم‌عامل، محدودیت CPU/RAM و مدیریت kill/restart هنوز پیاده‌سازی نشده‌اند. Worker نباید برای کد یا عملیات غیرقابل اعتماد استفاده شود.
+
+
+## Process Supervisor — 2026-11-28
+- ماژول `neel_core.process_supervisor.ProcessSupervisor` برای راه‌اندازی pool ثابت Workerها با روش multiprocessing `spawn` اضافه شد.
+- هر Worker در فرایند مستقل اجرا می‌شود و از همان WorkspaceGuard و SQLite صف وظایف استفاده می‌کند.
+- Supervisor مرگ process را تشخیص می‌دهد، restart را با backoff زمان‌بندی می‌کند و تعداد restartها را در پنجره زمانی محدود می‌سازد؛ پس از عبور از بودجه، slot را exhausted علامت می‌زند.
+- توقف graceful ابتدا stop event را فعال و به Workerها فرصت خروج می‌دهد؛ پس از timeout، terminate و در صورت نیاز kill انجام می‌شود.
+- handlerها باید در محیط spawn قابل pickle/import باشند؛ ورودی handler از payload به import پویا یا shell تبدیل نمی‌شود.
+- یک خطای تست اولیه نشان داد سیاست backoff باید مقدار صفر را هم برای restart فوری پشتیبانی کند؛ اعتبارسنجی اصلاح شد و اجرای نهایی CI موفق شد.
+- تست‌های جدید: start/stop واقعی process، زمان‌بندی restart/backoff، محدودیت تعداد restart و اعتبارسنجی تنظیمات.
+- GitHub Actions run `46151727011` روی commit `c488c21dd5eac900fc8a1cfc86a18f7dba59d23e`: **success — 82 tests passed**.
+- این Supervisor یک process lifecycle manager است، نه sandbox امنیتی. هنوز محدودیت CPU/RAM، جداسازی کاربر سیستم‌عامل، network isolation، heartbeat درون handler، cancellation cooperative، health check معنایی و تست crash-injection/بازیابی اثرات جانبی لازم است.
+
+
+## Execution Sandbox — 2026-11-28
+- ماژول opt-in به نام `neel_core.sandbox.BubblewrapSandbox` و سیاست immutable به نام `SandboxPolicy` اضافه شد.
+- اجرا فقط برای executableهای صریحاً allowlistشده و واقع در `/usr` پذیرفته می‌شود؛ هیچ shell یا import پویا از payload ساخته نمی‌شود.
+- اگر Linux، bubblewrap یا prlimit در دسترس نباشد، اجرا fail-closed متوقف می‌شود و fallback بدون sandbox وجود ندارد.
+- فرمان از namespaceهای جداشده با `--unshare-all` استفاده می‌کند؛ root namespace از tmpfs تازه ساخته می‌شود و فقط مسیرهای runtime منتخب مانند `/usr` و libraryهای سیستم read-only mount می‌شوند.
+- هر اجرا یک پوشه موقت اختصاصی داخل `.sandbox-work` می‌گیرد؛ فقط همان پوشه به `/workspace` bind و writable می‌شود. کل workspace اصلی، فایل‌های state، SQLite و audit log به sandbox bind نمی‌شوند.
+- محدودیت‌های اولیه شامل timeout، RLIMIT_AS، CPU time، file size، تعداد process و open files است؛ stdout/stderr به فایل موقت هدایت و اندازه خروجی محدود می‌شود.
+- تست‌ها شامل fail-closed نبودن ابزارها، رد executable خارج از allowlist، بررسی command namespace/mount، اعتبارسنجی ورودی و env، محدودیت خروجی و timeout هستند.
+- در CI یک شکست به‌علت fixture تستی قدیمی (executable آزمایشی خارج از `/usr`) شناسایی شد؛ fixture به `/usr/bin/true` تغییر کرد. اجرای نهایی GitHub Actions run `46152184578` روی commit `40e6abd118a914461dd1318f3b58c75894c08ce4`: **success — 89 tests passed**.
+- این نتیجه، تست واحد و ساخت command است؛ هنوز اجرای واقعی bubblewrap روی runner و target deployment، بررسی user namespaces، syscall/seccomp policy، cgroup CPU/RAM/PID quotas، و آزمون نفوذ مستقل انجام نشده است.
+- تا تکمیل تست‌های سیستم‌عامل و سخت‌سازی بیشتر، Sandbox فقط برای executableهای trusted و allowlistشده در نظر گرفته شود؛ اجرای کد ناشناخته/دلخواه کاربر یا ابزارهای مهندسی حساس مجاز نیست.
+
+
+## Sandbox integration validation — 2026-11-28
+- CI اکنون bubblewrap و util-linux را نصب می‌کند و یک تست integration واقعی را فعال می‌سازد؛ تست تلاش می‌کند یک executable مجاز را داخل namespace اجرا کند و بررسی کند فایل خارج از workspace میزبان از داخل sandbox قابل مشاهده نباشد.
+- اولین اجرای واقعی روی GitHub-hosted runner شکست خورد: `bwrap: Creating new namespace failed: Resource temporarily unavailable`. بررسی نشان داد runner ایجاد user namespace غیرممتاز را مسدود می‌کند؛ این شکست، محدودیت محیط میزبان است و نباید به‌عنوان موفقیت sandbox تفسیر شود.
+- تست integration اصلاح شد تا فقط در صورت همین خطای مشخصِ نبود قابلیت namespace، به‌صورت صریح skip شود؛ هر خطای اجرایی دیگر همچنان باعث شکست CI می‌شود.
+- آخرین CI run `46152488682` روی commit `5bb1314f6523e38b37002730c0e0d36f4a549532`: **success — 90 tests, 1 skipped**.
+- نتیجه دقیق: 89 تست واحد/سیاستی اجرا و موفق شدند؛ تست integration واقعی به علت محدودیت user namespace در runner اجرا نشد. بنابراین اجرای واقعی Bubblewrap و جداسازی filesystem هنوز روی میزبان هدف تأیید نشده است.
+- شرط استقرار: روی میزبان لینوکسی اختصاصی که user namespace را پشتیبانی می‌کند، تست integration باید بدون skip اجرا و موفق شود. اگر میزبان این قابلیت را ندارد، اجرای sandbox باید fail-closed باقی بماند؛ هیچ fallback بدون جداسازی مجاز نیست.
