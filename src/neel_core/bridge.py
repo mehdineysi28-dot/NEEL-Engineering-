@@ -39,8 +39,11 @@ class BridgeConflict(RuntimeError):
 class BridgeStore:
     """SQLite-backed nonce and idempotency store with transactional claims."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, pending_timeout_seconds: int = 300) -> None:
+        if pending_timeout_seconds < 30:
+            raise ValueError("pending_timeout_seconds must be at least 30")
         self.path = str(path)
+        self.pending_timeout_seconds = pending_timeout_seconds
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -78,7 +81,7 @@ class BridgeStore:
                 db.rollback()
                 raise BridgeAuthError("nonce has already been used") from exc
             row = db.execute(
-                "SELECT body_hash, state, response_json FROM requests WHERE request_id=?",
+                "SELECT body_hash, state, response_json, created_at FROM requests WHERE request_id=?",
                 (storage_id,),
             ).fetchone()
             if row:
@@ -88,6 +91,15 @@ class BridgeStore:
                 if row["state"] == "completed":
                     db.commit()
                     return {"replay": True, "response": json.loads(row["response_json"])}
+                if now - int(row["created_at"]) >= self.pending_timeout_seconds:
+                    # Bridge-exposed operations are intentionally short-running.
+                    # Expired claims can be recovered after a process crash/restart.
+                    db.execute(
+                        "UPDATE requests SET created_at=? WHERE request_id=? AND state='pending'",
+                        (now, storage_id),
+                    )
+                    db.commit()
+                    return {"replay": False, "recovered": True}
                 db.rollback()
                 raise BridgeConflict("request is already being processed")
             db.execute(
