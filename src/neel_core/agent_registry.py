@@ -150,6 +150,8 @@ def build_default_registry() -> SpecialistAgentRegistry:
          "استخراج اقلام و مقادیر با حفظ واحد و منبع", ("text", "pdf", "image", "structured_data")),
         ("construction_planner", "برنامه‌ریز ساخت", "Construction Planner", "planning",
          "تنظیم فعالیت‌ها و وابستگی‌های برنامه ساخت", ("text", "structured_data")),
+        ("site_quality_assistant", "دستیار نظارت و کیفیت", "Site Quality Assistant", "site_quality",
+         "تهیه چک‌لیست‌های نظارت و کنترل کیفیت؛ بدون صدور تأییدیه اجرایی", ("text", "pdf", "image")),
     )
     for agent_id, name_fa, name_en, domain, scope, inputs in entries:
         registry.register(AgentManifest(
