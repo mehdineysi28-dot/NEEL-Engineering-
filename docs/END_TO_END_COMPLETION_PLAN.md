@@ -232,3 +232,6 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **QueueStore filesystem hardening:** CI run [46174877977](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174877977) passed with **238 passed, 1 skipped**. Queue DB mode is checked as `0600`; outside-workspace and symlink paths are rejected. Compose CI enforces read-only root filesystems, dropped capabilities, no-new-privileges, Worker no-network, PID/CPU limits and noexec/nosuid tmpfs.
+
+
+- **Runtime smoke:** GitHub Actions run [46175187321](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175187321) started the API and Worker containers with disposable placeholder credentials. API health, Worker running state, `network_mode=none`, sole queue-volume mount, absence of Bridge/provider secrets in Worker env, and separation of Bridge/queue SQLite tables all passed. The job then removed its temporary containers and volumes. No production deployment or real provider call occurred.

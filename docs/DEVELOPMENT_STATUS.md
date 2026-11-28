@@ -643,3 +643,21 @@ This changes the queue database location for new deployments. Existing deploymen
 - Tests reject absolute paths outside the guarded workspace and symlink database paths.
 - Compose CI now asserts read-only root filesystems, all Linux capabilities dropped, no-new-privileges, Worker network isolation, PID/CPU limits and noexec/nosuid tmpfs.
 - Latest CI run [46174877977](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174877977) succeeded: **238 tests passed, 1 skipped**, plus PWA syntax, Compose, Docker image build and Caddy validation.
+
+
+---
+
+## Docker Compose runtime smoke test — 2026-11-28
+
+GitHub Actions run [46175187321](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175187321) succeeded on commit `8ee123bdbd3007c140239076ddd6ef3990afcc63`.
+
+- Built and started the actual `neel` API and `worker` containers using non-production placeholder credentials.
+- Confirmed API health and Worker process state `running`.
+- Confirmed Worker runtime network mode is `none`.
+- Inspected the live Worker container: its only mounted volume is `/var/lib/neel/queue`; no state volume is mounted.
+- Confirmed Worker environment has only queue configuration and worker identity; Bridge HMAC, approval, provider and owner-password secrets are absent.
+- Queried both live SQLite files: Bridge nonce/request tables exist only in `bridge.sqlite3`; `worker_tasks` exists only in `queue/worker.sqlite3`.
+- Confirmed Compose cleanup removes smoke-test containers and volumes afterward.
+- Python suite: **238 tests passed, 1 skipped**; PWA checks, Compose assertions, image build and Caddy configuration validation also passed.
+
+This is a disposable CI runtime smoke test, not a production deployment. No real provider request, public TLS issuance, Android-device acceptance or production backup/restore was performed. The Bubblewrap integration test remains skipped on the GitHub runner due to its user-namespace restriction.
