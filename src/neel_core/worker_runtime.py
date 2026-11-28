@@ -68,6 +68,8 @@ class WorkerRuntime:
         return {"task_id": task_id, "status": "lease_lost"}
 
     def run_once(self, *, now: int | None = None, stop_event: Any | None = None) -> dict[str, Any] | None:
+        if stop_event is not None and stop_event.is_set():
+            return None
         deterministic_clock = now is not None
         claimed_at = int(time.time()) if now is None else now
         claim = self.queue.claim(
