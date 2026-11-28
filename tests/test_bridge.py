@@ -10,6 +10,7 @@ from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_r
 from neel_core.bridge import BridgeConflict, BridgeRateLimited
 from neel_core.worker_queue import PersistentTaskQueue
 from neel_core.worker_runtime import WorkerRuntime
+from neel_core.worker_service import concrete_volume
 
 
 
@@ -110,6 +111,43 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual(completed["status"], "completed")
         self.assertEqual(completed["result"], {"result": 17})
+
+    def test_authenticated_bridge_concrete_volume_runs_through_queue(self):
+        queue = PersistentTaskQueue(self.store)
+        self.app = NEELBridge(
+            self.engine, self.store, self.audit, {"test-client": self.secret},
+            clock=lambda: self.now, queue=queue,
+        )
+        body = json.dumps({
+            "request_id": "bridge-concrete-001",
+            "task": {
+                "title": "Concrete volume",
+                "operation": "concrete_volume",
+                "payload": {"length_m": 5, "width_m": 4, "thickness_m": 0.2},
+            },
+        }).encode()
+        status, accepted = self.call(
+            body=body, nonce="nonce_bridge_concrete_0001",
+        )
+        self.assertEqual(status, "202 Accepted")
+        runtime = WorkerRuntime(
+            queue, "bridge-concrete-worker",
+            {"concrete_volume": concrete_volume},
+        )
+        result = runtime.run_once(now=self.now + 1)
+        self.assertEqual(result["status"], "completed")
+        status_body = json.dumps({
+            "request_id": "bridge-concrete-status-001",
+            "task_id": accepted["task_id"],
+        }).encode()
+        status, completed = self.call(
+            path="/v1/tasks/status", body=status_body,
+            nonce="nonce_bridge_concrete_status_001",
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(completed["status"], "completed")
+        self.assertEqual(completed["result"]["volume_m3"], 4.0)
+        self.assertTrue(completed["result"]["engineering_review_required"])
 
     def test_queued_bridge_replay_returns_same_task_id(self):
         queue = PersistentTaskQueue(self.store)
