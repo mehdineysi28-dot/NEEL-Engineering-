@@ -15,7 +15,6 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from .bridge import BridgeStore
 from .workspace import WorkspaceGuard
 
 
@@ -80,12 +79,13 @@ class QueueStore:
 class PersistentTaskQueue:
     """A durable queue backed by a dedicated queue-only SQLite database.
 
-    BridgeStore remains accepted for legacy tests/migration tooling, but production
-    factories and Worker processes use QueueStore so Bridge authentication tables
-    are never mounted into the Worker container.
+    The queue accepts only QueueStore; BridgeStore authentication state is kept
+    in a separate database and can never be passed here accidentally.
     """
 
-    def __init__(self, store: BridgeStore | QueueStore, *, default_lease_seconds: int = 60) -> None:
+    def __init__(self, store: QueueStore, *, default_lease_seconds: int = 60) -> None:
+        if not isinstance(store, QueueStore):
+            raise TypeError("PersistentTaskQueue requires a dedicated QueueStore")
         if default_lease_seconds < 5:
             raise ValueError("default_lease_seconds must be at least 5")
         self.store = store

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
 from neel_core.bridge import BridgeConflict, BridgeRateLimited
-from neel_core.worker_queue import PersistentTaskQueue
+from neel_core.worker_queue import PersistentTaskQueue, QueueStore
 from neel_core.worker_runtime import WorkerRuntime
 from neel_core.worker_service import concrete_volume
 
@@ -44,6 +44,7 @@ class BridgeTests(unittest.TestCase):
         self.audit = JsonlAuditLog(self.root / "audit.jsonl")
         self.engine = TaskEngine(self.audit, owner_id="owner")
         self.store = BridgeStore(self.root / "bridge.sqlite3")
+        self.queue_store = QueueStore(self.root / "queue.sqlite3")
         self.app = NEELBridge(
             self.engine, self.store, self.audit, {"test-client": self.secret},
             clock=lambda: self.now,
@@ -81,7 +82,7 @@ class BridgeTests(unittest.TestCase):
 
 
     def test_authenticated_bridge_enqueues_and_reads_worker_result(self):
-        queue = PersistentTaskQueue(self.store)
+        queue = PersistentTaskQueue(self.queue_store)
         self.app = NEELBridge(
             self.engine, self.store, self.audit, {"test-client": self.secret},
             clock=lambda: self.now, queue=queue,
@@ -113,7 +114,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(completed["result"], {"result": 17})
 
     def test_authenticated_bridge_concrete_volume_runs_through_queue(self):
-        queue = PersistentTaskQueue(self.store)
+        queue = PersistentTaskQueue(self.queue_store)
         self.app = NEELBridge(
             self.engine, self.store, self.audit, {"test-client": self.secret},
             clock=lambda: self.now, queue=queue,
@@ -150,7 +151,7 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(completed["result"]["engineering_review_required"])
 
     def test_queued_bridge_replay_returns_same_task_id(self):
-        queue = PersistentTaskQueue(self.store)
+        queue = PersistentTaskQueue(self.queue_store)
         self.app = NEELBridge(
             self.engine, self.store, self.audit, {"test-client": self.secret},
             clock=lambda: self.now, queue=queue,

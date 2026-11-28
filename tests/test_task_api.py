@@ -5,9 +5,8 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from neel_core.bridge import BridgeStore
 from neel_core.task_api import NEELTaskAPI
-from neel_core.worker_queue import PersistentTaskQueue
+from neel_core.worker_queue import PersistentTaskQueue, QueueStore
 from neel_core.worker_runtime import WorkerRuntime
 from neel_core.worker_service import concrete_volume
 
@@ -49,8 +48,8 @@ class TaskAPITests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
-        store = BridgeStore(self.root / "bridge.sqlite3")
-        self.queue = PersistentTaskQueue(store)
+        queue_store = QueueStore(self.root / "queue.sqlite3")
+        self.queue = PersistentTaskQueue(queue_store)
         self.api = NEELTaskAPI(FakeChatAPI(), self.queue, clock=lambda: 100)
     
     def tearDown(self):
