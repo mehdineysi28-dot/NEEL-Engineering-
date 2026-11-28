@@ -40,7 +40,7 @@ defaults to `$NEEL_STATE_DIR/sandbox` and can be overridden with
 
 ## Fail-closed behavior
 
-- Missing Bubblewrap or `prlimit` produces `sandbox_unavailable`.
+- Missing Bubblewrap or `prlimit`, and host-kernel denial of the required unprivileged user namespace, produce `sandbox_unavailable`.
 - Sandbox policy errors are also terminal and are not retried.
 - Python syntax/runtime failures return the process exit code and bounded
   stderr; they are not treated as successful engineering results.
