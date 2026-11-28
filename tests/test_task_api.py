@@ -1,0 +1,120 @@
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from neel_core.bridge import BridgeStore
+from neel_core.task_api import NEELTaskAPI
+from neel_core.worker_queue import PersistentTaskQueue
+
+
+class FakeStore:
+    def session(self, token):
+        return {"token_hash": "owner-session"} if token == "valid-session" else None
+
+
+class FakeChatAPI:
+    public_origin = "https://neel.example.test"
+    username = "owner-one"
+    store = FakeStore()
+    project_memory = None
+
+    @staticmethod
+    def _cookie(environ):
+        return "valid-session" if environ.get("HTTP_COOKIE") == "session=valid-session" else ""
+
+    @staticmethod
+    def _csrf_matches(session, supplied):
+        return supplied == "valid-csrf"
+
+    @staticmethod
+    def _json_body(environ):
+        length = int(environ.get("CONTENT_LENGTH") or "0")
+        return json.loads(environ["wsgi.input"].read(length))
+
+
+class TaskAPITests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        store = BridgeStore(self.root / "bridge.sqlite3")
+        self.queue = PersistentTaskQueue(store)
+        self.api = NEELTaskAPI(FakeChatAPI(), self.queue, clock=lambda: 100)
+    
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def request(self, method, path, body=None, *, owner="owner-one", csrf=True):
+        raw = json.dumps(body or {}).encode()
+        environ = {
+            "REQUEST_METHOD": method,
+            "PATH_INFO": path,
+            "CONTENT_TYPE": "application/json",
+            "CONTENT_LENGTH": str(len(raw)),
+            "wsgi.input": io.BytesIO(raw),
+            "HTTP_COOKIE": "session=valid-session",
+            "HTTP_ORIGIN": "https://neel.example.test",
+            "HTTP_X_CSRF_TOKEN": "valid-csrf" if csrf else "wrong",
+        }
+        original = FakeChatAPI.username
+        FakeChatAPI.username = owner
+        captured = {}
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = headers
+        try:
+            response = b"".join(self.api(environ, start_response))
+        finally:
+            FakeChatAPI.username = original
+        return captured["status"], json.loads(response)
+
+    def test_submit_task_returns_202_and_persists_owner_scope(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "task_id": "task-api-0001",
+            "operation": "calculate",
+            "payload": {"action": "add", "a": 2, "b": 3},
+        })
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(body["status"], "queued")
+        task = self.queue.get_for_owner("task-api-0001", "owner-one")
+        self.assertEqual(task["payload"]["payload"]["a"], 2)
+
+    def test_task_status_is_private_to_authenticated_owner(self):
+        self.queue.enqueue(
+            "task-api-0002", {"operation": "analyze_text", "payload": {"text": "hello"}},
+            now=100, owner_id="owner-one",
+        )
+        self.assertEqual(self.request("GET", "/api/v1/tasks/task-api-0002", owner="owner-two")[0], "404 Not Found")
+        status, body = self.request("GET", "/api/v1/tasks/task-api-0002")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["status"], "queued")
+
+    def test_owner_can_cancel_queued_task(self):
+        self.queue.enqueue(
+            "task-api-0003", {"operation": "analyze_text", "payload": {"text": "hello"}},
+            now=100, owner_id="owner-one",
+        )
+        status, body = self.request("POST", "/api/v1/tasks/task-api-0003/cancel")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["status"], "cancelled")
+        task = self.queue.get_for_owner("task-api-0003", "owner-one")
+        self.assertEqual(task["error_code"], "cancelled")
+
+    def test_task_submission_requires_csrf(self):
+        status, _ = self.request("POST", "/api/v1/tasks", {
+            "operation": "analyze_text", "payload": {"text": "hello"},
+        }, csrf=False)
+        self.assertEqual(status, "403 Forbidden")
+
+    def test_unsupported_operation_is_rejected(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "operation": "shell", "payload": {"command": "id"},
+        })
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(body["error"], "invalid_task_request")
+
+
+if __name__ == "__main__":
+    unittest.main()
