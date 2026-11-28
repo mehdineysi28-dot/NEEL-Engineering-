@@ -11,7 +11,6 @@ services:
       NEEL_BRIDGE_DB: bridge.sqlite3
       NEEL_QUEUE_DB: queue/worker.sqlite3
       NEEL_ENABLE_SANDBOX_PYTHON: ${NEEL_ENABLE_SANDBOX_PYTHON:-0}
-      NEEL_REQUIRE_BUBBLEWRAP: ${NEEL_REQUIRE_BUBBLEWRAP:-0}
     volumes:
       - neel_state:/var/lib/neel
       - neel_task_queue:/var/lib/neel/queue
@@ -45,6 +44,7 @@ services:
       NEEL_QUEUE_DB: worker.sqlite3
       NEEL_WORKER_ID: neel-worker-01
       NEEL_ENABLE_SANDBOX_PYTHON: ${NEEL_ENABLE_SANDBOX_PYTHON:-0}
+      NEEL_REQUIRE_BUBBLEWRAP: ${NEEL_REQUIRE_BUBBLEWRAP:-0}
     volumes:
       - neel_task_queue:/var/lib/neel/queue
     read_only: true
