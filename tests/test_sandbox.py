@@ -19,9 +19,7 @@ class SandboxTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / "workspace"
         self.root.mkdir()
-        self.executable = Path(self.temp.name) / "safe-tool"
-        self.executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
-        self.executable.chmod(0o700)
+        self.executable = Path("/usr/bin/true")
         self.policy = SandboxPolicy(
             allowed_executables=(str(self.executable),),
             timeout_seconds=3,
