@@ -101,5 +101,22 @@ class ProjectMemoryStoreTests(unittest.TestCase):
             self.store.list_records("owner-a", "project-a", statuses=("all",))
 
 
+    def test_measured_value_stays_proposed_until_user_confirmation(self):
+        row = self.add(source_type="measured")
+        self.assertEqual(row["status"], "proposed")
+        with self.assertRaises(ProjectMemoryError):
+            self.store.set_status("owner-a", "project-a", row["record_id"], "confirmed")
+
+    def test_document_extracted_value_cannot_be_confirmed_without_owner_confirmation(self):
+        row = self.add(source_type="document_extracted")
+        with self.assertRaises(ProjectMemoryError):
+            self.store.set_status("owner-a", "project-a", row["record_id"], "confirmed")
+
+    def test_search_escapes_sql_wildcard_characters(self):
+        self.add(key="building.percent", value="100% complete")
+        self.assertEqual(self.store.search("owner-a", "project-a", "%"), [])
+        self.assertEqual(len(self.store.search("owner-a", "project-a", "100%")), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
