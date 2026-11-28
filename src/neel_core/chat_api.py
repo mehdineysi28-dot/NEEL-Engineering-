@@ -373,7 +373,9 @@ class NEELChatAPI:
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
             if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
-            if not self.store.chat_allowed(session["token_hash"]):
+            # A per-owner quota prevents bypass by creating additional sessions.
+            owner_rate_key = self.store.digest(self.username)
+            if not self.store.chat_allowed(owner_rate_key):
                 return self._respond(start_response, "429 Too Many Requests", {"error": "chat_rate_limited"})
             try:
                 data = self._json_body(environ)
@@ -383,7 +385,7 @@ class NEELChatAPI:
                 conversation_id = data.get("conversation_id")
                 if not isinstance(message, str) or not message.strip() or len(message) > MAX_MESSAGE:
                     raise ValueError("invalid message")
-                self.store.record_chat_attempt(session["token_hash"])
+                self.store.record_chat_attempt(owner_rate_key)
                 owner_id = self.username
                 if conversation_id is None:
                     conversation_id = self.store.create_conversation(owner_id)
