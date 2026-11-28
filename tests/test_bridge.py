@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
-from neel_core.bridge import BridgeConflict
+from neel_core.bridge import BridgeConflict, BridgeRateLimited
 
 
 class BridgeTests(unittest.TestCase):
@@ -245,8 +245,12 @@ class BridgeTests(unittest.TestCase):
         )
         self.assertFalse(recovered["replay"])
         self.assertTrue(recovered["recovered"])
+        with self.assertRaises(BridgeConflict):
+            self.store.complete(
+                request_id, {"status": "stale"}, "test-client", first["owner_token"]
+            )
         self.store.complete(
-            request_id, {"status": "succeeded"}, "test-client"
+            request_id, {"status": "succeeded"}, "test-client", recovered["owner_token"]
         )
         replay = self.store.claim(
             request_id, body_hash, "nonce_recovery_replay_001",
@@ -256,9 +260,43 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(replay["response"]["status"], "succeeded")
 
 
+    def test_bridge_rate_limit_is_per_client_and_bounded(self):
+        for index in range(60):
+            request_id = f"rate-limit-{index:04d}"
+            claim = self.store.claim(
+                request_id, str(index) * 64, f"nonce_rate_limit_{index:04d}",
+                self.now, "test-client",
+            )
+            self.store.complete(
+                request_id, {"status": "done"}, "test-client", claim["owner_token"]
+            )
+        with self.assertRaises(BridgeRateLimited):
+            self.store.claim(
+                "rate-limit-0060", "z" * 64, "nonce_rate_limit_0060",
+                self.now, "test-client",
+            )
+
+    def test_pending_capacity_is_scoped_per_client(self):
+        for index in range(10):
+            self.store.claim(
+                f"pending-{index:04d}", str(index) * 64, f"nonce_pending_{index:04d}",
+                self.now, "test-client",
+            )
+        with self.assertRaises(BridgeRateLimited):
+            self.store.claim(
+                "pending-0010", "x" * 64, "nonce_pending_0010",
+                self.now, "test-client",
+            )
+        self.app.client_keys["second-client"] = b"c" * 32
+        other = self.store.claim(
+            "pending-other-01", "y" * 64, "nonce_pending_other_01",
+            self.now, "second-client",
+        )
+        self.assertFalse(other["replay"])
+
     def test_store_refuses_to_complete_missing_or_non_pending_request(self):
         with self.assertRaises(BridgeConflict) as caught:
-            self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client")
+            self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client", "not-a-token")
         self.assertIn("request is not pending", str(caught.exception))
 
 
@@ -318,7 +356,7 @@ class BridgeStoreWorkspaceTests(unittest.TestCase):
         store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
         claim = store.claim("request-durable-01", "a" * 64, "nonce_durable_000001", 1000, "client")
         self.assertFalse(claim["replay"])
-        store.complete("request-durable-01", {"status": "done"}, "client")
+        store.complete("request-durable-01", {"status": "done"}, "client", claim["owner_token"])
         reopened = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
         replay = reopened.claim("request-durable-01", "a" * 64, "nonce_durable_000002", 1001, "client")
         self.assertTrue(replay["replay"])
