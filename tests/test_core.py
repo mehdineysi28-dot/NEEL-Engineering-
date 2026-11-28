@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import (
@@ -92,6 +93,15 @@ class CoreTests(unittest.TestCase):
             self.skipTest("symlinks are not supported in this environment")
         with self.assertRaises(WorkspaceViolation):
             workspace.resolve("escape/secret.txt")
+
+    def test_owner_approval_is_single_use_under_concurrency(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1", now=1000)
+        def consume(_):
+            return self.authority.verify_and_consume(task, approval, "owner-1", now=1001)
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            results = list(pool.map(consume, range(24)))
+        self.assertEqual(sum(results), 1)
 
 
 if __name__ == "__main__":
