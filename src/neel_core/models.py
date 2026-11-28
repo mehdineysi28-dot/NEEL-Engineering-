@@ -38,10 +38,12 @@ class Task:
 
 @dataclass(frozen=True)
 class ApprovalDecision:
+    """Signed, time-limited approval; never construct manually in production."""
     task_id: str
     owner_id: str
-    approved: bool
-    note: str = ""
+    expires_at: int
+    nonce: str
+    signature: str
 
 
 @dataclass(frozen=True)
