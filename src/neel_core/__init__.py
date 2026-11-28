@@ -9,7 +9,7 @@ from .files import SecureFileStore, FileStoreError
 from .project_memory import ProjectMemoryStore, ProjectMemoryError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
 from .orchestrator import SpecialistRole, TaskOrchestrator, TaskPlan, WorkStep
-from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
+from .security import ApprovalAuthority, ApprovalNonceStore, ApprovalRequiredError, classify_risk
 from .workspace import WorkspaceGuard, WorkspaceViolation
 from .worker_queue import PersistentTaskQueue, QueueConflict
 from .worker_runtime import WorkerContext, WorkerRuntime
@@ -21,7 +21,7 @@ __all__ = [
     "SecureFileStore", "FileStoreError",
     "ProjectMemoryStore", "ProjectMemoryError",
     "ChatStore", "NEELChatAPI", "ChatAPIConfigurationError", "hash_password",
-    "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
+    "ApprovalAuthority", "ApprovalNonceStore", "ApprovalDecision", "ApprovalRequiredError",
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
     "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
     "SpecialistRole", "TaskOrchestrator", "TaskPlan", "WorkStep",
