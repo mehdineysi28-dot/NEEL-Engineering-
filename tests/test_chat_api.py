@@ -95,6 +95,62 @@ class ChatAPITests(unittest.TestCase):
         history = self.store.conversation_messages(data["conversation_id"], "owner")
         self.assertEqual([m.role for m in history], ["user", "assistant"])
 
+    def test_chat_includes_only_confirmed_memory_from_selected_project(self):
+        self.memory.create_project("owner", "house-chat")
+        self.memory.add_record(
+            "owner", "house-chat", kind="project_fact", key="building.floors",
+            value=4, source_type="user_confirmed", unit="floor",
+        )
+        self.memory.add_record(
+            "owner", "house-chat", kind="assumption", key="beam.size",
+            value="unknown", source_type="model_inferred",
+        )
+        status, data, _ = self.request(
+            "POST", "/api/v1/chat",
+            {"message": "مشخصات پروژه چیست؟", "project_id": "house-chat"},
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "200 OK")
+        system_text = self.provider.calls[-1][0].content
+        self.assertIn("building.floors", system_text)
+        self.assertIn("4", system_text)
+        self.assertNotIn("beam.size", system_text)
+
+    def test_conversation_cannot_switch_or_drop_project_scope(self):
+        self.memory.create_project("owner", "house-bound")
+        status, data, _ = self.request(
+            "POST", "/api/v1/chat",
+            {"message": "شروع پروژه", "project_id": "house-bound"},
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "200 OK")
+        conversation_id = data["conversation_id"]
+        status, _, _ = self.request(
+            "POST", "/api/v1/chat",
+            {"message": "ادامه گفتگو", "conversation_id": conversation_id},
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "404 Not Found")
+        status, _, _ = self.request(
+            "POST", "/api/v1/chat",
+            {"message": "تغییر پروژه", "conversation_id": conversation_id, "project_id": "another"},
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "404 Not Found")
+
+    def test_unknown_project_is_rejected_before_conversation_creation(self):
+        with self.store.connect() as db:
+            before = db.execute("SELECT COUNT(*) FROM conversations").fetchone()[0]
+        status, _, _ = self.request(
+            "POST", "/api/v1/chat",
+            {"message": "سلام", "project_id": "does-not-exist"},
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "404 Not Found")
+        with self.store.connect() as db:
+            after = db.execute("SELECT COUNT(*) FROM conversations").fetchone()[0]
+        self.assertEqual(before, after)
+
     def test_concurrent_chat_claims_cannot_exceed_owner_limit(self):
         with ThreadPoolExecutor(max_workers=16) as pool:
             outcomes = list(pool.map(
