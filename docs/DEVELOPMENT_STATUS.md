@@ -241,3 +241,13 @@
 - `.env.example` فقط placeholder دارد؛ `.env` و state در gitignore قرار گرفتند.
 - CI به‌روزرسانی شد تا Compose config، ساخت image و اعتبارسنجی Caddyfile را بررسی کند.
 - این بسته هنوز روی سرور واقعی اجرا نشده؛ DNS، firewall، secretهای واقعی، provider و backup/restore باید توسط مالک میزبان تنظیم شوند.
+
+
+### اعتبارسنجی بسته استقرار — 2026-11-28
+- CI run [46157124183](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46157124183) موفق شد:
+  - Python: 122 تست، 1 skip محیطی.
+  - PWA static checks: موفق.
+  - Compose config: موفق.
+  - Docker image build: موفق.
+  - Caddyfile validation: موفق.
+- این اعتبارسنجی پیکربندی و build است، نه استقرار واقعی یا تست عملیاتی روی دامنه عمومی.
