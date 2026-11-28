@@ -73,7 +73,19 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
         sys.executable,
         ["-I", "-S", "-B", "/workspace/main.py"],
         {"main.py": code.encode("utf-8")},
+        cancel_event=context.cancel_event,
     )
+    if result.cancelled or context.cancel_event.is_set():
+        return {
+            "execution": "bubblewrap",
+            "exit_code": -1,
+            "stdout": result.stdout.decode("utf-8", "replace"),
+            "stderr": result.stderr.decode("utf-8", "replace"),
+            "timed_out": False,
+            "cancelled": True,
+            "output_truncated": result.output_truncated,
+            "engineering_review_required": True,
+        }
     # Bubblewrap may return exit code 1 instead of raising when the host
     # kernel denies unprivileged user namespaces. Treat this as unavailable
     # isolation, never as an ordinary Python program failure.
