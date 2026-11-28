@@ -19,6 +19,10 @@ class AppFactoryTests(unittest.TestCase):
                 app = build_bridge_from_environment()
             self.assertTrue(callable(app))
             self.assertTrue((__import__("pathlib").Path(temp) / "bridge.sqlite3").exists())
+            audit_path = __import__("pathlib").Path(temp) / "audit.jsonl"
+            self.assertTrue(audit_path.parent.exists())
+            app.audit.record("factory_test", marker="guarded")
+            self.assertIn("factory_test", audit_path.read_text(encoding="utf-8"))
 
     def test_rejects_missing_owner(self):
         env = {
