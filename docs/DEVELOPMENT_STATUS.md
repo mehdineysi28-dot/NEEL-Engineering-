@@ -180,3 +180,40 @@
 6. اجرای Bubblewrap روی میزبان سازگار و تکمیل seccomp/cgroups.
  
 **قاعده گزارش:** کدنویسی‌شده، تست‌شده، مستقرشده و عملیاتی چهار وضعیت مستقل‌اند. این بسته هنوز production-ready نیست و PRها Draft باقی می‌مانند.
+
+
+## یکپارچه‌سازی PWA + Chat API + Bridge — 2026-11-28
+
+### شاخه مرجع تجمیع
+- `integration/neel-v0.1` از آخرین `feature/neel-core-v0.1` ساخته شد.
+- کدهای Bridge، صف Worker، ProcessSupervisor، Sandbox، Provider Adapter و Chat API روی آن منتقل شدند.
+- تداخل قبلی شاخه feature و hardening با ایجاد شاخه یکپارچه حل شد؛ مقایسه با main در زمان ثبت: ahead، بدون behind.
+- PR مرجع تجمیع: #4، Draft و ادغام‌نشده.
+
+### اتصال runtime
+- `build_application_from_environment()` در `src/neel_core/app.py` یک WSGI router می‌سازد.
+- مسیرهای `/api/v1/*` به Chat API احراز هویت‌شده هدایت می‌شوند.
+- مسیرهای `/v1/*` و `/health` به Bridge خصوصی HMAC هدایت می‌شوند.
+- `src/neel_core/wsgi.py` اکنون entry point برنامه یکپارچه است.
+- پیکربندی Chat API و provider از متغیرهای محیطی سمت سرور خوانده می‌شود؛ هیچ secret در PWA قرار نمی‌گیرد.
+
+### آخرین CI قابل تأیید
+- GitHub Actions run: [46156125999](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46156125999)
+- Python tests: موفق؛ `Ran 110 tests`, `OK (skipped=1)`.
+- PWA static checks: موفق؛ `node --check mobile/pwa/app.js` و بررسی فایل‌های ضروری.
+- تنها تست skip‌شده: اجرای واقعی Bubblewrap؛ runner اجازه user namespace بدون امتیاز نمی‌دهد. این skip به معنی اثبات isolation نیست.
+- این CI تست provider با transport ساختگی دارد؛ اتصال واقعی provider، تست Android، HTTPS و استقرار هنوز انجام نشده‌اند.
+
+### اصلاح امنیتی PWA
+- Service Worker نسخه v10 مسیرهای `/api/*` و `/v1/*` را از cache خارج می‌کند تا پاسخ نشست/CSRF و API در cache آفلاین ذخیره نشوند.
+- فرم ورود از same-origin API استفاده می‌کند؛ CSRF token فقط در حافظه runtime نگهداری می‌شود و session cookie از نوع HttpOnly است.
+
+### کارهای باز
+1. تست round-trip واقعی provider با credential مجاز و بودجه محدود.
+2. تست Android/HTTPS و reverse proxy سخت‌سازی‌شده.
+3. File API امن، قرنطینه/اسکن و مالکیت فایل؛ فایل‌ها تا رضایت کاربر نباید به provider ارسال شوند.
+4. Bubblewrap روی میزبان سازگار، سپس seccomp و cgroups.
+5. backup/restore، monitoring، secret rotation و ممیزی مستقل.
+6. بازبینی و ادغام PR #4 فقط پس از تکمیل دروازه‌های انتشار.
+
+**وضعیت فعلی: CI خودکار 110 آزمون را با یک skip محیطی گذرانده؛ این نسخه هنوز مستقر یا production-ready نیست.**
