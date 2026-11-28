@@ -20,6 +20,8 @@ from email.parser import BytesParser
 from urllib.parse import parse_qs, quote
 from http.cookies import SimpleCookie
 from pathlib import Path
+
+from .workspace import WorkspaceGuard
 from urllib.parse import urlsplit
 from typing import Any, Callable
 from uuid import uuid4
@@ -74,12 +76,12 @@ class ChatStore:
     """SQLite session, conversation, message and rate-limit store."""
 
     def __init__(self, path: str | Path, *, clock: Callable[[], float] = time.time):
-        self.path = Path(path).expanduser()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.is_symlink():
-            raise PermissionError("Chat database must not be a symlink")
-        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-        fd = os.open(self.path, flags, 0o600)
+        requested = Path(path).expanduser()
+        self.workspace_guard = WorkspaceGuard(requested.parent)
+        self.path = self.workspace_guard.root / requested.name
+        fd = self.workspace_guard.open_file(
+            requested.name, os.O_CREAT | os.O_RDWR, 0o600
+        )
         try:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise PermissionError("Chat database must be a regular file")
