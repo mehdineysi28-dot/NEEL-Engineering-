@@ -32,6 +32,7 @@ class ChatAPITests(unittest.TestCase):
         )
         self.csrf = ""
         self.cookie = ""
+        self.cookie_header = ""
         self.login()
 
     def tearDown(self):
@@ -61,7 +62,8 @@ class ChatAPITests(unittest.TestCase):
         )
         self.assertEqual(status, "200 OK")
         self.csrf = data["csrf_token"]
-        self.cookie = headers["Set-Cookie"].split(";", 1)[0]
+        self.cookie_header = headers["Set-Cookie"]
+        self.cookie = self.cookie_header.split(";", 1)[0]
 
     def test_login_sets_secure_httponly_cookie(self):
         status, data, headers = self.request("GET", "/api/v1/session")
@@ -70,7 +72,7 @@ class ChatAPITests(unittest.TestCase):
         self.assertIn("HttpOnly", self._cookie_header())
 
     def _cookie_header(self):
-        return self.request("GET", "/api/v1/session")[2].get("Set-Cookie", self.cookie)
+        return self.cookie_header
 
     def test_rejects_cross_origin_login(self):
         status, _, _ = self.request("POST", "/api/v1/login",
