@@ -661,3 +661,14 @@ GitHub Actions run [46175187321](https://github.com/mehdineysi28-dot/NEEL-Engine
 - Python suite: **238 tests passed, 1 skipped**; PWA checks, Compose assertions, image build and Caddy configuration validation also passed.
 
 This is a disposable CI runtime smoke test, not a production deployment. No real provider request, public TLS issuance, Android-device acceptance or production backup/restore was performed. The Bubblewrap integration test remains skipped on the GitHub runner due to its user-namespace restriction.
+
+
+### Signed Bridge → live Worker → status result — end-to-end proof
+
+- GitHub Actions run [46175407007](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175407007) completed successfully.
+- The runtime smoke test created a real HMAC-signed `POST /v1/tasks` request inside the API container using disposable CI credentials.
+- The API returned `202 Accepted`; the isolated Worker (network mode `none`, queue volume only) claimed and executed the task.
+- A separately signed `POST /v1/tasks/status` request returned `completed` with `volume_m3 = 4.0` and `volume_liters = 4000.0`.
+- This proves the live container path: **HMAC Bridge → QueueStore → supervised Worker → QueueStore → authenticated Bridge status**.
+- Python suite remained **238 passed, 1 skipped**. PWA, Compose, live container, Caddy validation and cleanup all passed.
+- CI used placeholder provider credentials and made no model-provider request; this is not a production deployment.

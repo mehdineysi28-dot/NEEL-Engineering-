@@ -235,3 +235,6 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **Runtime smoke:** GitHub Actions run [46175187321](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175187321) started the API and Worker containers with disposable placeholder credentials. API health, Worker running state, `network_mode=none`, sole queue-volume mount, absence of Bridge/provider secrets in Worker env, and separation of Bridge/queue SQLite tables all passed. The job then removed its temporary containers and volumes. No production deployment or real provider call occurred.
+
+
+- **Signed Bridge-to-Worker runtime proof:** run [46175407007](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175407007) submitted a real HMAC-signed concrete-volume task to the live API container, received `202 Accepted`, observed the network-isolated Worker complete it, and retrieved the result through a separately signed Bridge status request: `4.0 m³ / 4000 L`. The job then cleaned up its temporary containers and volumes.
