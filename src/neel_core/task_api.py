@@ -109,7 +109,7 @@ class NEELTaskAPI:
                         raise ValueError("invalid text-analysis payload")
                 elif operation == "sandbox_python":
                     code = payload.get("code")
-                    if set(payload) != {"code"} or not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 32768 or "\\x00" in code:
+                    if set(payload) != {"code"} or not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 32768 or "\x00" in code:
                         raise ValueError("invalid sandbox Python payload")
 
                 if project_id is not None:
