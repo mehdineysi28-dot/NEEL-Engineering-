@@ -2,6 +2,7 @@ import io
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -91,6 +92,14 @@ class ChatAPITests(unittest.TestCase):
         self.assertEqual(self.provider.calls[0][-1], ChatMessage("user", "سلام"))
         history = self.store.conversation_messages(data["conversation_id"], "owner")
         self.assertEqual([m.role for m in history], ["user", "assistant"])
+
+    def test_concurrent_chat_claims_cannot_exceed_owner_limit(self):
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            outcomes = list(pool.map(
+                lambda _: self.store.claim_chat_attempt("owner-key"),
+                range(60),
+            ))
+        self.assertEqual(sum(outcomes), 20)
 
     def test_conversation_is_owner_scoped(self):
         with self.assertRaises(PermissionError):
