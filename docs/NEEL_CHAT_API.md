@@ -11,7 +11,7 @@ This module implements a single-owner, same-origin WSGI chat API. It is not a pu
 
 Generate a password verifier offline:
 ```bash
-python -c 'from neel_core.chat_api import hash_password; print(hash_password(input("New password: ")))'
+python -c 'from getpass import getpass; from neel_core.chat_api import hash_password; print(hash_password(getpass("New password: ")))'
 ```
 Keep the generated verifier in a server secret manager. The plaintext password is never stored.
 
