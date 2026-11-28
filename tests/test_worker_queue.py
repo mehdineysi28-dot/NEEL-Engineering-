@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import WorkspaceGuard
+from neel_core.bridge import BridgeStore
 from neel_core.worker_queue import PersistentTaskQueue, QueueConflict, QueueStore
 
 
@@ -83,6 +84,11 @@ class PersistentTaskQueueTests(unittest.TestCase):
         self.assertIsNone(self.queue.claim("worker-002", now=106, lease_seconds=5))
         self.assertEqual(self.queue.get("task-expire-0001")["state"], "failed")
         self.assertEqual(self.queue.get("task-expire-0001")["error_code"], "lease_expired_max_attempts")
+
+    def test_queue_rejects_bridge_auth_store(self):
+        bridge_store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
+        with self.assertRaises(TypeError):
+            PersistentTaskQueue(bridge_store)
 
     def test_queue_database_does_not_create_bridge_auth_tables(self):
         with sqlite3.connect(self.store.path) as db:
