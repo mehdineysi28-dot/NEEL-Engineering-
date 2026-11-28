@@ -25,6 +25,7 @@ from uuid import uuid4
 
 from .providers import ChatMessage, OpenAICompatibleChatProvider, ProviderRequestError
 from .files import FileStoreError, MAX_FILE_BYTES, SecureFileStore
+from .project_memory import ProjectMemoryError, ProjectMemoryStore
 
 MAX_BODY = 16 * 1024
 MAX_MESSAGE = 8000
@@ -275,6 +276,7 @@ class NEELChatAPI:
         ),
         clock: Callable[[], float] = time.time,
         file_store: SecureFileStore | None = None,
+        project_memory: ProjectMemoryStore | None = None,
     ):
         if not USERNAME_RE.fullmatch(username):
             raise ChatAPIConfigurationError("owner username is invalid")
@@ -295,6 +297,7 @@ class NEELChatAPI:
         self.username, self.password_verifier = username, password_verifier
         self.public_origin, self.system_prompt, self.clock = public_origin, system_prompt, clock
         self.file_store = file_store
+        self.project_memory = project_memory
 
     @classmethod
     def from_environment(cls, store: ChatStore, provider: OpenAICompatibleChatProvider, file_store: SecureFileStore | None = None):
@@ -360,7 +363,8 @@ class NEELChatAPI:
         method = environ.get("REQUEST_METHOD", "GET").upper()
         path = environ.get("PATH_INFO", "/")
         file_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})", path)
-        allowed_paths = {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat", "/api/v1/files"}
+        project_match = re.fullmatch(r"/api/v1/projects/([A-Za-z0-9_.:-]{1,160})/memory", path)
+        allowed_paths = {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat", "/api/v1/files", "/api/v1/projects"}
         if path not in allowed_paths and file_match is None:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         if method in {"POST", "DELETE"}:
@@ -475,6 +479,74 @@ class NEELChatAPI:
             if not deleted:
                 return self._respond(start_response, "404 Not Found", {"error": "file_not_found"})
             return self._respond(start_response, "200 OK", {"deleted": True})
+        if path in {"/api/v1/projects", "/api/v1/projects/"} and method == "GET":
+            if self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
+            try:
+                return self._respond(start_response, "200 OK", {
+                    "projects": self.project_memory.list_projects(self.username)
+                })
+            except ProjectMemoryError:
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
+        if path == "/api/v1/projects" and method == "POST":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
+            try:
+                data = self._json_body(environ)
+                if set(data) != {"project_id"}:
+                    raise ValueError("project_id required")
+                project = self.project_memory.create_project(self.username, data["project_id"])
+                return self._respond(start_response, "201 Created", {"project": project})
+            except (ValueError, ProjectMemoryError, UnicodeDecodeError, json.JSONDecodeError):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
+        if project_match and method == "GET":
+            if self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
+            try:
+                records = self.project_memory.list_records(self.username, project_match.group(1))
+                return self._respond(start_response, "200 OK", {
+                    "project_id": project_match.group(1), "memory": records
+                })
+            except ProjectMemoryError:
+                return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
+        if project_match and method == "POST":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
+            try:
+                data = self._json_body(environ)
+                required = {"kind", "key", "value", "source_type"}
+                optional = {"source_ref", "unit", "confidence", "status"}
+                if not required.issubset(data) or set(data) - required - optional:
+                    raise ValueError("invalid memory fields")
+                record = self.project_memory.add_record(
+                    self.username, project_match.group(1),
+                    kind=data["kind"], key=data["key"], value=data["value"],
+                    source_type=data["source_type"], source_ref=data.get("source_ref"),
+                    unit=data.get("unit"), confidence=data.get("confidence"),
+                    status=data.get("status"),
+                )
+                return self._respond(start_response, "201 Created", {"memory": record})
+            except (ValueError, ProjectMemoryError, UnicodeDecodeError, json.JSONDecodeError):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_memory_request"})
+        if project_match and method == "DELETE":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
+            try:
+                deleted = self.project_memory.delete_project(self.username, project_match.group(1))
+                if not deleted:
+                    return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
+                return self._respond(start_response, "200 OK", {"deleted": True})
+            except ProjectMemoryError:
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
         if method == "POST" and path == "/api/v1/chat":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
             if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
