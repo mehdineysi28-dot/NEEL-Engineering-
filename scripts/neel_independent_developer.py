@@ -28,8 +28,8 @@ def main() -> int:
             return 3
     else:
         mission = args.mission
-    if not mission.strip() or len(mission) > 4000:
-        print(json.dumps({"status": "blocked", "reason": "mission_must_contain_1_to_4000_characters"}))
+    if not mission.strip() or len(mission) > 30000:
+        print(json.dumps({"status": "blocked", "reason": "mission_must_contain_1_to_30000_characters"}))
         return 3
     output = Path(args.output).resolve()
     if output.exists():
