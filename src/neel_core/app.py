@@ -26,7 +26,8 @@ def build_bridge_from_environment() -> NEELBridge:
 
     workspace_guard = WorkspaceGuard(state_dir)
     audit = JsonlAuditLog("audit.jsonl", workspace_guard=workspace_guard)
-    store = BridgeStore(os.environ.get("NEEL_BRIDGE_DB", str(state_dir / "bridge.sqlite3")))
+    database_path = Path(os.environ.get("NEEL_BRIDGE_DB", "bridge.sqlite3")).expanduser()
+    store = BridgeStore(database_path, workspace_guard=workspace_guard)
     engine = TaskEngine(
         audit,
         owner_id=owner_id,
