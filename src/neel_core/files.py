@@ -139,7 +139,8 @@ class SecureFileStore:
             path.unlink(missing_ok=True)
             raise
         return {"id": file_id, "name": display_name, "mime": mime,
-                "size": len(content), "sha256": digest, "status": "quarantined"}
+                "size": len(content), "sha256": digest, "status": "quarantined",
+                "project_id": project_id}
 
     def list_for_owner(self, owner_id: str, project_id: str | None = None) -> list[dict]:
         with closing(self._connect()) as db:
