@@ -4,7 +4,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
-RUN groupadd --system --gid 10001 neel \
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends bubblewrap util-linux \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 neel \
     && useradd --system --uid 10001 --gid neel --home-dir /var/lib/neel --create-home neel
 
 WORKDIR /opt/neel
