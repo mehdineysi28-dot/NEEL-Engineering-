@@ -166,6 +166,8 @@ class WorkspaceGuard:
                 source_parts[-1], destination_parts[-1],
                 src_dir_fd=source_parent, dst_dir_fd=destination_parent,
             )
+        except FileNotFoundError:
+            raise
         except OSError as exc:
             raise WorkspaceViolation("File cannot be safely renamed inside the workspace") from exc
         finally:
