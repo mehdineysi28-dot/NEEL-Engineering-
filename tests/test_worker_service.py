@@ -42,6 +42,21 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     sandbox_python(payload, self.context)
 
+    def test_sandbox_python_classifies_namespace_denial_as_unavailable(self):
+        denied = SandboxResult(
+            1, b"",
+            b"bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces.",
+            False, False,
+        )
+        class FakeSandbox:
+            def __init__(self, workspace, policy):
+                pass
+            def run_with_input_files(self, executable, args, input_files):
+                return denied
+        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+            with self.assertRaises(SandboxUnavailable):
+                sandbox_python({"code": "print(1)"}, self.context)
+
     def test_sandbox_python_never_falls_back_when_bubblewrap_is_unavailable(self):
         with patch("neel_core.worker_service.BubblewrapSandbox", side_effect=SandboxUnavailable("unavailable")):
             with self.assertRaises(SandboxUnavailable):

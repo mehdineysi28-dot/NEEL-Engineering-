@@ -13,6 +13,7 @@ from .project_memory import ProjectMemoryStore
 from .security import ApprovalAuthority, ApprovalNonceStore
 from .worker_queue import PersistentTaskQueue, QueueStore
 from .task_api import NEELTaskAPI
+from .sandbox_gateway import NEELSandboxGateway
 from .workspace import WorkspaceGuard
 
 
@@ -72,11 +73,17 @@ class NEELApplication:
     def __init__(
         self, bridge: NEELBridge, chat_api: NEELChatAPI,
         task_api: NEELTaskAPI | None = None,
+        sandbox_gateway: NEELSandboxGateway | None = None,
     ):
         self.bridge, self.chat_api, self.task_api = bridge, chat_api, task_api
+        self.sandbox_gateway = sandbox_gateway
 
     def __call__(self, environ, start_response):
         path = environ.get("PATH_INFO", "/")
+        if path in {"/api/v1/sandbox/health", "/api/v1/sandbox/execute"}:
+            if self.sandbox_gateway is None:
+                return self.chat_api._respond(start_response, "503 Service Unavailable", {"error": "sandbox_gateway_unavailable"})
+            return self.sandbox_gateway(environ, start_response)
         if path == "/api/v1/tasks" or path.startswith("/api/v1/tasks/"):
             if self.task_api is None:
                 return self.chat_api._respond(start_response, "503 Service Unavailable", {"error": "task_service_unavailable"})
@@ -94,4 +101,9 @@ def build_application_from_environment() -> NEELApplication:
     if queue is None:
         raise RuntimeError("NEEL task queue is not configured")
     task_api = NEELTaskAPI(chat_api, queue)
-    return NEELApplication(bridge, chat_api, task_api)
+    gateway = NEELSandboxGateway(
+        queue,
+        os.environ.get("NEEL_SANDBOX_GATEWAY_TOKEN"),
+        wait_seconds=float(os.environ.get("NEEL_SANDBOX_GATEWAY_WAIT_SECONDS", "22")),
+    )
+    return NEELApplication(bridge, chat_api, task_api, gateway)

@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
-from .sandbox import BubblewrapSandbox, SandboxPolicy
+from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxUnavailable
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -74,6 +74,16 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
         ["-I", "-S", "-B", "/workspace/main.py"],
         {"main.py": code.encode("utf-8")},
     )
+    # Bubblewrap may return exit code 1 instead of raising when the host
+    # kernel denies unprivileged user namespaces. Treat this as unavailable
+    # isolation, never as an ordinary Python program failure.
+    stderr_lower = result.stderr.lower()
+    namespace_denied = (
+        b"no permissions to create a new namespace" in stderr_lower
+        or b"creating new namespace failed" in stderr_lower
+    )
+    if namespace_denied:
+        raise SandboxUnavailable("bubblewrap cannot create the required isolated namespace")
     return {
         "execution": "bubblewrap",
         "exit_code": result.returncode,
