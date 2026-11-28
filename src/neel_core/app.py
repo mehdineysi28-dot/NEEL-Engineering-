@@ -44,7 +44,7 @@ def build_bridge_from_environment() -> NEELBridge:
             ),
         ),
     )
-    return NEELBridge.from_environment(engine, store, audit)
+    return NEELBridge.from_environment(engine, store, audit, queue=PersistentTaskQueue(store))
 
 
 def build_chat_api_from_environment() -> NEELChatAPI:
