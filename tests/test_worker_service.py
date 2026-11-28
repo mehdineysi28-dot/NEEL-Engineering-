@@ -28,7 +28,10 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 captured["args"] = args
                 captured["input_files"] = input_files
                 return SandboxResult(0, b"42\\n", b"", False, False)
-        with patch("neel_core.worker_service.create_sandbox", return_value=FakeSandbox(None, None)):
+        def fake_factory(workspace, policy, *, backend):
+            captured["backend"] = backend
+            return FakeSandbox(workspace, policy)
+        with patch("neel_core.worker_service.create_sandbox", side_effect=fake_factory):
             result = sandbox_python({"code": code}, self.context)
         self.assertEqual(result["execution"], "bubblewrap")
         self.assertEqual(result["stdout"], "42\\n")
