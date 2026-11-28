@@ -27,8 +27,14 @@
   </section>
   <section class="page" id="page-chat" hidden>
     <section class="panel"><div class="section-head"><div><h1>گفت‌وگو با نیل</h1><p class="muted">رابط گفت‌وگو؛ اتصال هوش مصنوعی هنوز فعال نشده است.</p></div><span class="state-pill planned" id="chat-connection">سرویس متصل نیست</span></div>
-      <div class="chat-toolbar"><button type="button" class="secondary" id="chat-mic">🎙️ گفتار به متن</button><button type="button" class="secondary" id="chat-clear">پاک‌کردن تاریخچه</button></div><div id="chat-messages" class="chat-messages" aria-live="polite"><div class="chat-bubble assistant">سلام! رابط گفت‌وگوی نیل آماده آزمایش است. تا زمانی که سرویس امن سمت سرور راه‌اندازی نشود، پیام‌ها به هوش مصنوعی ارسال نمی‌شوند.</div></div>
-      <form id="chat-form" class="chat-form"><label for="chat-input">پیام شما</label><textarea id="chat-input" rows="3" maxlength="8000" required placeholder="پیامت را بنویس…"></textarea><button type="submit">ارسال به سرویس نیل</button><p id="chat-feedback" aria-live="polite" class="task-hint">برای اتصال واقعی، API سمت سرور و احراز هویت باید پیکربندی شود. هیچ کلید محرمانه‌ای در مرورگر قرار نمی‌گیرد.</p></form>
+      <form id="chat-login-form" class="chat-login-form" hidden>
+        <h2>ورود امن به نیل</h2><p class="muted">برای گفت‌وگوی هوشمند، با حساب مالک وارد شو.</p>
+        <label for="chat-username">نام کاربری</label><input id="chat-username" name="username" autocomplete="username" maxlength="128" required>
+        <label for="chat-password">رمز عبور</label><input id="chat-password" name="password" type="password" autocomplete="current-password" minlength="14" required>
+        <button type="submit">ورود</button><p id="chat-login-feedback" aria-live="polite" class="task-hint"></p>
+      </form>
+      <div class="chat-toolbar"><button type="button" class="secondary" id="chat-mic">🎙️ گفتار به متن</button><button type="button" class="secondary" id="chat-clear">پاک‌کردن تاریخچه محلی</button><button type="button" class="secondary" id="chat-logout" hidden>خروج امن</button></div><div id="chat-messages" class="chat-messages" aria-live="polite"><div class="chat-bubble assistant">سلام! رابط گفت‌وگوی نیل آماده آزمایش است. تا زمانی که سرویس امن سمت سرور راه‌اندازی نشود، پیام‌ها به هوش مصنوعی ارسال نمی‌شوند.</div></div>
+      <form id="chat-form" class="chat-form" hidden><label for="chat-input">پیام شما</label><textarea id="chat-input" rows="3" maxlength="8000" required placeholder="پیامت را بنویس…"></textarea><button type="submit">ارسال به سرویس نیل</button><p id="chat-feedback" aria-live="polite" class="task-hint">برای اتصال واقعی، API سمت سرور و احراز هویت باید پیکربندی شود. هیچ کلید محرمانه‌ای در مرورگر قرار نمی‌گیرد.</p></form>
     </section>
   </section>
   <section class="page" id="page-team" hidden>
