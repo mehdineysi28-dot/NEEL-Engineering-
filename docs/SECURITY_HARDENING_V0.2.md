@@ -15,10 +15,18 @@
 - برای هر claim درخواست یک fencing token تصادفی صادر می‌شود.
 - بازیابی lease منقضی token جدیدی می‌سازد؛ ثبت نتیجه فقط با token مالک فعلی مجاز است. worker قدیمی پس از بازیابی نمی‌تواند نتیجه را overwrite کند.
 - جدول requests به‌صورت migration با ستون‌های `owner_token` و `client_id` توسعه می‌یابد.
+- پاسخ‌های idempotency تکمیل‌شده پس از ۳۰ روز پاک‌سازی می‌شوند؛ این پنجره فقط برای عملیات فعلیِ بدون اثر جانبی است و برای عملیات تغییردهنده وضعیت باید سیاست ماندگاری جداگانه تعریف شود.
 - سهمیه هر کلاینت به ۶۰ درخواست احراز هویت‌شده در ۶۰ ثانیه محدود شده است.
 - تعداد درخواست‌های pending هر کلاینت به ۱۰ محدود شده است.
 - برای شمارش درخواست‌های pending ایندکس `(client_id, state)` اضافه شده است.
 - مسیرهای POST فقط `application/json` می‌پذیرند.
+- factory مستقل Chat API نیز قبل از ساخت storeها پوشه state را با مجوز خصوصی ۷۰۰ ایجاد/سخت‌سازی می‌کند؛ دیگر به اجرای قبلی Bridge factory وابسته نیست.
+
+### Workspace، Sandbox و FileStore
+- `WorkspaceGuard.ensure_directory` و `unlink_file` با directory descriptor و `O_NOFOLLOW` مسیرهای ساخت/حذف پوشه و فایل را بدون دنبال‌کردن symlink انجام می‌دهند.
+- پوشه `.sandbox-work` با API descriptor-safe ساخته و مجوز ۷۰۰ می‌گیرد؛ symlink نهایی رد می‌شود.
+- ورودی Sandbox حداکثر ۸ فایل، حداکثر ۲۰ MiB برای هر فایل و حداکثر ۴۰ MiB در مجموع می‌پذیرد.
+- ذخیره، خواندن و حذف فایل‌های قرنطینه از مسیر descriptor-safe در پوشه objects عبور می‌کند.
 
 ### هسته تأیید مالک
 - امضای تأیید اکنون به fingerprint canonical از `task_id`، عنوان، عملیات، payload و `requested_by` متصل است؛ تغییر محتوا با همان task ID تأیید قبلی را معتبر نمی‌کند.
@@ -38,12 +46,14 @@
 - رد تکمیل درخواست با fencing token قدیمی پس از بازیابی lease.
 - سهمیه نرخ کلاینت و سقف درخواست‌های pending به‌صورت مستقل برای هر کلاینت.
 - رد استفاده مجدد از تأیید مالک برای task دارای همان ID ولی payload/عملیات متفاوت.
+- رد symlink در پوشه Sandbox و پوشه objects فایل‌ها، سقف مجموع فایل‌های ورودی و سخت‌سازی مستقل factory مربوط به Chat API.
+- پاک‌سازی رکوردهای idempotency تکمیل‌شده منقضی.
 
 ## موارد باز برای پیش از انتشار
 1. اجرای CI کامل روی commit دقیق head همین PR؛ پیش از پذیرش نتیجه، SHA اجرا باید با SHA فعلی PR یکسان باشد و همه jobها به پایان رسیده باشند.
 2. تست واقعی چند worker/process روی SQLite و میزبان لینوکس.
 3. تست crash/restart هنگام اجرای task و بررسی بازیابی lease.
-4. بررسی مسیرهای کامل FileStore، ChatStore و ProjectMemoryStore در برابر symlink/race و دسترسی فایل.
+4. تکمیل بازبینی symlink/race در تمام مسیرهای ChatStore و ProjectMemoryStore؛ FileStore و پوشه Sandbox اکنون از WorkspaceGuard descriptor-safe استفاده می‌کنند.
 5. آزمون Bubblewrap روی میزبان سازگار؛ CI فعلی ممکن است آن را به دلیل محدودیت user namespace رد یا skip کند.
 6. تنظیم rate limit در reverse proxy/firewall و محدودیت اتصال/بدنه.
 7. تست TLS واقعی، backup/restore، پایش و چرخش secretها.
