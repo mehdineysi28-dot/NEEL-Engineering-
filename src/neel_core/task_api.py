@@ -118,7 +118,7 @@ class NEELTaskAPI:
                 return self._respond(start_response, "404 Not Found", {"error": "task_not_found"})
             return self._respond(start_response, "200 OK", {
                 "task_id": task["task_id"],
-                "status": task["state"],
+                "status": "cancelled" if task["state"] == "failed" and task["error_code"] == "cancelled" else task["state"],
                 "attempts": task["attempts"],
                 "error": task["error_code"],
                 "result": task["result"],
