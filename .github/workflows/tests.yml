@@ -60,6 +60,39 @@ jobs:
         run: cp .env.example .env
       - name: Validate Compose configuration
         run: docker compose config --quiet
+      - name: Enforce least-privilege service configuration
+        run: |
+          docker compose config --format json > /tmp/neel-compose.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          config = json.loads(Path("/tmp/neel-compose.json").read_text())
+          services = config["services"]
+          worker = services["worker"]
+          worker_env = worker.get("environment", {})
+          assert set(worker_env) == {
+              "NEEL_STATE_DIR", "NEEL_BRIDGE_DB", "NEEL_WORKER_ID"
+          }, f"worker has unexpected environment keys: {sorted(worker_env)}"
+          worker_volumes = {
+              item.get("source") for item in worker.get("volumes", [])
+              if item.get("type") == "volume"
+          }
+          assert worker_volumes == {"neel_queue"}, (
+              f"worker must only mount queue volume, got: {worker_volumes}"
+          )
+          caddy_env = services["caddy"].get("environment", {})
+          assert set(caddy_env) == {"NEEL_DOMAIN"}, (
+              f"Caddy must receive only its domain, got: {sorted(caddy_env)}"
+          )
+          neel_volumes = {
+              item.get("source") for item in services["neel"].get("volumes", [])
+              if item.get("type") == "volume"
+          }
+          assert neel_volumes == {"neel_state", "neel_queue"}, (
+              f"NEEL API must mount state and queue volumes, got: {neel_volumes}"
+          )
+          PY
       - name: Build non-root NEEL image
         run: docker build --tag neel-integration-check .
       - name: Validate Caddy configuration

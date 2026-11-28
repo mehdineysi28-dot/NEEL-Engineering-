@@ -520,3 +520,24 @@
 - تست Bubblewrap واقعی هنوز به علت محدودیت user namespace میزبان CI اجرا نشده است.
 - Bridge HMAC `/v1/tasks` هنوز به صف متصل نیست؛ Worker فقط calculate/analyze_text را مجاز می‌داند؛ sandbox به Worker متصل نشده؛ Android/provider/deployment واقعی انجام نشده است.
 - این تغییرات در PR #6 Draft قرار دارند و هنوز به شاخه امنیتی مبنا یا main ادغام نشده‌اند.
+
+
+---
+
+## Security hardening — isolate Worker credentials and persistent data — 2026-11-28
+
+### Finding
+The first Compose Worker configuration inherited the complete `.env` file and mounted the full `neel_state` volume. That exposed unrelated application/provider secrets and gave the Worker filesystem access to chat sessions, project memory, quarantined files and other private state it did not need.
+
+Caddy also inherited the complete `.env` file even though its configuration only requires the public hostname.
+
+### Change on the isolated PR #6 branch
+- Worker no longer uses `env_file: .env`; its environment is limited to `NEEL_STATE_DIR`, `NEEL_BRIDGE_DB` and `NEEL_WORKER_ID`.
+- A dedicated `neel_queue` volume holds the shared Bridge/queue database. The API mounts it at `/var/lib/neel/worker`; Worker mounts only that volume and uses it as its workspace root.
+- The API points BridgeStore and PersistentTaskQueue to `worker/bridge.sqlite3`, preserving one shared database while separating it from chat, project and file storage.
+- Caddy receives only `NEEL_DOMAIN`, not provider, owner or Bridge secrets.
+- The image pre-creates the queue mount point with the non-root service account's ownership for first-volume initialization.
+- CI asserts the Worker environment and volume allowlists and Caddy's environment allowlist.
+
+### Release note
+This changes the queue database location for new deployments. Existing deployments must be backed up and migrated deliberately before applying the new Compose layout; do not assume the old `bridge.sqlite3` is automatically moved into the new queue volume. No production deployment or database migration was performed by this commit.

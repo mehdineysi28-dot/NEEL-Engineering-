@@ -8,9 +8,10 @@ services:
       - .env
     environment:
       NEEL_STATE_DIR: /var/lib/neel
-      NEEL_BRIDGE_DB: bridge.sqlite3
+      NEEL_BRIDGE_DB: worker/bridge.sqlite3
     volumes:
       - neel_state:/var/lib/neel
+      - neel_queue:/var/lib/neel/worker
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
@@ -36,14 +37,12 @@ services:
       dockerfile: Dockerfile
     command: ["python", "-m", "neel_core.worker_service"]
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
-      NEEL_STATE_DIR: /var/lib/neel
+      NEEL_STATE_DIR: /var/lib/neel/worker
       NEEL_BRIDGE_DB: bridge.sqlite3
       NEEL_WORKER_ID: neel-worker-01
     volumes:
-      - neel_state:/var/lib/neel
+      - neel_queue:/var/lib/neel/worker
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
@@ -63,8 +62,8 @@ services:
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
-    env_file:
-      - .env
+    environment:
+      NEEL_DOMAIN: ${NEEL_DOMAIN:?NEEL_DOMAIN is required}
     depends_on:
       neel:
         condition: service_healthy
@@ -82,6 +81,7 @@ services:
 
 volumes:
   neel_state:
+  neel_queue:
   caddy_data:
   caddy_config:
 
