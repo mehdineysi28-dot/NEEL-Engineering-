@@ -167,7 +167,7 @@ class BridgeStore:
 
     def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             cursor = db.execute(
                 "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
                 (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
