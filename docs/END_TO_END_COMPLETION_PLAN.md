@@ -160,3 +160,37 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - PRهای موجود #1، #3، #4 و #5 به‌صورت خودکار merge یا retarget نمی‌شوند.
 - هیچ استقرار production یا عملیات دارای اثر جانبی بدون تأیید صریح مالک انجام نمی‌شود.
 - وضعیت هر قابلیت باید یکی از این‌ها باشد: طراحی‌شده، کدنویسی‌شده، تست‌شده در CI، تست‌شده روی میزبان واقعی، عملیاتی.
+
+
+---
+
+## 8. پیشرفت اجرایی ثبت‌شده در PR #6 — 2026-11-28
+
+شاخه کاری `work/end-to-end-completion-v0.3` اکنون علاوه بر اسناد، یک مسیر واقعی ثبت و اجرای وظیفه را اضافه کرده است.
+
+### پیاده‌سازی‌های افزوده‌شده
+- صف پایدار اکنون `owner_id` و `project_id` را ذخیره می‌کند؛ migration برای DBهای قبلی در نظر گرفته شده است.
+- API مرورگر `POST /api/v1/tasks` با نشست مالک، Origin، CSRF و quota مشترک مالک، وظیفه را با پاسخ `202 Accepted` در صف قرار می‌دهد.
+- `GET /api/v1/tasks` فقط وظایف مالک واردشده را فهرست می‌کند؛ `GET /api/v1/tasks/{id}` وضعیت همان مالک را می‌دهد و `POST /api/v1/tasks/{id}/cancel` لغو را انجام می‌دهد.
+- PWA اکنون فرم جداگانه ابزارهای اجرایی سرور دارد و تاریخچه وظایف را از API سرور می‌خواند؛ فرم برنامه‌ریز محلی قدیمی همچنان local-only است.
+- سرویس مستقل `neel_core.worker_service` در Compose افزوده شده است؛ فقط `calculate` و `analyze_text` را از allowlist اجرا می‌کند.
+- Worker Runtime هنگام اجرای handler heartbeat زمان‌بندی‌شده می‌فرستد؛ در صورت لغو/از دست‌رفتن lease، `cancel_event` را برای handlerهای تعاونی فعال می‌کند و نتیجه stale را commit نمی‌کند.
+- سرویس Worker در شبکه خصوصی، بدون پورت عمومی، با read-only root filesystem و محدودیت منابع اجرا پیکربندی شده است.
+
+### شواهد CI
+- Head آزموده‌شده: `1ad170e7d9bf310c944b54ab1124c157240bff87`
+- GitHub Actions: [run 46172302764](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172302764)
+- Python tests: **222 passed, 1 skipped**.
+- PWA static checks: موفق.
+- Compose validation، Docker build و Caddy validation: موفق.
+- تست Bubblewrap واقعی همچنان به علت محدودیت user namespace میزبان CI Skip شده است.
+
+### مواردی که هنوز انجام نشده‌اند
+- مسیر HMAC در Bridge یعنی `/v1/tasks` هنوز مستقیماً TaskEngine را اجرا می‌کند و به صف متصل نشده است.
+- Worker فعلی عمداً فقط عملیات محاسبه ساده و تحلیل متن را اجرا می‌کند؛ عامل‌های هوشمند و عملیات فایل/کد در این سرویس فعال نیستند.
+- cancellation برای handlerهای طولانی تعاونی است؛ handler باید `context.cancel_event` را بررسی کند. عملیات دارای side effect همچنان ممنوع‌اند.
+- Bubblewrap هنوز به Worker متصل نشده و اجرای واقعی sandbox روی میزبان سازگار اثبات نشده است.
+- ProcessSupervisor در سرویس Worker فعلی استفاده نشده؛ restart سطح سرویس بر عهده Docker است.
+- تست Android، provider round-trip، TLS/DNS واقعی، backup/restore و production deployment هنوز انجام نشده‌اند.
+
+این مرحله اتصال واقعی PWA → Task API → Queue → Worker → Task status را در سطح تست خودکار اثبات می‌کند؛ اما به معنی تأیید عملیاتی روی دستگاه یا میزبان تولید نیست.
