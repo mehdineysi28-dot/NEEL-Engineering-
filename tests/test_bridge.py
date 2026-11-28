@@ -1,0 +1,166 @@
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
+
+
+class BridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.secret = b"b" * 32
+        self.now = 1_800_000_000
+        self.audit = JsonlAuditLog(self.root / "audit.jsonl")
+        self.engine = TaskEngine(self.audit, owner_id="owner")
+        self.store = BridgeStore(self.root / "bridge.sqlite3")
+        self.app = NEELBridge(
+            self.engine, self.store, self.audit, {"test-client": self.secret},
+            clock=lambda: self.now,
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None):
+        body = body if body is not None else json.dumps({
+            "request_id": "request-0001",
+            "task": {"title": "Add", "operation": "calculate",
+                     "payload": {"action": "add", "a": 2, "b": 3}},
+        }).encode()
+        timestamp = str(self.now)
+        secret = secret or self.secret
+        signature = sign_request(secret, method, path, timestamp, nonce, body, client_id)
+        if signature_override is not None:
+            signature = signature_override
+        environ = {
+            "REQUEST_METHOD": method, "PATH_INFO": path,
+            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": "application/json",
+            "wsgi.input": io.BytesIO(body),
+            "HTTP_X_NEEL_KEY_ID": client_id,
+            "HTTP_X_NEEL_TIMESTAMP": timestamp,
+            "HTTP_X_NEEL_NONCE": nonce,
+            "HTTP_X_NEEL_SIGNATURE": signature,
+        }
+        captured = {}
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = headers
+        payload = b"".join(self.app(environ, start_response))
+        return captured["status"], json.loads(payload)
+
+    def test_specialist_plan_endpoint(self):
+        body = json.dumps({
+            "request_id": "plan-request-001",
+            "request": "بررسی نقشه فونداسیون و متره میلگرد",
+        }, ensure_ascii=False).encode()
+        status, response = self.call(path="/v1/plans", body=body, nonce="nonce_plan_test_000001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(response["status"], "planned")
+        self.assertFalse(response["execution_ready"])
+        self.assertEqual(
+            [step["specialist"] for step in response["steps"]],
+            ["draftsman", "structure", "estimator"],
+        )
+        self.assertEqual(response["steps"][0]["depends_on"], [])
+        self.assertEqual(response["steps"][1]["depends_on"], [response["steps"][0]["step_id"]])
+
+    def test_ambiguous_specialist_plan_requests_clarification(self):
+        body = json.dumps({
+            "request_id": "plan-request-002",
+            "request": "لطفاً کمکم کن",
+        }, ensure_ascii=False).encode()
+        status, response = self.call(path="/v1/plans", body=body, nonce="nonce_plan_test_000002")
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(response["needs_clarification"])
+        self.assertEqual(response["steps"], [])
+        self.assertFalse(response["execution_ready"])
+
+    def test_health_endpoint(self):
+        status, data = self.call(method="GET", path="/health", body=b"")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(data["status"], "ok")
+
+    def test_signed_calculation_request(self):
+        status, data = self.call()
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(data["output"]["result"], 5)
+        self.assertEqual(data["status"], "succeeded")
+
+    def test_idempotent_retry_returns_cached_result(self):
+        status1, first = self.call()
+        status2, second = self.call(nonce="nonce_abcdefghijklmnop2")
+        self.assertEqual(status1, "200 OK")
+        self.assertEqual(status2, "200 OK")
+        self.assertEqual(first, second)
+        rows = self.audit.path.read_text().splitlines()
+        task_received = [x for x in rows if '"event": "task_received"' in x]
+        self.assertEqual(len(task_received), 1)
+
+    def test_reused_nonce_is_rejected(self):
+        self.call()
+        body = json.dumps({
+            "request_id": "request-0002",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "hi"}},
+        }).encode()
+        status, data = self.call(body=body, nonce="nonce_abcdefghijklmnop")
+        self.assertEqual(status, "401 Unauthorized")
+        self.assertIn("nonce", data["error"])
+
+    def test_invalid_signature_is_rejected(self):
+        status, _ = self.call(signature_override="0" * 64)
+        self.assertEqual(status, "401 Unauthorized")
+
+    def test_request_id_body_conflict_is_rejected(self):
+        self.call()
+        body = json.dumps({
+            "request_id": "request-0001",
+            "task": {"title": "Different", "operation": "analyze_text", "payload": {"text": "different"}},
+        }).encode()
+        status, _ = self.call(body=body, nonce="nonce_abcdefghijklmnop3")
+        self.assertEqual(status, "409 Conflict")
+
+    def test_same_request_id_is_scoped_to_authenticated_client(self):
+        self.app.client_keys["second-client"] = b"c" * 32
+        body = json.dumps({
+            "request_id": "request-shared",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "one two"}},
+        }).encode()
+        status_a, response_a = self.call(body=body, nonce="nonce_client_a_00001")
+        status_b, response_b = self.call(
+            body=body, nonce="nonce_client_b_00001",
+            client_id="second-client", secret=b"c" * 32,
+        )
+        self.assertEqual(status_a, "200 OK")
+        self.assertEqual(status_b, "200 OK")
+        self.assertNotEqual(response_a["task_id"], response_b["task_id"])
+
+    def test_non_finite_calculation_input_is_rejected(self):
+        body = json.dumps({
+            "request_id": "request-nan-001",
+            "task": {"title": "Bad number", "operation": "calculate",
+                     "payload": {"action": "add", "a": float("nan"), "b": 1}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_nan_test_00001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertIn("finite", response["error"])
+
+    def test_unexpected_calculation_field_is_rejected(self):
+        body = json.dumps({
+            "request_id": "request-extra-01",
+            "task": {"title": "Extra", "operation": "calculate",
+                     "payload": {"action": "add", "a": 1, "b": 2, "run": "ignored"}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_extra_test_0001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertIn("only", response["error"])
+
+    def test_bridge_rejects_empty_client_key_id(self):
+        with self.assertRaises(ValueError):
+            NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
+
+
+if __name__ == "__main__":
+    unittest.main()
