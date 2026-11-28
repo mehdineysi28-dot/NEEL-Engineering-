@@ -155,9 +155,20 @@ def main() -> int:
             }
             report["status"] = "passed"
     except Exception as exc:
+        # Preserve a bounded diagnostic from the sandbox preflight. The prior
+        # 160-character gate replaced the useful Bubblewrap stderr with a
+        # generic code, making host failures impossible to distinguish.
+        detail = " ".join(str(exc).split())
         report["status"] = "failed"
         report["error_type"] = type(exc).__name__
-        report["error_code"] = str(exc) if str(exc).isascii() and len(str(exc)) < 160 else "execution_proof_failed"
+        report["error_code"] = (
+            detail[:1200] if detail and detail.isascii()
+            else "execution_proof_failed"
+        )
+        report["failure_stage"] = (
+            "sandbox_preflight" if report.get("sandbox_preflight") == "not_run"
+            else "generated_code_execution"
+        )
     (output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
