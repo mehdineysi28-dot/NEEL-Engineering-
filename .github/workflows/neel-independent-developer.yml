@@ -39,6 +39,10 @@ jobs:
           sudo apt-get install --yes bubblewrap
           command -v bwrap
           command -v prlimit
+      - name: Diagnose Bubblewrap host namespace capability (read-only)
+        if: always()
+        continue-on-error: true
+        run: python scripts/neel_sandbox_host_diagnostics.py
       - name: Run generated-code execution proof in isolated sandbox
         run: python scripts/neel_independent_developer_execution_proof.py --output neel-execution-proof
       - name: Upload execution proof report
@@ -46,7 +50,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: neel-independent-developer-execution-proof-${{ github.run_id }}
-          path: |\n            neel-execution-proof/\n            neel-host-diagnostics.json
+          path: |
+            neel-execution-proof/
+            neel-host-diagnostics.json
           if-no-files-found: warn
           retention-days: 7
       - name: Verify least-privilege workflow configuration
