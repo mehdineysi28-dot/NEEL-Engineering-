@@ -74,6 +74,16 @@ class SecureFileStoreTests(unittest.TestCase):
         with self.assertRaises(FileStoreError):
             self.store.save("owner-a", "one-too-many.pdf", self.pdf, now=200)
 
+    def test_object_directory_symlink_is_rejected_for_writes(self):
+        outside = Path(self.temp.name) / "outside-objects"
+        outside.mkdir()
+        real_objects = Path(self.temp.name) / "real-objects"
+        self.store.objects.rename(real_objects)
+        self.store.objects.symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(PermissionError):
+            self.store.save("owner-a", "drawing.pdf", self.pdf, now=100)
+        self.assertEqual(list(outside.iterdir()), [])
+
     def test_rejects_symlink_root(self):
         root = Path(self.temp.name)
         outside = root / "outside"
