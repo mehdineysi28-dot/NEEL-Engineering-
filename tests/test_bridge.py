@@ -32,7 +32,7 @@ class BridgeTests(unittest.TestCase):
         }).encode()
         timestamp = str(self.now)
         secret = secret or self.secret
-        signature = sign_request(secret, method, path, timestamp, nonce, body)
+        signature = sign_request(secret, method, path, timestamp, nonce, body, client_id)
         if signature_override is not None:
             signature = signature_override
         environ = {
