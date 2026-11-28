@@ -226,3 +226,17 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - ProcessSupervisor childها از `QueueStore` استفاده می‌کنند و دیگر BridgeStore را در container Worker باز نمی‌کنند.
 - CI روی run [46174373415](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174373415) موفق شد: **234 تست موفق، 1 تست Skip**؛ تست‌های factory و queue نبود جدول‌های `used_nonces`، `requests` و `client_attempts` در DB صف را تأیید می‌کنند.
 - برای استقرارهای قدیمی، backup و مهاجرت داده از volume مشترک قبلی الزامی است؛ هیچ مهاجرت خودکاری اجرا نمی‌شود.
+
+
+## 2026-11-28 — Worker graceful shutdown hardening (PR #8)
+
+The Worker runtime now receives the supervisor stop event and handles service shutdown explicitly:
+
+- A Worker that observes shutdown before claiming work does not take another task.
+- The heartbeat loop signals `WorkerContext.cancel_event` to cooperative handlers when shutdown begins.
+- After a cooperative handler returns, the Worker releases its still-owned lease using the stable `worker_shutdown` error code and retryable queue transition; it does not commit the handler result.
+- Lease loss remains a separate stale-work path. This change does not claim to sandbox or forcibly interrupt non-cooperative handlers; the existing supervisor terminate/kill deadline remains the final process bound.
+
+Regression coverage was added for pre-claim shutdown and active-handler cancellation/requeue. GitHub Actions run [46174751097](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174751097) on head `a7c5dee22105113e66cd720ff37eb8500596da17` completed successfully: **237 tests passed, 1 skipped**, PWA static checks passed, and deployment/Compose/Docker/Caddy checks passed. The skipped test is the host-dependent Bubblewrap integration check; real host isolation is still not proven.
+
+The change is held in draft PR #8 against `work/end-to-end-completion-v0.3`; it has not been merged into the base branch or main.
