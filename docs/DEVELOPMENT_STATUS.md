@@ -448,3 +448,25 @@
 - Uploaded files are quarantined only; no malware scanner, PDF parser, OCR, drawing extraction or engineering interpretation is connected yet.
 - File association currently covers project ID, not a document taxonomy/revision workflow.
 - Deployment and real-device end-to-end testing remain separate from CI.
+## PDF File Intelligence and Isolated Extraction — 2026-11-28
+
+### Implemented
+- Added optional `documents` extra with `pypdf`; CI and the Docker image install the extra.
+- Added bounded PDF text extraction: signature validation, encrypted-PDF rejection, maximum 100 pages, 12,000 characters per page and 60,000 total extracted characters.
+- Extracted text is retained with page numbers. Keyword matching only proposes drawing categories (foundation, column layout, beam layout, slab, reinforcement, section/detail); these are candidates, not engineering conclusions.
+- Added an authenticated, CSRF-protected `POST /api/v1/files/{file_id}/extract` endpoint. It requires the file to belong to an existing owner project and applies the per-owner file-operation rate limit.
+- PDF parsing is invoked only through `BubblewrapSandbox.run_with_input_files`: an opaque temporary input file, allowlisted Python executable, no network namespace, resource limits, bounded output and a fresh task workspace. If Bubblewrap/prlimit or required kernel isolation is unavailable, the endpoint fails closed with HTTP 503; it never falls back to in-process parsing.
+- Added a private PWA action to request PDF extraction and display page-linked excerpts and candidate categories. The UI explicitly explains that OCR is not yet performed and that unavailable isolation leaves the file unprocessed.
+- Stores a provenance-bearing `document_reference` in the selected project's memory, including file ID, page count, candidate labels and bounded page excerpts. It is marked `document_extracted` / `proposed`, not a confirmed engineering fact.
+- Docker image now includes Bubblewrap and util-linux (`prlimit`).
+
+### Verification
+- GitHub Actions run `46163709265` succeeded on commit `0e09fb2808a375ba80ae5996dab06c409ddf2d42`: Python tests, PWA static checks, Compose validation, non-root Docker image build and Caddy validation all passed.
+- Python suite: `183 tests — OK (skipped=1)`.
+- The skipped integration test is the actual Bubblewrap runtime test: GitHub-hosted runner restrictions prevent confirming unprivileged user namespaces. Therefore actual PDF extraction inside Bubblewrap on the eventual deployment host is not yet verified; fail-closed behavior is covered by tests.
+
+### Remaining work
+- OCR for scanned drawings, image preprocessing, drawing symbol/dimension recognition and CAD/DWG ingestion are not implemented.
+- Keyword matching is a heuristic only; no automatic structural interpretation, dimension reading, reinforcement counting or design approval is performed.
+- Before enabling real PDF processing in production, run an end-to-end sandbox test on the target Linux host and verify Bubblewrap user namespaces, resource limits, Python/pypdf availability and the no-network boundary.
+- A future step should add per-page image rendering and OCR as a separate sandboxed worker, then connect verified text and image evidence to specialist agents.
