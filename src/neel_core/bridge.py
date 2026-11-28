@@ -59,6 +59,15 @@ class BridgeStore:
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            try:
+                # Consume every authenticated nonce, including idempotent retries.
+                db.execute(
+                    "INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)",
+                    (nonce, now + 300),
+                )
+            except sqlite3.IntegrityError as exc:
+                db.rollback()
+                raise BridgeAuthError("nonce has already been used") from exc
             row = db.execute(
                 "SELECT body_hash, state, response_json FROM requests WHERE request_id=?",
                 (request_id,),
@@ -72,18 +81,10 @@ class BridgeStore:
                     return {"replay": True, "response": json.loads(row["response_json"])}
                 db.rollback()
                 raise BridgeConflict("request is already being processed")
-            try:
-                db.execute(
-                    "INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)",
-                    (nonce, now + 300),
-                )
-                db.execute(
-                    "INSERT INTO requests(request_id, body_hash, state, created_at) VALUES(?, ?, 'pending', ?)",
-                    (request_id, body_hash, now),
-                )
-            except sqlite3.IntegrityError as exc:
-                db.rollback()
-                raise BridgeAuthError("nonce has already been used") from exc
+            db.execute(
+                "INSERT INTO requests(request_id, body_hash, state, created_at) VALUES(?, ?, 'pending', ?)",
+                (request_id, body_hash, now),
+            )
             db.commit()
             return {"replay": False}
 
