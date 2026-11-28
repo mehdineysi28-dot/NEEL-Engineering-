@@ -29,22 +29,22 @@ class DeterministicProofProvider:
                 {
                     "path": "src/rectangle_area.py",
                     "content": (
-                        "def rectangle_area(width, height):\\n"
-                        "    return width * height\\n"
-                        "print(f'AREA={rectangle_area(6, 7)}')\\n"
+                        "def rectangle_area(width, height):\n"
+                        "    return width * height\n"
+                        "print(f'AREA={rectangle_area(6, 7)}')\n"
                     ),
                 },
                 {
                     "path": "src/network_probe.py",
                     "content": (
-                        "import socket\\n"
-                        "try:\\n"
-                        "    socket.create_connection(('1.1.1.1', 53), timeout=1)\\n"
-                        "except OSError:\\n"
-                        "    print('NETWORK_BLOCKED')\\n"
-                        "else:\\n"
-                        "    print('NETWORK_ALLOWED')\\n"
-                        "    raise SystemExit(9)\\n"
+                        "import socket\n"
+                        "try:\n"
+                        "    socket.create_connection(('1.1.1.1', 53), timeout=1)\n"
+                        "except OSError:\n"
+                        "    print('NETWORK_BLOCKED')\n"
+                        "else:\n"
+                        "    print('NETWORK_ALLOWED')\n"
+                        "    raise SystemExit(9)\n"
                     ),
                 },
             ],
@@ -74,7 +74,7 @@ def main() -> int:
             temp_root = Path(temp)
             source = temp_root / "source"
             (source / "src").mkdir(parents=True)
-            (source / "src" / "seed.py").write_text("SEED = True\\n", encoding="utf-8")
+            (source / "src" / "seed.py").write_text("SEED = True\n", encoding="utf-8")
             workspace = temp_root / "isolated-workspace"
 
             agent = IndependentDeveloper(DeterministicProofProvider())
@@ -88,7 +88,7 @@ def main() -> int:
             report["agent_status"] = prepared["status"]
             report["agent_changed_files"] = prepared["changed_files"]
             report["source_unchanged"] = (
-                (source / "src" / "seed.py").read_text(encoding="utf-8") == "SEED = True\\n"
+                (source / "src" / "seed.py").read_text(encoding="utf-8") == "SEED = True\n"
             )
             if set(prepared["changed_files"]) != {"src/rectangle_area.py", "src/network_probe.py"}:
                 raise RuntimeError("agent patch manifest did not match the expected files")
@@ -125,7 +125,7 @@ def main() -> int:
                 "output_truncated": area.output_truncated,
                 "sha256": hashlib.sha256(area_code).hexdigest(),
             }
-            if area.returncode != 0 or area.stdout != b"AREA=42\\n" or area.timed_out:
+            if area.returncode != 0 or area.stdout != b"AREA=42\n" or area.timed_out:
                 raise RuntimeError("generated_rectangle_program_failed")
 
             network_code = (workspace / "src" / "network_probe.py").read_bytes()
@@ -141,7 +141,7 @@ def main() -> int:
                 "output_truncated": network.output_truncated,
                 "sha256": hashlib.sha256(network_code).hexdigest(),
             }
-            if network.returncode != 0 or network.stdout != b"NETWORK_BLOCKED\\n" or network.timed_out:
+            if network.returncode != 0 or network.stdout != b"NETWORK_BLOCKED\n" or network.timed_out:
                 raise RuntimeError("sandbox_network_isolation_probe_failed")
 
             report["security_checks"] = {
@@ -159,7 +159,7 @@ def main() -> int:
         report["error_type"] = type(exc).__name__
         report["error_code"] = str(exc) if str(exc).isascii() and len(str(exc)) < 160 else "execution_proof_failed"
     (output / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "passed" else 1
