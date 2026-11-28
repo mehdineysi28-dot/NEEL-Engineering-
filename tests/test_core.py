@@ -40,6 +40,21 @@ class CoreTests(unittest.TestCase):
         result = self.engine.execute(task, lambda _: "deployed", approval)
         self.assertEqual(result.status, TaskStatus.SUCCEEDED)
 
+    def test_approval_is_bound_to_exact_task_content(self):
+        original = Task(
+            "Deploy production", "deploy", {"target": "production"},
+            task_id="fixed-task-id",
+        )
+        approval = self.authority.issue(original, "owner-1")
+        altered = Task(
+            "Deploy production", "deploy", {"target": "attacker-controlled"},
+            task_id="fixed-task-id",
+        )
+        called = []
+        result = self.engine.execute(altered, lambda _: called.append(True), approval)
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+        self.assertEqual(called, [])
+
     def test_wrong_owner_approval_is_rejected(self):
         task = Task("Deploy", "deploy")
         approval = self.authority.issue(task, "other")
