@@ -428,10 +428,10 @@ class NEELChatAPI:
                     not isinstance(content_type, str)
                     or not content_type.lower().startswith("multipart/form-data;")
                     or any(ord(char) < 32 or ord(char) > 126 for char in content_type)
-                    or "\\r" in content_type or "\\n" in content_type
+                    or "\r" in content_type or "\n" in content_type
                 ):
                     raise ValueError("multipart form data required")
-                header = ("Content-Type: " + content_type + "\\r\\nMIME-Version: 1.0\\r\\n\\r\\n").encode("ascii")
+                header = ("Content-Type: " + content_type + "\r\nMIME-Version: 1.0\r\n\r\n").encode("ascii")
                 message = BytesParser(policy=policy.default).parsebytes(header + raw)
                 if not message.is_multipart():
                     raise ValueError("multipart body required")
