@@ -313,3 +313,32 @@
 - The latest commit has no associated pull-request-triggered workflow run in the connector response; tests have not been independently executed in this update.
 - Routing remains deterministic keyword matching. It creates a plan only; it does not execute agents, invoke an AI provider, read project memory or process uploaded files.
 - `execution_ready` remains false by design.
+
+
+## Project-Scoped Engineering Memory Store — 2026-11-28
+
+### Implemented
+- Added `src/neel_core/project_memory.py` with a SQLite-backed project memory store.
+- Every record read, search, update and deletion is scoped by both owner_id and project_id.
+- Added provenance fields: kind, key, JSON value, unit, source type/reference, confidence, status, schema version and timestamps.
+- Added proposed, confirmed, disputed, superseded and withdrawn states.
+- Model-inferred, document-extracted, measured and calculated records remain proposed by default. Only records explicitly sourced as user-confirmed may enter confirmed state.
+- Added bounded JSON payloads, typed input validation, WAL/FULL durability settings, restrictive database file permissions, no-follow database opening and parameterized SQL.
+- Added project-scoped list/search and owner-scoped project deletion with foreign-key cascade.
+- Exported ProjectMemoryStore and ProjectMemoryError from the package.
+- Added `tests/test_project_memory.py` for owner/project isolation, provenance, confirmation rules, deletion, input limits and SQL wildcard escaping.
+
+### Latest commits
+- Memory store: `c3b7312b19fe967f59c61a5c221d1ee8fe220b56`
+- Initial tests: `e8d94ebc908efc59a38a89df1275acefc6ae5476`
+- SQLite LIKE escape correction: `4776f0bc4838cb535bcef279805b9ff260e8887a`
+- Package exports: `f19dce5439030627e036e4d050079fa79cf007a3`
+- Explicit-confirmation enforcement: `d55c8a7ae579b3c8fd6891a36abbd66b240b873e`
+- Confirmation and wildcard tests: `5fbc29022b1c33c4b6071cc43481cb9921851a20`
+
+### Verification and limitations
+- Source, tests and package exports were fetched back from GitHub after writes.
+- No workflow run was returned for the latest commit at verification time. Unit tests are committed but not claimed as executed or passed.
+- The memory store is not yet exposed through authenticated Chat API project endpoints or connected to specialist context assembly.
+- Project IDs are currently globally unique within this SQLite database; a later multi-tenant migration may replace this with opaque owner-scoped project IDs.
+- The store is a persistence primitive, not a complete project management UI or encrypted-at-rest deployment.
