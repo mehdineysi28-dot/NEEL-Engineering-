@@ -14,6 +14,27 @@ class SecureFileStoreTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_legacy_file_database_migrates_project_column_without_losing_rows(self):
+        import sqlite3
+        legacy_root = Path(self.temp.name) / "legacy"
+        legacy_root.mkdir()
+        db_path = legacy_root / "files.sqlite3"
+        with sqlite3.connect(db_path) as db:
+            db.execute("""CREATE TABLE files(
+                id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, storage_name TEXT NOT NULL UNIQUE,
+                original_name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
+                sha256 TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL
+            )""")
+            db.execute("INSERT INTO files VALUES(?,?,?,?,?,?,?,?,?)",
+                       ("a"*32,"owner","a"*32+".pdf","old.pdf","application/pdf",10,"b"*64,"quarantined",100))
+        migrated = SecureFileStore(legacy_root)
+        records = migrated.list_for_owner("owner")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["name"], "old.pdf")
+        self.assertIsNone(records[0]["project_id"])
+        with migrated._connect() as db:
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(files)")}
+        self.assertIn("project_id", columns)
     def test_saves_with_opaque_name_and_quarantine_status(self):
         result = self.store.save("owner-a", "../../drawing.pdf", self.pdf, now=100)
         self.assertEqual(result["status"], "quarantined")
