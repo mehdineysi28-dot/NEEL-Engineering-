@@ -51,7 +51,7 @@ class TaskAPITests(unittest.TestCase):
         queue_store = QueueStore(self.root / "queue.sqlite3")
         self.queue = PersistentTaskQueue(queue_store)
         self.api = NEELTaskAPI(FakeChatAPI(), self.queue, clock=lambda: 100)
-    
+
     def tearDown(self):
         self.temp.cleanup()
 
