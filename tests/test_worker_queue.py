@@ -3,7 +3,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from neel_core import BridgeStore, WorkspaceGuard
+from neel_core import WorkspaceGuard
 from neel_core.worker_queue import PersistentTaskQueue, QueueConflict
 
 

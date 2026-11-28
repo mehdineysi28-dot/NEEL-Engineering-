@@ -6,7 +6,9 @@
 - `NEEL_BRIDGE_CLIENT_KEYS`: شیء JSON شامل شناسه کلاینت و کلید hex؛ نمونه:
   `{"chatgpt-bridge":"<64-or-more-hex-characters>"}`
 - `NEEL_STATE_DIR`: مسیر پوشه داده، پیش‌فرض `./neel-state`.
-- `NEEL_BRIDGE_DB`: مسیر اختیاری SQLite؛ پیش‌فرض `<state-dir>/bridge.sqlite3`.
+- `NEEL_BRIDGE_DB`: مسیر SQLite مخصوص nonce، idempotency و احراز هویت Bridge؛ پیش‌فرض `<state-dir>/bridge.sqlite3`.
+- `NEEL_QUEUE_DB`: مسیر SQLite مستقل صف Worker؛ پیش‌فرض `<state-dir>/queue/worker.sqlite3`. این فایل فقط داده‌های صف را نگه می‌دارد و نباید با BridgeStore مشترک باشد.
+- در Compose، API هر دو volume را mount می‌کند؛ Worker فقط volume صف را با `NEEL_STATE_DIR=/var/lib/neel/queue` و `NEEL_QUEUE_DB=worker.sqlite3` می‌بیند. Worker نباید `NEEL_BRIDGE_DB`، `neel_state` یا کلیدهای Bridge را دریافت کند.
 
 هر دو secret باید مستقل، تصادفی و خارج از Git نگهداری شوند. از secret manager سیستم یا متغیرهای محیطی محافظت‌شده استفاده کنید؛ فایل .env را commit نکنید.
 

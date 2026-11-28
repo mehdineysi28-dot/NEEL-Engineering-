@@ -48,8 +48,8 @@ def concrete_volume(payload: dict, context: WorkerContext) -> dict:
 
 
 def main() -> None:
-    state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel")).expanduser()
-    database_path = Path(os.environ.get("NEEL_BRIDGE_DB", "bridge.sqlite3")).expanduser()
+    state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
+    database_path = Path(os.environ.get("NEEL_QUEUE_DB", "worker.sqlite3")).expanduser()
     # The supervisor is PID 1; workers run in child processes and are restarted
     # under a bounded policy if they crash.
     supervisor = ProcessSupervisor(

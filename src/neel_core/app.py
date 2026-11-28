@@ -11,7 +11,7 @@ from .files import SecureFileStore
 from .providers import OpenAICompatibleChatProvider
 from .project_memory import ProjectMemoryStore
 from .security import ApprovalAuthority, ApprovalNonceStore
-from .worker_queue import PersistentTaskQueue
+from .worker_queue import PersistentTaskQueue, QueueStore
 from .task_api import NEELTaskAPI
 from .workspace import WorkspaceGuard
 
@@ -44,7 +44,12 @@ def build_bridge_from_environment() -> NEELBridge:
             ),
         ),
     )
-    return NEELBridge.from_environment(engine, store, audit, queue=PersistentTaskQueue(store))
+    queue_database_path = Path(
+        os.environ.get("NEEL_QUEUE_DB", "queue/worker.sqlite3")
+    ).expanduser()
+    queue_store = QueueStore(queue_database_path, workspace_guard=workspace_guard)
+    queue = PersistentTaskQueue(queue_store)
+    return NEELBridge.from_environment(engine, store, audit, queue=queue)
 
 
 def build_chat_api_from_environment() -> NEELChatAPI:
@@ -85,11 +90,8 @@ def build_application_from_environment() -> NEELApplication:
     """Build the integrated WSGI application; all credentials come from server env."""
     bridge = build_bridge_from_environment()
     chat_api = build_chat_api_from_environment()
-    state_dir = Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()
-    guard = WorkspaceGuard(state_dir)
-    database_path = Path(os.environ.get("NEEL_BRIDGE_DB", "bridge.sqlite3")).expanduser()
-    queue = PersistentTaskQueue(
-        BridgeStore(database_path, workspace_guard=guard)
-    )
+    queue = bridge.queue
+    if queue is None:
+        raise RuntimeError("NEEL task queue is not configured")
     task_api = NEELTaskAPI(chat_api, queue)
     return NEELApplication(bridge, chat_api, task_api)

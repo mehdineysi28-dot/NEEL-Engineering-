@@ -13,8 +13,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from .bridge import BridgeStore
-from .worker_queue import PersistentTaskQueue
+from .worker_queue import PersistentTaskQueue, QueueStore
 from .worker_runtime import Handler, WorkerRuntime
 from .workspace import WorkspaceGuard
 
@@ -29,7 +28,7 @@ def _worker_process_main(
     stop_event: Any,
 ) -> None:
     guard = WorkspaceGuard(Path(workspace_root))
-    store = BridgeStore(database_relative_path, workspace_guard=guard)
+    store = QueueStore(database_relative_path, workspace_guard=guard)
     queue = PersistentTaskQueue(store, default_lease_seconds=lease_seconds)
     runtime = WorkerRuntime(
         queue, worker_id, handlers,

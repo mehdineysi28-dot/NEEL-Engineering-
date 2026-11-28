@@ -8,10 +8,11 @@ services:
       - .env
     environment:
       NEEL_STATE_DIR: /var/lib/neel
-      NEEL_BRIDGE_DB: worker/bridge.sqlite3
+      NEEL_BRIDGE_DB: bridge.sqlite3
+      NEEL_QUEUE_DB: queue/worker.sqlite3
     volumes:
       - neel_state:/var/lib/neel
-      - neel_queue:/var/lib/neel/worker
+      - neel_task_queue:/var/lib/neel/queue
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
@@ -38,11 +39,11 @@ services:
     command: ["python", "-m", "neel_core.worker_service"]
     restart: unless-stopped
     environment:
-      NEEL_STATE_DIR: /var/lib/neel/worker
-      NEEL_BRIDGE_DB: bridge.sqlite3
+      NEEL_STATE_DIR: /var/lib/neel/queue
+      NEEL_QUEUE_DB: worker.sqlite3
       NEEL_WORKER_ID: neel-worker-01
     volumes:
-      - neel_queue:/var/lib/neel/worker
+      - neel_task_queue:/var/lib/neel/queue
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=64m
@@ -80,7 +81,7 @@ services:
 
 volumes:
   neel_state:
-  neel_queue:
+  neel_task_queue:
   caddy_data:
   caddy_config:
 

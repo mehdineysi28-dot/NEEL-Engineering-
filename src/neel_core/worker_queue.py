@@ -7,12 +7,16 @@ that support conditional writes.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
+import stat
 from contextlib import closing
+from pathlib import Path
 from typing import Any
 
 from .bridge import BridgeStore
+from .workspace import WorkspaceGuard
 
 
 _ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
@@ -22,10 +26,66 @@ class QueueConflict(RuntimeError):
     """A task is absent, owned by another worker, expired, or already final."""
 
 
-class PersistentTaskQueue:
-    """A durable queue sharing BridgeStore's guarded SQLite database."""
 
-    def __init__(self, store: BridgeStore, *, default_lease_seconds: int = 60) -> None:
+
+class QueueStore:
+    """Private SQLite store containing only Worker queue state, never Bridge auth data."""
+
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        workspace_guard: WorkspaceGuard | None = None,
+    ) -> None:
+        requested = Path(path).expanduser()
+        self.workspace_guard = workspace_guard
+        if workspace_guard is not None:
+            if requested.is_absolute():
+                try:
+                    requested = requested.relative_to(workspace_guard.root)
+                except ValueError as exc:
+                    raise PermissionError("queue database must be inside guarded state") from exc
+            self._relative_db_path = requested
+            workspace_guard.ensure_parent(requested)
+            fd = workspace_guard.open_file(requested, os.O_CREAT | os.O_RDWR, 0o600)
+            self.path = str(workspace_guard.root / requested)
+        else:
+            self._relative_db_path = None
+            requested.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            if requested.is_symlink():
+                raise PermissionError("queue database path must not be a symlink")
+            fd = os.open(
+                requested,
+                os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0),
+                0o600,
+            )
+            self.path = str(requested)
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                raise PermissionError("queue database must be a regular file")
+            os.fchmod(fd, 0o600)
+        finally:
+            os.close(fd)
+        with closing(self._connect()) as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA synchronous=FULL")
+
+    def _connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA busy_timeout=10000")
+        db.execute("PRAGMA synchronous=FULL")
+        return db
+
+class PersistentTaskQueue:
+    """A durable queue backed by a dedicated queue-only SQLite database.
+
+    BridgeStore remains accepted for legacy tests/migration tooling, but production
+    factories and Worker processes use QueueStore so Bridge authentication tables
+    are never mounted into the Worker container.
+    """
+
+    def __init__(self, store: BridgeStore | QueueStore, *, default_lease_seconds: int = 60) -> None:
         if default_lease_seconds < 5:
             raise ValueError("default_lease_seconds must be at least 5")
         self.store = store

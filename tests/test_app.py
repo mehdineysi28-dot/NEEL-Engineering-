@@ -1,4 +1,5 @@
 import os
+import sqlite3
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,11 +16,26 @@ class AppFactoryTests(unittest.TestCase):
                 "NEEL_APPROVAL_SECRET_HEX": "aa" * 32,
                 "NEEL_BRIDGE_CLIENT_KEYS": '{"test-client":"' + "bb" * 32 + '"}',
                 "NEEL_STATE_DIR": temp,
+                "NEEL_BRIDGE_DB": "bridge.sqlite3",
+                "NEEL_QUEUE_DB": "queue/worker.sqlite3",
             }
             with patch.dict(os.environ, env, clear=False):
                 app = build_bridge_from_environment()
             self.assertTrue(callable(app))
-            self.assertTrue((__import__("pathlib").Path(temp) / "bridge.sqlite3").exists())
+            root = __import__("pathlib").Path(temp)
+            bridge_db = root / "bridge.sqlite3"
+            queue_db = root / "queue" / "worker.sqlite3"
+            self.assertTrue(bridge_db.exists())
+            self.assertTrue(queue_db.exists())
+            with sqlite3.connect(bridge_db) as db:
+                bridge_tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            with sqlite3.connect(queue_db) as db:
+                queue_tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            self.assertIn("used_nonces", bridge_tables)
+            self.assertNotIn("worker_tasks", bridge_tables)
+            self.assertIn("worker_tasks", queue_tables)
+            self.assertNotIn("used_nonces", queue_tables)
+            self.assertNotIn("requests", queue_tables)
             audit_path = __import__("pathlib").Path(temp) / "audit.jsonl"
             self.assertTrue(audit_path.parent.exists())
             app.audit.record("factory_test", marker="guarded")
@@ -32,6 +48,8 @@ class AppFactoryTests(unittest.TestCase):
                 "NEEL_APPROVAL_SECRET_HEX": "aa" * 32,
                 "NEEL_BRIDGE_CLIENT_KEYS": '{"test-client":"' + "bb" * 32 + '"}',
                 "NEEL_STATE_DIR": temp,
+                "NEEL_BRIDGE_DB": "bridge.sqlite3",
+                "NEEL_QUEUE_DB": "queue/worker.sqlite3",
                 "NEEL_OWNER_USERNAME": "owner",
                 "NEEL_OWNER_PASSWORD_PBKDF2": hash_password("a-long-test-password-2026", salt=b"p" * 16),
                 "NEEL_PUBLIC_ORIGIN": "https://neel.example.test",
@@ -45,6 +63,8 @@ class AppFactoryTests(unittest.TestCase):
             self.assertTrue((__import__("pathlib").Path(temp) / "chat.sqlite3").exists())
             self.assertTrue((__import__("pathlib").Path(temp) / "projects.sqlite3").exists())
             self.assertIsNotNone(app.chat_api.project_memory)
+            self.assertIs(app.task_api.queue, app.bridge.queue)
+            self.assertNotEqual(app.bridge.store.path, app.bridge.queue.store.path)
 
     def test_rejects_missing_owner(self):
         env = {

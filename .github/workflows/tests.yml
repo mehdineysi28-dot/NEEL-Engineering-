@@ -72,7 +72,7 @@ jobs:
           worker = services["worker"]
           worker_env = worker.get("environment", {})
           assert set(worker_env) == {
-              "NEEL_STATE_DIR", "NEEL_BRIDGE_DB", "NEEL_WORKER_ID"
+              "NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID"
           }, f"worker has unexpected environment keys: {sorted(worker_env)}"
           assert worker.get("network_mode") == "none", (
               "Worker must have no network access"
@@ -81,7 +81,7 @@ jobs:
               item.get("source") for item in worker.get("volumes", [])
               if item.get("type") == "volume"
           }
-          assert worker_volumes == {"neel_queue"}, (
+          assert worker_volumes == {"neel_task_queue"}, (
               f"worker must only mount queue volume, got: {worker_volumes}"
           )
           caddy_env = services["caddy"].get("environment", {})
@@ -92,7 +92,7 @@ jobs:
               item.get("source") for item in services["neel"].get("volumes", [])
               if item.get("type") == "volume"
           }
-          assert neel_volumes == {"neel_state", "neel_queue"}, (
+          assert neel_volumes == {"neel_state", "neel_task_queue"}, (
               f"NEEL API must mount state and queue volumes, got: {neel_volumes}"
           )
           PY

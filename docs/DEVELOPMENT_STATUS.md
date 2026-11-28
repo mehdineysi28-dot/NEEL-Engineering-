@@ -616,3 +616,6 @@ This changes the queue database location for new deployments. Existing deploymen
 - The Bridge HMAC concrete-volume task is tested through queue, WorkerRuntime and the client-scoped status response.
 - PWA JavaScript syntax, Compose least-privilege checks, non-root Docker image build and Caddy validation passed.
 - The skipped test remains the real Bubblewrap runtime test; no production host containment is claimed.
+
+
+> این تفکیک پایگاه‌داده، طراحی موقت پیشین را که BridgeStore و صف Worker را در یک فایل SQLite قرار می‌داد، supersede می‌کند. مسیر جدید مرجع است: `bridge.sqlite3` در state خصوصی و `queue/worker.sqlite3` در volume مستقل صف.
