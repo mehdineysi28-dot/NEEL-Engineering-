@@ -2,9 +2,9 @@ name: NEEL Integrated Core and PWA Checks
 
 on:
   push:
-    branches: ["main", "feature/**", "hardening/**", "integration/**", "work/**"]
+    branches: ["main", "feature/**", "fix/**", "hardening/**", "integration/**", "security/**", "work/**"]
   pull_request:
-    branches: ["main", "feature/**", "hardening/**", "integration/**", "work/**"]
+    branches: ["main", "feature/**", "fix/**", "hardening/**", "integration/**", "security/**", "work/**"]
   workflow_dispatch:
 
 permissions:
