@@ -97,6 +97,31 @@ class PersistentTaskQueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.queue.enqueue("task-invalid-0001", {}, now=100, max_attempts=0)
 
+    def test_owner_scope_and_cancellation(self):
+        self.queue.enqueue(
+            "owner-task-001", {"operation": "echo", "payload": {}},
+            now=100, owner_id="owner-a", project_id="project-a",
+        )
+        self.assertIsNone(self.queue.get_for_owner("owner-task-001", "owner-b"))
+        owned = self.queue.get_for_owner("owner-task-001", "owner-a")
+        self.assertEqual(owned["project_id"], "project-a")
+        self.assertTrue(self.queue.cancel_for_owner("owner-task-001", "owner-a", now=101))
+        cancelled = self.queue.get_for_owner("owner-task-001", "owner-a")
+        self.assertEqual(cancelled["state"], "failed")
+        self.assertEqual(cancelled["error_code"], "cancelled")
+        self.assertFalse(self.queue.cancel_for_owner("owner-task-001", "owner-a", now=102))
+
+    def test_duplicate_task_id_cannot_cross_owner_boundary(self):
+        self.queue.enqueue(
+            "owner-task-002", {"operation": "echo", "payload": {}},
+            now=100, owner_id="owner-a",
+        )
+        with self.assertRaises(QueueConflict):
+            self.queue.enqueue(
+                "owner-task-002", {"operation": "echo", "payload": {}},
+                now=101, owner_id="owner-b",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
