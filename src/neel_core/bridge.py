@@ -126,6 +126,7 @@ class BridgeStore:
                 client_id TEXT NOT NULL, attempted_at INTEGER NOT NULL
             )""")
             db.execute("CREATE INDEX IF NOT EXISTS client_attempts_time ON client_attempts(client_id, attempted_at)")
+            db.execute("CREATE INDEX IF NOT EXISTS requests_client_state ON requests(client_id, state)")
 
 
     def _connect(self) -> sqlite3.Connection:
@@ -195,7 +196,7 @@ class BridgeStore:
                 "SELECT COUNT(*) FROM requests WHERE client_id=? AND state='pending'",
                 (client_id,),
             ).fetchone()[0]
-            # Pending work is bounded globally as well as by the per-client request window.
+            # Bound pending work independently for each authenticated client.
             if pending >= CLIENT_MAX_PENDING_REQUESTS:
                 db.rollback()
                 raise BridgeRateLimited("bridge pending request capacity reached")
