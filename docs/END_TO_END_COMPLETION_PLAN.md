@@ -186,7 +186,7 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - تست Bubblewrap واقعی همچنان به علت محدودیت user namespace میزبان CI Skip شده است.
 
 ### مواردی که هنوز انجام نشده‌اند
-- مسیر HMAC در Bridge یعنی `/v1/tasks` هنوز مستقیماً TaskEngine را اجرا می‌کند و به صف متصل نشده است.
+- در شاخه کاری PR #6، مسیر HMAC در Bridge یعنی `/v1/tasks` اکنون وظایف مجاز را به صف پایدار می‌فرستد و `/v1/tasks/status` وضعیت را با همان client scope برمی‌گرداند؛ این تغییر هنوز در شاخه امنیتی مبنا ادغام نشده است.
 - Worker فعلی عمداً فقط عملیات محاسبه ساده و تحلیل متن را اجرا می‌کند؛ عامل‌های هوشمند و عملیات فایل/کد در این سرویس فعال نیستند.
 - cancellation برای handlerهای طولانی تعاونی است؛ handler باید `context.cancel_event` را بررسی کند. عملیات دارای side effect همچنان ممنوع‌اند.
 - Bubblewrap هنوز به Worker متصل نشده و اجرای واقعی sandbox روی میزبان سازگار اثبات نشده است.
@@ -194,3 +194,14 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - تست Android، provider round-trip، TLS/DNS واقعی، backup/restore و production deployment هنوز انجام نشده‌اند.
 
 این مرحله اتصال واقعی PWA → Task API → Queue → Worker → Task status را در سطح تست خودکار اثبات می‌کند؛ اما به معنی تأیید عملیاتی روی دستگاه یا میزبان تولید نیست.
+
+
+## پیشرفت تکمیلی PR #6 — اتصال Bridge و ارزیابی OSS
+
+- مسیر HMAC سرویس‌به‌سرویس `POST /v1/tasks` در صورت تزریق صف، عملیات allowlist شده را به PersistentTaskQueue می‌سپارد و پاسخ `202 Accepted` می‌دهد.
+- شناسه وظیفه برای هر Bridge client به‌صورت hash مشتق می‌شود؛ owner scope نیز با شناسه client جداست.
+- مسیر `POST /v1/tasks/status` با HMAC و nonce وضعیت همان client را برمی‌گرداند.
+- replay/idempotency درخواست Bridge حفظ شده و تست‌های صف/وضعیت/تکرار اضافه شده‌اند.
+- CI روی head `524d62dc3e03d60edc40bbe9db5e487eee0fbbde`، run [46172656806](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172656806): **224 passed, 1 skipped**؛ PWA، Compose، Docker build و Caddy checks موفق.
+- بررسی ایستای چهار پروژه OpenHands، Cline، OpenCode و Goose ثبت شد. تصمیم فعلی: OpenHands اولویت PoC، Cline گزینه دوم، OpenCode فقط در محیط ایزوله و Goose تا بلوغ oi-kit به تعویق افتد. هیچ پروژه خارجی نصب یا اجرا نشده است.
+- Bubblewrap همچنان به Worker وصل نشده و آزمون واقعی آن روی میزبان سازگار باقی است.
