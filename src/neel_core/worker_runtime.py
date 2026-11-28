@@ -94,16 +94,24 @@ class WorkerRuntime:
         heartbeat_thread = None
         if not deterministic_clock:
             def maintain_lease() -> None:
-                while not heartbeat_stop.wait(self.heartbeat_interval_seconds):
-                    # Stop cooperative handlers before the supervisor's terminate deadline.
+                next_heartbeat = time.monotonic() + self.heartbeat_interval_seconds
+                while not heartbeat_stop.is_set():
+                    # Poll shutdown independently of the lease-renewal interval.
+                    # The supervisor's terminate deadline may be shorter than a lease.
+                    wait_seconds = min(0.1, max(0.0, next_heartbeat - time.monotonic()))
+                    if heartbeat_stop.wait(wait_seconds):
+                        return
                     if stop_event is not None and stop_event.is_set():
                         cancel_event.set()
                         return
+                    if time.monotonic() < next_heartbeat:
+                        continue
                     try:
                         self.queue.heartbeat(
                             task_id, self.worker_id, claim["fencing_token"],
                             now=int(time.time()), lease_seconds=self.lease_seconds,
                         )
+                        next_heartbeat = time.monotonic() + self.heartbeat_interval_seconds
                     except QueueConflict:
                         heartbeat_lost.set()
                         cancel_event.set()
