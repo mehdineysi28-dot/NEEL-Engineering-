@@ -140,6 +140,8 @@ def build_backup_archive(state_dir: str | Path, queue_dir: str | Path, archive_p
             _sqlite_snapshot(source, destination)
 
         _copy_regular(state / "audit.jsonl", stage / "state/audit.jsonl")
+        for index in range(1, 6):
+            _copy_regular(state / f"audit.jsonl.{index}", stage / f"state/audit.jsonl.{index}")
         _copy_tree(state / "files/objects", stage / "state/files/objects")
 
         manifest = _manifest_for(stage)
