@@ -8,6 +8,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'scripts/neel_independent_developer_execution_proof.py'
+      - 'scripts/neel_sandbox_namespace_diagnostics.py'
       - '.github/workflows/neel-offline-development-checks.yml'
   workflow_dispatch:
 
@@ -79,6 +80,10 @@ jobs:
           else:
               print("sandbox_status=HOST_PREREQUISITE_PRESENT: full Bubblewrap preflight still required")
           PY
+
+      - name: Probe Bubblewrap namespace combinations
+        continue-on-error: true
+        run: python scripts/neel_sandbox_namespace_diagnostics.py
 
       - name: Create offline evidence summary
         if: always()
