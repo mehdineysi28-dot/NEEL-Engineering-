@@ -217,3 +217,13 @@
 6. بازبینی و ادغام PR #4 فقط پس از تکمیل دروازه‌های انتشار.
 
 **وضعیت فعلی: CI خودکار 110 آزمون را با یک skip محیطی گذرانده؛ این نسخه هنوز مستقر یا production-ready نیست.**
+
+
+## File API یکپارچه — 2026-11-28
+- `src/neel_core/files.py`: ذخیره خصوصی خارج از web root، نام opaque، permission محدود، تشخیص نوع با magic bytes، کنترل hash هنگام دانلود، مالکیت فایل، حذف مالک‌محور و وضعیت قرنطینه.
+- `POST/GET /api/v1/files` و `GET/DELETE /api/v1/files/{id}` به Chat API افزوده شدند؛ upload نیازمند session، Origin و CSRF معتبر است.
+- سقف هر فایل ۲۰ MiB، حداکثر ۵۰ فایل و ۱۰۰ MiB فضای هر مالک؛ نرخ upload حداکثر ۵ تلاش در ۱۵ دقیقه برای مالک.
+- PWA اکنون فقط با اقدام صریح کاربر فایل محلی را به سرور می‌فرستد؛ پاسخ سرور قرنطینه است و فایل خودکار به provider ارسال یا تحلیل نمی‌شود.
+- Service Worker API routeها را cache نمی‌کند.
+- CI run [46156657912](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46156657912): **120 tests passed, 1 skipped**؛ تست PWA static نیز موفق. تنها skip مربوط به اجرای واقعی Bubblewrap در runner ناسازگار با user namespace است.
+- این پیاده‌سازی هنوز scanner/parser ایزوله ندارد؛ قرنطینه باید حفظ شود و فایل تا افزودن اسکن و پردازش ایمن به مدل داده نشود.
