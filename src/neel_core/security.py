@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import sqlite3
+import stat
 import time
 from contextlib import closing
 from pathlib import Path
@@ -42,7 +43,7 @@ class ApprovalNonceStore:
             fd = os.open(requested, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
             self.path = requested
         try:
-            if not os.path.isfile(self.path):
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise PermissionError("approval nonce database must be a regular file")
             os.fchmod(fd, 0o600)
         finally:
