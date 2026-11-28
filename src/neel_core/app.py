@@ -1,17 +1,19 @@
-"""Environment-driven NEEL Bridge application factory."""
+"""Environment-driven NEEL application factories and same-origin WSGI router."""
 
 import os
 from pathlib import Path
 
 from .audit import JsonlAuditLog
 from .bridge import BridgeStore, NEELBridge
+from .chat_api import ChatStore, NEELChatAPI
 from .engine import TaskEngine
+from .providers import OpenAICompatibleChatProvider
 from .security import ApprovalAuthority
 from .workspace import WorkspaceGuard
 
 
 def build_bridge_from_environment() -> NEELBridge:
-    """Build a configured bridge; secrets are read only from environment."""
+    """Build the private HMAC-authenticated Bridge."""
     owner_id = os.environ.get("NEEL_OWNER_ID", "").strip()
     approval_hex = os.environ.get("NEEL_APPROVAL_SECRET_HEX", "").strip()
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()
@@ -34,3 +36,32 @@ def build_bridge_from_environment() -> NEELBridge:
         approval_authority=ApprovalAuthority(approval_secret),
     )
     return NEELBridge.from_environment(engine, store, audit)
+
+
+def build_chat_api_from_environment() -> NEELChatAPI:
+    """Build owner-authenticated Chat API with provider secrets kept server-side."""
+    state_dir = Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()
+    store = ChatStore(state_dir / "chat.sqlite3")
+    provider = OpenAICompatibleChatProvider.from_environment()
+    return NEELChatAPI.from_environment(store, provider)
+
+
+class NEELApplication:
+    """Route same-origin browser API separately from the private Bridge protocol."""
+
+    def __init__(self, bridge: NEELBridge, chat_api: NEELChatAPI):
+        self.bridge, self.chat_api = bridge, chat_api
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "/")
+        if path == "/api/v1" or path.startswith("/api/v1/"):
+            return self.chat_api(environ, start_response)
+        return self.bridge(environ, start_response)
+
+
+def build_application_from_environment() -> NEELApplication:
+    """Build the complete WSGI application; all credentials come from server env."""
+    return NEELApplication(
+        build_bridge_from_environment(),
+        build_chat_api_from_environment(),
+    )
