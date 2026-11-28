@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from neel_core.independent_developer import IndependentDeveloper, ModelUnavailable
+from neel_core.advanced_independent_developer import AdvancedIndependentDeveloper\nfrom neel_core.independent_developer import ModelUnavailable
 
 
 def main() -> int:
@@ -36,7 +36,7 @@ def main() -> int:
         print("Refusing to overwrite an existing output directory.", file=sys.stderr)
         return 2
     try:
-        agent = IndependentDeveloper.from_env()
+        agent = AdvancedIndependentDeveloper.from_env()
         report = agent.prepare_advanced_mission(
             mission,
             ROOT,
