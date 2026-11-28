@@ -1,0 +1,160 @@
+name: NEEL One-Hour Deep Validation Mission
+
+on:
+  push:
+    branches:
+      - "test/neel-one-hour-mission-20261129"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-one-hour-deep-validation
+  cancel-in-progress: true
+
+jobs:
+  full-validation:
+    name: Full repository validation and engineering audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout isolated mission branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Record environment and repository inventory
+        run: |
+          mkdir -p mission-report
+          {
+            echo "# NEEL One-Hour Deep Validation Mission"
+            echo
+            echo "- Branch: $GITHUB_REF_NAME"
+            echo "- Commit: $GITHUB_SHA"
+            echo "- Started (UTC): $(date -u +%FT%TZ)"
+            echo "- Runner: $(uname -a)"
+            echo "- CPU count: $(nproc)"
+            echo "- Disk: $(df -h . | tail -1)"
+            echo
+            echo "## Tracked source inventory"
+            git ls-files | tee mission-report/tracked-files.txt
+            echo
+            echo "## Recent commits"
+            git log -8 --oneline
+          } | tee mission-report/REPORT.md
+
+      - name: Check whitespace and compile all Python
+        run: |
+          git diff --check
+          python -m compileall -q src tests
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install system sandbox dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap util-linux age
+
+      - name: Install NEEL with document dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[documents]'
+
+      - name: Run complete Python unit and sandbox integration suite
+        env:
+          NEEL_RUN_SANDBOX_INTEGRATION: "1"
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee mission-report/python-tests.log
+
+      - name: Validate PWA JavaScript and required assets
+        run: |
+          node --check mobile/pwa/app.js
+          test -s mobile/pwa/index.html
+          test -s mobile/pwa/app.js
+          test -s mobile/pwa/styles.css
+          test -s mobile/pwa/sw.js
+          test -s mobile/pwa/manifest.webmanifest
+          echo "PWA syntax and required assets: PASS" | tee mission-report/pwa-check.txt
+
+      - name: Prepare disposable Compose validation environment
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          salt = bytes.fromhex("11" * 16)
+          digest = hashlib.pbkdf2_hmac("sha256", b"ci-smoke-test-password", salt, 310_000)
+          verifier = salt.hex() + "$" + digest.hex()
+          lines = [
+              "NEEL_DOMAIN=neel.example.test",
+              "NEEL_PUBLIC_ORIGIN=https://neel.example.test",
+              "NEEL_OWNER_ID=ci-owner",
+              "NEEL_APPROVAL_SECRET_HEX=" + "a" * 64,
+              "NEEL_BRIDGE_CLIENT_KEYS='" + json.dumps({"ci-client": "b" * 64}) + "'",
+              "NEEL_OWNER_USERNAME=ci-owner",
+              "NEEL_OWNER_PASSWORD_PBKDF2='" + verifier + "'",
+              "NEEL_MODEL_ENDPOINT=https://api.openai.com/v1/chat/completions",
+              "NEEL_MODEL_API_KEY=ci-placeholder-key",
+              "NEEL_MODEL_NAME=ci-placeholder-model",
+              "NEEL_MODEL_TIMEOUT_SECONDS=5",
+              "NEEL_MODEL_MAX_RESPONSE_BYTES=262144",
+              "NEEL_MODEL_MAX_OUTPUT_TOKENS=1200",
+              "NEEL_SANDBOX_GATEWAY_TOKEN=ci-sandbox-gateway-token-at-least-32-bytes-long",
+              "NEEL_SANDBOX_GATEWAY_WAIT_SECONDS=22",
+          ]
+          Path(".env").write_text("\n".join(lines) + "\n")
+          PY
+          docker compose config --quiet
+          docker compose config --format json > mission-report/compose-config.json
+          echo "Compose configuration: PASS" | tee mission-report/compose-check.txt
+
+      - name: Build isolated NEEL API and Worker images
+        run: |
+          docker compose build neel worker 2>&1 | tee mission-report/docker-build.log
+
+      - name: Verify safety defaults in source and Compose configuration
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          cfg = json.loads(Path("mission-report/compose-config.json").read_text())
+          services = cfg["services"]
+          worker = services["worker"]
+          assert worker.get("network_mode") == "none"
+          assert worker.get("read_only") is True
+          assert worker.get("cap_drop") == ["ALL"]
+          assert worker.get("pids_limit") == 64
+          assert worker.get("cpus") == 1.0
+          assert services["neel"].get("read_only") is True
+          assert services["neel"].get("cap_drop") == ["ALL"]
+          assert "no-new-privileges:true" in services["neel"].get("security_opt", [])
+          assert "no-new-privileges:true" in worker.get("security_opt", [])
+          assert worker.get("environment", {}).get("NEEL_ENABLE_SANDBOX_PYTHON") == "0"
+          print("PASS: worker network isolation, read-only filesystems, dropped capabilities, resource limits, sandbox default-off")
+          PY
+          echo "Security configuration assertions: PASS" | tee mission-report/security-check.txt
+
+      - name: Finalize audit report
+        if: always()
+        run: |
+          {
+            echo
+            echo "## Final execution record"
+            echo "- Finished (UTC): $(date -u +%FT%TZ)"
+            echo "- Job outcome: ${{ job.status }}"
+            echo "- This is a validation mission, not an AI coding-agent run."
+            echo "- No source files were edited; no secrets, commits to main, merge, or deployment were performed."
+          } >> mission-report/REPORT.md
+          git status --short >> mission-report/REPORT.md
+
+      - name: Upload complete mission evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-one-hour-mission-evidence
+          path: mission-report/
+          if-no-files-found: warn
+          retention-days: 7
