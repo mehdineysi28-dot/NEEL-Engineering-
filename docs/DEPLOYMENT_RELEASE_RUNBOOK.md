@@ -78,7 +78,7 @@ PYTHONPATH=src python3 -m neel_core.backup backup \
   --recipient "$NEEL_BACKUP_RECIPIENT"
 ```
 
-The module uses SQLite's online backup API for the Bridge, approval nonce, chat, project, file metadata and Worker queue databases. It also includes the private file objects and audit log, writes a SHA-256 manifest, then encrypts the archive with age. The output directory should be a separate encrypted/off-host destination with restricted permissions. The backup does not include Caddy TLS certificate volumes or the host's secret files; document and protect those separately.
+The module uses SQLite's online backup API for the Bridge, approval nonce, chat, project, file metadata and Worker queue databases. It also includes the private file objects, the active audit log and up to five rotated audit segments, writes a SHA-256 manifest, then encrypts the archive with age. Audit rotation defaults to 10 MiB with five retained segments; it bounds local growth but does not provide tamper-proof off-host retention. The output directory should be a separate encrypted/off-host destination with restricted permissions. The backup does not include Caddy TLS certificate volumes or the host's secret files; document and protect those separately.
 
 ### Restore rehearsal (non-destructive)
 
