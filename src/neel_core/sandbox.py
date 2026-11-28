@@ -157,6 +157,29 @@ class BubblewrapSandbox:
             command = self._build_command(executable, args, task_dir)
             return self._run_command(command)
 
+    def run_with_input_files(
+        self, executable: str, args: Sequence[str], input_files: Mapping[str, bytes],
+    ) -> SandboxResult:
+        """Run an allowlisted program with bounded, private input files."""
+        if not isinstance(input_files, Mapping) or not input_files or len(input_files) > 8:
+            raise SandboxPolicyError("one to eight input files are required")
+        with tempfile.TemporaryDirectory(prefix="task-", dir=self.workspace) as task_dir:
+            task_path = Path(task_dir)
+            for name, content in input_files.items():
+                if (not isinstance(name, str) or not name or name in {".", ".."}
+                    or Path(name).name != name or Path(name).is_absolute() or chr(0) in name):
+                    raise SandboxPolicyError("input file names must be simple path components")
+                if not isinstance(content, bytes) or len(content) > 20 * 1024 * 1024:
+                    raise SandboxPolicyError("input files must be bytes no larger than 20 MiB")
+                target = task_path / name
+                fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(content)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            command = self._build_command(executable, args, task_path)
+            return self._run_command(command)
+
     def _run_command(self, command: list[str]) -> SandboxResult:
         # Temporary files avoid buffering unbounded child output in Python memory.
         with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
