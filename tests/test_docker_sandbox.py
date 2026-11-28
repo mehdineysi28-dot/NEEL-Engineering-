@@ -64,7 +64,7 @@ class DockerSandboxTests(unittest.TestCase):
             with self.assertRaises(SandboxPolicyError):
                 sandbox._build_command("/usr/bin/true", (), task, "neel-task-0123456789abcdef0123")
             with self.assertRaises(SandboxPolicyError):
-                sandbox._build_command(str(self.python), ("bad\\x00arg",), task, "neel-task-0123456789abcdef0123")
+                sandbox._build_command(str(self.python), ("bad\x00arg",), task, "neel-task-0123456789abcdef0123")
 
     def test_image_reference_rejects_option_injection(self):
         with self.assertRaises(SandboxPolicyError):
