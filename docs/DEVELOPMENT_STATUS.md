@@ -568,3 +568,27 @@ This changes the queue database location for new deployments. Existing deploymen
 - این پیاده‌سازی جایگزین استفاده صرف از restart policy کانتینر برای هر crash داخلی Worker شده است؛ restart کانتینر همچنان برای crash خود supervisor برقرار است.
 - Head آزموده‌شده: `01eba2930e525e8fa3f189df86551dbe9184f2cb`; CI run [46173136401](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173136401): 224 passed, 1 skipped.
 - Bubblewrap isolation هنوز به handlerهای Worker متصل نشده و آزمون واقعی روی میزبان هدف باقی است.
+
+
+---
+
+## Worker process supervision and current CI evidence — 2026-11-28
+
+### Implemented on PR #6 work branch
+- Worker startup is managed by `ProcessSupervisor`; the supervisor starts a bounded pool of child processes using the multiprocessing `spawn` method.
+- Current deployment defaults to one worker process. The restart policy allows at most three restarts per 60-second window, with a one-second backoff; exhausted slots stop restarting.
+- SIGTERM/SIGINT trigger graceful shutdown; child processes are joined and then terminated/killed only after the configured shutdown grace period.
+- The supervisor starts only the fixed package WorkerRuntime entry point and explicitly registered, pickleable handlers. This is process lifecycle management, not an OS sandbox.
+- Worker remains isolated from network, receives no `.env` file, and mounts only the dedicated queue volume. Current handlers remain limited to arithmetic and bounded text analysis.
+
+### Verification
+- Latest verified work-branch head at this check: `01eba2930e525e8fa3f189df86551dbe9184f2cb`.
+- GitHub Actions run [46173136401](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173136401) completed successfully.
+- Python suite: **224 tests passed, 1 skipped**.
+- PWA syntax/required-file checks, Compose least-privilege assertions, non-root Docker image build and Caddy validation all passed.
+- The single skipped test is real Bubblewrap execution: the GitHub-hosted runner blocks unprivileged user namespaces. A compatible deployment Linux host is still required to prove actual sandbox containment.
+
+### Remaining operational gates
+- No production deployment, live provider round-trip, Android device acceptance, backup/restore drill or independent security audit has been performed.
+- Bubblewrap is not yet attached to the Worker; no arbitrary code, agent tool or file-processing handler may be enabled in the Worker until a separate sandbox integration and host-level containment test pass.
+- PR #6 remains Draft and unmerged; `main` and the security base branch remain unchanged.
