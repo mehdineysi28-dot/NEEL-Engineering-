@@ -93,3 +93,10 @@
 - این پیاده‌سازی تحویل at-least-once می‌دهد، نه exactly-once. عملیات جانبی Worker باید idempotent باشد و سامانه مقصد برای جلوگیری از اثر Worker قدیمی، fencing token را بررسی کند.
 - هنوز Worker loop اجرایی، heartbeat زمان‌بندی‌شده، sandbox، چندپردازشی واقعی و اتصال صف به Bridge endpoint ساخته نشده‌اند.
 - تست‌های جدید در `tests/test_worker_queue.py`: enqueue/idempotency، رقابت claim، fencing، heartbeat، retry limit، بازیابی Lease و دوام پس از بازگشایی DB.
+
+
+## نتیجه CI صف Worker — 2026-11-28
+- Commit نهایی این دور: `14a8d00244bb67083d611cc97b0a3bfafb3be589`.
+- GitHub Actions run `46151066796`: **success — 70 tests passed**.
+- آزمون‌ها شامل claim هم‌زمان هشت Worker، fencing token پس از انقضای Lease، رد heartbeat/complete از Worker قدیمی، heartbeat معتبر، محدودیت retry و بازیابی صف پس از بازگشایی SQLite هستند.
+- این نتیجه، تست خودکار CI است و هنوز جایگزین تست چندپردازشی واقعی، crash injection یا تست اثرات جانبی خارجی نیست.
