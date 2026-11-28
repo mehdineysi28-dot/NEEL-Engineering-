@@ -177,8 +177,18 @@ class ChatStore:
             db.execute("DELETE FROM sessions WHERE token_hash=?", (token_hash,))
             db.commit()
 
-    def claim_login_attempt(self, ip_hash: str) -> bool:
-        """Atomically reserve one login attempt per IP inside the rolling window."""
+    def login_allowed(self, ip_hash: str) -> bool:
+        now = int(self.clock())
+        with closing(self.connect()) as db:
+            db.execute("DELETE FROM login_attempts WHERE attempted_at < ?", (now - LOGIN_WINDOW,))
+            count = db.execute(
+                "SELECT COUNT(*) FROM login_attempts WHERE ip_hash=? AND attempted_at>=?",
+                (ip_hash, now - LOGIN_WINDOW),
+            ).fetchone()[0]
+            return count < LOGIN_MAX_ATTEMPTS
+
+    def record_login_attempt(self, ip_hash: str) -> bool:
+        """Atomically record a failed login only while the IP remains below its limit."""
         now = int(self.clock())
         with closing(self.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -405,7 +415,7 @@ class NEELChatAPI:
         if method == "POST" and path == "/api/v1/login":
             ip = environ.get("REMOTE_ADDR", "unknown")
             ip_hash = self.store.digest(ip)
-            if not self.store.claim_login_attempt(ip_hash):
+            if not self.store.login_allowed(ip_hash):
                 return self._respond(start_response, "429 Too Many Requests", {"error": "login_rate_limited"})
             try:
                 data = self._json_body(environ)
@@ -417,6 +427,7 @@ class NEELChatAPI:
                     and _verify_password(password, self.password_verifier)
                 )
                 if not valid:
+                    self.store.record_login_attempt(ip_hash)
                     return self._respond(start_response, "401 Unauthorized", {"error": "invalid_credentials"})
                 token, csrf = self.store.create_session()
                 cookie = f"{COOKIE_NAME}={token}; Path=/; Max-Age={SESSION_TTL}; Secure; HttpOnly; SameSite=Strict"
