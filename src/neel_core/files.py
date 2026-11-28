@@ -80,9 +80,14 @@ class SecureFileStore:
             db.execute("""CREATE TABLE IF NOT EXISTS files(
                 id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, storage_name TEXT NOT NULL UNIQUE,
                 original_name TEXT NOT NULL, mime TEXT NOT NULL, size INTEGER NOT NULL,
-                sha256 TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL
+                sha256 TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL,
+                project_id TEXT
             )""")
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(files)")}
+            if "project_id" not in columns:
+                db.execute("ALTER TABLE files ADD COLUMN project_id TEXT")
             db.execute("CREATE INDEX IF NOT EXISTS files_owner ON files(owner_id, created_at)")
+            db.execute("CREATE INDEX IF NOT EXISTS files_owner_project ON files(owner_id, project_id, created_at)")
 
     def _connect(self):
         db = sqlite3.connect(self.db_path, timeout=10)
@@ -90,7 +95,7 @@ class SecureFileStore:
         db.execute("PRAGMA busy_timeout=10000")
         return db
 
-    def save(self, owner_id: str, filename: str, content: bytes, *, now: int) -> dict:
+    def save(self, owner_id: str, filename: str, content: bytes, *, now: int, project_id: str | None = None) -> dict:
         if not owner_id or not isinstance(content, bytes) or not 1 <= len(content) <= MAX_FILE_BYTES:
             raise FileStoreError("file is empty or exceeds the 20 MiB limit")
         mime, extension = _detect_type(content)
@@ -123,9 +128,11 @@ class SecureFileStore:
                     path.unlink(missing_ok=True)
                     raise FileStoreError("owner file storage quota exceeded")
                 db.execute(
-                    "INSERT INTO files VALUES(?,?,?,?,?,?,?,?,?)",
+                    """INSERT INTO files(
+                        id,owner_id,storage_name,original_name,mime,size,sha256,status,created_at,project_id
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?)""",
                     (file_id, owner_id, storage_name, display_name, mime,
-                     len(content), digest, "quarantined", int(now)),
+                     len(content), digest, "quarantined", int(now), project_id),
                 )
                 db.commit()
         except Exception:
@@ -134,15 +141,23 @@ class SecureFileStore:
         return {"id": file_id, "name": display_name, "mime": mime,
                 "size": len(content), "sha256": digest, "status": "quarantined"}
 
-    def list_for_owner(self, owner_id: str) -> list[dict]:
+    def list_for_owner(self, owner_id: str, project_id: str | None = None) -> list[dict]:
         with closing(self._connect()) as db:
-            rows = db.execute(
-                "SELECT id,original_name,mime,size,sha256,status,created_at FROM files WHERE owner_id=? ORDER BY created_at DESC",
-                (owner_id,),
-            ).fetchall()
+            if project_id is None:
+                rows = db.execute(
+                    """SELECT id,original_name,mime,size,sha256,status,created_at,project_id
+                       FROM files WHERE owner_id=? ORDER BY created_at DESC""",
+                    (owner_id,),
+                ).fetchall()
+            else:
+                rows = db.execute(
+                    """SELECT id,original_name,mime,size,sha256,status,created_at,project_id
+                       FROM files WHERE owner_id=? AND project_id=? ORDER BY created_at DESC""",
+                    (owner_id, project_id),
+                ).fetchall()
         return [{"id":r["id"],"name":r["original_name"],"mime":r["mime"],
                  "size":r["size"],"sha256":r["sha256"],"status":r["status"],
-                 "created_at":r["created_at"]} for r in rows]
+                 "created_at":r["created_at"],"project_id":r["project_id"]} for r in rows]
 
     def read_for_owner(self, owner_id: str, file_id: str) -> tuple[dict, bytes]:
         if not _FILE_ID.fullmatch(file_id or ""):
@@ -174,7 +189,8 @@ class SecureFileStore:
         if len(content) != row["size"] or hashlib.sha256(content).hexdigest() != row["sha256"]:
             raise PermissionError("stored file integrity check failed")
         meta = {"id":row["id"],"name":row["original_name"],"mime":row["mime"],
-                "size":row["size"],"sha256":row["sha256"],"status":row["status"]}
+                "size":row["size"],"sha256":row["sha256"],"status":row["status"],
+                "project_id":row["project_id"]}
         return meta, content
 
     def delete_for_owner(self, owner_id: str, file_id: str) -> bool:
