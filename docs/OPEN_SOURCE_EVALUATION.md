@@ -29,7 +29,7 @@
 ## 1. OpenHands Software Agent SDK
 
 - مخزن: https://github.com/OpenHands/software-agent-sdk
-- commit بررسی‌شده: `4a2b9508e31c90e59145d1dd39368022465ceb6b`
+- commit بررسی‌شده در بازبینی اولیه: `4a2b9508e31c90e59145d1dd39368022465ceb6b`؛ بازبینی manifestها در `9a7967c029ced122953677112815438975011a86` (2026-11-28 18:00 UTC)
 - مجوز: MIT
 - نسخه بسته‌های SDK/Tools/Agent Server در manifest بررسی‌شده: `1.64.1`
 - Python موردنیاز: `>=3.12`؛ با نسخه Python فعلی CI نیل سازگار است.
@@ -52,6 +52,19 @@
 
 ### تصمیم
 **نامزد اول برای PoC.** ابتدا SDK و DockerWorkspace در محیط آزمایشی مستقل بررسی شوند؛ نه در سرویس اصلی نیل. آداپتور نیل باید مالکیت Task، تأیید مالک، AuditLog و مسیرهای مجاز را کنترل کند.
+
+### بازبینی تکمیلی manifest و runtime — commit `9a7967c029ced122953677112815438975011a86`
+
+- هر چهار بسته `openhands-sdk`، `openhands-agent-server`، `openhands-tools` و `openhands-workspace` در manifest بررسی‌شده نسخه `1.64.1` و نیازمندی Python `>=3.12` دارند؛ با Python 3.12 فعلی نیل از نظر نسخه پایه سازگارند.
+- SDK وابستگی‌های مستقیمی مانند FastMCP، LiteLLM، Pydantic، Tree-sitter و WebSockets دارد.
+- Agent Server علاوه بر SDK/Tools به Docker SDK، FastAPI، OpenAI client، SQLAlchemy، Uvicorn و WebSockets وابسته است؛ بنابراین صرفاً یک کتابخانه سبک قابل‌افزودن به Worker فعلی نیست.
+- Workspace package به Agent Server وابسته است و پشتیبانی Kubernetes Agent Sandbox را به‌صورت optional extra ارائه می‌کند.
+- Tools package شامل ابزارهایی مانند browser-use، libtmux، psutil و Tree-sitter است؛ باید فقط مجموعه ابزارهای موردنیاز فعال شود و بقیه سطح حمله بررسی شوند.
+- مجوز مخزن در فایل LICENSE برابر MIT است.
+- پیکربندی ریشه از `uv` workspace، محدودیت نسخه و `exclude-newer = 7 days` استفاده می‌کند؛ این‌ها کنترل زنجیره تأمین مفیدی‌اند اما جای SBOM کامل، اسکن OSV/CVE و ممیزی وابستگی‌های transitive را نمی‌گیرند.
+
+**نتیجه معماری:** Agent Server باید روی محیط جداگانه با runtime کانتینری خودش اجرا شود. نصب آن در image اصلی NEEL یا دادن Docker socket به Worker فعلی توصیه نمی‌شود. برای PoC، dependency lock و image digest باید ثابت و سطح ابزارها حداقلی شود.
+
 
 ## 2. Cline
 
