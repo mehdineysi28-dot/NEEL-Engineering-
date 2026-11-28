@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import stat
@@ -20,6 +21,10 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from contextlib import closing
 from typing import Iterable
+
+
+MAX_RESTORE_BYTES = 20 * 1024 * 1024 * 1024
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class BackupError(RuntimeError):
@@ -157,8 +162,15 @@ def build_backup_archive(state_dir: str | Path, queue_dir: str | Path, archive_p
 
 
 def _safe_extract(archive_path: Path, destination: Path) -> None:
+    total_size = 0
     with tarfile.open(archive_path, "r:gz") as archive:
         for member in archive.getmembers():
+            if member.isfile():
+                if member.size < 0:
+                    raise BackupError("archive contains an invalid file size")
+                total_size += member.size
+                if total_size > MAX_RESTORE_BYTES:
+                    raise BackupError("archive exceeds the maximum restore size")
             name = PurePosixPath(member.name)
             if name.is_absolute() or not name.parts or any(part in {"", ".", ".."} for part in name.parts):
                 raise BackupError("archive contains an unsafe path")
@@ -178,7 +190,10 @@ def _safe_extract(archive_path: Path, destination: Path) -> None:
 
 
 def verify_backup_staging(staging_dir: str | Path) -> dict:
-    root = Path(staging_dir).resolve()
+    requested_root = Path(staging_dir)
+    if requested_root.is_symlink():
+        raise BackupError("restore staging root must not be a symlink")
+    root = requested_root.resolve()
     manifest_path = root / "manifest.json"
     if not _regular_file(manifest_path):
         raise BackupError("backup manifest is missing")
@@ -186,11 +201,20 @@ def verify_backup_staging(staging_dir: str | Path) -> dict:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         raise BackupError("backup manifest is invalid") from None
-    if manifest.get("schema_version") != 1 or not isinstance(manifest.get("files"), list):
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1 or not isinstance(manifest.get("files"), list):
         raise BackupError("unsupported backup manifest")
     expected = set()
     for entry in manifest["files"]:
-        relative = PurePosixPath(entry.get("path", ""))
+        if not isinstance(entry, dict):
+            raise BackupError("backup manifest entry is invalid")
+        relative_value = entry.get("path", "")
+        if not isinstance(relative_value, str):
+            raise BackupError("backup manifest path is invalid")
+        relative = PurePosixPath(relative_value)
+        declared_size = entry.get("size")
+        declared_hash = entry.get("sha256")
+        if type(declared_size) is not int or declared_size < 0 or not isinstance(declared_hash, str) or not _SHA256_RE.fullmatch(declared_hash):
+            raise BackupError("backup manifest checksum metadata is invalid")
         if relative.is_absolute() or not relative.parts or any(p in {"", ".", ".."} for p in relative.parts):
             raise BackupError("manifest contains an unsafe path")
         path = root.joinpath(*relative.parts)
@@ -202,7 +226,7 @@ def verify_backup_staging(staging_dir: str | Path) -> dict:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 data_hash.update(chunk)
                 size += len(chunk)
-        if size != entry.get("size") or data_hash.hexdigest() != entry.get("sha256"):
+        if size != declared_size or data_hash.hexdigest() != declared_hash:
             raise BackupError(f"backup integrity check failed: {relative.name}")
         if relative.as_posix() in expected:
             raise BackupError("backup manifest contains duplicate file paths")
