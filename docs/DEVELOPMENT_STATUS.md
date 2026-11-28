@@ -518,7 +518,7 @@
 - API مالک‌محور ثبت/فهرست/وضعیت/لغو وظیفه، owner/project scoping در صف، PWA server task desk، Worker service مستقل Compose و heartbeat/cancellation cooperative در Worker Runtime به شاخه کاری افزوده شده‌اند.
 - تست end-to-end در CI مسیر API → Queue → Worker → owner-scoped status را پوشش می‌دهد.
 - تست Bubblewrap واقعی هنوز به علت محدودیت user namespace میزبان CI اجرا نشده است.
-- Bridge HMAC `/v1/tasks` هنوز به صف متصل نیست؛ Worker فقط calculate/analyze_text را مجاز می‌داند؛ sandbox به Worker متصل نشده؛ Android/provider/deployment واقعی انجام نشده است.
+- در شاخه کاری PR #6، Bridge HMAC `/v1/tasks` و `/v1/tasks/status` به صف متصل شده‌اند؛ این تغییر هنوز در شاخه امنیتی مبنا ادغام نشده است. Worker فقط calculate/analyze_text را مجاز می‌داند؛ sandbox به Worker متصل نشده؛ Android/provider/deployment واقعی انجام نشده است.
 - این تغییرات در PR #6 Draft قرار دارند و هنوز به شاخه امنیتی مبنا یا main ادغام نشده‌اند.
 
 
@@ -541,3 +541,14 @@ Caddy also inherited the complete `.env` file even though its configuration only
 
 ### Release note
 This changes the queue database location for new deployments. Existing deployments must be backed up and migrated deliberately before applying the new Compose layout; do not assume the old `bridge.sqlite3` is automatically moved into the new queue volume. No production deployment or database migration was performed by this commit.
+
+
+## پیشرفت تکمیلی PR #6 — اتصال Bridge و ارزیابی OSS
+
+- مسیر HMAC سرویس‌به‌سرویس `POST /v1/tasks` در صورت تزریق صف، عملیات allowlist شده را به PersistentTaskQueue می‌سپارد و پاسخ `202 Accepted` می‌دهد.
+- شناسه وظیفه برای هر Bridge client به‌صورت hash مشتق می‌شود؛ owner scope نیز با شناسه client جداست.
+- مسیر `POST /v1/tasks/status` با HMAC و nonce وضعیت همان client را برمی‌گرداند.
+- replay/idempotency درخواست Bridge حفظ شده و تست‌های صف/وضعیت/تکرار اضافه شده‌اند.
+- CI روی head `524d62dc3e03d60edc40bbe9db5e487eee0fbbde`، run [46172656806](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172656806): **224 passed, 1 skipped**؛ PWA، Compose، Docker build و Caddy checks موفق.
+- بررسی ایستای چهار پروژه OpenHands، Cline، OpenCode و Goose ثبت شد. تصمیم فعلی: OpenHands اولویت PoC، Cline گزینه دوم، OpenCode فقط در محیط ایزوله و Goose تا بلوغ oi-kit به تعویق افتد. هیچ پروژه خارجی نصب یا اجرا نشده است.
+- Bubblewrap همچنان به Worker وصل نشده و آزمون واقعی آن روی میزبان سازگار باقی است.
