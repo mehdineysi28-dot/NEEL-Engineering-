@@ -61,7 +61,7 @@ class ProjectMemoryStoreTests(unittest.TestCase):
             {"name": "", "kind": "other", "description": "", "status": "active"},
             {"name": "x", "kind": "unknown", "description": "", "status": "active"},
             {"name": "x", "kind": "other", "description": "", "status": "deleted"},
-            {"name": "x", "kind": "other", "description": "bad\\x00value", "status": "active"},
+            {"name": "x", "kind": "other", "description": "bad" + chr(0) + "value", "status": "active"},
         ):
             with self.subTest(values=values):
                 with self.assertRaises(ProjectMemoryError):
