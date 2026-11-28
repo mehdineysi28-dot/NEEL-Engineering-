@@ -36,7 +36,6 @@ class ApprovalAuthority:
         canonical = json.dumps(
             {
                 "task_id": task.task_id,
-                "owner_id": None,
                 "title": task.title,
                 "operation": task.operation,
                 "payload": task.payload,
