@@ -71,14 +71,27 @@ class DevelopmentMissionManager:
         *,
         clock: Callable[[], float] = time.time,
         max_attempts: int = 1,
+        admission_window_seconds: int = 3600,
+        max_missions_per_window: int = 20,
+        max_active_missions: int = 5,
     ) -> None:
         if not isinstance(queue, PersistentTaskQueue):
             raise TypeError("DevelopmentMissionManager requires PersistentTaskQueue")
         if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 3:
             raise ValueError("max_attempts must be between 1 and 3")
+        for value, field in (
+            (admission_window_seconds, "admission_window_seconds"),
+            (max_missions_per_window, "max_missions_per_window"),
+            (max_active_missions, "max_active_missions"),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{field} must be a positive integer")
         self.queue = queue
         self.clock = clock
         self.max_attempts = max_attempts
+        self.admission_window_seconds = admission_window_seconds
+        self.max_missions_per_window = max_missions_per_window
+        self.max_active_missions = max_active_missions
 
     @staticmethod
     def _validate_scope(value: str, field: str) -> None:
@@ -100,7 +113,7 @@ class DevelopmentMissionManager:
         if not isinstance(request, str) or not request.strip() or len(request) > _MAX_REQUEST_CHARS:
             raise DevelopmentMissionError("request must contain 1-4000 characters")
 
-        result = self.queue.enqueue(
+        result = self.queue.enqueue_with_owner_limits(
             mission_id,
             {
                 "operation": "development_plan",
@@ -110,6 +123,9 @@ class DevelopmentMissionManager:
             max_attempts=self.max_attempts,
             owner_id=owner_id,
             project_id=project_id,
+            window_seconds=self.admission_window_seconds,
+            max_recent=self.max_missions_per_window,
+            max_active=self.max_active_missions,
         )
         return {"mission_id": mission_id, **result}
 
