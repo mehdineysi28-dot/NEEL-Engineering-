@@ -12,6 +12,7 @@ import os
 import re
 import sqlite3
 import time
+from contextlib import closing
 from uuid import uuid4
 from pathlib import Path
 from typing import Any, Callable
@@ -21,6 +22,7 @@ from .audit import JsonlAuditLog
 from .engine import TaskEngine
 from .models import Task, TaskStatus
 from .orchestrator import TaskOrchestrator
+from .workspace import WorkspaceGuard
 
 
 MAX_BODY_BYTES = 64 * 1024
@@ -61,14 +63,44 @@ class BridgeConflict(RuntimeError):
 class BridgeStore:
     """SQLite-backed nonce and idempotency store with transactional claims."""
 
-    def __init__(self, path: str | Path, *, pending_timeout_seconds: int = 300) -> None:
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        pending_timeout_seconds: int = 300,
+        workspace_guard: WorkspaceGuard | None = None,
+    ) -> None:
         if pending_timeout_seconds < 30:
             raise ValueError("pending_timeout_seconds must be at least 30")
-        self.path = str(path)
         self.pending_timeout_seconds = pending_timeout_seconds
-        Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+        self.workspace_guard = workspace_guard
+        requested = Path(path).expanduser()
+        if workspace_guard is not None:
+            if requested.is_absolute():
+                try:
+                    requested = requested.relative_to(workspace_guard.root)
+                except ValueError as exc:
+                    raise PermissionError("Bridge database must be inside the guarded workspace") from exc
+            self._relative_db_path = requested
+            workspace_guard.ensure_parent(requested)
+            fd = workspace_guard.open_file(
+                requested, os.O_RDWR | os.O_CREAT, 0o600
+            )
+            try:
+                os.fchmod(fd, 0o600)
+            finally:
+                os.close(fd)
+            self.path = str(workspace_guard.root / requested)
+        else:
+            self._relative_db_path = None
+            self.path = str(requested)
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+            if Path(self.path).is_symlink():
+                raise PermissionError("Bridge database path must not be a symlink")
+        with closing(self._connect()) as db:
+            db.execute("PRAGMA busy_timeout=10000")
             db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS used_nonces (
                 nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL
             )""")
@@ -81,12 +113,14 @@ class BridgeStore:
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA busy_timeout=10000")
+        db.execute("PRAGMA synchronous=FULL")
         return db
 
     def claim(self, request_id: str, body_hash: str, nonce: str, now: int, client_id: str) -> dict[str, Any]:
         # Idempotency keys are scoped to the authenticated client.
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
             try:
