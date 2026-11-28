@@ -21,6 +21,7 @@ from typing import Any, Protocol
 from urllib.parse import urlparse
 
 from .workspace import WorkspaceGuard, WorkspaceViolation
+from .planning import MissionPlan, plan_mission
 
 _WORKSPACE_MARKER = ".neel-isolated-workspace"
 _MARKER_VALUE = "NEEL_ISOLATED_WORKSPACE_V1\n"
@@ -239,8 +240,8 @@ def create_isolated_workspace(source: str | Path, destination: str | Path) -> Pa
 
 
 def _build_user_prompt(request: str, snapshot: RepositorySnapshot) -> str:
-    if not isinstance(request, str) or not request.strip() or len(request) > 4000:
-        raise IndependentDeveloperError("mission_request_must_contain_1_to_4000_characters")
+    if not isinstance(request, str) or not request.strip() or len(request) > 16000:
+        raise IndependentDeveloperError("mission_request_must_contain_1_to_16000_characters")
     payload = {
         "mission": request.strip(),
         "repository_files": snapshot.files,
@@ -441,6 +442,53 @@ class IndependentDeveloper:
         except Exception:
             shutil.rmtree(workspace, ignore_errors=True)
             raise
+
+
+    def prepare_advanced_mission(
+        self,
+        request: str,
+        source_repository: str | Path,
+        isolated_workspace: str | Path,
+    ) -> dict[str, Any]:
+        """Plan a mission as a validated DAG, then prepare a review-only patch.
+
+        Planning and patch generation are separate model calls. Neither grants
+        execution or Git capabilities; the original checkout remains read-only.
+        """
+        if not isinstance(request, str) or not request.strip() or len(request) > 4000:
+            raise IndependentDeveloperError("mission_request_must_contain_1_to_4000_characters")
+        snapshot = scan_repository(source_repository)
+        plan: MissionPlan = plan_mission(request, sorted(snapshot.files), self.provider)
+        workspace = create_isolated_workspace(source_repository, isolated_workspace)
+        try:
+            planned_request = (
+                "MISSION REQUEST:\\n" + request.strip()
+                + "\\n\\nVALIDATED IMPLEMENTATION PLAN (follow task order; do not expand scope):\\n"
+                + json.dumps(plan.to_dict(), ensure_ascii=False)
+                + "\\n\\nImplement the plan minimally. Preserve all security invariants. "
+                "Do not claim tests were run. Return only the required patch JSON."
+            )
+            patch = generate_patch(planned_request, snapshot, self.provider)
+            applied = apply_patch_to_isolated_workspace(workspace, patch)
+        except Exception:
+            shutil.rmtree(workspace, ignore_errors=True)
+            raise
+        return {
+            "status": "patch_prepared_for_review",
+            "planning_status": "validated",
+            "plan": plan.to_dict(),
+            "summary": patch["summary"],
+            "workspace": str(workspace),
+            "inspected_file_count": len(snapshot.files),
+            "changed_files": list(applied.changed_files),
+            "patch_bytes": applied.total_bytes,
+            "execution": "not_run",
+            "tests": "not_run",
+            "git_write": False,
+            "merge": False,
+            "deploy": False,
+            "owner_approval_required": True,
+        }
 
     def prepare_mission(
         self,
