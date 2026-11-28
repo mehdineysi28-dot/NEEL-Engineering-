@@ -120,6 +120,8 @@ def build_backup_archive(state_dir: str | Path, queue_dir: str | Path, archive_p
     target = Path(archive_path).expanduser()
     if state.is_symlink() or queue.is_symlink():
         raise BackupError("source roots must not be symlinks")
+    if (state / "files").is_symlink() or (state / "files/objects").is_symlink():
+        raise BackupError("private file-store paths must not be symlinks")
     if not state.is_dir() or not queue.is_dir():
         raise BackupError("state and queue directories must both exist")
     target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -202,6 +204,8 @@ def verify_backup_staging(staging_dir: str | Path) -> dict:
                 size += len(chunk)
         if size != entry.get("size") or data_hash.hexdigest() != entry.get("sha256"):
             raise BackupError(f"backup integrity check failed: {relative.name}")
+        if relative.as_posix() in expected:
+            raise BackupError("backup manifest contains duplicate file paths")
         expected.add(relative.as_posix())
     actual = {
         path.relative_to(root).as_posix()
@@ -232,8 +236,8 @@ def restore_archive_to_staging(archive_path: str | Path, staging_dir: str | Path
             raise BackupError("restore staging directory must be new or empty")
     else:
         staging.mkdir(parents=True, mode=0o700)
-    _safe_extract(archive, staging)
     try:
+        _safe_extract(archive, staging)
         return verify_backup_staging(staging)
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)
@@ -250,8 +254,11 @@ def create_encrypted_backup(
     if executable is None:
         raise BackupError("age encryption utility is not installed")
     output = Path(output_dir).expanduser()
+    if output.exists() and output.is_symlink():
+        raise BackupError("backup output directory must not be a symlink")
     output.mkdir(parents=True, exist_ok=True, mode=0o700)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    os.chmod(output, 0o700)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     encrypted = output / f"neel-{stamp}.tar.gz.age"
     with tempfile.TemporaryDirectory(prefix="neel-backup-") as temporary:
         archive = Path(temporary) / "neel.tar.gz"
