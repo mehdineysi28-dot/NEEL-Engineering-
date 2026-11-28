@@ -199,21 +199,22 @@ class ChatStore:
                        (token_hash, int(self.clock())))
             db.commit()
 
-    def file_upload_allowed(self, owner_hash: str) -> bool:
+    def claim_file_upload_attempt(self, owner_hash: str) -> bool:
+        """Atomically enforce the per-owner upload window under concurrent requests."""
         now = int(self.clock())
         with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM file_attempts WHERE attempted_at < ?", (now-FILE_UPLOAD_WINDOW,))
             count = db.execute(
                 "SELECT COUNT(*) FROM file_attempts WHERE owner_hash=? AND attempted_at>=?",
                 (owner_hash, now-FILE_UPLOAD_WINDOW),
             ).fetchone()[0]
-            return count < FILE_UPLOAD_MAX
-
-    def record_file_upload_attempt(self, owner_hash: str) -> None:
-        with closing(self.connect()) as db:
-            db.execute("INSERT INTO file_attempts VALUES(?,?)",
-                       (owner_hash, int(self.clock())))
+            if count >= FILE_UPLOAD_MAX:
+                db.rollback()
+                return False
+            db.execute("INSERT INTO file_attempts VALUES(?,?)", (owner_hash, now))
             db.commit()
+            return True
 
     def conversation_messages(self, conversation_id: str, owner_id: str) -> list[ChatMessage]:
         with closing(self.connect()) as db:
@@ -413,9 +414,8 @@ class NEELChatAPI:
             if self.file_store is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
             owner_upload_key = self.store.digest(self.username)
-            if not self.store.file_upload_allowed(owner_upload_key):
+            if not self.store.claim_file_upload_attempt(owner_upload_key):
                 return self._respond(start_response, "429 Too Many Requests", {"error": "file_upload_rate_limited"})
-            self.store.record_file_upload_attempt(owner_upload_key)
             try:
                 length = int(environ.get("CONTENT_LENGTH") or "0")
                 if length < 1 or length > MAX_FILE_BYTES + 128 * 1024:
