@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from .worker_queue import PersistentTaskQueue, QueueConflict
-from .sandbox import SandboxUnavailable
+from .sandbox import SandboxPolicyError, SandboxUnavailable
 
 
 @dataclass(frozen=True)
@@ -156,7 +156,7 @@ class WorkerRuntime:
         except QueueConflict:
             stop_heartbeat()
             return self._cancelled_or_stale(task_id)
-        except SandboxUnavailable:
+        except (SandboxUnavailable, SandboxPolicyError):
             stop_heartbeat()
             if heartbeat_lost.is_set():
                 return self._cancelled_or_stale(task_id)
