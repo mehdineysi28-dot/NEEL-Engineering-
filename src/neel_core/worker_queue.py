@@ -43,10 +43,18 @@ class PersistentTaskQueue:
                     max_attempts INTEGER NOT NULL,
                     result_json TEXT,
                     error_code TEXT,
+                    owner_id TEXT NOT NULL DEFAULT '',
+                    project_id TEXT,
                     created_at INTEGER NOT NULL,
                     updated_at INTEGER NOT NULL
                 )
             """)
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(worker_tasks)")}
+            if "owner_id" not in columns:
+                db.execute("ALTER TABLE worker_tasks ADD COLUMN owner_id TEXT NOT NULL DEFAULT ''")
+            if "project_id" not in columns:
+                db.execute("ALTER TABLE worker_tasks ADD COLUMN project_id TEXT")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_worker_tasks_owner ON worker_tasks(owner_id, created_at)")
             db.execute(
                 "CREATE INDEX IF NOT EXISTS idx_worker_tasks_claim "
                 "ON worker_tasks(state, lease_until, created_at)"
@@ -64,20 +72,31 @@ class PersistentTaskQueue:
         *,
         now: int,
         max_attempts: int = 3,
+        owner_id: str = "",
+        project_id: str | None = None,
     ) -> dict[str, Any]:
         self._validate_id(task_id, "task_id")
         if not isinstance(payload, dict):
             raise ValueError("payload must be an object")
+        if not isinstance(owner_id, str) or not owner_id or len(owner_id) > 128:
+            raise ValueError("owner_id must be a non-empty string of at most 128 characters")
+        if project_id is not None and (
+            not isinstance(project_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", project_id)
+        ):
+            raise ValueError("project_id has an invalid format")
         if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 20:
             raise ValueError("max_attempts must be between 1 and 20")
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
         with closing(self.store._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                "SELECT payload_json, state, attempts FROM worker_tasks WHERE task_id=?",
+                "SELECT payload_json, state, attempts, owner_id, project_id FROM worker_tasks WHERE task_id=?",
                 (task_id,),
             ).fetchone()
             if row:
+                if row["owner_id"] != owner_id or row["project_id"] != project_id:
+                    db.rollback()
+                    raise QueueConflict("task_id belongs to another owner or project")
                 if row["payload_json"] != encoded:
                     db.rollback()
                     raise QueueConflict("task_id already exists with a different payload")
@@ -85,9 +104,9 @@ class PersistentTaskQueue:
                 return {"created": False, "state": row["state"], "attempts": row["attempts"]}
             db.execute(
                 """INSERT INTO worker_tasks
-                   (task_id,payload_json,state,max_attempts,created_at,updated_at)
-                   VALUES(?,?,'queued',?,?,?)""",
-                (task_id, encoded, max_attempts, now, now),
+                   (task_id,payload_json,state,max_attempts,owner_id,project_id,created_at,updated_at)
+                   VALUES(?,?,'queued',?,?,?,?,?)""",
+                (task_id, encoded, max_attempts, owner_id, project_id, now, now),
             )
             db.commit()
             return {"created": True, "state": "queued", "attempts": 0}
@@ -221,4 +240,36 @@ class PersistentTaskQueue:
             "max_attempts": row["max_attempts"],
             "result": json.loads(row["result_json"]) if row["result_json"] else None,
             "error_code": row["error_code"],
+            "owner_id": row["owner_id"],
+            "project_id": row["project_id"],
         }
+
+    def get_for_owner(self, task_id: str, owner_id: str) -> dict[str, Any] | None:
+        """Return a task only when it belongs to the authenticated owner."""
+        task = self.get(task_id)
+        if task is None or task["owner_id"] != owner_id:
+            return None
+        return task
+
+    def cancel_for_owner(self, task_id: str, owner_id: str, *, now: int) -> bool:
+        """Cancel queued/running work; stale workers can no longer commit a result."""
+        with closing(self.store._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT state FROM worker_tasks WHERE task_id=? AND owner_id=?",
+                (task_id, owner_id),
+            ).fetchone()
+            if row is None or row["state"] not in {"queued", "running"}:
+                db.rollback()
+                return False
+            cursor = db.execute(
+                """UPDATE worker_tasks SET state='failed', error_code='cancelled',
+                   worker_id=NULL, lease_until=NULL, updated_at=?
+                   WHERE task_id=? AND owner_id=? AND state IN ('queued','running')""",
+                (now, task_id, owner_id),
+            )
+            if cursor.rowcount != 1:
+                db.rollback()
+                return False
+            db.commit()
+            return True
