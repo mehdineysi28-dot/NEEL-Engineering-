@@ -115,11 +115,13 @@ class BridgeStore:
             db.execute("""CREATE TABLE IF NOT EXISTS requests (
                 request_id TEXT PRIMARY KEY, body_hash TEXT NOT NULL,
                 state TEXT NOT NULL, response_json TEXT,
-                created_at INTEGER NOT NULL, owner_token TEXT
+                created_at INTEGER NOT NULL, owner_token TEXT, client_id TEXT
             )""")
             request_columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
             if "owner_token" not in request_columns:
                 db.execute("ALTER TABLE requests ADD COLUMN owner_token TEXT")
+            if "client_id" not in request_columns:
+                db.execute("ALTER TABLE requests ADD COLUMN client_id TEXT")
             db.execute("""CREATE TABLE IF NOT EXISTS client_attempts (
                 client_id TEXT NOT NULL, attempted_at INTEGER NOT NULL
             )""")
@@ -190,18 +192,16 @@ class BridgeStore:
                 raise BridgeConflict("request is already being processed")
             owner_token = secrets.token_urlsafe(32)
             pending = db.execute(
-                "SELECT COUNT(*) FROM requests WHERE request_id IN "
-                "(SELECT request_id FROM requests) AND state='pending' "
-                "AND request_id IN (SELECT request_id FROM requests WHERE request_id LIKE ?)",
-                ("%",),
+                "SELECT COUNT(*) FROM requests WHERE client_id=? AND state='pending'",
+                (client_id,),
             ).fetchone()[0]
             # Pending work is bounded globally as well as by the per-client request window.
             if pending >= CLIENT_MAX_PENDING_REQUESTS:
                 db.rollback()
                 raise BridgeRateLimited("bridge pending request capacity reached")
             db.execute(
-                "INSERT INTO requests(request_id, body_hash, state, created_at, owner_token) VALUES(?, ?, 'pending', ?, ?)",
-                (storage_id, body_hash, now, owner_token),
+                "INSERT INTO requests(request_id, body_hash, state, created_at, owner_token, client_id) VALUES(?, ?, 'pending', ?, ?, ?)",
+                (storage_id, body_hash, now, owner_token, client_id),
             )
             db.commit()
             return {"replay": False, "owner_token": owner_token}
