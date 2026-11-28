@@ -28,6 +28,7 @@ class BackupTests(unittest.TestCase):
         self._database(self.state / "projects.sqlite3", "projects")
         self._database(self.queue / "worker.sqlite3", "tasks")
         (self.state / "audit.jsonl").write_text('{"event":"test"}\n', encoding="utf-8")
+        (self.state / "audit.jsonl.1").write_text('{"event":"older"}\n', encoding="utf-8")
         objects = self.state / "files" / "objects"
         objects.mkdir(parents=True)
         (objects / "sample.pdf").write_bytes(b"%PDF-test-content")
@@ -47,7 +48,11 @@ class BackupTests(unittest.TestCase):
         )
         staging = self.root / "restore-staging"
         manifest = restore_archive_to_staging(archive, staging)
-        self.assertGreaterEqual(len(manifest["files"]), 5)
+        self.assertGreaterEqual(len(manifest["files"]), 6)
+        self.assertEqual(
+            (staging / "state/audit.jsonl.1").read_text(encoding="utf-8"),
+            '{"event":"older"}\n',
+        )
         self.assertEqual(
             (staging / "state/files/objects/sample.pdf").read_bytes(),
             b"%PDF-test-content",
