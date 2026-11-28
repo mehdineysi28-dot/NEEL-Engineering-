@@ -196,6 +196,9 @@ class NEELBridge:
                 return {"characters": len(text), "words": len(text.split())}
             raise ValueError("operation is not exposed by the bridge")
         result = engine.execute(task, handler)
+        if result.status != TaskStatus.SUCCEEDED:
+            # A task-engine failure must not be reported as a successful HTTP exchange.
+            raise ValueError(result.error or "task execution failed")
         return {
             "task_id": result.task_id, "status": result.status.value,
             "risk": result.risk.value, "output": result.output, "error": result.error,
