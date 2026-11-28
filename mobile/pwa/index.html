@@ -11,6 +11,7 @@
 <header><div><strong>نیل</strong><small>دستیار مهندسی</small></div><span id="network" role="status">در حال بررسی ارتباط…</span></header>
 <nav class="main-nav" aria-label="منوی اصلی">
   <button class="nav-button active" data-page="home" type="button">خانه</button>
+  <button class="nav-button" data-page="chat" type="button">گفت‌وگو با نیل</button>
   <button class="nav-button" data-page="team" type="button">تیم نیل</button>
   <button class="nav-button" data-page="projects" type="button">پروژه‌ها</button>
   <button class="nav-button" data-page="drawings" type="button">نقشه‌ها</button>
@@ -23,6 +24,12 @@
     <section class="panel"><h2>یادداشت یا درخواست جدید</h2><form id="note-form"><label for="note">متن درخواست</label><textarea id="note" rows="4" maxlength="10000" required placeholder="درخواست یا یادداشتت را بنویس…"></textarea><button>ذخیره در گوشی</button></form><p id="feedback" aria-live="polite"></p></section>
     <section class="panel"><div class="section-head"><h2>موارد ذخیره‌شده</h2><button id="refresh" class="secondary" type="button">نوسازی فهرست</button></div><ul id="items"><li>در حال بارگذاری…</li></ul></section>
     <section class="footnote"><strong>وضعیت فعلی:</strong> این نسخه پوسته برنامه و یادداشت‌های محلی را نگه می‌دارد. هنوز به سرور نیل یا ChatGPT متصل نیست و درخواست‌ها را خودکار اجرا نمی‌کند.</section>
+  </section>
+  <section class="page" id="page-chat" hidden>
+    <section class="panel"><div class="section-head"><div><h1>گفت‌وگو با نیل</h1><p class="muted">رابط گفت‌وگو؛ اتصال هوش مصنوعی هنوز فعال نشده است.</p></div><span class="state-pill planned" id="chat-connection">سرویس متصل نیست</span></div>
+      <div id="chat-messages" class="chat-messages" aria-live="polite"><div class="chat-bubble assistant">سلام! رابط گفت‌وگوی نیل آماده آزمایش است. تا زمانی که سرویس امن سمت سرور راه‌اندازی نشود، پیام‌ها به هوش مصنوعی ارسال نمی‌شوند.</div></div>
+      <form id="chat-form" class="chat-form"><label for="chat-input">پیام شما</label><textarea id="chat-input" rows="3" maxlength="8000" required placeholder="پیامت را بنویس…"></textarea><button type="submit">ارسال به سرویس نیل</button><p id="chat-feedback" aria-live="polite" class="task-hint">برای اتصال واقعی، API سمت سرور و احراز هویت باید پیکربندی شود. هیچ کلید محرمانه‌ای در مرورگر قرار نمی‌گیرد.</p></form>
+    </section>
   </section>
   <section class="page" id="page-team" hidden>
     <section class="team-heading"><span class="eyebrow">ساختار سازمانی هوشمند</span><h1>تیم مهندسی نیل</h1><p>نیل در جایگاه مدیر و هماهنگ‌کننده، مسئول هدایت دستیارهای تخصصی مهندسی است.</p></section>
