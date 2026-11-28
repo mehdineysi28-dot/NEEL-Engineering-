@@ -51,6 +51,33 @@ class BridgeTests(unittest.TestCase):
         payload = b"".join(self.app(environ, start_response))
         return captured["status"], json.loads(payload)
 
+    def test_specialist_plan_endpoint(self):
+        body = json.dumps({
+            "request_id": "plan-request-001",
+            "request": "بررسی نقشه فونداسیون و متره میلگرد",
+        }, ensure_ascii=False).encode()
+        status, response = self.call(path="/v1/plans", body=body, nonce="nonce_plan_test_000001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(response["status"], "planned")
+        self.assertFalse(response["execution_ready"])
+        self.assertEqual(
+            [step["specialist"] for step in response["steps"]],
+            ["draftsman", "structure", "estimator"],
+        )
+        self.assertEqual(response["steps"][0]["depends_on"], [])
+        self.assertEqual(response["steps"][1]["depends_on"], [response["steps"][0]["step_id"]])
+
+    def test_ambiguous_specialist_plan_requests_clarification(self):
+        body = json.dumps({
+            "request_id": "plan-request-002",
+            "request": "لطفاً کمکم کن",
+        }, ensure_ascii=False).encode()
+        status, response = self.call(path="/v1/plans", body=body, nonce="nonce_plan_test_000002")
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(response["needs_clarification"])
+        self.assertEqual(response["steps"], [])
+        self.assertFalse(response["execution_ready"])
+
     def test_health_endpoint(self):
         status, data = self.call(method="GET", path="/health", body=b"")
         self.assertEqual(status, "200 OK")
