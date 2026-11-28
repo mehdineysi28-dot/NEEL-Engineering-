@@ -11,6 +11,7 @@ license = "LicenseRef-Proprietary"
 
 [project.optional-dependencies]
 server = ["gunicorn>=23,<24"]
+documents = ["pypdf>=5,<7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
