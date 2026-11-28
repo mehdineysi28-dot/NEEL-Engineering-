@@ -90,6 +90,17 @@ class SandboxGatewayTests(unittest.TestCase):
         oversized = request(app, "POST", "/api/v1/sandbox/execute", body={"source": "x" * 32769})
         self.assertEqual(oversized["status"], "413 Payload Too Large")
 
+    def test_gateway_reports_truncated_worker_output(self):
+        queue = FakeQueue(result={
+            "execution": "bubblewrap", "exit_code": 0,
+            "stdout": "partial", "stderr": "",
+            "timed_out": False, "output_truncated": True,
+        })
+        app = NEELSandboxGateway(queue, "t" * 32)
+        response = request(app, "POST", "/api/v1/sandbox/execute", body={"source": "print('x')"})
+        self.assertEqual(response["status"], "200 OK")
+        self.assertTrue(response["body"]["outputTruncated"])
+
     def test_sandbox_unavailable_is_reported_as_service_unavailable(self):
         queue = FakeQueue(state="failed", error_code="sandbox_unavailable")
         app = NEELSandboxGateway(queue, "t" * 32)
