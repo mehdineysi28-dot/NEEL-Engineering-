@@ -1,4 +1,5 @@
 import json
+import multiprocessing
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +9,24 @@ from neel_core import (
     ApprovalAuthority, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
     WorkspaceGuard, WorkspaceViolation, classify_risk,
 )
+
+
+
+
+
+def _consume_approval_in_process(state_path, task, approval, barrier, result_queue):
+    from neel_core.security import ApprovalNonceStore
+    from neel_core.workspace import WorkspaceGuard
+    try:
+        barrier.wait(timeout=10)
+        store = ApprovalNonceStore(
+            "approvals.sqlite3",
+            workspace_guard=WorkspaceGuard(state_path),
+        )
+        authority = ApprovalAuthority(b"p" * 32, nonce_store=store)
+        result_queue.put(authority.verify_and_consume(task, approval, "owner-1", now=1001))
+    except BaseException as exc:
+        result_queue.put({"error": type(exc).__name__, "message": str(exc)})
 
 
 class CoreTests(unittest.TestCase):
@@ -136,6 +155,35 @@ class CoreTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=16) as pool:
             outcomes = list(pool.map(consume, range(32)))
         self.assertEqual(sum(outcomes), 1)
+
+    def test_durable_approval_nonce_is_single_use_across_processes(self):
+        from neel_core.security import ApprovalNonceStore
+        state = WorkspaceGuard(self.root / "approval-process-state")
+        task = Task("Deploy", "deploy")
+        issuer = ApprovalAuthority(b"p" * 32)
+        approval = issuer.issue(task, "owner-1", now=1000)
+        # Initialize the database before workers start.
+        ApprovalNonceStore("approvals.sqlite3", workspace_guard=state)
+        ctx = multiprocessing.get_context("fork")
+        worker_count = 8
+        barrier = ctx.Barrier(worker_count)
+        results = ctx.Queue()
+        workers = [
+            ctx.Process(
+                target=_consume_approval_in_process,
+                args=(str(state.root), task, approval, barrier, results),
+            )
+            for _ in range(worker_count)
+        ]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=15)
+        self.assertTrue(all(not worker.is_alive() for worker in workers))
+        self.assertTrue(all(worker.exitcode == 0 for worker in workers))
+        outcomes = [results.get(timeout=5) for _ in workers]
+        self.assertFalse(any(isinstance(item, dict) for item in outcomes), outcomes)
+        self.assertEqual(sum(bool(item) for item in outcomes), 1)
 
     def test_owner_approval_is_single_use_under_concurrency(self):
         task = Task("Deploy", "deploy")
