@@ -11,7 +11,7 @@ WORKDIR /opt/neel
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN python -m pip install --upgrade pip \
-    && python -m pip install ".[server]" \
+    && python -m pip install ".[server,documents]" \
     && mkdir -p /var/lib/neel \
     && chown -R neel:neel /var/lib/neel /opt/neel
 
