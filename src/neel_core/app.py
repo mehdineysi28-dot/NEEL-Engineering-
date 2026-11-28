@@ -10,7 +10,7 @@ from .engine import TaskEngine
 from .files import SecureFileStore
 from .providers import OpenAICompatibleChatProvider
 from .project_memory import ProjectMemoryStore
-from .security import ApprovalAuthority
+from .security import ApprovalAuthority, ApprovalNonceStore
 from .workspace import WorkspaceGuard
 
 
