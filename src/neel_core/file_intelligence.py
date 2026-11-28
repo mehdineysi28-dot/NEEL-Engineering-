@@ -94,8 +94,8 @@ if total < 1 or total > 100:
 pages = []
 used = 0
 for index, page in enumerate(reader.pages):
-    value = re.sub(r"[\\t\\r ]+", " ", page.extract_text() or "")
-    value = re.sub(r"\\n{3,}", "\\n\\n", value).strip()[:12000]
+    value = re.sub(r"[\t\r ]+", " ", page.extract_text() or "")
+    value = re.sub(r"\n{3,}", "\n\n", value).strip()[:12000]
     remaining = 60000 - used
     if remaining <= 0:
         break
@@ -136,7 +136,7 @@ def extract_pdf_sandboxed(content: bytes, workspace: str | Path) -> dict[str, An
             raise ValueError
     except (ValueError, KeyError, TypeError, UnicodeDecodeError):
         raise PDFExtractionError("pdf_parse_failed") from None
-    combined = "\\n".join(item["text"] for item in pages)
+    combined = "\n".join(item["text"] for item in pages)
     lowered = combined.casefold()
     candidates = [
         {"type": kind, "matched_terms": [term for term in terms if term.casefold() in lowered]}
