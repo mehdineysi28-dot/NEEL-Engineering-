@@ -113,3 +113,15 @@
 - تست‌های runtime: اجرای handler مجاز، رد عملیات ثبت‌نشده، sanitization خطا، envelope نامعتبر، نتیجه نامعتبر، صف خالی، اعتبارسنجی تنظیمات و رقابت چندپردازه‌ای.
 - GitHub Actions run `46151382326` روی commit `14780c5eb6793af0913542dd22c9b405865acdf2`: **success — 78 tests passed**.
 - محدودیت مهم: Worker Runtime فعلاً synchronous و مناسب handlerهای کوتاه و قابل محدودسازی است؛ heartbeat زمان اجرا، cancellation داخل handler، process supervisor، sandbox سیستم‌عامل، محدودیت CPU/RAM و مدیریت kill/restart هنوز پیاده‌سازی نشده‌اند. Worker نباید برای کد یا عملیات غیرقابل اعتماد استفاده شود.
+
+
+## Process Supervisor — 2026-11-28
+- ماژول `neel_core.process_supervisor.ProcessSupervisor` برای راه‌اندازی pool ثابت Workerها با روش multiprocessing `spawn` اضافه شد.
+- هر Worker در فرایند مستقل اجرا می‌شود و از همان WorkspaceGuard و SQLite صف وظایف استفاده می‌کند.
+- Supervisor مرگ process را تشخیص می‌دهد، restart را با backoff زمان‌بندی می‌کند و تعداد restartها را در پنجره زمانی محدود می‌سازد؛ پس از عبور از بودجه، slot را exhausted علامت می‌زند.
+- توقف graceful ابتدا stop event را فعال و به Workerها فرصت خروج می‌دهد؛ پس از timeout، terminate و در صورت نیاز kill انجام می‌شود.
+- handlerها باید در محیط spawn قابل pickle/import باشند؛ ورودی handler از payload به import پویا یا shell تبدیل نمی‌شود.
+- یک خطای تست اولیه نشان داد سیاست backoff باید مقدار صفر را هم برای restart فوری پشتیبانی کند؛ اعتبارسنجی اصلاح شد و اجرای نهایی CI موفق شد.
+- تست‌های جدید: start/stop واقعی process، زمان‌بندی restart/backoff، محدودیت تعداد restart و اعتبارسنجی تنظیمات.
+- GitHub Actions run `46151727011` روی commit `c488c21dd5eac900fc8a1cfc86a18f7dba59d23e`: **success — 82 tests passed**.
+- این Supervisor یک process lifecycle manager است، نه sandbox امنیتی. هنوز محدودیت CPU/RAM، جداسازی کاربر سیستم‌عامل، network isolation، heartbeat درون handler، cancellation cooperative، health check معنایی و تست crash-injection/بازیابی اثرات جانبی لازم است.
