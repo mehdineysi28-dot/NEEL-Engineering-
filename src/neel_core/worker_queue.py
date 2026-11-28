@@ -171,6 +171,59 @@ class PersistentTaskQueue:
             db.commit()
             return {"created": True, "state": "queued", "attempts": 0}
 
+    def enqueue_with_owner_limits(
+        self,
+        task_id: str,
+        payload: dict[str, Any],
+        *,
+        now: int,
+        owner_id: str,
+        window_seconds: int,
+        max_recent: int,
+        max_active: int,
+        max_attempts: int = 1,
+    ) -> dict[str, Any]:
+        """Atomically enforce per-owner admission limits and enqueue one task."""
+        self._validate_id(task_id, "task_id")
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be an object")
+        if not isinstance(owner_id, str) or not owner_id or len(owner_id) > 128:
+            raise ValueError("owner_id must be a non-empty string of at most 128 characters")
+        for value, field, minimum in (
+            (window_seconds, "window_seconds", 1),
+            (max_recent, "max_recent", 1),
+            (max_active, "max_active", 1),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+                raise ValueError(f"{field} must be a positive integer")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 20:
+            raise ValueError("max_attempts must be between 1 and 20")
+        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        with closing(self.store._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            recent_count = db.execute(
+                "SELECT COUNT(*) FROM worker_tasks WHERE owner_id=? AND created_at>=?",
+                (owner_id, now - window_seconds),
+            ).fetchone()[0]
+            if int(recent_count) >= max_recent:
+                db.rollback()
+                return {"created": False, "reason": "rate_limited"}
+            active_count = db.execute(
+                "SELECT COUNT(*) FROM worker_tasks WHERE owner_id=? AND state IN ('queued','running')",
+                (owner_id,),
+            ).fetchone()[0]
+            if int(active_count) >= max_active:
+                db.rollback()
+                return {"created": False, "reason": "capacity_reached"}
+            db.execute(
+                """INSERT INTO worker_tasks
+                   (task_id,payload_json,state,max_attempts,owner_id,created_at,updated_at)
+                   VALUES(?,?,'queued',?,?,?,?)""",
+                (task_id, encoded, max_attempts, owner_id, now, now),
+            )
+            db.commit()
+        return {"created": True, "state": "queued", "attempts": 0}
+
     def claim(self, worker_id: str, *, now: int, lease_seconds: int | None = None) -> dict[str, Any] | None:
         self._validate_id(worker_id, "worker_id")
         duration = self.default_lease_seconds if lease_seconds is None else lease_seconds
