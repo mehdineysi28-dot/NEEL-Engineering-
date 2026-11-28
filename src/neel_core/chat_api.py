@@ -91,7 +91,7 @@ class ChatStore:
                     created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS conversations(
-                    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
+                    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, project_id TEXT,
                     created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS conversations_owner
@@ -120,6 +120,9 @@ class ChatStore:
                 CREATE INDEX IF NOT EXISTS file_attempts_time
                     ON file_attempts(owner_hash, attempted_at);
             """)
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(conversations)")}
+            if "project_id" not in columns:
+                db.execute("ALTER TABLE conversations ADD COLUMN project_id TEXT")
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("PRAGMA synchronous=FULL")
 
@@ -218,13 +221,13 @@ class ChatStore:
             db.commit()
             return True
 
-    def conversation_messages(self, conversation_id: str, owner_id: str) -> list[ChatMessage]:
+    def conversation_messages(self, conversation_id: str, owner_id: str, project_id: str | None = None) -> list[ChatMessage]:
         with closing(self.connect()) as db:
             owned = db.execute(
-                "SELECT id FROM conversations WHERE id=? AND owner_id=?",
+                "SELECT id, project_id FROM conversations WHERE id=? AND owner_id=?",
                 (conversation_id, owner_id),
             ).fetchone()
-            if not owned:
+            if not owned or owned["project_id"] != project_id:
                 raise PermissionError("conversation not found")
             rows = db.execute(
                 "SELECT role,content FROM messages WHERE conversation_id=? ORDER BY id DESC LIMIT 20",
@@ -232,15 +235,15 @@ class ChatStore:
             ).fetchall()
         return [ChatMessage(row["role"], row["content"]) for row in reversed(rows)]
 
-    def append_exchange(self, conversation_id: str, owner_id: str, user_text: str, reply: str) -> None:
+    def append_exchange(self, conversation_id: str, owner_id: str, user_text: str, reply: str, project_id: str | None = None) -> None:
         now = int(self.clock())
         with closing(self.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                "SELECT id FROM conversations WHERE id=? AND owner_id=?",
+                "SELECT id, project_id FROM conversations WHERE id=? AND owner_id=?",
                 (conversation_id, owner_id),
             ).fetchone()
-            if not row:
+            if not row or row["project_id"] != project_id:
                 db.rollback()
                 raise PermissionError("conversation not found")
             db.executemany(
@@ -252,11 +255,11 @@ class ChatStore:
                        (now, conversation_id))
             db.commit()
 
-    def create_conversation(self, owner_id: str) -> str:
+    def create_conversation(self, owner_id: str, project_id: str | None = None) -> str:
         now, conversation_id = int(self.clock()), uuid4().hex
         with closing(self.connect()) as db:
-            db.execute("INSERT INTO conversations VALUES(?,?,?,?)",
-                       (conversation_id, owner_id, now, now))
+            db.execute("INSERT INTO conversations(id,owner_id,project_id,created_at,updated_at) VALUES(?,?,?,?,?)",
+                       (conversation_id, owner_id, project_id, now, now))
             db.commit()
         return conversation_id
 
@@ -570,12 +573,12 @@ class NEELChatAPI:
                     raise ValueError("invalid message")
                 owner_id = self.username
                 if conversation_id is None:
-                    conversation_id = self.store.create_conversation(owner_id)
+                    conversation_id = self.store.create_conversation(owner_id, data.get("project_id"))
                     history = []
                 elif not isinstance(conversation_id, str) or len(conversation_id) != 32:
                     raise ValueError("invalid conversation id")
                 else:
-                    history = self.store.conversation_messages(conversation_id, owner_id)
+                    history = self.store.conversation_messages(conversation_id, owner_id, data.get("project_id"))
                 if not self.store.claim_chat_attempt(owner_rate_key):
                     return self._respond(start_response, "429 Too Many Requests", {"error": "chat_rate_limited"})
                 system_prompt = self.system_prompt
@@ -603,7 +606,7 @@ class NEELChatAPI:
                         system_prompt += memory_context
                 messages = [ChatMessage("system", system_prompt), *history[-18:], ChatMessage("user", message)]
                 reply = self.provider.complete(messages)
-                self.store.append_exchange(conversation_id, owner_id, message, reply)
+                self.store.append_exchange(conversation_id, owner_id, message, reply, data.get("project_id"))
                 return self._respond(start_response, "200 OK",
                                       {"reply": reply, "conversation_id": conversation_id})
             except PermissionError:
