@@ -1,0 +1,224 @@
+"""Durable SQLite task queue with lease ownership and fencing tokens.
+
+The queue provides at-least-once delivery. Handlers must be idempotent for
+external side effects; fencing tokens must be checked by downstream resources
+that support conditional writes.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from contextlib import closing
+from typing import Any
+
+from .bridge import BridgeStore
+
+
+_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
+
+
+class QueueConflict(RuntimeError):
+    """A task is absent, owned by another worker, expired, or already final."""
+
+
+class PersistentTaskQueue:
+    """A durable queue sharing BridgeStore's guarded SQLite database."""
+
+    def __init__(self, store: BridgeStore, *, default_lease_seconds: int = 60) -> None:
+        if default_lease_seconds < 5:
+            raise ValueError("default_lease_seconds must be at least 5")
+        self.store = store
+        self.default_lease_seconds = default_lease_seconds
+        with closing(self.store._connect()) as db:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS worker_tasks (
+                    task_id TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL,
+                    state TEXT NOT NULL CHECK(state IN ('queued','running','completed','failed')),
+                    worker_id TEXT,
+                    lease_until INTEGER,
+                    fencing_token INTEGER NOT NULL DEFAULT 0,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    max_attempts INTEGER NOT NULL,
+                    result_json TEXT,
+                    error_code TEXT,
+                    created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL
+                )
+            """)
+            db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_worker_tasks_claim "
+                "ON worker_tasks(state, lease_until, created_at)"
+            )
+
+    @staticmethod
+    def _validate_id(value: str, field: str) -> None:
+        if not isinstance(value, str) or not _ID_RE.fullmatch(value):
+            raise ValueError(f"{field} must be 8-128 safe characters")
+
+    def enqueue(
+        self,
+        task_id: str,
+        payload: dict[str, Any],
+        *,
+        now: int,
+        max_attempts: int = 3,
+    ) -> dict[str, Any]:
+        self._validate_id(task_id, "task_id")
+        if not isinstance(payload, dict):
+            raise ValueError("payload must be an object")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 20:
+            raise ValueError("max_attempts must be between 1 and 20")
+        encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        with closing(self.store._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT payload_json, state, attempts FROM worker_tasks WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if row:
+                if row["payload_json"] != encoded:
+                    db.rollback()
+                    raise QueueConflict("task_id already exists with a different payload")
+                db.commit()
+                return {"created": False, "state": row["state"], "attempts": row["attempts"]}
+            db.execute(
+                """INSERT INTO worker_tasks
+                   (task_id,payload_json,state,max_attempts,created_at,updated_at)
+                   VALUES(?,?,'queued',?,?,?)""",
+                (task_id, encoded, max_attempts, now, now),
+            )
+            db.commit()
+            return {"created": True, "state": "queued", "attempts": 0}
+
+    def claim(self, worker_id: str, *, now: int, lease_seconds: int | None = None) -> dict[str, Any] | None:
+        self._validate_id(worker_id, "worker_id")
+        duration = self.default_lease_seconds if lease_seconds is None else lease_seconds
+        if isinstance(duration, bool) or not isinstance(duration, int) or not 5 <= duration <= 3600:
+            raise ValueError("lease_seconds must be between 5 and 3600")
+        with closing(self.store._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                """UPDATE worker_tasks
+                   SET state='failed',worker_id=NULL,lease_until=NULL,
+                       error_code='lease_expired_max_attempts',updated_at=?
+                   WHERE state='running' AND lease_until <= ? AND attempts >= max_attempts""",
+                (now, now),
+            )
+            row = db.execute(
+                """SELECT task_id,payload_json,fencing_token,attempts,max_attempts
+                   FROM worker_tasks
+                   WHERE state='queued' OR
+                     (state='running' AND lease_until <= ? AND attempts < max_attempts)
+                   ORDER BY created_at, task_id LIMIT 1""",
+                (now,),
+            ).fetchone()
+            if row is None:
+                db.commit()
+                return None
+            token = int(row["fencing_token"]) + 1
+            attempts = int(row["attempts"]) + 1
+            until = now + duration
+            cursor = db.execute(
+                """UPDATE worker_tasks
+                   SET state='running',worker_id=?,lease_until=?,fencing_token=?,
+                       attempts=?,updated_at=?
+                   WHERE task_id=? AND fencing_token=? AND
+                     (state='queued' OR (state='running' AND lease_until <= ?))""",
+                (worker_id, until, token, attempts, now, row["task_id"],
+                 row["fencing_token"], now),
+            )
+            if cursor.rowcount != 1:
+                db.rollback()
+                return None
+            db.commit()
+            return {
+                "task_id": row["task_id"],
+                "payload": json.loads(row["payload_json"]),
+                "worker_id": worker_id,
+                "lease_until": until,
+                "fencing_token": token,
+                "attempt": attempts,
+                "max_attempts": int(row["max_attempts"]),
+            }
+
+    def heartbeat(
+        self, task_id: str, worker_id: str, fencing_token: int, *,
+        now: int, lease_seconds: int | None = None,
+    ) -> int:
+        duration = self.default_lease_seconds if lease_seconds is None else lease_seconds
+        if isinstance(duration, bool) or not isinstance(duration, int) or not 5 <= duration <= 3600:
+            raise ValueError("lease_seconds must be between 5 and 3600")
+        until = now + duration
+        with closing(self.store._connect()) as db:
+            cursor = db.execute(
+                """UPDATE worker_tasks SET lease_until=?,updated_at=?
+                   WHERE task_id=? AND state='running' AND worker_id=?
+                     AND fencing_token=? AND lease_until > ?""",
+                (until, now, task_id, worker_id, fencing_token, now),
+            )
+            if cursor.rowcount != 1:
+                raise QueueConflict("worker lease is stale or no longer owned")
+        return until
+
+    def complete(
+        self, task_id: str, worker_id: str, fencing_token: int,
+        result: dict[str, Any], *, now: int,
+    ) -> None:
+        encoded = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        with closing(self.store._connect()) as db:
+            cursor = db.execute(
+                """UPDATE worker_tasks
+                   SET state='completed',result_json=?,worker_id=NULL,lease_until=NULL,updated_at=?
+                   WHERE task_id=? AND state='running' AND worker_id=?
+                     AND fencing_token=? AND lease_until > ?""",
+                (encoded, now, task_id, worker_id, fencing_token, now),
+            )
+            if cursor.rowcount != 1:
+                raise QueueConflict("worker lease is stale or no longer owned")
+
+    def fail(
+        self, task_id: str, worker_id: str, fencing_token: int, error_code: str,
+        *, now: int, retryable: bool = True,
+    ) -> str:
+        if not isinstance(error_code, str) or not re.fullmatch(r"[a-z0-9_.-]{1,64}", error_code):
+            raise ValueError("error_code must be a short stable code")
+        with closing(self.store._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                """SELECT attempts,max_attempts FROM worker_tasks
+                   WHERE task_id=? AND state='running' AND worker_id=?
+                     AND fencing_token=? AND lease_until > ?""",
+                (task_id, worker_id, fencing_token, now),
+            ).fetchone()
+            if row is None:
+                db.rollback()
+                raise QueueConflict("worker lease is stale or no longer owned")
+            retry = retryable and int(row["attempts"]) < int(row["max_attempts"])
+            state = "queued" if retry else "failed"
+            db.execute(
+                """UPDATE worker_tasks SET state=?,error_code=?,worker_id=NULL,
+                   lease_until=NULL,updated_at=? WHERE task_id=?""",
+                (state, error_code, now, task_id),
+            )
+            db.commit()
+            return state
+
+    def get(self, task_id: str) -> dict[str, Any] | None:
+        with closing(self.store._connect()) as db:
+            row = db.execute("SELECT * FROM worker_tasks WHERE task_id=?", (task_id,)).fetchone()
+        if row is None:
+            return None
+        return {
+            "task_id": row["task_id"],
+            "payload": json.loads(row["payload_json"]),
+            "state": row["state"],
+            "worker_id": row["worker_id"],
+            "lease_until": row["lease_until"],
+            "fencing_token": row["fencing_token"],
+            "attempts": row["attempts"],
+            "max_attempts": row["max_attempts"],
+            "result": json.loads(row["result_json"]) if row["result_json"] else None,
+            "error_code": row["error_code"],
+        }

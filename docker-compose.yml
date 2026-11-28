@@ -1,0 +1,60 @@
+services:
+  neel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NEEL_STATE_DIR: /var/lib/neel
+      NEEL_BRIDGE_DB: bridge.sqlite3
+    volumes:
+      - neel_state:/var/lib/neel
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 1g
+    cpus: 1.0
+    networks:
+      - neel_private
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    env_file:
+      - .env
+    depends_on:
+      neel:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./mobile/pwa:/srv/pwa:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - neel_private
+
+volumes:
+  neel_state:
+  caddy_data:
+  caddy_config:
+
+networks:
+  neel_private:
+    driver: bridge

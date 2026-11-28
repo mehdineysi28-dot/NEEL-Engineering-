@@ -1,0 +1,131 @@
+import json
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from neel_core import (
+    ApprovalAuthority, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
+    WorkspaceGuard, WorkspaceViolation, classify_risk,
+)
+
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.audit = JsonlAuditLog(self.root / "logs" / "events.jsonl")
+        self.authority = ApprovalAuthority(b"x" * 32, ttl_seconds=120)
+        self.engine = TaskEngine(self.audit, owner_id="owner-1", approval_authority=self.authority)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_safe_task_executes(self):
+        task = Task("Sum", "calculate", {"a": 2, "b": 3})
+        result = self.engine.execute(task, lambda _: 5)
+        self.assertEqual(result.status, TaskStatus.SUCCEEDED)
+        self.assertEqual(result.output, 5)
+
+    def test_sensitive_task_is_blocked_without_approval(self):
+        task = Task("Deploy", "deploy")
+        called = []
+        result = self.engine.execute(task, lambda _: called.append(True))
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+        self.assertEqual(called, [])
+
+    def test_valid_signed_approval_allows_sensitive_task(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1")
+        result = self.engine.execute(task, lambda _: "deployed", approval)
+        self.assertEqual(result.status, TaskStatus.SUCCEEDED)
+
+    def test_wrong_owner_approval_is_rejected(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "other")
+        result = self.engine.execute(task, lambda _: "unsafe", approval)
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_tampered_signature_is_rejected(self):
+        from dataclasses import replace
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1")
+        tampered = replace(approval, signature="0" * 64)
+        result = self.engine.execute(task, lambda _: "unsafe", tampered)
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_approval_is_single_use(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1")
+        first = self.engine.execute(task, lambda _: "ok", approval)
+        second = self.engine.execute(task, lambda _: "should-not-run", approval)
+        self.assertEqual(first.status, TaskStatus.SUCCEEDED)
+        self.assertEqual(second.status, TaskStatus.BLOCKED)
+
+    def test_expired_approval_is_rejected(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1", now=100)
+        self.assertFalse(self.authority.verify_and_consume(task, approval, "owner-1", now=221))
+
+    def test_unknown_operation_fails_closed(self):
+        task = Task("Mystery", "execute_shell")
+        self.assertEqual(classify_risk(task), RiskLevel.SENSITIVE)
+
+    def test_workspace_blocks_traversal(self):
+        guard = WorkspaceGuard(self.root / "workspace")
+        with self.assertRaises(WorkspaceViolation):
+            guard.resolve("../outside.txt")
+
+    def test_audit_log_is_valid_jsonl(self):
+        self.engine.execute(Task("Read", "read_file"), lambda _: "ok")
+        rows = [json.loads(line) for line in self.audit.path.read_text().splitlines()]
+        self.assertEqual(rows[0]["event"], "task_received")
+        self.assertEqual(rows[-1]["event"], "task_succeeded")
+
+    def test_workspace_blocks_symlink_escape(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        workspace = WorkspaceGuard(self.root / "workspace")
+        link = workspace.root / "escape"
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are not supported in this environment")
+        with self.assertRaises(WorkspaceViolation):
+            workspace.resolve("escape/secret.txt")
+
+    def test_owner_approval_is_single_use_under_concurrency(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1", now=1000)
+        def consume(_):
+            return self.authority.verify_and_consume(task, approval, "owner-1", now=1001)
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            results = list(pool.map(consume, range(24)))
+        self.assertEqual(sum(results), 1)
+
+
+    def test_guarded_audit_log_writes_inside_workspace(self):
+        workspace = WorkspaceGuard(self.root / "guarded-state")
+        audit = JsonlAuditLog("audit/events.jsonl", workspace_guard=workspace)
+        audit.record("guarded_event", detail="safe")
+        rows = [json.loads(line) for line in (workspace.root / "audit/events.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(rows[0]["event"], "guarded_event")
+
+    def test_guarded_audit_log_rejects_final_symlink(self):
+        workspace = WorkspaceGuard(self.root / "guarded-state")
+        outside = self.root / "outside-audit.jsonl"
+        outside.write_text("outside\n", encoding="utf-8")
+        audit = JsonlAuditLog("audit.jsonl", workspace_guard=workspace)
+        (workspace.root / "audit.jsonl").symlink_to(outside)
+        with self.assertRaises(WorkspaceViolation):
+            audit.record("must_not_escape")
+        self.assertEqual(outside.read_text(encoding="utf-8"), "outside\n")
+
+    def test_guarded_audit_log_rejects_path_outside_workspace(self):
+        workspace = WorkspaceGuard(self.root / "guarded-state")
+        with self.assertRaises(PermissionError):
+            JsonlAuditLog(self.root / "outside.jsonl", workspace_guard=workspace)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,48 @@
+# استقرار آزمایشی یکپارچه NEEL v0.1
+
+این بسته برای یک میزبان Linux با Docker Compose و یک دامنه عمومی طراحی شده است. این فایل‌ها فقط الگوی استقرار هستند؛ سرویس هنوز روی هیچ میزبانی نصب نشده است.
+
+## پیش‌نیازها
+- دامنه‌ای که رکوردهای A/AAAA آن به سرور اشاره کنند.
+- باز بودن پورت‌های 80 و 443 در firewall.
+- Docker Engine و Docker Compose plugin.
+- انتخاب provider سازگار با API و بودجه مصرف مشخص.
+- امکان نگهداری secretها و volumeهای پایدار روی میزبان.
+
+## راه‌اندازی
+1. از دامنه و DNS مطمئن شو؛ سپس `.env.example` را به `.env` کپی کن.
+2. مقدار `NEEL_DOMAIN` و `NEEL_PUBLIC_ORIGIN` را با دامنه واقعی جایگزین کن.
+3. کلیدهای مستقل و تصادفی Bridge و Approval تولید کن؛ placeholderها را استفاده نکن.
+4. رمز مالک را با دستور زیر به PBKDF2 verifier تبدیل کن و فقط verifier را در `.env` قرار بده:
+   ```bash
+   python -c 'from getpass import getpass; from neel_core.chat_api import hash_password; print(hash_password(getpass("New password: ")))'
+   ```
+5. endpoint، API key و نام مدل معتبر را از provider انتخابی تنظیم کن؛ کلید فقط در `.env` روی سرور بماند.
+6. اجرا:
+   ```bash
+   docker compose up --build -d
+   docker compose ps
+   docker compose logs -f neel caddy
+   ```
+7. پس از صدور گواهی TLS توسط Caddy، دامنه را در Android Chrome باز و PWA را نصب کن.
+
+## مرزهای شبکه
+- پورت برنامه NEEL در Compose منتشر نشده است؛ فقط Caddy پورت‌های 80/443 را منتشر می‌کند.
+- مسیرهای `/v1/*` و `/health` از اینترنت عمومی 404 می‌گیرند؛ Bridge فقط داخل شبکه Docker قابل دسترسی است.
+- فقط `/api/*` به Chat API عبور داده می‌شود.
+- برنامه به شبکه خروجی نیاز دارد تا به provider HTTPS متصل شود؛ هیچ port mapping مستقیمی برای backend وجود ندارد.
+- firewall سرور را به 80/443 محدود کن و SSH را جداگانه با کلید و allowlist مدیریت کن.
+
+## حفاظت داده
+- volume `neel_state` شامل مکالمات، فایل‌های قرنطینه‌شده، SQLite و audit است؛ آن را حذف نکن.
+- برای volumeها backup رمزگذاری‌شده و آزمون restore برنامه‌ریزی کن.
+- `.env`، backupها و logهای حساس را در مخزن یا پوشه عمومی قرار نده.
+- فایل‌های آپلودی در وضعیت قرنطینه می‌مانند و هنوز اسکن/تحلیل نمی‌شوند.
+- برای بازیابی، rollback و rotation secretها runbook مستقل تهیه کن.
+
+## محدودیت‌ها
+- این یک الگوی استقرار اولیه است؛ پیش از داده واقعی، باید روی میزبان واقعی آزمون نفوذ، backup/restore، محدودیت منابع و مانیتورینگ انجام شود.
+- Bubblewrap/Seccomp/cgroups در کانتینر Compose به‌عنوان sandbox production فعال نشده‌اند.
+- Chat API تک‌مالک است و MFA/بازیابی حساب ندارد.
+- اتصال واقعی provider فقط پس از تنظیم credential و کنترل هزینه فعال می‌شود.
+- این بسته جایگزین بازبینی مستقل امنیتی نیست.

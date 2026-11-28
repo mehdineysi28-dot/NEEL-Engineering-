@@ -1,0 +1,395 @@
+"""Authenticated WSGI bridge for a deliberately small, safe task surface.
+
+This is an integration MVP. Deploy only behind TLS and a private network boundary.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import math
+import os
+import re
+import sqlite3
+import time
+from contextlib import closing
+from uuid import uuid4
+from pathlib import Path
+from typing import Any, Callable
+from wsgiref.util import setup_testing_defaults
+
+from .audit import JsonlAuditLog
+from .engine import TaskEngine
+from .models import Task, TaskStatus
+from .orchestrator import TaskOrchestrator
+from .workspace import WorkspaceGuard
+
+
+MAX_BODY_BYTES = 64 * 1024
+REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
+NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+
+
+def _reject_json_constant(value: str):
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _parse_strict_json(body: bytes) -> Any:
+    """Decode UTF-8 JSON while rejecting duplicate keys and NaN/Infinity."""
+    return json.loads(
+        body.decode("utf-8"),
+        object_pairs_hook=_unique_json_object,
+        parse_constant=_reject_json_constant,
+    )
+
+
+class BridgeAuthError(PermissionError):
+    pass
+
+
+class BridgeConflict(RuntimeError):
+    pass
+
+
+class BridgeStore:
+    """SQLite-backed nonce and idempotency store with transactional claims."""
+
+    def __init__(
+        self,
+        path: str | Path,
+        *,
+        pending_timeout_seconds: int = 300,
+        workspace_guard: WorkspaceGuard | None = None,
+    ) -> None:
+        if pending_timeout_seconds < 30:
+            raise ValueError("pending_timeout_seconds must be at least 30")
+        self.pending_timeout_seconds = pending_timeout_seconds
+        self.workspace_guard = workspace_guard
+        requested = Path(path).expanduser()
+        if workspace_guard is not None:
+            if requested.is_absolute():
+                try:
+                    requested = requested.relative_to(workspace_guard.root)
+                except ValueError as exc:
+                    raise PermissionError("Bridge database must be inside the guarded workspace") from exc
+            self._relative_db_path = requested
+            workspace_guard.ensure_parent(requested)
+            fd = workspace_guard.open_file(
+                requested, os.O_RDWR | os.O_CREAT, 0o600
+            )
+            try:
+                os.fchmod(fd, 0o600)
+            finally:
+                os.close(fd)
+            self.path = str(workspace_guard.root / requested)
+        else:
+            self._relative_db_path = None
+            self.path = str(requested)
+            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
+            if Path(self.path).is_symlink():
+                raise PermissionError("Bridge database path must not be a symlink")
+        with closing(self._connect()) as db:
+            db.execute("PRAGMA busy_timeout=10000")
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("""CREATE TABLE IF NOT EXISTS used_nonces (
+                nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL
+            )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS requests (
+                request_id TEXT PRIMARY KEY, body_hash TEXT NOT NULL,
+                state TEXT NOT NULL, response_json TEXT,
+                created_at INTEGER NOT NULL
+            )""")
+
+    def _connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA busy_timeout=10000")
+        db.execute("PRAGMA synchronous=FULL")
+        return db
+
+    def claim(self, request_id: str, body_hash: str, nonce: str, now: int, client_id: str) -> dict[str, Any]:
+        # Idempotency keys are scoped to the authenticated client.
+        storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            try:
+                # Nonces are unique per authenticated client, not globally.
+                nonce_key = hashlib.sha256(
+                    (client_id + "\0" + nonce).encode("utf-8")
+                ).hexdigest()
+                # Consume every authenticated nonce, including idempotent retries.
+                db.execute(
+                    "INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)",
+                    (nonce_key, now + 300),
+                )
+            except sqlite3.IntegrityError as exc:
+                db.rollback()
+                raise BridgeAuthError("nonce has already been used") from exc
+            row = db.execute(
+                "SELECT body_hash, state, response_json, created_at FROM requests WHERE request_id=?",
+                (storage_id,),
+            ).fetchone()
+            if row:
+                if row["body_hash"] != body_hash:
+                    db.rollback()
+                    raise BridgeConflict("request_id was already used with a different body")
+                if row["state"] == "completed":
+                    db.commit()
+                    return {"replay": True, "response": json.loads(row["response_json"])}
+                if now - int(row["created_at"]) >= self.pending_timeout_seconds:
+                    # Bridge-exposed operations are intentionally short-running.
+                    # Expired claims can be recovered after a process crash/restart.
+                    db.execute(
+                        "UPDATE requests SET created_at=? WHERE request_id=? AND state='pending'",
+                        (now, storage_id),
+                    )
+                    db.commit()
+                    return {"replay": False, "recovered": True}
+                db.rollback()
+                raise BridgeConflict("request is already being processed")
+            db.execute(
+                "INSERT INTO requests(request_id, body_hash, state, created_at) VALUES(?, ?, 'pending', ?)",
+                (storage_id, body_hash, now),
+            )
+            db.commit()
+            return {"replay": False}
+
+    def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
+        storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
+        with closing(self._connect()) as db:
+            cursor = db.execute(
+                "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
+                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
+            )
+            if cursor.rowcount != 1:
+                raise BridgeConflict("request is not pending or no longer exists")
+
+
+def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> bytes:
+    body_hash = hashlib.sha256(body).hexdigest()
+    return "\n".join([key_id, method.upper(), path, timestamp, nonce, body_hash]).encode("utf-8")
+
+
+def sign_request(secret: bytes, method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> str:
+    return hmac.new(
+        secret, canonical_request(method, path, timestamp, nonce, body, key_id), hashlib.sha256
+    ).hexdigest()
+
+
+class NEELBridge:
+    """Small WSGI app; client_keys maps key IDs to >=32-byte shared secrets."""
+
+    def __init__(
+        self, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog,
+        client_keys: dict[str, bytes], *, clock: Callable[[], float] = time.time,
+    ) -> None:
+        if not client_keys or any(
+            not isinstance(key_id, str) or not key_id.strip() or len(key_id) > 128
+            or not isinstance(secret, bytes) or len(secret) < 32
+            for key_id, secret in client_keys.items()
+        ):
+            raise ValueError("Client keys require non-empty IDs (max 128 chars) and secrets of 32+ bytes")
+        self.engine, self.store, self.audit = engine, store, audit
+        self.orchestrator = TaskOrchestrator()
+        self.client_keys, self.clock = dict(client_keys), clock
+
+    @classmethod
+    def from_environment(cls, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog):
+        raw = os.environ.get("NEEL_BRIDGE_CLIENT_KEYS", "")
+        if not raw:
+            raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS is not configured")
+        try:
+            values = json.loads(raw)
+            keys = {str(k): bytes.fromhex(v) for k, v in values.items()}
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS must be a JSON object of hex secrets") from exc
+        return cls(engine, store, audit, keys)
+
+    def _authenticate(self, environ: dict[str, Any], path: str, body: bytes) -> tuple[str, str, str]:
+        key_id = environ.get("HTTP_X_NEEL_KEY_ID", "")
+        timestamp = environ.get("HTTP_X_NEEL_TIMESTAMP", "")
+        nonce = environ.get("HTTP_X_NEEL_NONCE", "")
+        signature = environ.get("HTTP_X_NEEL_SIGNATURE", "")
+        secret = self.client_keys.get(key_id)
+        if secret is None or not timestamp.isdigit() or not NONCE_RE.fullmatch(nonce):
+            raise BridgeAuthError("missing or invalid authentication headers")
+        now = int(self.clock())
+        sent = int(timestamp)
+        if abs(now - sent) > 60:
+            raise BridgeAuthError("request timestamp is outside the allowed window")
+        expected = sign_request(secret, environ.get("REQUEST_METHOD", "GET"), path, timestamp, nonce, body, key_id)
+        if not hmac.compare_digest(expected, signature):
+            raise BridgeAuthError("invalid request signature")
+        return key_id, timestamp, nonce
+
+    @staticmethod
+    def _execute_task(engine: TaskEngine, data: dict[str, Any]) -> dict[str, Any]:
+        if set(data) - {"request_id", "task"}:
+            raise ValueError("unknown top-level request fields")
+        task_data = data.get("task")
+        if not isinstance(task_data, dict) or set(task_data) - {"title", "operation", "payload"}:
+            raise ValueError("task must contain only title, operation and payload")
+        title, operation, payload = task_data.get("title"), task_data.get("operation"), task_data.get("payload", {})
+        if not isinstance(title, str) or not isinstance(operation, str) or not isinstance(payload, dict):
+            raise ValueError("invalid task fields")
+        if len(title) > 200 or len(operation) > 64:
+            raise ValueError("task fields exceed limits")
+        task = Task(title=title, operation=operation, payload=payload, requested_by="bridge")
+        def handler(item: Task):
+            p = item.payload
+            if item.operation == "calculate":
+                if set(p) != {"action", "a", "b"}:
+                    raise ValueError("calculate payload must contain only action, a and b")
+                action = p.get("action")
+                a, b = p.get("a"), p.get("b")
+                if action not in {"add", "subtract", "multiply", "divide"}:
+                    raise ValueError("unsupported calculation action")
+                if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+                    raise ValueError("a and b must be numeric")
+                if abs(a) > 1e100 or abs(b) > 1e100:
+                    raise ValueError("numeric inputs exceed the supported range")
+                if (isinstance(a, float) and not math.isfinite(a)) or (isinstance(b, float) and not math.isfinite(b)):
+                    raise ValueError("numeric inputs must be finite")
+                if action == "divide" and b == 0:
+                    raise ValueError("division by zero")
+                value = {"add": lambda: a+b, "subtract": lambda: a-b,
+                         "multiply": lambda: a*b, "divide": lambda: a/b}[action]()
+                if not math.isfinite(float(value)):
+                    raise ValueError("calculation result must be finite")
+                return {"result": value}
+            if item.operation == "analyze_text":
+                if set(p) != {"text"}:
+                    raise ValueError("analyze_text payload must contain only text")
+                text = p.get("text")
+                if not isinstance(text, str) or len(text) > 20000:
+                    raise ValueError("text must be a string up to 20000 characters")
+                return {"characters": len(text), "words": len(text.split())}
+            raise ValueError("operation is not exposed by the bridge")
+        result = engine.execute(task, handler)
+        if result.status != TaskStatus.SUCCEEDED:
+            # A task-engine failure must not be reported as a successful HTTP exchange.
+            raise ValueError(result.error or "task execution failed")
+        return {
+            "task_id": result.task_id, "status": result.status.value,
+            "risk": result.risk.value, "output": result.output, "error": result.error,
+        }
+
+    def __call__(self, environ, start_response):
+        setup_testing_defaults(environ)
+        method = environ.get("REQUEST_METHOD", "GET").upper()
+        path = environ.get("PATH_INFO", "/")
+        if method == "GET" and path == "/health":
+            payload = {"status": "ok", "service": "neel-bridge", "protocol_version": "1"}
+            return self._respond(start_response, "200 OK", payload)
+        if method != "POST" or path not in {"/v1/tasks", "/v1/plans"}:
+            return self._respond(start_response, "404 Not Found", {"error": "not_found"})
+        try:
+            try:
+                length = int(environ.get("CONTENT_LENGTH") or "0")
+            except ValueError:
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_content_length"})
+            if length < 1 or length > MAX_BODY_BYTES:
+                return self._respond(start_response, "413 Payload Too Large", {"error": "invalid_body_size"})
+            body = environ["wsgi.input"].read(length)
+            if len(body) != length:
+                return self._respond(start_response, "400 Bad Request", {"error": "incomplete_body"})
+            key_id, timestamp, nonce = self._authenticate(environ, path, body)
+            try:
+                data = _parse_strict_json(body)
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_json"})
+            if not isinstance(data, dict):
+                return self._respond(start_response, "400 Bad Request", {"error": "json_object_required"})
+            request_id = data.get("request_id")
+            if not isinstance(request_id, str) or not REQUEST_ID_RE.fullmatch(request_id):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_request_id"})
+            body_hash = hashlib.sha256(body).hexdigest()
+            claim = self.store.claim(request_id, body_hash, nonce, int(self.clock()), key_id)
+            if claim["replay"]:
+                return self._respond(start_response, "200 OK", claim["response"])
+            try:
+                if path == "/v1/plans":
+                    if set(data) != {"request_id", "request"}:
+                        raise ValueError("plan request must contain only request_id and request")
+                    request_text = data.get("request")
+                    if not isinstance(request_text, str):
+                        raise ValueError("request must be a string")
+                    plan = self.orchestrator.plan(request_text)
+                    result = {
+                        "plan_id": plan.plan_id,
+                        "status": plan.status,
+                        "needs_clarification": plan.needs_clarification,
+                        "clarification_question": plan.clarification_question,
+                        "execution_ready": plan.execution_ready,
+                        "steps": [
+                            {
+                                "step_id": step.step_id,
+                                "specialist": step.specialist.value,
+                                "title": step.title,
+                                "scope": step.scope,
+                                "depends_on": list(step.depends_on),
+                            }
+                            for step in plan.steps
+                        ],
+                    }
+                    response = {"request_id": request_id, **result}
+                    self.store.complete(request_id, response, key_id)
+                    self.audit.record(
+                        "bridge_plan_created", request_id=request_id,
+                        client_id=key_id, plan_id=plan.plan_id,
+                        step_count=len(plan.steps),
+                    )
+                    return self._respond(start_response, "200 OK", response)
+                result = self._execute_task(self.engine, data)
+                response = {"request_id": request_id, **result}
+                self.store.complete(request_id, response, key_id)
+                self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
+                return self._respond(start_response, "200 OK", response)
+            except Exception as exc:
+                # Never expose exception text: it may contain paths, payloads or secrets.
+                error_id = uuid4().hex
+                is_client_error = isinstance(exc, (ValueError, TypeError))
+                error_code = "invalid_request" if is_client_error else "task_execution_failed"
+                response = {
+                    "request_id": request_id,
+                    "status": "failed",
+                    "error": error_code,
+                    "error_id": error_id,
+                }
+                self.store.complete(request_id, response, key_id)
+                self.audit.record(
+                    "bridge_request_failed", request_id=request_id,
+                    client_id=key_id, error_id=error_id,
+                    error_type=type(exc).__name__,
+                )
+                status = "400 Bad Request" if is_client_error else "500 Internal Server Error"
+                return self._respond(start_response, status, response)
+        except BridgeAuthError as exc:
+            return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
+        except BridgeConflict as exc:
+            return self._respond(start_response, "409 Conflict", {"error": str(exc)})
+        except Exception:
+            self.audit.record("bridge_internal_error", path=path)
+            return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})
+
+    @staticmethod
+    def _respond(start_response, status: str, data: dict[str, Any]):
+        body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        start_response(status, [
+            ("Content-Type", "application/json; charset=utf-8"),
+            ("Content-Length", str(len(body))),
+            ("Cache-Control", "no-store"),
+            ("X-Content-Type-Options", "nosniff"),
+        ])
+        return [body]

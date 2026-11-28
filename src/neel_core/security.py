@@ -1,0 +1,118 @@
+"""Risk classification and cryptographically signed owner approvals."""
+
+import hashlib
+import hmac
+import json
+import secrets
+import time
+from threading import Lock
+
+from .models import ApprovalDecision, RiskLevel, Task
+
+
+class ApprovalRequiredError(PermissionError):
+    """Raised when an operation lacks a valid owner approval."""
+
+
+class ApprovalAuthority:
+    """Issues short-lived HMAC approvals and rejects replay within this process.
+
+    The secret must be generated and supplied by a trusted secret manager or
+    environment configuration. Do not commit it to source control.
+    """
+
+    def __init__(self, secret: bytes, *, ttl_seconds: int = 120) -> None:
+        if len(secret) < 32:
+            raise ValueError("Approval secret must contain at least 32 random bytes")
+        if ttl_seconds < 1 or ttl_seconds > 900:
+            raise ValueError("ttl_seconds must be between 1 and 900")
+        self._secret = secret
+        self.ttl_seconds = ttl_seconds
+        self._used_nonces: dict[str, int] = {}
+        self._nonce_lock = Lock()
+
+    @staticmethod
+    def _message(task_id: str, owner_id: str, expires_at: int, nonce: str) -> bytes:
+        payload = {"task_id": task_id, "owner_id": owner_id,
+                   "expires_at": expires_at, "nonce": nonce}
+        return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+
+    def issue(self, task: Task, owner_id: str, *, now: int | None = None) -> ApprovalDecision:
+        if not owner_id:
+            raise ValueError("owner_id is required")
+        issued = int(time.time()) if now is None else now
+        expires_at = issued + self.ttl_seconds
+        nonce = secrets.token_urlsafe(24)
+        message = self._message(task.task_id, owner_id, expires_at, nonce)
+        signature = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
+        return ApprovalDecision(task.task_id, owner_id, expires_at, nonce, signature)
+
+    def verify_and_consume(
+        self, task: Task, decision: ApprovalDecision | None, owner_id: str,
+        *, now: int | None = None,
+    ) -> bool:
+        if decision is None or decision.task_id != task.task_id or decision.owner_id != owner_id:
+            return False
+        current = int(time.time()) if now is None else now
+        if decision.expires_at < current or decision.expires_at > current + self.ttl_seconds:
+            return False
+        if not decision.nonce:
+            return False
+        message = self._message(
+            decision.task_id, decision.owner_id, decision.expires_at, decision.nonce
+        )
+        expected = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, decision.signature):
+            return False
+        # Atomic consume prevents concurrent requests from replaying one approval.
+        with self._nonce_lock:
+            expired = [nonce for nonce, expiry in self._used_nonces.items() if expiry < current]
+            for nonce in expired:
+                self._used_nonces.pop(nonce, None)
+            if decision.nonce in self._used_nonces:
+                return False
+            self._used_nonces[decision.nonce] = decision.expires_at
+        return True
+
+
+# Explicit allowlists are safer than guessing from arbitrary natural-language text.
+_SAFE_OPERATIONS = {
+    "read_file", "list_files", "analyze_text", "calculate", "run_unit_tests",
+}
+_CONTROLLED_OPERATIONS = {
+    "write_workspace_file", "create_branch", "create_commit",
+}
+_SENSITIVE_OPERATIONS = {
+    "network_request", "install_dependency", "deploy", "change_permissions",
+}
+_DESTRUCTIVE_OPERATIONS = {
+    "delete_file", "delete_directory", "drop_database", "force_push",
+}
+
+
+def classify_risk(task: Task) -> RiskLevel:
+    operation = task.operation.strip().lower()
+    if operation in _DESTRUCTIVE_OPERATIONS:
+        return RiskLevel.DESTRUCTIVE
+    if operation in _SENSITIVE_OPERATIONS:
+        return RiskLevel.SENSITIVE
+    if operation in _CONTROLLED_OPERATIONS:
+        return RiskLevel.CONTROLLED
+    if operation in _SAFE_OPERATIONS:
+        return RiskLevel.SAFE
+    return RiskLevel.SENSITIVE
+
+
+def require_owner_approval(
+    task: Task,
+    risk: RiskLevel,
+    decision: ApprovalDecision | None,
+    owner_id: str,
+    authority: ApprovalAuthority | None,
+) -> None:
+    if risk in (RiskLevel.SAFE, RiskLevel.CONTROLLED):
+        return
+    if authority is None or not authority.verify_and_consume(task, decision, owner_id):
+        raise ApprovalRequiredError(
+            f"A valid, unexpired, single-use owner signature is required for {risk.value} operation"
+        )

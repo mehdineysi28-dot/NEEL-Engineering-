@@ -1,0 +1,329 @@
+import io
+import json
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
+from neel_core.bridge import BridgeConflict
+
+
+class BridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.secret = b"b" * 32
+        self.now = 1_800_000_000
+        self.audit = JsonlAuditLog(self.root / "audit.jsonl")
+        self.engine = TaskEngine(self.audit, owner_id="owner")
+        self.store = BridgeStore(self.root / "bridge.sqlite3")
+        self.app = NEELBridge(
+            self.engine, self.store, self.audit, {"test-client": self.secret},
+            clock=lambda: self.now,
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None):
+        body = body if body is not None else json.dumps({
+            "request_id": "request-0001",
+            "task": {"title": "Add", "operation": "calculate",
+                     "payload": {"action": "add", "a": 2, "b": 3}},
+        }).encode()
+        timestamp = str(self.now)
+        secret = secret or self.secret
+        signature = sign_request(secret, method, path, timestamp, nonce, body, client_id)
+        if signature_override is not None:
+            signature = signature_override
+        environ = {
+            "REQUEST_METHOD": method, "PATH_INFO": path,
+            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": "application/json",
+            "wsgi.input": io.BytesIO(body),
+            "HTTP_X_NEEL_KEY_ID": client_id,
+            "HTTP_X_NEEL_TIMESTAMP": timestamp,
+            "HTTP_X_NEEL_NONCE": nonce,
+            "HTTP_X_NEEL_SIGNATURE": signature,
+        }
+        captured = {}
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = headers
+        payload = b"".join(self.app(environ, start_response))
+        return captured["status"], json.loads(payload)
+
+    def test_specialist_plan_endpoint(self):
+        body = json.dumps({
+            "request_id": "plan-request-001",
+            "request": "بررسی نقشه فونداسیون و متره میلگرد",
+        }, ensure_ascii=False).encode()
+        status, response = self.call(path="/v1/plans", body=body, nonce="nonce_plan_test_000001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(response["status"], "planned")
+        self.assertFalse(response["execution_ready"])
+        self.assertEqual(
+            [step["specialist"] for step in response["steps"]],
+            ["draftsman", "structure", "estimator"],
+        )
+        self.assertEqual(response["steps"][0]["depends_on"], [])
+        self.assertEqual(response["steps"][1]["depends_on"], [response["steps"][0]["step_id"]])
+
+    def test_ambiguous_specialist_plan_requests_clarification(self):
+        body = json.dumps({
+            "request_id": "plan-request-002",
+            "request": "لطفاً کمکم کن",
+        }, ensure_ascii=False).encode()
+        status, response = self.call(path="/v1/plans", body=body, nonce="nonce_plan_test_000002")
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(response["needs_clarification"])
+        self.assertEqual(response["steps"], [])
+        self.assertFalse(response["execution_ready"])
+
+    def test_health_endpoint(self):
+        status, data = self.call(method="GET", path="/health", body=b"")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(data["status"], "ok")
+
+    def test_signed_calculation_request(self):
+        status, data = self.call()
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(data["output"]["result"], 5)
+        self.assertEqual(data["status"], "succeeded")
+
+    def test_idempotent_retry_returns_cached_result(self):
+        status1, first = self.call()
+        status2, second = self.call(nonce="nonce_abcdefghijklmnop2")
+        self.assertEqual(status1, "200 OK")
+        self.assertEqual(status2, "200 OK")
+        self.assertEqual(first, second)
+        rows = self.audit.path.read_text().splitlines()
+        task_received = [x for x in rows if '"event": "task_received"' in x]
+        self.assertEqual(len(task_received), 1)
+
+    def test_reused_nonce_is_rejected(self):
+        self.call()
+        body = json.dumps({
+            "request_id": "request-0002",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "hi"}},
+        }).encode()
+        status, data = self.call(body=body, nonce="nonce_abcdefghijklmnop")
+        self.assertEqual(status, "401 Unauthorized")
+        self.assertIn("nonce", data["error"])
+
+    def test_invalid_signature_is_rejected(self):
+        status, _ = self.call(signature_override="0" * 64)
+        self.assertEqual(status, "401 Unauthorized")
+
+    def test_request_id_body_conflict_is_rejected(self):
+        self.call()
+        body = json.dumps({
+            "request_id": "request-0001",
+            "task": {"title": "Different", "operation": "analyze_text", "payload": {"text": "different"}},
+        }).encode()
+        status, _ = self.call(body=body, nonce="nonce_abcdefghijklmnop3")
+        self.assertEqual(status, "409 Conflict")
+
+    def test_same_request_id_is_scoped_to_authenticated_client(self):
+        self.app.client_keys["second-client"] = b"c" * 32
+        body = json.dumps({
+            "request_id": "request-shared",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "one two"}},
+        }).encode()
+        status_a, response_a = self.call(body=body, nonce="nonce_client_a_00001")
+        status_b, response_b = self.call(
+            body=body, nonce="nonce_client_b_00001",
+            client_id="second-client", secret=b"c" * 32,
+        )
+        self.assertEqual(status_a, "200 OK")
+        self.assertEqual(status_b, "200 OK")
+        self.assertNotEqual(response_a["task_id"], response_b["task_id"])
+
+
+    def test_concurrent_reuse_of_nonce_allows_only_one_request(self):
+        bodies = []
+        for request_id, text_value in (
+            ("request-race-0001", "first"),
+            ("request-race-0002", "second"),
+        ):
+            bodies.append(json.dumps({
+                "request_id": request_id,
+                "task": {"title": "Count", "operation": "analyze_text",
+                         "payload": {"text": text_value}},
+            }).encode())
+        shared_nonce = "nonce_concurrent_reuse_0001"
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [
+                pool.submit(self.call, body=body, nonce=shared_nonce)
+                for body in bodies
+            ]
+            results = [future.result() for future in futures]
+        statuses = sorted(status for status, _ in results)
+        self.assertEqual(statuses, ["200 OK", "401 Unauthorized"])
+
+
+    def test_same_nonce_is_scoped_to_authenticated_client(self):
+        self.app.client_keys["second-client"] = b"c" * 32
+        body_a = json.dumps({
+            "request_id": "request-nonce-a",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "first"}},
+        }).encode()
+        body_b = json.dumps({
+            "request_id": "request-nonce-b",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "second"}},
+        }).encode()
+        shared_nonce = "nonce_shared_across_clients_01"
+        status_a, response_a = self.call(
+            body=body_a, nonce=shared_nonce,
+            client_id="test-client", secret=self.secret,
+        )
+        status_b, response_b = self.call(
+            body=body_b, nonce=shared_nonce,
+            client_id="second-client", secret=b"c" * 32,
+        )
+        self.assertEqual(status_a, "200 OK")
+        self.assertEqual(status_b, "200 OK")
+        self.assertNotEqual(response_a["task_id"], response_b["task_id"])
+
+    def test_non_finite_calculation_input_is_rejected(self):
+        body = json.dumps({
+            "request_id": "request-nan-001",
+            "task": {"title": "Bad number", "operation": "calculate",
+                     "payload": {"action": "add", "a": float("nan"), "b": 1}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_nan_test_00001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(response["error"], "invalid_json")
+
+    def test_unexpected_calculation_field_is_rejected(self):
+        body = json.dumps({
+            "request_id": "request-extra-01",
+            "task": {"title": "Extra", "operation": "calculate",
+                     "payload": {"action": "add", "a": 1, "b": 2, "run": "ignored"}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_extra_test_0001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(response["error"], "invalid_request")
+
+    def test_internal_exception_details_are_not_exposed_or_audited(self):
+        secret_detail = "private-path-and-token-marker"
+
+        def explode(*args, **kwargs):
+            raise RuntimeError(secret_detail)
+
+        self.engine.execute = explode
+        body = json.dumps({
+            "request_id": "request-safe-error",
+            "task": {"title": "Count", "operation": "analyze_text",
+                     "payload": {"text": "safe"}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_safe_error_000001")
+        self.assertEqual(status, "500 Internal Server Error")
+        self.assertEqual(response["error"], "task_execution_failed")
+        self.assertTrue(response["error_id"])
+        self.assertNotIn(secret_detail, json.dumps(response))
+        self.assertNotIn(secret_detail, self.audit.path.read_text())
+
+
+
+    def test_pending_request_can_be_recovered_after_lease_expiry(self):
+        request_id = "request-recovery-01"
+        body_hash = "a" * 64
+        first = self.store.claim(
+            request_id, body_hash, "nonce_recovery_first_001",
+            self.now, "test-client",
+        )
+        self.assertFalse(first["replay"])
+        with self.assertRaises(BridgeConflict):
+            self.store.claim(
+                request_id, body_hash, "nonce_recovery_active_001",
+                self.now + 299, "test-client",
+            )
+        recovered = self.store.claim(
+            request_id, body_hash, "nonce_recovery_after_001",
+            self.now + 301, "test-client",
+        )
+        self.assertFalse(recovered["replay"])
+        self.assertTrue(recovered["recovered"])
+        self.store.complete(
+            request_id, {"status": "succeeded"}, "test-client"
+        )
+        replay = self.store.claim(
+            request_id, body_hash, "nonce_recovery_replay_001",
+            self.now + 302, "test-client",
+        )
+        self.assertTrue(replay["replay"])
+        self.assertEqual(replay["response"]["status"], "succeeded")
+
+
+    def test_store_refuses_to_complete_missing_or_non_pending_request(self):
+        with self.assertRaises(BridgeConflict) as caught:
+            self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client")
+        self.assertIn("request is not pending", str(caught.exception))
+
+
+    def test_bridge_rejects_empty_client_key_id(self):
+        with self.assertRaises(ValueError):
+            NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
+
+
+    def test_duplicate_json_keys_are_rejected(self):
+        body = b'{"request_id":"request-duplicate-01","request_id":"request-duplicate-02","task":{"title":"Count","operation":"analyze_text","payload":{"text":"safe"}}}'
+        status, response = self.call(body=body, nonce="nonce_duplicate_keys_0001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(response["error"], "invalid_json")
+
+    def test_non_standard_json_constants_are_rejected(self):
+        body = b'{"request_id":"request-nan-json-01","task":{"title":"Count","operation":"calculate","payload":{"action":"add","a":NaN,"b":1}}}'
+        status, response = self.call(body=body, nonce="nonce_nonstandard_json_01")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(response["error"], "invalid_json")
+
+
+
+class BridgeStoreWorkspaceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "private-state"
+        from neel_core.workspace import WorkspaceGuard
+        self.guard = WorkspaceGuard(self.root)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_database_is_created_inside_guarded_workspace_with_private_mode(self):
+        store = BridgeStore("nested/bridge.sqlite3", workspace_guard=self.guard)
+        database = self.root / "nested" / "bridge.sqlite3"
+        self.assertTrue(database.is_file())
+        self.assertFalse(database.is_symlink())
+        self.assertEqual(database.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(store.path, str(database))
+        self.assertEqual(self.root.stat().st_mode & 0o777, 0o700)
+
+    def test_database_path_outside_workspace_is_rejected(self):
+        outside = Path(self.temp.name) / "outside.sqlite3"
+        with self.assertRaises(PermissionError):
+            BridgeStore(outside, workspace_guard=self.guard)
+        self.assertFalse(outside.exists())
+
+    def test_database_symlink_is_rejected(self):
+        outside = Path(self.temp.name) / "outside.sqlite3"
+        outside.write_bytes(b"not a database")
+        (self.root / "linked.sqlite3").symlink_to(outside)
+        with self.assertRaises(PermissionError):
+            BridgeStore("linked.sqlite3", workspace_guard=self.guard)
+        self.assertEqual(outside.read_bytes(), b"not a database")
+
+    def test_database_can_claim_and_complete_after_reopen(self):
+        store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
+        claim = store.claim("request-durable-01", "a" * 64, "nonce_durable_000001", 1000, "client")
+        self.assertFalse(claim["replay"])
+        store.complete("request-durable-01", {"status": "done"}, "client")
+        reopened = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
+        replay = reopened.claim("request-durable-01", "a" * 64, "nonce_durable_000002", 1001, "client")
+        self.assertTrue(replay["replay"])
+        self.assertEqual(replay["response"]["status"], "done")
+
+
+if __name__ == "__main__":
+    unittest.main()
