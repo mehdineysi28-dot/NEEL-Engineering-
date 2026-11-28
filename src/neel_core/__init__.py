@@ -9,6 +9,7 @@ from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
 from .workspace import WorkspaceGuard, WorkspaceViolation
 from .worker_queue import PersistentTaskQueue, QueueConflict
 from .worker_runtime import WorkerContext, WorkerRuntime
+from .process_supervisor import ProcessSupervisor
 
 __all__ = [
     "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
@@ -16,6 +17,6 @@ __all__ = [
     "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
     "SpecialistRole", "TaskOrchestrator", "TaskPlan", "WorkStep",
     "WorkspaceGuard", "WorkspaceViolation", "PersistentTaskQueue", "QueueConflict",
-    "WorkerContext", "WorkerRuntime",
+    "WorkerContext", "WorkerRuntime", "ProcessSupervisor",
     "classify_risk", "sign_request",
 ]
