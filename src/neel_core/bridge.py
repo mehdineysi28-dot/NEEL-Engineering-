@@ -28,6 +28,28 @@ REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 
 
+def _reject_json_constant(value: str):
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _unique_json_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _parse_strict_json(body: bytes) -> Any:
+    """Decode UTF-8 JSON while rejecting duplicate keys and NaN/Infinity."""
+    return json.loads(
+        body.decode("utf-8"),
+        object_pairs_hook=_unique_json_object,
+        parse_constant=_reject_json_constant,
+    )
+
+
 class BridgeAuthError(PermissionError):
     pass
 
@@ -250,8 +272,8 @@ class NEELBridge:
                 return self._respond(start_response, "400 Bad Request", {"error": "incomplete_body"})
             key_id, timestamp, nonce = self._authenticate(environ, path, body)
             try:
-                data = json.loads(body)
-            except (UnicodeDecodeError, json.JSONDecodeError):
+                data = _parse_strict_json(body)
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_json"})
             if not isinstance(data, dict):
                 return self._respond(start_response, "400 Bad Request", {"error": "json_object_required"})
