@@ -9,6 +9,7 @@ from .chat_api import ChatStore, NEELChatAPI
 from .engine import TaskEngine
 from .files import SecureFileStore
 from .providers import OpenAICompatibleChatProvider
+from .project_memory import ProjectMemoryStore
 from .security import ApprovalAuthority
 from .workspace import WorkspaceGuard
 
@@ -45,7 +46,10 @@ def build_chat_api_from_environment() -> NEELChatAPI:
     store = ChatStore(state_dir / "chat.sqlite3")
     provider = OpenAICompatibleChatProvider.from_environment()
     file_store = SecureFileStore(state_dir / "files")
-    return NEELChatAPI.from_environment(store, provider, file_store=file_store)
+    project_memory = ProjectMemoryStore(state_dir / "projects.sqlite3")
+    return NEELChatAPI.from_environment(
+        store, provider, file_store=file_store, project_memory=project_memory
+    )
 
 
 class NEELApplication:
