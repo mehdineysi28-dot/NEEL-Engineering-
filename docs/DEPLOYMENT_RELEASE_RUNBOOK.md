@@ -52,7 +52,47 @@ Identify the actual Compose volume names and mount points before operating the s
 - Private uploaded-file storage and quarantine metadata.
 - Required deployment configuration, excluding secrets unless the backup is encrypted.
 
-Encrypt backups, restrict access, define retention, and test a restore into an isolated environment before release. A successful backup command without a restore test is not an accepted backup.
+Encrypt backups with an independently managed age identity, restrict access, define retention, and test a restore into an isolated environment before release. A successful backup command without a restore test is not an accepted backup.
+
+### Consistent encrypted backup
+
+Install Python 3.12 and the `age` utility on the host. Generate an age identity once and store its private identity file offline with restrictive permissions:
+
+```bash
+age-keygen -o /secure/neel-backup-identity.txt
+chmod 600 /secure/neel-backup-identity.txt
+age-keygen -y /secure/neel-backup-identity.txt
+```
+
+The last command prints the public recipient. Store that public value in the operator's secret manager as `NEEL_BACKUP_RECIPIENT`; do not store the private identity in the repository or on the same backup destination.
+
+Find the actual host mount points from the running containers, then run the repository backup module from the checked-out release source:
+
+```bash
+STATE_VOLUME="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination \"/var/lib/neel\"}}{{.Source}}{{end}}{{end}}' "$(docker compose ps -q neel)")"
+QUEUE_VOLUME="$(docker inspect --format '{{range .Mounts}}{{if eq .Destination \"/var/lib/neel/queue\"}}{{.Source}}{{end}}{{end}}' "$(docker compose ps -q worker)")"
+PYTHONPATH=src python3 -m neel_core.backup backup \
+  --state-dir "$STATE_VOLUME" \
+  --queue-dir "$QUEUE_VOLUME" \
+  --output-dir /mnt/encrypted-neel-backups \
+  --recipient "$NEEL_BACKUP_RECIPIENT"
+```
+
+The module uses SQLite's online backup API for the Bridge, approval nonce, chat, project, file metadata and Worker queue databases. It also includes the private file objects and audit log, writes a SHA-256 manifest, then encrypts the archive with age. The output directory should be a separate encrypted/off-host destination with restricted permissions. The backup does not include Caddy TLS certificate volumes or the host's secret files; document and protect those separately.
+
+### Restore rehearsal (non-destructive)
+
+Decrypt and validate into a new, empty staging directory. This command never overwrites live volumes:
+
+```bash
+PYTHONPATH=src python3 -m neel_core.backup restore /mnt/encrypted-neel-backups/neel-YYYYMMDDTHHMMSSffffffZ.tar.gz.age \
+  --identity-file /secure/neel-backup-identity.txt \
+  --staging-dir /mnt/restore-drills/neel-staging
+```
+
+The restore tool verifies every manifest hash and runs SQLite `PRAGMA quick_check` on each database. Only after a successful isolated restore rehearsal should an operator schedule downtime, stop services, preserve the current volumes, and manually copy validated staging data into the corresponding volume mount points. Never point the restore command at a live data directory.
+
+Run the backup on a host scheduler (for example, systemd timer or cron), retain multiple generations, periodically copy encrypted archives off-host, and perform a restore drill at least quarterly and after schema migrations.
 
 ## 5. Preflight and smoke tests
 
