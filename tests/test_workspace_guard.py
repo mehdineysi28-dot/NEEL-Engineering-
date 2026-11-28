@@ -107,6 +107,22 @@ class WorkspaceGuardTests(unittest.TestCase):
             self.guard.unlink_file("linked-dir/secret.txt")
         self.assertEqual(secret.read_text(encoding="utf-8"), "safe")
 
+    def test_rename_file_moves_regular_file_within_workspace(self):
+        source = self.root / "audit.jsonl"
+        source.write_text("record", encoding="utf-8")
+        self.guard.rename_file("audit.jsonl", "audit.jsonl.1")
+        self.assertFalse(source.exists())
+        self.assertEqual((self.root / "audit.jsonl.1").read_text(encoding="utf-8"), "record")
+
+    def test_rename_file_refuses_symlink_source(self):
+        outside = Path(self.temp.name) / "outside.txt"
+        outside.write_text("secret", encoding="utf-8")
+        (self.root / "linked.txt").symlink_to(outside)
+        with self.assertRaises(WorkspaceViolation):
+            self.guard.rename_file("linked.txt", "rotated.txt")
+        self.assertEqual(outside.read_text(encoding="utf-8"), "secret")
+        self.assertFalse((self.root / "rotated.txt").exists())
+
     def test_resolve_rejects_escape(self):
         with self.assertRaises(WorkspaceViolation):
             self.guard.resolve("../../outside")
