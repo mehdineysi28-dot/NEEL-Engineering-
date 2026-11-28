@@ -100,14 +100,14 @@ class BridgeStore:
             )
 
 
-def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes) -> bytes:
+def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> bytes:
     body_hash = hashlib.sha256(body).hexdigest()
-    return "\n".join([method.upper(), path, timestamp, nonce, body_hash]).encode("utf-8")
+    return "\n".join([key_id, method.upper(), path, timestamp, nonce, body_hash]).encode("utf-8")
 
 
-def sign_request(secret: bytes, method: str, path: str, timestamp: str, nonce: str, body: bytes) -> str:
+def sign_request(secret: bytes, method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> str:
     return hmac.new(
-        secret, canonical_request(method, path, timestamp, nonce, body), hashlib.sha256
+        secret, canonical_request(method, path, timestamp, nonce, body, key_id), hashlib.sha256
     ).hexdigest()
 
 
@@ -147,7 +147,7 @@ class NEELBridge:
         sent = int(timestamp)
         if abs(now - sent) > 60:
             raise BridgeAuthError("request timestamp is outside the allowed window")
-        expected = sign_request(secret, environ.get("REQUEST_METHOD", "GET"), path, timestamp, nonce, body)
+        expected = sign_request(secret, environ.get("REQUEST_METHOD", "GET"), path, timestamp, nonce, body, key_id)
         if not hmac.compare_digest(expected, signature):
             raise BridgeAuthError("invalid request signature")
         return key_id, timestamp, nonce
