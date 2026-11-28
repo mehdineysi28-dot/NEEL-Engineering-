@@ -44,8 +44,7 @@ def build_chat_api_from_environment() -> NEELChatAPI:
     """Build owner-authenticated Chat API with provider secrets kept server-side."""
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()
     # Do not rely on the Bridge factory having run first to privatize shared state.
-    workspace_guard = WorkspaceGuard(state_dir)
-    state_dir = workspace_guard.root
+    state_dir = WorkspaceGuard(state_dir).root
     store = ChatStore(state_dir / "chat.sqlite3")
     provider = OpenAICompatibleChatProvider.from_environment()
     file_store = SecureFileStore(state_dir / "files")
