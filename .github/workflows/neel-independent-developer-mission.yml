@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       mission:
-        description: "Development task for NEEL (max 4000 characters)"
-        required: true
+        description: "Optional custom task; leave blank to run the advanced completion mission file"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -49,7 +50,11 @@ jobs:
           NEEL_MODEL_TIMEOUT_SECONDS: "45"
           NEEL_MISSION: ${{ inputs.mission }}
         run: |
-          python scripts/neel_independent_developer.py --mission "$NEEL_MISSION" --output neel-mission-output
+          if [ -n "$NEEL_MISSION" ]; then
+            python scripts/neel_independent_developer.py --mission "$NEEL_MISSION" --output neel-mission-output
+          else
+            python scripts/neel_independent_developer.py --mission-file docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md --output neel-mission-output
+          fi
       - name: Upload review-only proposal
         if: always() && hashFiles('neel-mission-output/**') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
