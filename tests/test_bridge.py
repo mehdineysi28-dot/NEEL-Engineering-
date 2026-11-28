@@ -357,6 +357,27 @@ class BridgeStoreWorkspaceTests(unittest.TestCase):
             BridgeStore("linked.sqlite3", workspace_guard=self.guard)
         self.assertEqual(outside.read_bytes(), b"not a database")
 
+    def test_legacy_request_database_migrates_fencing_columns(self):
+        import sqlite3
+        legacy = self.root / "legacy.sqlite3"
+        self.root.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(legacy) as db:
+            db.execute("""CREATE TABLE requests(
+                request_id TEXT PRIMARY KEY, body_hash TEXT NOT NULL,
+                state TEXT NOT NULL, response_json TEXT, created_at INTEGER NOT NULL
+            )""")
+            db.execute("INSERT INTO requests VALUES(?,?,?,?,?)",
+                       ("legacy-id", "a" * 64, "pending", None, 1000))
+        migrated = BridgeStore(legacy, pending_timeout_seconds=30)
+        with migrated._connect() as db:
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
+        self.assertIn("owner_token", columns)
+        self.assertIn("client_id", columns)
+        # A legacy pending claim can be recovered and receives a new fencing token.
+        claim = migrated.claim("legacy-id", "a" * 64, "nonce_legacy_recovery_01", 1031, "test-client")
+        self.assertTrue(claim["recovered"])
+        self.assertTrue(claim["owner_token"])
+
     def test_database_can_claim_and_complete_after_reopen(self):
         store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
         claim = store.claim("request-durable-01", "a" * 64, "nonce_durable_000001", 1000, "client")
