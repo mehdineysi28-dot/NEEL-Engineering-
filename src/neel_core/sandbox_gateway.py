@@ -156,8 +156,11 @@ class NEELSandboxGateway:
                     "engineeringReviewRequired": True,
                 })
             if task["state"] == "failed":
-                status = "503 Service Unavailable" if task.get("error_code") == "sandbox_unavailable" else "500 Internal Server Error"
-                return self._respond(start_response, status, {"error": task.get("error_code") or "execution_failed"})
+                error_code = task.get("error_code") or "execution_failed"
+                if error_code == "unsupported_operation":
+                    return self._respond(start_response, "503 Service Unavailable", {"error": "sandbox_disabled"})
+                status = "503 Service Unavailable" if error_code == "sandbox_unavailable" else "500 Internal Server Error"
+                return self._respond(start_response, status, {"error": error_code})
             self.sleep(self.poll_interval)
 
         try:
