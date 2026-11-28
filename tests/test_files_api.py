@@ -1,0 +1,105 @@
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
+from neel_core.files import SecureFileStore
+
+
+class FakeProvider:
+    def complete(self, messages):
+        return "ok"
+
+
+class FileAPITests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.store = ChatStore(root / "chat.sqlite3")
+        self.files = SecureFileStore(root / "private-files")
+        self.app = NEELChatAPI(
+            self.store, FakeProvider(), username="owner",
+            password_verifier=hash_password("a-long-test-password-2026", salt=b"p"*16),
+            public_origin="https://neel.example.test",
+            file_store=self.files,
+        )
+        self.cookie, self.csrf = self.login()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def request(self, method, path, body=b"", content_type="application/json", csrf=None, cookie=None):
+        env = {
+            "REQUEST_METHOD": method, "PATH_INFO": path,
+            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": content_type,
+            "wsgi.input": io.BytesIO(body), "REMOTE_ADDR": "127.0.0.1",
+            "HTTP_ORIGIN": "https://neel.example.test",
+            "HTTP_COOKIE": cookie or self.cookie,
+        }
+        if csrf:
+            env["HTTP_X_CSRF_TOKEN"] = csrf
+        captured = {}
+        def start(status, headers):
+            captured["status"], captured["headers"] = status, dict(headers)
+        raw = b"".join(self.app(env, start))
+        try:
+            data = json.loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            data = raw
+        return captured["status"], data, captured["headers"]
+
+    def login(self):
+        body = json.dumps({"username":"owner","password":"a-long-test-password-2026"}).encode()
+        status, data, headers = self.request("POST", "/api/v1/login", body,
+            cookie="", csrf=None)
+        self.assertEqual(status, "200 OK")
+        return headers["Set-Cookie"].split(";",1)[0], data["csrf_token"]
+
+    def multipart(self, content, filename="foundation.pdf", declared="application/pdf"):
+        boundary = "neel-test-boundary"
+        body = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+            f"Content-Type: {declared}\r\n\r\n"
+        ).encode() + content + f"\r\n--{boundary}--\r\n".encode()
+        return body, f"multipart/form-data; boundary={boundary}"
+
+    def test_upload_is_quarantined_and_owner_can_list_download_delete(self):
+        body, ctype = self.multipart(b"%PDF-1.7\nminimal")
+        status, uploaded, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(uploaded["status"], "quarantined")
+        status, listing, _ = self.request("GET", "/api/v1/files")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(listing["files"][0]["id"], uploaded["id"])
+        status, content, headers = self.request("GET", "/api/v1/files/" + uploaded["id"])
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(content, b"%PDF-1.7\nminimal")
+        self.assertEqual(headers["Content-Type"], "application/octet-stream")
+        self.assertIn("attachment", headers["Content-Disposition"])
+        status, result, _ = self.request("DELETE", "/api/v1/files/" + uploaded["id"], b"{}", csrf=self.csrf)
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(result["deleted"])
+
+    def test_upload_requires_csrf(self):
+        body, ctype = self.multipart(b"%PDF-1.7\nminimal")
+        status, data, _ = self.request("POST", "/api/v1/files", body, ctype)
+        self.assertEqual(status, "403 Forbidden")
+
+    def test_upload_rejects_mime_spoofing(self):
+        body, ctype = self.multipart(b"<html>not a PDF</html>")
+        status, data, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(data["error"], "invalid_upload")
+
+    def test_download_is_not_public(self):
+        body, ctype = self.multipart(b"%PDF-1.7\nminimal")
+        _, uploaded, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
+        status, _, _ = self.request("GET", "/api/v1/files/" + uploaded["id"], cookie="")
+        self.assertEqual(status, "401 Unauthorized")
+
+
+if __name__ == "__main__":
+    unittest.main()
