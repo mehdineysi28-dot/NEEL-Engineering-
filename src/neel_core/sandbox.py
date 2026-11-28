@@ -231,7 +231,7 @@ class BubblewrapSandbox:
                         pass
                     process.wait(timeout=1.0)
             returncode = process.wait()
-            if cancelled:
+            if cancelled or timed_out:
                 returncode = -1
             stdout_file.seek(0)
             stderr_file.seek(0)
