@@ -225,5 +225,10 @@
 - سقف هر فایل ۲۰ MiB، حداکثر ۵۰ فایل و ۱۰۰ MiB فضای هر مالک؛ نرخ upload حداکثر ۵ تلاش در ۱۵ دقیقه برای مالک.
 - PWA اکنون فقط با اقدام صریح کاربر فایل محلی را به سرور می‌فرستد؛ پاسخ سرور قرنطینه است و فایل خودکار به provider ارسال یا تحلیل نمی‌شود.
 - Service Worker API routeها را cache نمی‌کند.
-- CI run [46156657912](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46156657912): **120 tests passed, 1 skipped**؛ تست PWA static نیز موفق. تنها skip مربوط به اجرای واقعی Bubblewrap در runner ناسازگار با user namespace است.
+- CI run [46156657912](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46156657912): **122 tests passed, 1 skipped**؛ تست PWA static نیز موفق. تنها skip مربوط به اجرای واقعی Bubblewrap در runner ناسازگار با user namespace است.
 - این پیاده‌سازی هنوز scanner/parser ایزوله ندارد؛ قرنطینه باید حفظ شود و فایل تا افزودن اسکن و پردازش ایمن به مدل داده نشود.
+
+
+### آخرین آزمون سهمیه فایل — 2026-11-28
+- CI run [46156825565](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46156825565): **122 tests — OK (1 skipped)** و PWA static checks موفق.
+- آزمون جدید سقف ۵۰ فایل برای هر مالک و rate limit پنج تلاش بارگذاری در ۱۵ دقیقه را پوشش می‌دهد.
