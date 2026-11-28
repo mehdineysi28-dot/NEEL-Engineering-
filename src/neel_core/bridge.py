@@ -19,6 +19,7 @@ from wsgiref.util import setup_testing_defaults
 from .audit import JsonlAuditLog
 from .engine import TaskEngine
 from .models import Task, TaskStatus
+from .orchestrator import TaskOrchestrator
 
 
 MAX_BODY_BYTES = 64 * 1024
@@ -125,6 +126,7 @@ class NEELBridge:
         ):
             raise ValueError("Client keys require non-empty IDs (max 128 chars) and secrets of 32+ bytes")
         self.engine, self.store, self.audit = engine, store, audit
+        self.orchestrator = TaskOrchestrator()
         self.client_keys, self.clock = dict(client_keys), clock
 
     @classmethod
@@ -215,7 +217,7 @@ class NEELBridge:
         if method == "GET" and path == "/health":
             payload = {"status": "ok", "service": "neel-bridge", "protocol_version": "1"}
             return self._respond(start_response, "200 OK", payload)
-        if method != "POST" or path != "/v1/tasks":
+        if method != "POST" or path not in {"/v1/tasks", "/v1/plans"}:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         try:
             try:
@@ -242,6 +244,38 @@ class NEELBridge:
             if claim["replay"]:
                 return self._respond(start_response, "200 OK", claim["response"])
             try:
+                if path == "/v1/plans":
+                    if set(data) != {"request_id", "request"}:
+                        raise ValueError("plan request must contain only request_id and request")
+                    request_text = data.get("request")
+                    if not isinstance(request_text, str):
+                        raise ValueError("request must be a string")
+                    plan = self.orchestrator.plan(request_text)
+                    result = {
+                        "plan_id": plan.plan_id,
+                        "status": plan.status,
+                        "needs_clarification": plan.needs_clarification,
+                        "clarification_question": plan.clarification_question,
+                        "execution_ready": plan.execution_ready,
+                        "steps": [
+                            {
+                                "step_id": step.step_id,
+                                "specialist": step.specialist.value,
+                                "title": step.title,
+                                "scope": step.scope,
+                                "depends_on": list(step.depends_on),
+                            }
+                            for step in plan.steps
+                        ],
+                    }
+                    response = {"request_id": request_id, **result}
+                    self.store.complete(request_id, response, key_id)
+                    self.audit.record(
+                        "bridge_plan_created", request_id=request_id,
+                        client_id=key_id, plan_id=plan.plan_id,
+                        step_count=len(plan.steps),
+                    )
+                    return self._respond(start_response, "200 OK", response)
                 result = self._execute_task(self.engine, data)
                 response = {"request_id": request_id, **result}
                 self.store.complete(request_id, response, key_id)
