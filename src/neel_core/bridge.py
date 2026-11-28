@@ -245,7 +245,7 @@ class NEELBridge:
                 return self._respond(start_response, "200 OK", response)
             except Exception as exc:
                 response = {"request_id": request_id, "status": "failed", "error": str(exc)}
-                self.store.complete(request_id, response)
+                self.store.complete(request_id, response, key_id)
                 self.audit.record("bridge_request_failed", request_id=request_id, client_id=key_id, error=str(exc))
                 return self._respond(start_response, "400 Bad Request", response)
         except BridgeAuthError as exc:
