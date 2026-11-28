@@ -28,6 +28,7 @@ class WorkStep:
     title: str
     scope: str
     depends_on: tuple[str, ...] = ()
+    agent_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -39,7 +40,6 @@ class TaskPlan:
     needs_clarification: bool = False
     clarification_question: str | None = None
     execution_ready: bool = False
-    agent_id: str | None = None
 
 
 # Persian and English terms are intentionally explicit and conservative.
