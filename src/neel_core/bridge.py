@@ -245,6 +245,7 @@ class NEELBridge:
     def __init__(
         self, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog,
         client_keys: dict[str, bytes], *, clock: Callable[[], float] = time.time,
+        queue: Any | None = None,
     ) -> None:
         if not client_keys or any(
             not isinstance(key_id, str) or not key_id.strip() or len(key_id) > 128
@@ -255,9 +256,10 @@ class NEELBridge:
         self.engine, self.store, self.audit = engine, store, audit
         self.orchestrator = TaskOrchestrator()
         self.client_keys, self.clock = dict(client_keys), clock
+        self.queue = queue
 
     @classmethod
-    def from_environment(cls, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog):
+    def from_environment(cls, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog, *, queue: Any | None = None):
         raw = os.environ.get("NEEL_BRIDGE_CLIENT_KEYS", "")
         if not raw:
             raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS is not configured")
@@ -266,7 +268,7 @@ class NEELBridge:
             keys = {str(k): bytes.fromhex(v) for k, v in values.items()}
         except (ValueError, TypeError, AttributeError) as exc:
             raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS must be a JSON object of hex secrets") from exc
-        return cls(engine, store, audit, keys)
+        return cls(engine, store, audit, keys, queue=queue)
 
     def _authenticate(self, environ: dict[str, Any], path: str, body: bytes) -> tuple[str, str, str]:
         key_id = environ.get("HTTP_X_NEEL_KEY_ID", "")
@@ -337,6 +339,38 @@ class NEELBridge:
             "risk": result.risk.value, "output": result.output, "error": result.error,
         }
 
+
+    @staticmethod
+    def _validate_queued_task(data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        if set(data) != {"request_id", "task"}:
+            raise ValueError("queued task request must contain request_id and task")
+        task_data = data.get("task")
+        if not isinstance(task_data, dict) or set(task_data) - {"title", "operation", "payload"}:
+            raise ValueError("task must contain only title, operation and payload")
+        title, operation, payload = task_data.get("title"), task_data.get("operation"), task_data.get("payload", {})
+        if not isinstance(title, str) or not title.strip() or len(title) > 200:
+            raise ValueError("invalid task title")
+        if operation not in {"calculate", "analyze_text"} or not isinstance(payload, dict):
+            raise ValueError("operation is not in the queue allowlist")
+        if operation == "calculate":
+            if set(payload) != {"action", "a", "b"} or payload.get("action") not in {"add", "subtract", "multiply", "divide"}:
+                raise ValueError("invalid calculation payload")
+            for value in (payload.get("a"), payload.get("b")):
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise ValueError("calculation values must be numeric")
+                if abs(value) > 1e100 or (isinstance(value, float) and not math.isfinite(value)):
+                    raise ValueError("calculation values exceed the supported range")
+            if payload["action"] == "divide" and payload["b"] == 0:
+                raise ValueError("division by zero")
+        else:
+            if set(payload) != {"text"} or not isinstance(payload.get("text"), str) or len(payload["text"]) > 20000:
+                raise ValueError("invalid text-analysis payload")
+        return operation, payload
+
+    @staticmethod
+    def _queue_owner_id(client_id: str) -> str:
+        return hashlib.sha256(("neel-bridge-owner\\0" + client_id).encode("utf-8")).hexdigest()
+
     def __call__(self, environ, start_response):
         setup_testing_defaults(environ)
         method = environ.get("REQUEST_METHOD", "GET").upper()
@@ -344,7 +378,7 @@ class NEELBridge:
         if method == "GET" and path == "/health":
             payload = {"status": "ok", "service": "neel-bridge", "protocol_version": "1"}
             return self._respond(start_response, "200 OK", payload)
-        if method != "POST" or path not in {"/v1/tasks", "/v1/plans"}:
+        if method != "POST" or path not in {"/v1/tasks", "/v1/plans", "/v1/tasks/status"}:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
         if content_type != "application/json":
@@ -374,6 +408,26 @@ class NEELBridge:
             if claim["replay"]:
                 return self._respond(start_response, "200 OK", claim["response"])
             try:
+                if path == "/v1/tasks/status":
+                    if self.queue is None or set(data) != {"request_id", "task_id"}:
+                        raise ValueError("task status is unavailable or request fields are invalid")
+                    task_id = data.get("task_id")
+                    if not isinstance(task_id, str) or not re.fullmatch(r"[a-f0-9]{64}", task_id):
+                        raise ValueError("invalid task id")
+                    task = self.queue.get_for_owner(task_id, self._queue_owner_id(key_id))
+                    if task is None:
+                        response = {"request_id": request_id, "error": "task_not_found"}
+                        self.store.complete(request_id, response, key_id, claim["owner_token"])
+                        return self._respond(start_response, "404 Not Found", response)
+                    task_status = "cancelled" if task["state"] == "failed" and task["error_code"] == "cancelled" else task["state"]
+                    response = {
+                        "request_id": request_id, "task_id": task_id, "status": task_status,
+                        "result": task["result"], "error": task["error_code"],
+                        "attempts": task["attempts"],
+                    }
+                    self.store.complete(request_id, response, key_id, claim["owner_token"])
+                    self.audit.record("bridge_task_status_read", task_id=task_id, client_id=key_id, status=task_status)
+                    return self._respond(start_response, "200 OK", response)
                 if path == "/v1/plans":
                     if set(data) != {"request_id", "request"}:
                         raise ValueError("plan request must contain only request_id and request")
@@ -406,6 +460,21 @@ class NEELBridge:
                         step_count=len(plan.steps),
                     )
                     return self._respond(start_response, "200 OK", response)
+                if self.queue is not None:
+                    operation, payload = self._validate_queued_task(data)
+                    queue_task_id = hashlib.sha256((key_id + "\\0" + request_id).encode("utf-8")).hexdigest()
+                    queued = self.queue.enqueue(
+                        queue_task_id, {"operation": operation, "payload": payload},
+                        now=int(self.clock()), owner_id=self._queue_owner_id(key_id),
+                    )
+                    response = {
+                        "request_id": request_id, "task_id": queue_task_id,
+                        "status": queued["state"], "created": queued["created"],
+                    }
+                    self.store.complete(request_id, response, key_id, claim["owner_token"])
+                    self.audit.record("bridge_task_enqueued", request_id=request_id, client_id=key_id, task_id=queue_task_id)
+                    return self._respond(start_response, "202 Accepted", response)
+
                 result = self._execute_task(self.engine, data)
                 response = {"request_id": request_id, **result}
                 self.store.complete(request_id, response, key_id, claim["owner_token"])
