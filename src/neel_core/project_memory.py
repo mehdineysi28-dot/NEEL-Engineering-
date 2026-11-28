@@ -113,6 +113,17 @@ class ProjectMemoryStore:
                 raise ProjectMemoryError("project id already exists or is not available to this owner") from None
         return {"owner_id": owner_id, "project_id": project_id, "created_at": now}
 
+    def list_projects(self, owner_id: str, *, limit: int = 100) -> list[dict]:
+        owner_id = self._identity(owner_id, "owner_id")
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise ProjectMemoryError("limit must be between 1 and 500")
+        with closing(self.connect()) as db:
+            rows = db.execute(
+                "SELECT owner_id,project_id,created_at FROM projects WHERE owner_id=? ORDER BY created_at DESC, project_id LIMIT ?",
+                (owner_id, limit),
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     @staticmethod
     def _project_exists(db: sqlite3.Connection, owner_id: str, project_id: str) -> bool:
         return db.execute(
