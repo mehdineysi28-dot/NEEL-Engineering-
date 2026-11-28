@@ -10,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from neel_core.advanced_independent_developer import AdvancedIndependentDeveloper\nfrom neel_core.independent_developer import ModelUnavailable
+from neel_core.advanced_independent_developer import AdvancedIndependentDeveloper
+from neel_core.independent_developer import ModelUnavailable
 
 
 def main() -> int:
