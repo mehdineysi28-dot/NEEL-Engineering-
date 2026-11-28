@@ -108,6 +108,11 @@ class PersistentTaskQueueTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             PersistentTaskQueue(bridge_store)
 
+    def test_owner_state_index_exists_for_capacity_queries(self):
+        with sqlite3.connect(self.store.path) as db:
+            indexes = {row[1] for row in db.execute("PRAGMA index_list(worker_tasks)")}
+        self.assertIn("idx_worker_tasks_owner_state", indexes)
+
     def test_queue_database_does_not_create_bridge_auth_tables(self):
         with sqlite3.connect(self.store.path) as db:
             tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
