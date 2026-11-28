@@ -142,11 +142,11 @@ class ProjectMemoryStore:
         if confidence is not None and (type(confidence) not in (int, float) or not 0 <= confidence <= 1):
             raise ProjectMemoryError("confidence must be between 0 and 1")
         if status is None:
-            status = "confirmed" if source_type in {"user_confirmed", "measured"} else "proposed"
+            status = "confirmed" if source_type == "user_confirmed" else "proposed"
         if status not in _STATUSES:
             raise ProjectMemoryError("unsupported record status")
-        if source_type == "model_inferred" and status == "confirmed":
-            raise ProjectMemoryError("model-inferred records cannot be confirmed directly")
+        if status == "confirmed" and source_type != "user_confirmed":
+            raise ProjectMemoryError("only explicitly user-confirmed records can be confirmed")
         try:
             value_json = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
         except (TypeError, ValueError):
@@ -237,9 +237,9 @@ class ProjectMemoryStore:
             if row is None:
                 db.rollback()
                 raise ProjectMemoryError("record not found")
-            if row["source_type"] == "model_inferred" and status == "confirmed":
+            if row["source_type"] != "user_confirmed" and status == "confirmed":
                 db.rollback()
-                raise ProjectMemoryError("model-inferred records cannot be confirmed directly")
+                raise ProjectMemoryError("only explicitly user-confirmed records can be confirmed")
             db.execute("""
                 UPDATE memory_records SET status=?,updated_at=?
                 WHERE owner_id=? AND project_id=? AND record_id=?
