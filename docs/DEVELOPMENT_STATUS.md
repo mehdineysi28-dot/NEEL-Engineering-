@@ -5,7 +5,7 @@
 - شاخه مبنا: `feature/neel-core-v0.1`
 - Pull Request: [#3 — Harden NEEL Bridge nonce isolation](https://github.com/mehdineysi28-dot/NEEL-Engineering-/pull/3)
 - وضعیت PR: باز و Draft؛ هنوز merge نشده است.
-- آخرین اجرای تأییدشده GitHub Actions: ۴۰ آزمون موفق در commit فعلی شاخه؛ تست‌ها با `unittest discover` اجرا شده‌اند.
+- آخرین اجرای تأییدشده GitHub Actions: **۶۰ آزمون موفق** در commit `ce52a8a240e02d595f1352283c2e436e944760fe`؛ تست‌ها با `unittest discover` اجرا شده‌اند.
 
 ## قابلیت‌های پیاده‌سازی‌شده
 - مدل وظیفه، طبقه‌بندی ریسک، ثبت رویداد JSONL و موتور اجرای محدود
@@ -29,7 +29,8 @@
 
 ## نتایج تست
 - GitHub Actions در commit `36b58cc7004144d11432dce359851bb3ce6afa43`: **۴۰ آزمون موفق**.
-- آخرین GitHub Actions در commit `1ad053ab8372ae7842d7ec95f18e1bbd0c040278`: **۵۶ آزمون موفق**؛ شامل رد کلیدهای تکراری JSON، رد NaN/Infinity در parser و آزمون‌های ثبت audit محافظت‌شده. [گزارش اجرا](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46150562514).
+- GitHub Actions در commit `1ad053ab8372ae7842d7ec95f18e1bbd0c040278`: **۵۶ آزمون موفق**؛ شامل رد کلیدهای تکراری JSON و NaN/Infinity.
+- آخرین GitHub Actions در commit `ce52a8a240e02d595f1352283c2e436e944760fe`: **۶۰ آزمون موفق**؛ شامل آزمون محل پایگاه داده در Workspace محافظت‌شده، رد مسیر خارج از Workspace، رد Symlink و بازیابی نتیجه پس از بازگشایی SQLite. [گزارش اجرا](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46150803941).
 - آزمون‌ها شامل هسته، تأیید مالک، Bridge، nonce و idempotency، جداسازی کلاینت‌ها، خطای redaction، بازیابی pending، تکمیل درخواست و مسیریابی متخصص‌ها هستند.
 - این نتیجه تست واحد/یکپارچگی است؛ تست بار، تست استقرار واقعی و ممیزی مستقل محسوب نمی‌شود.
 
@@ -68,3 +69,13 @@
 - GitHub Actions run: `46150562514`
 - نتیجه: **success — 56 tests passed**.
 - در همین دور، یک شکست CI به‌علت انتظار قدیمی تست NaN (انتظار `invalid_request` به‌جای `invalid_json`) مشاهده شد؛ تست با رفتار صحیح parser سخت‌گیر اصلاح شد و اجرای بعدی ۵۶ تست را با موفقیت گذراند.
+
+
+## سخت‌سازی پایگاه داده SQLite — 2026-11-28
+- `BridgeStore` اکنون اتصال‌های SQLite را در تمام مسیرهای claim/complete با `contextlib.closing` می‌بندد؛ context manager خود sqlite3 به‌تنهایی اتصال را نمی‌بست.
+- حالت WorkspaceGuard: مسیر DB باید نسبی یا داخل workspace باشد؛ فایل DB با `O_NOFOLLOW` از طریق WorkspaceGuard ایجاد/باز و مجوز فایل روی `0600` تنظیم می‌شود.
+- `WorkspaceGuard` ریشه workspace را با مجوز `0700` محدود می‌کند تا فایل‌های SQLite و sidecarهای WAL/SHM در پوشه خصوصی قرار گیرند.
+- factory برنامه اکنون SQLite را داخل همان state workspace می‌سازد و متغیر `NEEL_BRIDGE_DB` دیگر مسیر خارج از workspace را نمی‌تواند تحمیل کند.
+- چهار تست جدید برای مجوز فایل و پوشه، مسیر خارج از workspace، symlink و دوام claim/completion پس از بازگشایی Store افزوده شد.
+- CI روی commit `ce52a8a240e02d595f1352283c2e436e944760fe`: **۶۰ تست موفق**.
+- محدودیت مهم: SQLite همچنان فایل را از طریق pathname خودش باز می‌کند و sidecarهای WAL/SHM را مدیریت می‌کند؛ خصوصی‌سازی directory مرز دفاعی را بهتر می‌کند اما جایگزین بررسی SQLite VFS یا sandbox سیستم‌عامل نیست. تست multi-process، crash/restart واقعی، backup/restore و رقابت فایل‌سیستم هنوز لازم‌اند.
