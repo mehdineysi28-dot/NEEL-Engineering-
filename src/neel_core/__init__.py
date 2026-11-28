@@ -3,11 +3,12 @@
 from .audit import JsonlAuditLog
 from .engine import TaskEngine, TaskExecutionError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
-from .security import ApprovalRequiredError, classify_risk
+from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
 from .workspace import WorkspaceGuard, WorkspaceViolation
 
 __all__ = [
-    "ApprovalDecision", "ApprovalRequiredError", "JsonlAuditLog", "RiskLevel",
-    "Task", "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
-    "WorkspaceGuard", "WorkspaceViolation", "classify_risk",
+    "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
+    "JsonlAuditLog", "RiskLevel", "Task", "TaskEngine",
+    "TaskExecutionError", "TaskResult", "TaskStatus", "WorkspaceGuard",
+    "WorkspaceViolation", "classify_risk",
 ]
