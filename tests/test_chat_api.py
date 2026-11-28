@@ -127,6 +127,12 @@ class ChatAPITests(unittest.TestCase):
         self.assertEqual(status, "502 Bad Gateway")
         self.assertEqual(data["error"], "model_provider_unavailable")
 
+    def test_oversized_password_is_rejected_without_hashing(self):
+        from neel_core.chat_api import _verify_password
+        self.assertFalse(_verify_password("x" * 1025, "invalid"))
+        with self.assertRaises(ValueError):
+            hash_password("x" * 1025)
+
     def test_invalid_password_hash_is_rejected(self):
         with self.assertRaises(Exception):
             NEELChatAPI(self.store, self.provider, username="owner",
