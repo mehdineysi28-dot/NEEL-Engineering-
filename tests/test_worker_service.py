@@ -37,7 +37,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
         self.assertEqual(captured["policy"].max_processes, 8)
 
     def test_sandbox_python_rejects_invalid_code(self):
-        for payload in ({"code": ""}, {"code": "x" * 32769}, {"code": "bad\\x00code"}, {"code": "x", "extra": True}):
+        for payload in ({"code": ""}, {"code": "x" * 32769}, {"code": "bad\x00code"}, {"code": "x", "extra": True}):
             with self.subTest(payload=payload):
                 with self.assertRaises(ValueError):
                     sandbox_python(payload, self.context)
