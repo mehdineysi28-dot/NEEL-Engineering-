@@ -206,7 +206,7 @@ class ChatAPITests(unittest.TestCase):
     def test_login_rate_limit_is_atomic_under_concurrency(self):
         with ThreadPoolExecutor(max_workers=20) as pool:
             outcomes = list(pool.map(
-                lambda _: self.store.claim_login_attempt(self.store.digest("10.0.0.55")),
+                lambda _: self.store.record_login_attempt(self.store.digest("10.0.0.55")),
                 range(40),
             ))
         self.assertEqual(sum(outcomes), 5)
