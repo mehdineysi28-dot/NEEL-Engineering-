@@ -28,7 +28,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 captured["args"] = args
                 captured["input_files"] = input_files
                 return SandboxResult(0, b"42\\n", b"", False, False)
-        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+        with patch("neel_core.worker_service.create_sandbox", return_value=FakeSandbox(None, None)):
             result = sandbox_python({"code": code}, self.context)
         self.assertEqual(result["execution"], "bubblewrap")
         self.assertEqual(result["stdout"], "42\\n")
@@ -61,7 +61,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 sandbox_python({"code": "print(1)"}, self.context)
 
     def test_sandbox_python_never_falls_back_when_bubblewrap_is_unavailable(self):
-        with patch("neel_core.worker_service.BubblewrapSandbox", side_effect=SandboxUnavailable("unavailable")):
+        with patch("neel_core.worker_service.create_sandbox", side_effect=SandboxUnavailable("unavailable")):
             with self.assertRaises(SandboxUnavailable):
                 sandbox_python({"code": "print('hello')"}, self.context)
 
@@ -75,7 +75,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             }
             with patch.dict(os.environ, environment, clear=True), \
                  patch("neel_core.worker_service.signal.signal"), \
-                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.create_sandbox") as sandbox, \
                  patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
                 main()
             sandbox.assert_called_once()
