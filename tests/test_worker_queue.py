@@ -130,6 +130,38 @@ class PersistentTaskQueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.queue.enqueue("task-invalid-0001", {}, now=100, max_attempts=0)
 
+    def test_owner_admission_limits_count_all_rows_and_enqueue_atomically(self):
+        for index in range(105):
+            self.queue.enqueue(
+                f"rate-task-{index:04d}", {"operation": "echo", "payload": {}},
+                now=1000 + index, owner_id="floot-sandbox-gateway",
+            )
+        denied = self.queue.enqueue_with_owner_limits(
+            "rate-task-new01", {"operation": "echo", "payload": {}},
+            now=1105, owner_id="floot-sandbox-gateway",
+            window_seconds=60, max_recent=10, max_active=200,
+        )
+        self.assertEqual(denied, {"created": False, "reason": "rate_limited"})
+        allowed = self.queue.enqueue_with_owner_limits(
+            "rate-task-new02", {"operation": "echo", "payload": {}},
+            now=1105, owner_id="another-owner",
+            window_seconds=60, max_recent=10, max_active=2,
+        )
+        self.assertTrue(allowed["created"])
+
+    def test_owner_admission_enforces_active_capacity(self):
+        for index in range(2):
+            self.queue.enqueue(
+                f"active-task-{index:04d}", {"operation": "echo", "payload": {}},
+                now=100, owner_id="floot-sandbox-gateway",
+            )
+        denied = self.queue.enqueue_with_owner_limits(
+            "active-task-new01", {"operation": "echo", "payload": {}},
+            now=101, owner_id="floot-sandbox-gateway",
+            window_seconds=60, max_recent=10, max_active=2,
+        )
+        self.assertEqual(denied, {"created": False, "reason": "capacity_reached"})
+
     def test_owner_scope_and_cancellation(self):
         self.queue.enqueue(
             "owner-task-001", {"operation": "echo", "payload": {}},
