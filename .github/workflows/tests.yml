@@ -107,7 +107,8 @@ jobs:
           worker = services["worker"]
           worker_env = worker.get("environment", {})
           assert set(worker_env) == {
-              "NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID"
+              "NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID",
+              "NEEL_ENABLE_SANDBOX_PYTHON"
           }, f"worker has unexpected environment keys: {sorted(worker_env)}"
           assert worker.get("network_mode") == "none", (
               "Worker must have no network access"
@@ -170,7 +171,7 @@ jobs:
           }
           assert volume_destinations == {"/var/lib/neel/queue"}, volume_destinations
           env = {item.split("=", 1)[0] for item in container["Config"]["Env"]}
-          required = {"NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID"}
+          required = {"NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID", "NEEL_ENABLE_SANDBOX_PYTHON"}
           forbidden = {
               "NEEL_BRIDGE_DB", "NEEL_BRIDGE_CLIENT_KEYS",
               "NEEL_APPROVAL_SECRET_HEX", "NEEL_MODEL_API_KEY",
