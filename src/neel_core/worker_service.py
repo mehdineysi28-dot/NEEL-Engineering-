@@ -74,11 +74,8 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     workspace = Path(os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))).expanduser()
     policy = _sandbox_policy()
-    sandbox = create_sandbox(
-        workspace,
-        policy,
-        backend=os.environ.get("NEEL_SANDBOX_BACKEND", "bubblewrap"),
-    )
+    backend = os.environ.get("NEEL_SANDBOX_BACKEND", "bubblewrap").strip().lower()
+    sandbox = create_sandbox(workspace, policy, backend=backend)
     result = sandbox.run_with_input_files(
         sys.executable,
         ["-I", "-S", "-B", "/workspace/main.py"],
@@ -87,7 +84,7 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
     )
     if result.cancelled or context.cancel_event.is_set():
         return {
-            "execution": "bubblewrap",
+            "execution": backend,
             "exit_code": -1,
             "stdout": result.stdout.decode("utf-8", "replace"),
             "stderr": result.stderr.decode("utf-8", "replace"),
