@@ -83,7 +83,7 @@ def main() -> int:
     report["probe"]["passed"] = report["probe"]["returncode"] == 0
     print(json.dumps(report, ensure_ascii=False, indent=2))
     output = Path(os.environ.get("NEEL_SANDBOX_DIAGNOSTICS_FILE", "neel-host-diagnostics.json"))
-    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0
 
 
