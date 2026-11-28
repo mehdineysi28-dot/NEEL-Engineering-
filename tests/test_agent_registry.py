@@ -22,10 +22,10 @@ class SpecialistAgentRegistryTests(unittest.TestCase):
         values.update(overrides)
         return AgentManifest(**values)
 
-    def test_default_registry_contains_eight_disabled_tool_specialists(self):
+    def test_default_registry_contains_nine_disabled_tool_specialists(self):
         registry = build_default_registry()
         agents = registry.list_enabled()
-        self.assertEqual(len(agents), 8)
+        self.assertEqual(len(agents), 9)
         self.assertTrue(all(not agent.allowed_tools for agent in agents))
         self.assertTrue(all(agent.owner_project_scoped for agent in agents))
 
