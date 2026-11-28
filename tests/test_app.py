@@ -43,6 +43,8 @@ class AppFactoryTests(unittest.TestCase):
                 app = build_application_from_environment()
             self.assertTrue(callable(app))
             self.assertTrue((__import__("pathlib").Path(temp) / "chat.sqlite3").exists())
+            self.assertTrue((__import__("pathlib").Path(temp) / "projects.sqlite3").exists())
+            self.assertIsNotNone(app.chat_api.project_memory)
 
     def test_rejects_missing_owner(self):
         env = {
