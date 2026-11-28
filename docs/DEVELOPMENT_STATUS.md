@@ -10,7 +10,7 @@
 ## قابلیت‌های پیاده‌سازی‌شده
 - مدل وظیفه، طبقه‌بندی ریسک، ثبت رویداد JSONL و موتور اجرای محدود
 - تأیید مالک با HMAC-SHA256، انقضا و مصرف اتمیک nonce برای جلوگیری از replay هم‌زمان
-- محافظ مسیر workspace با آزمون traversal و symlink escape؛ این محافظ هنوز در برابر تمام race conditionهای filesystem تضمین سخت‌افزاری/سیستمی نمی‌دهد.
+- محافظ مسیر workspace با آزمون traversal و symlink escape؛ API جدید descriptor-based به نام `open_file()` با `dir_fd` و `O_NOFOLLOW` برای رد symlink در همه اجزای مسیر، و `ensure_parent()` برای ایجاد پوشه والد با descriptor اضافه شده است. API روی پلتفرم فاقد قابلیت‌های لازم fail-closed است. هنوز همه فراخوانی‌های قدیمی فایل‌محور به این API منتقل نشده‌اند و race-test واقعی/OS sandbox باقی است.
 - NEEL Bridge به‌صورت WSGI MVP:
   - احراز هویت HMAC-SHA256 با پنجره زمانی ۶۰ ثانیه و امضای وابسته به شناسه کلاینت
   - سقف اندازه بدنه ۶۴ کیلوبایت
@@ -37,7 +37,7 @@
 - استقرار production، TLS، reverse proxy، secret manager، پایش و backup/restore هنوز انجام نشده‌اند.
 - بازیابی lease برای عملیات کوتاه فعلی طراحی شده است. پیش از افزودن عملیات طولانی یا دارای اثر جانبی باید fencing token/heartbeat و جلوگیری از اجرای تکراری تقویت شود.
 - تست چند worker، تست بار و تست crash/restart واقعی هنوز انجام نشده‌اند.
-- WorkspaceGuard هنوز در برابر تمام TOCTOU و symlink raceها تضمین کامل نمی‌دهد؛ تا زمان استفاده از APIهای descriptor-based و ایزوله‌سازی OS، اجرای عملیات filesystem پرخطر در محیط غیرقابل اعتماد مجاز نیست.
+- API descriptor-based اولیه به WorkspaceGuard اضافه شده، اما باید همه مسیرهای فایل‌محور حساس به آن منتقل شوند و race-test واقعی، بررسی پلتفرم‌ها و ایزوله‌سازی OS تکمیل شود؛ تا آن زمان اجرای عملیات filesystem پرخطر در محیط غیرقابل اعتماد مجاز نیست.
 - rate limiting و محدودیت headerها باید در reverse proxy اعمال و تست شوند.
 - workflowهای GitHub Actions هنوز باید از نظر least privilege و pin کردن actionها به commit SHA سخت‌سازی شوند.
 - مدیریت/چرخش کلیدها و اتصال تأیید مالک از UI/کانال احراز هویت‌شده به Bridge کامل نشده است.
