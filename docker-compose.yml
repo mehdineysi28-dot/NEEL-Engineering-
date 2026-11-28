@@ -53,8 +53,7 @@ services:
     pids_limit: 64
     mem_limit: 512m
     cpus: 1.0
-    networks:
-      - neel_private
+    network_mode: "none"
     depends_on:
       neel:
         condition: service_healthy

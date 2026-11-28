@@ -74,6 +74,9 @@ jobs:
           assert set(worker_env) == {
               "NEEL_STATE_DIR", "NEEL_BRIDGE_DB", "NEEL_WORKER_ID"
           }, f"worker has unexpected environment keys: {sorted(worker_env)}"
+          assert worker.get("network_mode") == "none", (
+              "Worker must have no network access"
+          )
           worker_volumes = {
               item.get("source") for item in worker.get("volumes", [])
               if item.get("type") == "volume"

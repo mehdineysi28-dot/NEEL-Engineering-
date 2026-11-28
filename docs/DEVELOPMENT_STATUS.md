@@ -552,3 +552,10 @@ This changes the queue database location for new deployments. Existing deploymen
 - CI روی head `524d62dc3e03d60edc40bbe9db5e487eee0fbbde`، run [46172656806](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172656806): **224 passed, 1 skipped**؛ PWA، Compose، Docker build و Caddy checks موفق.
 - بررسی ایستای چهار پروژه OpenHands، Cline، OpenCode و Goose ثبت شد. تصمیم فعلی: OpenHands اولویت PoC، Cline گزینه دوم، OpenCode فقط در محیط ایزوله و Goose تا بلوغ oi-kit به تعویق افتد. هیچ پروژه خارجی نصب یا اجرا نشده است.
 - Bubblewrap همچنان به Worker وصل نشده و آزمون واقعی آن روی میزبان سازگار باقی است.
+
+
+### Additional containment — Worker network disabled
+
+- The Worker has no outbound or inbound network interface (`network_mode: none`). It consumes tasks through the shared, narrowly mounted SQLite queue volume and does not require network access for its current allowlisted arithmetic/text handlers.
+- CI asserts that the Worker remains network-isolated, in addition to the environment and volume allowlists.
+- Any future handler that needs a network must use a separately reviewed broker/service with explicit destination allowlists; do not enable general Worker networking as a shortcut.
