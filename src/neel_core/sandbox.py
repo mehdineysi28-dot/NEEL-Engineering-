@@ -157,6 +157,23 @@ class BubblewrapSandbox:
         command.extend(["--", resolved, *args])
         return command
 
+    def verify_runtime(self, executable: str | None = None) -> SandboxResult:
+        """Prove this host can launch an allowlisted process inside Bubblewrap.
+
+        Presence of bwrap is not sufficient: host user-namespace policy and
+        container security settings can still prevent namespace creation.
+        This check never falls back to unsandboxed execution.
+        """
+        selected = executable or self.policy.allowed_executables[0]
+        if os.path.realpath(selected) not in self.policy.allowed_executables:
+            raise SandboxPolicyError("sandbox preflight executable is not allowlisted")
+        result = self.run(selected, ())
+        if result.cancelled or result.timed_out or result.returncode != 0:
+            raise SandboxUnavailable(
+                "Bubblewrap runtime preflight failed; refusing sandbox-required execution"
+            )
+        return result
+
     def run(self, executable: str, args: Sequence[str] = (), *, cancel_event=None) -> SandboxResult:
         # Each task receives a fresh writable directory; private state, DBs and audit logs are not mounted.
         with tempfile.TemporaryDirectory(prefix="task-", dir=self.workspace) as task_dir:
