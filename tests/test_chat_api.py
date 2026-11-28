@@ -69,6 +69,14 @@ class ChatAPITests(unittest.TestCase):
         self.cookie_header = headers["Set-Cookie"]
         self.cookie = self.cookie_header.split(";", 1)[0]
 
+    def test_chat_store_secures_database_parent_directory(self):
+        private_dir = Path(self.tmp.name) / "loose-state"
+        private_dir.mkdir()
+        private_dir.chmod(0o755)
+        store = ChatStore(private_dir / "chat.sqlite3")
+        self.assertEqual(private_dir.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(store.path.stat().st_mode & 0o777, 0o600)
+
     def test_login_sets_secure_httponly_cookie(self):
         status, data, headers = self.request("GET", "/api/v1/session")
         self.assertEqual(status, "200 OK")
