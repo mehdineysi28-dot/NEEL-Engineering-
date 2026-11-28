@@ -147,3 +147,36 @@
 - آخرین CI run `46152488682` روی commit `5bb1314f6523e38b37002730c0e0d36f4a549532`: **success — 90 tests, 1 skipped**.
 - نتیجه دقیق: 89 تست واحد/سیاستی اجرا و موفق شدند؛ تست integration واقعی به علت محدودیت user namespace در runner اجرا نشد. بنابراین اجرای واقعی Bubblewrap و جداسازی filesystem هنوز روی میزبان هدف تأیید نشده است.
 - شرط استقرار: روی میزبان لینوکسی اختصاصی که user namespace را پشتیبانی می‌کند، تست integration باید بدون skip اجرا و موفق شود. اگر میزبان این قابلیت را ندارد، اجرای sandbox باید fail-closed باقی بماند؛ هیچ fallback بدون جداسازی مجاز نیست.
+
+ 
+## ادامه توسعه یکپارچه — 2026-11-28 (Chat API / Provider)
+ 
+### کدنویسی‌شده در شاخه `hardening/bridge-security-v0.1`
+- `src/neel_core/providers.py`: adapter سروری API سازگار با OpenAI، HTTPS اجباری، اعتبارسنجی endpoint، timeout، سقف اندازه پاسخ/ورودی/خروجی و خطاهای sanitize‌شده.
+- `src/neel_core/chat_api.py`: API تک‌مالک با PBKDF2-HMAC-SHA256، نشست تصادفی opaque با hash سمت سرور، کوکی `__Host-` با Secure/HttpOnly/SameSite=Strict، بررسی دقیق Origin، CSRF، strict JSON، محدودیت تلاش ورود، سهمیه چت در سطح مالک، مکالمه SQLite و مالکیت مکالمه.
+- `tests/test_providers.py` و `tests/test_chat_api.py`: آزمون‌های adapter، ورود، CSRF، logout، محدودیت درخواست، جداسازی مکالمه و خطاهای provider.
+- `docs/NEEL_MODEL_PROVIDER.md` و `docs/NEEL_CHAT_API.md`: مستندات پیکربندی و مرزهای امنیتی.
+- API به‌عنوان single-owner MVP تعریف شده؛ multi-user، MFA، بازیابی حساب و فایل آپلود امن هنوز موجود نیست.
+ 
+### کدنویسی‌شده در شاخه `feature/neel-core-v0.1`
+- فرم ورود مالک، نشست same-origin، دریافت CSRF، ارسال مکالمه همراه conversation ID و خروج امن به PWA افزوده شد.
+- CSRF token فقط در حافظه JavaScript نگهداری می‌شود؛ کوکی نشست HttpOnly است.
+- پوسته آفلاین PWA به نسخه v9 ارتقا یافت.
+- تاریخچه محلی دستگاه همچنان جدا از تاریخچه سمت سرور است.
+ 
+### وضعیت تست و استقرار
+- Commitهای جدید ثبت شده‌اند، اما GitHub Actions برای headهای اخیر هنوز run/status قابل مشاهده‌ای برنگردانده است؛ بنابراین آزمون‌های تازه را پاس‌شده اعلام نمی‌کنیم.
+- Provider test از transport ساختگی استفاده می‌کند؛ اتصال واقعی به ارائه‌دهنده مدل و هزینه API هنوز پیکربندی نشده.
+- Chat API هنوز روی میزبان نصب نشده؛ HTTPS واقعی و تست اندروید انجام نشده.
+- فایل‌های PDF/تصویر هنوز فقط محلی‌اند؛ upload امن، quarantine/scanning و پردازش سمت سرور باقی است.
+- Sandbox واقعی، seccomp/cgroups، reverse-proxy rate limiting، backup/restore، monitoring و ممیزی مستقل باز هستند.
+ 
+### دروازه‌های بعدی
+1. اجرای CI کامل و رفع تمام شکست‌ها؛ skip شدن Bubblewrap باید شفاف بماند.
+2. بازبینی مستقل Chat API، session/CSRF، reverse proxy و provider configuration.
+3. پیاده‌سازی File API امن با مالکیت فایل، quarantine و اسکن؛ هیچ فایل بدون رضایت صریح کاربر به provider ارسال نشود.
+4. اتصال PWA به File API و تفکیک تاریخچه محلی/سروری.
+5. استقرار آزمایشی فقط روی HTTPS و شبکه خصوصی؛ round-trip واقعی provider و Android acceptance.
+6. اجرای Bubblewrap روی میزبان سازگار و تکمیل seccomp/cgroups.
+ 
+**قاعده گزارش:** کدنویسی‌شده، تست‌شده، مستقرشده و عملیاتی چهار وضعیت مستقل‌اند. این بسته هنوز production-ready نیست و PRها Draft باقی می‌مانند.
