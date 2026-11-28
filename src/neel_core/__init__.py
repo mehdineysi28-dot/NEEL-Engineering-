@@ -1,6 +1,7 @@
 """NEEL Core: safety-first task orchestration primitives."""
 
 from .audit import JsonlAuditLog
+from .agent_registry import AgentManifest, AgentRegistryError, SpecialistAgentRegistry, build_default_registry
 from .chat_api import ChatStore, NEELChatAPI, ChatAPIConfigurationError, hash_password
 from .bridge import BridgeStore, NEELBridge, sign_request
 from .engine import TaskEngine, TaskExecutionError
@@ -15,6 +16,7 @@ from .process_supervisor import ProcessSupervisor
 from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPolicyError, SandboxUnavailable
 
 __all__ = [
+    "AgentManifest", "AgentRegistryError", "SpecialistAgentRegistry", "build_default_registry",
     "SecureFileStore", "FileStoreError",
     "ChatStore", "NEELChatAPI", "ChatAPIConfigurationError", "hash_password",
     "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
