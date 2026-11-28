@@ -559,3 +559,12 @@ This changes the queue database location for new deployments. Existing deploymen
 - The Worker has no outbound or inbound network interface (`network_mode: none`). It consumes tasks through the shared, narrowly mounted SQLite queue volume and does not require network access for its current allowlisted arithmetic/text handlers.
 - CI asserts that the Worker remains network-isolated, in addition to the environment and volume allowlists.
 - Any future handler that needs a network must use a separately reviewed broker/service with explicit destination allowlists; do not enable general Worker networking as a shortcut.
+
+
+## پیشرفت سرویس Worker — 2026-11-28
+
+- سرویس Worker در Compose اکنون `ProcessSupervisor` را به‌عنوان فرایند والد اجرا می‌کند.
+- Workerها با multiprocessing `spawn` اجرا می‌شوند؛ restart دارای سقف و backoff است و توقف با SIGTERM/SIGINT به supervisor می‌رسد.
+- این پیاده‌سازی جایگزین استفاده صرف از restart policy کانتینر برای هر crash داخلی Worker شده است؛ restart کانتینر همچنان برای crash خود supervisor برقرار است.
+- Head آزموده‌شده: `01eba2930e525e8fa3f189df86551dbe9184f2cb`; CI run [46173136401](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173136401): 224 passed, 1 skipped.
+- Bubblewrap isolation هنوز به handlerهای Worker متصل نشده و آزمون واقعی روی میزبان هدف باقی است.
