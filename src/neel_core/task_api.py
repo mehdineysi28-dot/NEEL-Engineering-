@@ -94,6 +94,10 @@ class NEELTaskAPI:
                     ):
                         return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
 
+                owner_rate_key = self.chat_api.store.digest(self.chat_api.username)
+                if not self.chat_api.store.claim_chat_attempt(owner_rate_key):
+                    return self._respond(start_response, "429 Too Many Requests", {"error": "task_rate_limited"})
+
                 result = self.queue.enqueue(
                     task_id,
                     {"operation": operation, "payload": payload},
