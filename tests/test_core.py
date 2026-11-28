@@ -202,6 +202,45 @@ class CoreTests(unittest.TestCase):
         rows = [json.loads(line) for line in (workspace.root / "audit/events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(rows[0]["event"], "guarded_event")
 
+    def test_audit_log_rotates_and_bounds_retained_history(self):
+        path = self.root / "rotating" / "audit.jsonl"
+        audit = JsonlAuditLog(path, max_bytes=180, backup_count=2)
+        for index in range(10):
+            audit.record("rotation_event", index=index, detail="bounded")
+        self.assertTrue(path.exists())
+        self.assertTrue(Path(str(path) + ".1").exists())
+        self.assertTrue(Path(str(path) + ".2").exists())
+        self.assertFalse(Path(str(path) + ".3").exists())
+        all_lines = []
+        for candidate in (path, Path(str(path) + ".1"), Path(str(path) + ".2")):
+            all_lines.extend(candidate.read_text(encoding="utf-8").splitlines())
+            self.assertEqual(candidate.stat().st_mode & 0o777, 0o600)
+        for line in all_lines:
+            self.assertEqual(json.loads(line)["event"], "rotation_event")
+
+    def test_guarded_audit_log_rotates_using_workspace_descriptors(self):
+        workspace = WorkspaceGuard(self.root / "guarded-rotation")
+        audit = JsonlAuditLog(
+            "audit/events.jsonl", workspace_guard=workspace,
+            max_bytes=150, backup_count=2,
+        )
+        for index in range(8):
+            audit.record("guarded_rotation", index=index)
+        current = workspace.root / "audit/events.jsonl"
+        self.assertTrue(current.exists())
+        self.assertTrue(Path(str(current) + ".1").exists())
+        self.assertTrue(Path(str(current) + ".2").exists())
+        self.assertEqual(current.stat().st_mode & 0o777, 0o600)
+        for candidate in (current, Path(str(current) + ".1"), Path(str(current) + ".2")):
+            for line in candidate.read_text(encoding="utf-8").splitlines():
+                self.assertEqual(json.loads(line)["event"], "guarded_rotation")
+
+    def test_audit_rotation_configuration_is_validated(self):
+        with self.assertRaises(ValueError):
+            JsonlAuditLog(self.root / "bad.jsonl", max_bytes=-1)
+        with self.assertRaises(ValueError):
+            JsonlAuditLog(self.root / "bad.jsonl", backup_count=0)
+
     def test_guarded_audit_log_rejects_final_symlink(self):
         workspace = WorkspaceGuard(self.root / "guarded-state")
         outside = self.root / "outside-audit.jsonl"
