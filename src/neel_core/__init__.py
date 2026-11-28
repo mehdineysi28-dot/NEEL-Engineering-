@@ -1,17 +1,26 @@
 """NEEL Core: safety-first task orchestration primitives."""
 
 from .audit import JsonlAuditLog
+from .chat_api import ChatStore, NEELChatAPI, ChatAPIConfigurationError, hash_password
 from .bridge import BridgeStore, NEELBridge, sign_request
 from .engine import TaskEngine, TaskExecutionError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
 from .orchestrator import SpecialistRole, TaskOrchestrator, TaskPlan, WorkStep
 from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
 from .workspace import WorkspaceGuard, WorkspaceViolation
+from .worker_queue import PersistentTaskQueue, QueueConflict
+from .worker_runtime import WorkerContext, WorkerRuntime
+from .process_supervisor import ProcessSupervisor
+from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPolicyError, SandboxUnavailable
 
 __all__ = [
+    "ChatStore", "NEELChatAPI", "ChatAPIConfigurationError", "hash_password",
     "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
     "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
     "SpecialistRole", "TaskOrchestrator", "TaskPlan", "WorkStep",
-    "WorkspaceGuard", "WorkspaceViolation", "classify_risk", "sign_request",
+    "WorkspaceGuard", "WorkspaceViolation", "PersistentTaskQueue", "QueueConflict",
+    "WorkerContext", "WorkerRuntime", "ProcessSupervisor",
+    "BubblewrapSandbox", "SandboxPolicy", "SandboxResult", "SandboxPolicyError", "SandboxUnavailable",
+    "classify_risk", "sign_request",
 ]
