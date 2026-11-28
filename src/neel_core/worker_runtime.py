@@ -67,7 +67,9 @@ class WorkerRuntime:
             return {"task_id": task_id, "status": "cancelled"}
         return {"task_id": task_id, "status": "lease_lost"}
 
-    def run_once(self, *, now: int | None = None) -> dict[str, Any] | None:
+    def run_once(self, *, now: int | None = None, stop_event: Any | None = None) -> dict[str, Any] | None:
+        if stop_event is not None and stop_event.is_set():
+            return None
         deterministic_clock = now is not None
         claimed_at = int(time.time()) if now is None else now
         claim = self.queue.claim(
@@ -92,19 +94,28 @@ class WorkerRuntime:
         heartbeat_thread = None
         if not deterministic_clock:
             def maintain_lease() -> None:
-                while not heartbeat_stop.wait(self.heartbeat_interval_seconds):
+                next_heartbeat = time.monotonic() + self.heartbeat_interval_seconds
+                while not heartbeat_stop.is_set():
+                    # Observe shutdown independently of lease renewal cadence.
+                    wait_seconds = min(0.1, max(0.0, next_heartbeat - time.monotonic()))
+                    if heartbeat_stop.wait(wait_seconds):
+                        return
+                    if stop_event is not None and stop_event.is_set():
+                        cancel_event.set()
+                        return
+                    if time.monotonic() < next_heartbeat:
+                        continue
                     try:
                         self.queue.heartbeat(
                             task_id, self.worker_id, claim["fencing_token"],
                             now=int(time.time()), lease_seconds=self.lease_seconds,
                         )
+                        next_heartbeat = time.monotonic() + self.heartbeat_interval_seconds
                     except QueueConflict:
                         heartbeat_lost.set()
                         cancel_event.set()
                         return
                     except Exception:
-                        # Fail closed: inability to renew means this worker must
-                        # stop treating itself as the current owner.
                         heartbeat_lost.set()
                         cancel_event.set()
                         return
@@ -143,7 +154,18 @@ class WorkerRuntime:
                 raise QueueConflict("worker lease expired before handler start")
             result = handler(payload, context)
             stop_heartbeat()
-            if heartbeat_lost.is_set() or cancel_event.is_set():
+            if heartbeat_lost.is_set():
+                return self._cancelled_or_stale(task_id)
+            if stop_event is not None and stop_event.is_set():
+                try:
+                    state = self.queue.fail(
+                        task_id, self.worker_id, claim["fencing_token"],
+                        "worker_shutdown", now=int(time.time()), retryable=True,
+                    )
+                except QueueConflict:
+                    return self._cancelled_or_stale(task_id)
+                return {"task_id": task_id, "status": state, "reason": "worker_shutdown"}
+            if cancel_event.is_set():
                 return self._cancelled_or_stale(task_id)
             if not isinstance(result, dict):
                 raise ValueError("handler_result_must_be_object")
@@ -175,6 +197,6 @@ class WorkerRuntime:
     def run_forever(self, stop_event: threading.Event) -> None:
         """Poll until asked to stop; current handler receives cooperative cancellation only on lease loss."""
         while not stop_event.is_set():
-            outcome = self.run_once()
+            outcome = self.run_once(stop_event=stop_event)
             if outcome is None:
                 stop_event.wait(self.poll_interval)
