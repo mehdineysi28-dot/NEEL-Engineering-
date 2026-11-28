@@ -1,0 +1,162 @@
+# ممیزی یکپارچه و برنامه تکمیل دستیار مهندسی | نیل
+
+> تاریخ ممیزی: 2026-11-28  
+> شاخه مبنای این کار: `security/chat-bridge-hardening-v0.2`  
+> شاخه کاری: `work/end-to-end-completion-v0.3`  
+> هدف: تکمیل هماهنگ محصول موجود؛ نه ایجاد پروژه‌ای تازه.
+
+## 1. وضعیت قطعی فعلی
+
+این سند وضعیت کد را از ادعای عملیاتی‌بودن جدا می‌کند. «وجود کد»، «تست خودکار»، «تست روی میزبان واقعی» و «استقرار قابل استفاده» چهار سطح متفاوت‌اند.
+
+| بخش | وضعیت قابل اثبات | کار باقی‌مانده برای تکمیل |
+|---|---|---|
+| NEEL Core | مدل Task، طبقه‌بندی ریسک، approval gate و audit وجود دارد | اتصال lifecycle سرتاسری، cancellation و گزارش وضعیت |
+| NEEL Bridge | HMAC، timestamp، nonce، idempotency، quota و endpointهای محدود وجود دارند | مسیر `/v1/tasks` هنوز مستقیماً TaskEngine را اجرا می‌کند و به صف پایدار متصل نیست |
+| Chat API | ورود تک‌مالک، session، CSRF، quota، مکالمه و provider adapter پیاده شده‌اند | round-trip واقعی provider و آزمون استقرار |
+| PWA | رابط فارسی RTL، ذخیره محلی، گفتار به متن مرورگر و مسیر Chat API وجود دارد | آزمون Android واقعی؛ مأموریت‌های صفحه فعلاً محلی‌اند و به صف سرور متصل نیستند |
+| Persistent Queue | صف SQLite، idempotent enqueue، claim تراکنشی، lease، fencing، retry و recovery کدنویسی و تست شده‌اند | اتصال API به صف، مالکیت/مجوز مشاهده وظیفه و چرخه end-to-end |
+| Worker Runtime | handler allowlist و اجرای وظیفه وجود دارد | heartbeat زمان اجرای handler، cancellation و تست crash/recovery کامل |
+| Process Supervisor | pool فرایند، restart/backoff و توقف کنترل‌شده وجود دارد | سرویس اجرایی مستقل در Compose، health/metrics و آزمون عملیاتی |
+| Sandbox | سیاست Bubblewrap و محدودیت منابع پیاده شده است | اجرای واقعی روی Linux سازگار؛ اتصال به Worker و تأیید containment |
+| Specialist Registry | manifestهای deny-by-default و نقش‌های تخصصی ثبت می‌شوند | عامل‌های واقعی، قرارداد اجرایی، validator و ارزیابی کیفیت |
+| Orchestrator | مسیریابی واژه‌نامه‌ای و ساخت plan وجود دارد | مدل‌محور شدن کنترل‌شده و اتصال plan به صف/عامل‌ها؛ بدون فعال‌سازی خودکار side effect |
+| File Intelligence | دریافت فایل و استخراج محدود متن PDF وجود دارد | OCR، تشخیص نقشه/تصویر، DWG و اسکن بدافزار؛ این‌ها قابلیت‌های جداگانه و هنوز انجام‌نشده‌اند |
+| NEEL AI Development Core | قراردادها و معماری اولیه تعریف شده‌اند | حلقه توسعه واقعی: تحلیل، patch، sandbox، تست، diff و تأیید مالک |
+| OSS Intake | ارزیابی مقدماتی OpenHands مستند شده است | بررسی کد/مجوز/وابستگی/امنیت و PoC ایزوله برای OpenHands، Cline، OpenCode و Goose |
+
+## 2. شواهد CI موجود
+
+روی head شاخه امنیتی `d4065f6b86cbbfdc5874ada4768c7a53dc928164`، اجرای GitHub Actions شماره [46168484313](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46168484313) گزارش کرده است:
+
+- 208 آزمون موفق؛
+- یک آزمون Skip شده؛
+- بررسی‌های ایستای PWA موفق؛
+- بررسی پیکربندی deployment، Compose، ساخت Docker image و اعتبارسنجی Caddy موفق.
+
+آزمون واقعی Bubblewrap به دلیل محدودیت user namespace میزبان CI اجرا نشده است. بنابراین این نتیجه، تأیید containment در میزبان واقعی یا آمادگی production نیست.
+
+## 3. معماری هدف و زنجیره پذیرش
+
+زنجیره‌ای که باید با آزمون یکپارچه اثبات شود:
+
+`Android PWA → same-origin Chat API → authenticated task submission → PersistentTaskQueue → WorkerRuntime → allowlisted handler → validated result → owner-scoped status API → PWA`
+
+کنترل‌های عرضی:
+
+- احراز هویت مالک و CSRF در لایه API؛
+- اعتبارسنجی schema و سقف اندازه در ورودی؛
+- مالکیت وظیفه و پروژه در تمام read/writeها؛
+- idempotency برای ثبت وظیفه و عملیات مقصد؛
+- lease، heartbeat، fencing و cancellation؛
+- audit بدون ثبت متن حساس، کلید یا فایل خام؛
+- Sandbox سیستم‌عامل برای هر اجرای غیرقابل اعتماد؛
+- خروجی ساختاریافته همراه با خطا، منبع، واحد و سطح اطمینان؛
+- تأیید مالک برای نوشتن، حذف، ارسال خارجی، استقرار یا هر side effect.
+
+Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به‌سرویس باقی بماند؛ مرورگر نباید کلید HMAC دریافت کند. مسیر مرورگر باید از نشست same-origin و CSRF استفاده کند.
+
+## 4. بسته‌های کاری و معیار پایان
+
+### A. اتصال سرتاسری API و صف
+- افزودن API مالک‌محور برای ایجاد و مشاهده وظایف؛
+- ذخیره owner/project و idempotency key در صف؛
+- جلوگیری از مشاهده یا تغییر وظیفه متعلق به مالک/پروژه دیگر؛
+- پاسخ 202 برای ثبت موفق و وضعیت پایدار برای polling؛
+- اتصال Bridge داخلی به همان سرویس صف، بدون اجرای مستقیم و ناخواسته در request thread؛
+- تست‌های API، replay، هم‌زمانی، جداسازی مالک و بازیابی.
+
+**پایان کار:** یک درخواست مجاز از PWA ثبت شود، Worker آن را اجرا کند و نتیجه از API به همان مالک برگردد؛ همه مراحل با test trace قابل ردیابی باشند.
+
+### B. Worker و چرخه عمر
+- heartbeat زمان‌بندی‌شده مستقل از handler؛
+- cancellation cooperative و timeout؛
+- ثبت heartbeat و lease renewal با fencing token؛
+- تشخیص crash، recovery و جلوگیری از ثبت نتیجه stale؛
+- idempotency مقصد برای side effectها؛
+- سرویس Worker مستقل با shutdown و health check.
+
+**پایان کار:** تست‌های process واقعی، kill وسط کار، restart، lease expiry، stale completion و retry بدون تکرار side effect موفق شوند.
+
+### C. Sandbox و استقرار
+- اجرای Bubblewrap روی میزبان Linux سازگار؛
+- بررسی namespace، filesystem، network، syscall، CPU/RAM/PID و خروجی؛
+- اجرای Workerهای غیرقابل اعتماد فقط داخل sandbox؛
+- جداکردن سرویس API و Worker در Compose؛
+- بررسی Caddy trusted proxy، IP واقعی، rate limit، TLS، secret rotation و firewall؛
+- backup/restore واقعی SQLite و فایل‌ها.
+
+**پایان کار:** آزمون containment بدون skip روی میزبان هدف، تست restore موفق و گزارش تنظیمات محیط ثبت شود.
+
+### D. Provider و Android
+- پیکربندی provider با secretهای واقعی فقط روی میزبان؛
+- آزمون round-trip، timeout، quota، خطا و عدم افشای secret؛
+- آزمون PWA نصب‌شده روی Android، ورود/خروج، نشست، CSRF، chat، فایل، پروژه و دسترس‌پذیری RTL؛
+- تفکیک قابلیت‌های local-only از server-synced در UI.
+
+**پایان کار:** چک‌لیست Android با دستگاه، نسخه سیستم‌عامل، مرورگر، commit و نتیجه هر آزمون تکمیل شود.
+
+### E. NEEL AI Development Core
+- ایجاد چرخه توسعه با مراحل plan → inspect → patch → sandbox test → diff review → owner approval؛
+- فقط workspace موقت و شاخه اختصاصی؛
+- محدودیت مسیر، شبکه، ابزار، زمان، حافظه و هزینه؛
+- هیچ push به شاخه محافظت‌شده، merge یا deployment بدون مجوز جداگانه؛
+- ذخیره تاریخچه تغییرات و قابلیت rollback.
+
+**پایان کار:** یک issue کوچک را از تحلیل تا patch و تست در شاخه موقت انجام دهد و diff/گزارش قابل بازبینی ارائه کند.
+
+### F. عامل‌های تخصصی مهندسی
+- تعریف manifest و قرارداد مستقل هر نقش؛
+- شروع با آموزش عمران و استخراج/فهرست‌سازی نقشه، نه طراحی سازه خودکار؛
+- خروجی با منبع، صفحه/جزئیات، واحد، فرضیات، عدم‌قطعیت و نیاز به بازبینی انسانی؛
+- محاسبات فقط در ماژول‌های deterministic دارای تست مرجع؛
+- تأیید مهندس واجد صلاحیت برای تصمیم‌های حساس.
+
+**پایان کار:** benchmark مرجع و آزمون خطاهای ابعادی، واحد، تناقض نقشه و prompt injection موفق شوند.
+
+### G. ارزیابی پروژه‌های متن‌باز GitHub
+برای هر پروژه: مجوز، منشأ، commit ثابت، فعالیت نگهداری، وابستگی‌ها، آسیب‌پذیری‌ها، رفتار شبکه، sandbox، کیفیت تست، هزینه عملیاتی و سازگاری API ثبت شود.
+
+نامزدها: OpenHands، Cline، OpenCode، Goose و ابزارهای تخصصی مرتبط. هیچ کد یا setup script خارجی روی میزبان اصلی اجرا نشود.
+
+**پایان کار:** برای هر نامزد تصمیم مستند «استفاده»، «استفاده محدود»، «PoC بیشتر» یا «رد» ثبت شود.
+
+### H. مستندات و انتشار
+- همگام‌سازی DEVELOPMENT_STATUS، Architecture، README و Runbook با واقعیت کد؛
+- ثبت SHA و CI برای هر ادعای تست؛
+- نگهداری PRها به‌صورت Draft تا پایان gateهای لازم؛
+- انتشار نسخه فقط بعد از آزمون استقرار و تأیید مالک.
+
+## 5. ترتیب اجرای وابستگی‌ها
+
+1. تثبیت وضعیت شاخه‌ها و ممیزی مسیرهای واقعی API؛
+2. اتصال API مالک‌محور به صف و Worker؛
+3. heartbeat، cancellation، recovery و idempotency؛
+4. سرویس Worker مستقل و اتصال sandbox؛
+5. امنیت deployment، proxy، secrets و backup/restore؛
+6. provider round-trip و Android acceptance؛
+7. NEEL AI Development Core؛
+8. ارزیابی OSS و PoC؛
+9. عامل‌های تخصصی و ابزارهای مهندسی؛
+10. بازبینی نهایی، همگام‌سازی مستندات و تصمیم انتشار.
+
+## 6. محدودیت‌های محیطی و مرز ادعا
+
+موارد زیر صرفاً با تغییر کد GitHub قابل اثبات نیستند و به محیط واقعی و دسترسی مالک نیاز دارند:
+
+- اجرای Bubblewrap روی Linux میزبان سازگار؛
+- DNS، دامنه، TLS، firewall و reverse proxy واقعی؛
+- کلید معتبر provider و round-trip واقعی؛
+- تست روی دستگاه Android واقعی؛
+- backup/restore در میزبان هدف؛
+- ممیزی امنیتی مستقل و تأیید حرفه‌ای محاسبات مهندسی.
+
+هیچ secret واقعی، رمز عبور، کلید provider یا داده شخصی نباید در GitHub commit یا issue قرار گیرد.
+
+## 7. سیاست تغییرات
+
+- همه تغییرات این مرحله در شاخه کاری و PR مستقل نگهداری می‌شوند.
+- `main` و شاخه‌های قبلی بدون تغییر می‌مانند.
+- PRهای موجود #1، #3، #4 و #5 به‌صورت خودکار merge یا retarget نمی‌شوند.
+- هیچ استقرار production یا عملیات دارای اثر جانبی بدون تأیید صریح مالک انجام نمی‌شود.
+- وضعیت هر قابلیت باید یکی از این‌ها باشد: طراحی‌شده، کدنویسی‌شده، تست‌شده در CI، تست‌شده روی میزبان واقعی، عملیاتی.
