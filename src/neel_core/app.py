@@ -7,6 +7,7 @@ from .audit import JsonlAuditLog
 from .bridge import BridgeStore, NEELBridge
 from .chat_api import ChatStore, NEELChatAPI
 from .engine import TaskEngine
+from .files import SecureFileStore
 from .providers import OpenAICompatibleChatProvider
 from .security import ApprovalAuthority
 from .workspace import WorkspaceGuard
@@ -43,7 +44,8 @@ def build_chat_api_from_environment() -> NEELChatAPI:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()
     store = ChatStore(state_dir / "chat.sqlite3")
     provider = OpenAICompatibleChatProvider.from_environment()
-    return NEELChatAPI.from_environment(store, provider)
+    file_store = SecureFileStore(state_dir / "files")
+    return NEELChatAPI.from_environment(store, provider, file_store=file_store)
 
 
 class NEELApplication:
