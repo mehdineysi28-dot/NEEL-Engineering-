@@ -1,0 +1,64 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from neel_core import (
+    ApprovalDecision, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
+    WorkspaceGuard, WorkspaceViolation, classify_risk,
+)
+
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.audit = JsonlAuditLog(self.root / "logs" / "events.jsonl")
+        self.engine = TaskEngine(self.audit, owner_id="owner-1")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_safe_task_executes(self):
+        task = Task("Sum", "calculate", {"a": 2, "b": 3})
+        result = self.engine.execute(task, lambda _: 5)
+        self.assertEqual(result.status, TaskStatus.SUCCEEDED)
+        self.assertEqual(result.output, 5)
+
+    def test_sensitive_task_is_blocked_without_approval(self):
+        task = Task("Deploy", "deploy")
+        called = []
+        result = self.engine.execute(task, lambda _: called.append(True))
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+        self.assertEqual(called, [])
+
+    def test_matching_owner_approval_allows_sensitive_task(self):
+        task = Task("Deploy", "deploy")
+        approval = ApprovalDecision(task.task_id, "owner-1", True)
+        result = self.engine.execute(task, lambda _: "deployed", approval)
+        self.assertEqual(result.status, TaskStatus.SUCCEEDED)
+
+    def test_wrong_owner_approval_is_rejected(self):
+        task = Task("Deploy", "deploy")
+        approval = ApprovalDecision(task.task_id, "other", True)
+        result = self.engine.execute(task, lambda _: "unsafe", approval)
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_unknown_operation_fails_closed(self):
+        task = Task("Mystery", "execute_shell")
+        self.assertEqual(classify_risk(task), RiskLevel.SENSITIVE)
+
+    def test_workspace_blocks_traversal(self):
+        guard = WorkspaceGuard(self.root / "workspace")
+        with self.assertRaises(WorkspaceViolation):
+            guard.resolve("../outside.txt")
+
+    def test_audit_log_is_valid_jsonl(self):
+        self.engine.execute(Task("Read", "read_file"), lambda _: "ok")
+        rows = [json.loads(line) for line in self.audit.path.read_text().splitlines()]
+        self.assertEqual(rows[0]["event"], "task_received")
+        self.assertEqual(rows[-1]["event"], "task_succeeded")
+
+
+if __name__ == "__main__":
+    unittest.main()
