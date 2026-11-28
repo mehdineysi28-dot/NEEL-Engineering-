@@ -1,6 +1,13 @@
 name: NEEL Independent Developer Mission
 
 on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - 'docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md'
+      - 'scripts/neel_independent_developer.py'
+      - '.github/workflows/neel-independent-developer-mission.yml'
   workflow_dispatch:
     inputs:
       mission:
@@ -40,8 +47,8 @@ jobs:
           mission = os.environ.get("NEEL_MISSION", "")
           if not mission:
               mission = Path("docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md").read_text(encoding="utf-8")
-          if not mission.strip() or len(mission) > 4000:
-              raise SystemExit("Selected mission must contain 1-4000 characters")
+          if not mission.strip() or len(mission) > 30000:
+              raise SystemExit("Selected mission file must contain 1-30000 characters")
           print(f"Validated mission: {len(mission)} characters")
           PY
       - name: Install local package
