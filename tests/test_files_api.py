@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
 from neel_core.files import SecureFileStore
@@ -34,8 +35,10 @@ class FileAPITests(unittest.TestCase):
         self.temp.cleanup()
 
     def request(self, method, path, body=b"", content_type="application/json", csrf=None, cookie=None):
+        parsed_path = urlsplit(path)
         env = {
-            "REQUEST_METHOD": method, "PATH_INFO": path,
+            "REQUEST_METHOD": method, "PATH_INFO": parsed_path.path,
+            "QUERY_STRING": parsed_path.query,
             "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": content_type,
             "wsgi.input": io.BytesIO(body), "REMOTE_ADDR": "127.0.0.1",
             "HTTP_ORIGIN": "https://neel.example.test",
