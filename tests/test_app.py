@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from neel_core.app import build_bridge_from_environment
+from neel_core.app import build_bridge_from_environment, build_application_from_environment
+from neel_core.chat_api import hash_password
 
 
 class AppFactoryTests(unittest.TestCase):
@@ -23,6 +24,25 @@ class AppFactoryTests(unittest.TestCase):
             self.assertTrue(audit_path.parent.exists())
             app.audit.record("factory_test", marker="guarded")
             self.assertIn("factory_test", audit_path.read_text(encoding="utf-8"))
+
+    def test_builds_integrated_application_from_environment(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env = {
+                "NEEL_OWNER_ID": "owner-test",
+                "NEEL_APPROVAL_SECRET_HEX": "aa" * 32,
+                "NEEL_BRIDGE_CLIENT_KEYS": '{"test-client":"' + "bb" * 32 + '"}',
+                "NEEL_STATE_DIR": temp,
+                "NEEL_OWNER_USERNAME": "owner",
+                "NEEL_OWNER_PASSWORD_PBKDF2": hash_password("a-long-test-password-2026", salt=b"p" * 16),
+                "NEEL_PUBLIC_ORIGIN": "https://neel.example.test",
+                "NEEL_MODEL_ENDPOINT": "https://api.example.test/v1/chat/completions",
+                "NEEL_MODEL_API_KEY": "test-provider-key",
+                "NEEL_MODEL_NAME": "test-model",
+            }
+            with patch.dict(os.environ, env, clear=False):
+                app = build_application_from_environment()
+            self.assertTrue(callable(app))
+            self.assertTrue((__import__("pathlib").Path(temp) / "chat.sqlite3").exists())
 
     def test_rejects_missing_owner(self):
         env = {
