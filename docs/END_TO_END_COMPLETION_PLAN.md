@@ -232,3 +232,17 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **QueueStore filesystem hardening:** CI run [46174877977](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174877977) passed with **238 passed, 1 skipped**. Queue DB mode is checked as `0600`; outside-workspace and symlink paths are rejected. Compose CI enforces read-only root filesystems, dropped capabilities, no-new-privileges, Worker no-network, PID/CPU limits and noexec/nosuid tmpfs.
+
+
+## 2026-11-28 — Worker graceful shutdown hardening (PR #10)
+
+The Worker runtime now receives the supervisor stop event and handles service shutdown explicitly:
+
+- A Worker that observes shutdown before claiming work does not take another task.
+- The heartbeat thread checks for shutdown at a maximum 100 ms polling interval, independently of the lease-renewal cadence.
+- Cooperative handlers receive `WorkerContext.cancel_event`; when they return after shutdown, the Worker releases its still-owned lease with the retryable `worker_shutdown` state and does not commit the handler result.
+- Lease loss remains a separate stale-work path. This is process lifecycle handling, not an OS security sandbox; non-cooperative handlers remain subject to the supervisor's bounded terminate/kill deadline.
+
+Regression tests cover pre-claim shutdown, active-handler cancellation with a heartbeat interval longer than the supervisor deadline, and a spawned ProcessSupervisor integration test that verifies task requeue before shutdown timeout.
+
+CI evidence must be recorded against the exact PR head before treating this revision as validated. Bubblewrap host isolation remains a separate requirement.
