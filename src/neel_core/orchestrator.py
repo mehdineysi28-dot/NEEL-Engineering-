@@ -90,7 +90,7 @@ def _term_matches(normalized_request: str, term: str) -> bool:
     # arbitrary substrings like «پیام» or «پیگیری».
     if len(normalized_term) <= 2:
         return re.search(
-            rf"(?<!\\w){re.escape(normalized_term)}(?!\\w)",
+            rf"(?<!\w){re.escape(normalized_term)}(?!\w)",
             normalized_request,
             flags=re.UNICODE,
         ) is not None
