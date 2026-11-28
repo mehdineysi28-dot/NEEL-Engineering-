@@ -5,6 +5,8 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from neel_core.process_supervisor import ProcessSupervisor
+from neel_core.workspace import WorkspaceGuard
+from neel_core.worker_queue import PersistentTaskQueue, QueueStore
 
 
 def _supervisor_echo(payload, context):
