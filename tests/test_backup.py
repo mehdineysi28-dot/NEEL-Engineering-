@@ -1,5 +1,7 @@
 import sqlite3
 import tarfile
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,7 +9,9 @@ from pathlib import Path
 from neel_core.backup import (
     BackupError,
     build_backup_archive,
+    create_encrypted_backup,
     restore_archive_to_staging,
+    restore_encrypted_backup,
     verify_backup_staging,
 )
 
@@ -52,6 +56,30 @@ class BackupTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT value FROM tasks").fetchone()[0], "preserved")
         with sqlite3.connect(staging / "state/chat.sqlite3") as db:
             self.assertEqual(db.execute("SELECT value FROM chat").fetchone()[0], "preserved")
+
+    def test_age_encryption_and_decryption_round_trip(self):
+        if not shutil.which("age") or not shutil.which("age-keygen"):
+            self.skipTest("age utility is not installed")
+        identity = self.root / "age-identity.txt"
+        subprocess.run(
+            ["age-keygen", "-o", str(identity)],
+            check=True, capture_output=True, text=True,
+        )
+        recipient = subprocess.run(
+            ["age-keygen", "-y", str(identity)],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()
+        encrypted = create_encrypted_backup(
+            self.state, self.queue, self.root / "encrypted-backups", recipient,
+        )
+        self.assertTrue(encrypted.is_file())
+        staging = self.root / "age-restore-staging"
+        manifest = restore_encrypted_backup(encrypted, identity, staging)
+        self.assertGreaterEqual(len(manifest["files"]), 5)
+        self.assertEqual(
+            (staging / "state/files/objects/sample.pdf").read_bytes(),
+            b"%PDF-test-content",
+        )
 
     def test_restore_refuses_nonempty_staging_directory(self):
         archive = build_backup_archive(self.state, self.queue, self.root / "backup.tar.gz")
