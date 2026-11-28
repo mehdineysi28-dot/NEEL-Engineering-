@@ -336,6 +336,9 @@ class NEELBridge:
             return self._respond(start_response, "200 OK", payload)
         if method != "POST" or path not in {"/v1/tasks", "/v1/plans"}:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
+        content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            return self._respond(start_response, "415 Unsupported Media Type", {"error": "json_required"})
         try:
             try:
                 length = int(environ.get("CONTENT_LENGTH") or "0")
