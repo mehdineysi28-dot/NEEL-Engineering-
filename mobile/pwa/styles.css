@@ -82,3 +82,7 @@ ul{padding-right:20px;margin-bottom:0}li{padding:9px 0;border-bottom:1px solid #
 .chat-toolbar button{font:inherit}
 .chat-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .chat-speak{margin-top:8px;padding:6px 10px;font-size:.75rem}
+
+.chat-login-form{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#171d2c}
+.chat-login-form input{width:100%;border:1px solid #566078;border-radius:11px;background:#151b2a;color:#fff;padding:12px;font:inherit;margin:0 0 12px}
+.chat-login-form[hidden],.chat-form[hidden]{display:none}
