@@ -114,6 +114,7 @@ class JsonlAuditLog:
                 with self.path.open("a", encoding="utf-8") as stream:
                     stream.write(line)
                     stream.flush()
+                os.chmod(self.path, 0o600)
                 return
 
             fd = self._workspace_guard.open_file(
