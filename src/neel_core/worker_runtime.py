@@ -221,7 +221,7 @@ class WorkerRuntime:
             stop_heartbeat()
 
     def run_forever(self, stop_event: threading.Event) -> None:
-        """Poll until asked to stop; current handler receives cooperative cancellation only on lease loss."""
+        """Poll until stopped; signal active handlers and requeue still-owned work on shutdown."""
         while not stop_event.is_set():
             outcome = self.run_once(stop_event=stop_event)
             if outcome is None:
