@@ -110,28 +110,27 @@ class NEELSandboxGateway:
             return self._respond(start_response, "400 Bad Request", {"error": "invalid_request"})
 
         now = int(self.clock())
-        try:
-            recent = self.queue.list_for_owner(SANDBOX_OWNER_ID, limit=100)
-        except Exception:
-            return self._respond(start_response, "503 Service Unavailable", {"error": "queue_unavailable"})
-        recent_count = sum(1 for item in recent if int(item.get("created_at", 0)) >= now - 60)
-        active_count = sum(1 for item in recent if item.get("state") in {"queued", "running"})
-        if recent_count >= 10:
-            return self._respond(start_response, "429 Too Many Requests", {"error": "sandbox_rate_limited"})
-        if active_count >= 2:
-            return self._respond(start_response, "429 Too Many Requests", {"error": "sandbox_capacity_reached"})
-
         task_id = uuid4().hex
         started = self.monotonic()
         try:
-            self.queue.enqueue(
+            admission = self.queue.enqueue_with_owner_limits(
                 task_id,
                 {"operation": "sandbox_python", "payload": {"code": source}},
                 now=now,
-                max_attempts=1,
                 owner_id=SANDBOX_OWNER_ID,
+                window_seconds=60,
+                max_recent=10,
+                max_active=2,
+                max_attempts=1,
             )
         except Exception:
+            return self._respond(start_response, "503 Service Unavailable", {"error": "queue_unavailable"})
+        if not admission.get("created"):
+            reason = admission.get("reason")
+            if reason == "rate_limited":
+                return self._respond(start_response, "429 Too Many Requests", {"error": "sandbox_rate_limited"})
+            if reason == "capacity_reached":
+                return self._respond(start_response, "429 Too Many Requests", {"error": "sandbox_capacity_reached"})
             return self._respond(start_response, "503 Service Unavailable", {"error": "queue_unavailable"})
 
         deadline = started + self.wait_seconds
