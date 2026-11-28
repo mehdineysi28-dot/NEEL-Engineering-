@@ -207,6 +207,15 @@ class WorkerRuntime:
             stop_heartbeat()
             if heartbeat_lost.is_set():
                 return self._cancelled_or_stale(task_id)
+            if stop_event is not None and stop_event.is_set():
+                try:
+                    state = self.queue.fail(
+                        task_id, self.worker_id, claim["fencing_token"],
+                        "worker_shutdown", now=int(time.time()), retryable=True,
+                    )
+                except QueueConflict:
+                    return self._cancelled_or_stale(task_id)
+                return {"task_id": task_id, "status": state, "reason": "worker_shutdown"}
             try:
                 self.queue.fail(
                     task_id, self.worker_id, claim["fencing_token"],
