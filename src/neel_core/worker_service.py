@@ -49,6 +49,18 @@ def concrete_volume(payload: dict, context: WorkerContext) -> dict:
     return calculate_rectangular_concrete_volume(payload)
 
 
+def _sandbox_policy(*, timeout_seconds: int = 15) -> SandboxPolicy:
+    return SandboxPolicy(
+        allowed_executables=(sys.executable,),
+        timeout_seconds=timeout_seconds,
+        memory_limit_bytes=256 * 1024 * 1024,
+        cpu_seconds=10,
+        max_output_bytes=65536,
+        max_processes=8,
+        max_open_files=32,
+    )
+
+
 def sandbox_python(payload: dict, context: WorkerContext) -> dict:
     """Execute owner-submitted Python only inside a fail-closed Bubblewrap namespace."""
     if set(payload) != {"code"}:
@@ -59,15 +71,7 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
 
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     workspace = Path(os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))).expanduser()
-    policy = SandboxPolicy(
-        allowed_executables=(sys.executable,),
-        timeout_seconds=15,
-        memory_limit_bytes=256 * 1024 * 1024,
-        cpu_seconds=10,
-        max_output_bytes=65536,
-        max_processes=8,
-        max_open_files=32,
-    )
+    policy = _sandbox_policy()
     sandbox = BubblewrapSandbox(workspace, policy)
     result = sandbox.run_with_input_files(
         sys.executable,
@@ -110,6 +114,15 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
 def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     database_path = Path(os.environ.get("NEEL_QUEUE_DB", "worker.sqlite3")).expanduser()
+    sandbox_enabled = os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
+    require_bubblewrap = os.environ.get("NEEL_REQUIRE_BUBBLEWRAP", "0").strip() == "1"
+    if sandbox_enabled or require_bubblewrap:
+        workspace = Path(
+            os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))
+        ).expanduser()
+        preflight = BubblewrapSandbox(workspace, _sandbox_policy(timeout_seconds=5))
+        preflight.verify_runtime(sys.executable)
+
     # The supervisor is PID 1; workers run in child processes and are restarted
     # under a bounded policy if they crash.
     supervisor = ProcessSupervisor(
