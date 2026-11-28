@@ -26,7 +26,8 @@ from uuid import uuid4
 from .providers import ChatMessage, OpenAICompatibleChatProvider, ProviderRequestError
 from .files import FileStoreError, MAX_FILE_BYTES, SecureFileStore
 from .project_memory import ProjectMemoryError, ProjectMemoryStore
-from .file_intelligence import PDFExtractionError, extract_pdf
+from .file_intelligence import PDFExtractionError, extract_pdf_sandboxed
+from .sandbox import SandboxUnavailable
 
 MAX_BODY = 16 * 1024
 MAX_MESSAGE = 8000
@@ -499,7 +500,7 @@ class NEELChatAPI:
                     return self._respond(start_response, "415 Unsupported Media Type", {"error": "pdf_required"})
                 if not meta.get("project_id"):
                     return self._respond(start_response, "409 Conflict", {"error": "file_not_linked_to_project"})
-                extracted = extract_pdf(content)
+                extracted = extract_pdf_sandboxed(content, self.file_store.root / "extract-sandbox")
                 excerpts = [{"page": item["page"], "excerpt": item["text"][:500]} for item in extracted["pages"][:20]]
                 record = self.project_memory.add_record(
                     self.username, meta["project_id"], kind="document_reference",
@@ -519,6 +520,8 @@ class NEELChatAPI:
                 })
             except FileNotFoundError:
                 return self._respond(start_response, "404 Not Found", {"error": "file_not_found"})
+            except SandboxUnavailable:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "isolated_document_worker_unavailable"})
             except PDFExtractionError as exc:
                 if str(exc) == "pdf_extractor_not_installed":
                     return self._respond(start_response, "503 Service Unavailable", {"error": "pdf_extractor_not_installed"})
