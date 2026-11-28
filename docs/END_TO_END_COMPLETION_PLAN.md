@@ -238,3 +238,6 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **Signed Bridge-to-Worker runtime proof:** run [46175407007](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175407007) submitted a real HMAC-signed concrete-volume task to the live API container, received `202 Accepted`, observed the network-isolated Worker complete it, and retrieved the result through a separately signed Bridge status request: `4.0 m³ / 4000 L`. The job then cleaned up its temporary containers and volumes.
+
+
+- **PWA runtime acceptance:** run [46175875732](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175875732) verified login, session cookie, CSRF-protected task submission, isolated Worker execution and owner-scoped task listing. The PWA receives the completed `4.0 m³ / 4000 L` result; the Bridge-owned task is not visible in the PWA owner's list. PWA output is now Persian-formatted and cache version is `v14`.

@@ -672,3 +672,17 @@ This is a disposable CI runtime smoke test, not a production deployment. No real
 - This proves the live container path: **HMAC Bridge → QueueStore → supervised Worker → QueueStore → authenticated Bridge status**.
 - Python suite remained **238 passed, 1 skipped**. PWA, Compose, live container, Caddy validation and cleanup all passed.
 - CI used placeholder provider credentials and made no model-provider request; this is not a production deployment.
+
+
+### PWA session/CSRF runtime verification and result presentation
+
+- PWA task results now render the concrete-volume answer in Persian, with a clear note that openings and waste are not deducted and engineering review is required.
+- PWA shell cache advanced to `neel-pwa-shell-v14` so installed clients reload the updated `app.js`.
+- CI run [46175875732](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175875732) passed end-to-end:
+  - Login through `/api/v1/login` with a disposable CI owner.
+  - Session cookie and CSRF token used for `POST /api/v1/tasks`.
+  - The isolated Worker completed the concrete-volume task.
+  - `GET /api/v1/tasks` returned the completed result to the logged-in owner.
+  - The owner-scoped list contained only that user's task; the Bridge client's task was not exposed.
+- Signed Bridge task flow also passed in the same live container run.
+- Python suite: **238 passed, 1 skipped**; PWA syntax, Compose hardening, Docker build, runtime checks, Caddy validation and cleanup passed.
