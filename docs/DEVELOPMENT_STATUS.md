@@ -290,3 +290,26 @@
 - Files were fetched back from GitHub after creation and the latest commit diff was inspected.
 - No GitHub Actions run was returned for the latest commit at verification time. Therefore the new tests have **not** been reported as executed or passed in this update.
 - The registry is not yet connected to the Chat API, task orchestrator, project memory or an actual model provider. It does not yet execute agents.
+
+
+## Orchestrator ↔ Specialist Registry Integration — 2026-11-28
+
+### Implemented
+- `TaskOrchestrator` now accepts an injected `SpecialistAgentRegistry`; when omitted it creates the default metadata registry.
+- Matched specialist roles are filtered against registered and enabled agent manifests before a work plan is produced.
+- Each `WorkStep` now carries the stable `agent_id` selected from the registry.
+- Disabled or missing specialists are not routed. If no matching enabled specialist remains, the plan requests clarification.
+- Added the missing `site_quality_assistant` manifest so site quality/supervision routing has a registered target.
+- Added orchestrator tests for registered IDs, disabled-agent filtering, unavailable-specialist clarification and site-quality routing.
+
+### Latest commits
+- Orchestrator integration: `414a9ecdae8de01fc74354f36a4d10f45db99795`
+- Site quality manifest: `2d985fe6894866d522a4426b4d56185ff4e5e605`
+- Routing tests: `e4945f5f7c4db5941d35a69dc9c18827d6371437`
+- WorkStep field placement correction: `62acd07ce76502f90f6dd42286428f59682ede39`
+
+### Verification and limitations
+- Updated source and test files were fetched back from GitHub after writes.
+- The latest commit has no associated pull-request-triggered workflow run in the connector response; tests have not been independently executed in this update.
+- Routing remains deterministic keyword matching. It creates a plan only; it does not execute agents, invoke an AI provider, read project memory or process uploaded files.
+- `execution_ready` remains false by design.
