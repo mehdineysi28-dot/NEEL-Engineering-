@@ -226,3 +226,6 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - ProcessSupervisor childها از `QueueStore` استفاده می‌کنند و دیگر BridgeStore را در container Worker باز نمی‌کنند.
 - CI روی run [46174373415](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174373415) موفق شد: **234 تست موفق، 1 تست Skip**؛ تست‌های factory و queue نبود جدول‌های `used_nonces`، `requests` و `client_attempts` در DB صف را تأیید می‌کنند.
 - برای استقرارهای قدیمی، backup و مهاجرت داده از volume مشترک قبلی الزامی است؛ هیچ مهاجرت خودکاری اجرا نمی‌شود.
+
+
+- **QueueStore-only enforcement:** `PersistentTaskQueue` rejects `BridgeStore` at runtime. CI run [46174690723](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174690723) passed with **235 passed, 1 skipped**, including the negative test that verifies this rejection.

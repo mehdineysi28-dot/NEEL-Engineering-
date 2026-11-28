@@ -628,3 +628,10 @@ This changes the queue database location for new deployments. Existing deploymen
 - New tests verify that BridgeStore keeps `used_nonces` and `requests`, while QueueStore contains `worker_tasks` and none of the Bridge authentication/idempotency tables.
 - Application factory tests verify Bridge and Task API share the same QueueStore instance while BridgeStore and QueueStore use different database files.
 - Worker environment/volume allowlists, network isolation, Docker build, PWA checks and Caddy validation passed.
+
+
+### QueueStore-only enforcement — verification
+
+- `PersistentTaskQueue` now accepts only `QueueStore`; passing `BridgeStore` raises `TypeError`. This prevents accidental reintroduction of a shared authentication/queue database through future factories.
+- Bridge and Task API tests use separate QueueStore instances; Worker runtime and ProcessSupervisor use QueueStore exclusively.
+- Latest verified run [46174690723](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174690723): **235 tests passed, 1 skipped**; PWA, Compose, Docker build and Caddy checks all passed.
