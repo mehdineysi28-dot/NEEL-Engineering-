@@ -138,6 +138,14 @@ class WorkerRuntimeTests(unittest.TestCase):
         self.assertEqual(task["state"], "failed")
         self.assertEqual(task["error_code"], "cancelled")
 
+    def test_stopped_worker_does_not_claim_new_tasks(self):
+        self.enqueue("runtime-shutdown-preclaim-01")
+        stop_event = threading.Event()
+        stop_event.set()
+        runtime = WorkerRuntime(self.queue, "worker-shutdown-preclaim", {"echo": _echo})
+        self.assertIsNone(runtime.run_once(stop_event=stop_event))
+        self.assertEqual(self.queue.get("runtime-shutdown-preclaim-01")["state"], "queued")
+
     def test_graceful_shutdown_cancels_handler_and_requeues_task(self):
         task_id = "runtime-shutdown-01"
         self.queue.enqueue(
