@@ -23,7 +23,7 @@ class BackupTests(unittest.TestCase):
         self._database(self.state / "chat.sqlite3", "chat")
         self._database(self.state / "projects.sqlite3", "projects")
         self._database(self.queue / "worker.sqlite3", "tasks")
-        (self.state / "audit.jsonl").write_text('{"event":"test"}\\n', encoding="utf-8")
+        (self.state / "audit.jsonl").write_text('{"event":"test"}\n', encoding="utf-8")
         objects = self.state / "files" / "objects"
         objects.mkdir(parents=True)
         (objects / "sample.pdf").write_bytes(b"%PDF-test-content")
