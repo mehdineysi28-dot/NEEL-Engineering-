@@ -125,3 +125,16 @@
 - تست‌های جدید: start/stop واقعی process، زمان‌بندی restart/backoff، محدودیت تعداد restart و اعتبارسنجی تنظیمات.
 - GitHub Actions run `46151727011` روی commit `c488c21dd5eac900fc8a1cfc86a18f7dba59d23e`: **success — 82 tests passed**.
 - این Supervisor یک process lifecycle manager است، نه sandbox امنیتی. هنوز محدودیت CPU/RAM، جداسازی کاربر سیستم‌عامل، network isolation، heartbeat درون handler، cancellation cooperative، health check معنایی و تست crash-injection/بازیابی اثرات جانبی لازم است.
+
+
+## Execution Sandbox — 2026-11-28
+- ماژول opt-in به نام `neel_core.sandbox.BubblewrapSandbox` و سیاست immutable به نام `SandboxPolicy` اضافه شد.
+- اجرا فقط برای executableهای صریحاً allowlistشده و واقع در `/usr` پذیرفته می‌شود؛ هیچ shell یا import پویا از payload ساخته نمی‌شود.
+- اگر Linux، bubblewrap یا prlimit در دسترس نباشد، اجرا fail-closed متوقف می‌شود و fallback بدون sandbox وجود ندارد.
+- فرمان از namespaceهای جداشده با `--unshare-all` استفاده می‌کند؛ root namespace از tmpfs تازه ساخته می‌شود و فقط مسیرهای runtime منتخب مانند `/usr` و libraryهای سیستم read-only mount می‌شوند.
+- هر اجرا یک پوشه موقت اختصاصی داخل `.sandbox-work` می‌گیرد؛ فقط همان پوشه به `/workspace` bind و writable می‌شود. کل workspace اصلی، فایل‌های state، SQLite و audit log به sandbox bind نمی‌شوند.
+- محدودیت‌های اولیه شامل timeout، RLIMIT_AS، CPU time، file size، تعداد process و open files است؛ stdout/stderr به فایل موقت هدایت و اندازه خروجی محدود می‌شود.
+- تست‌ها شامل fail-closed نبودن ابزارها، رد executable خارج از allowlist، بررسی command namespace/mount، اعتبارسنجی ورودی و env، محدودیت خروجی و timeout هستند.
+- در CI یک شکست به‌علت fixture تستی قدیمی (executable آزمایشی خارج از `/usr`) شناسایی شد؛ fixture به `/usr/bin/true` تغییر کرد. اجرای نهایی GitHub Actions run `46152184578` روی commit `40e6abd118a914461dd1318f3b58c75894c08ce4`: **success — 89 tests passed**.
+- این نتیجه، تست واحد و ساخت command است؛ هنوز اجرای واقعی bubblewrap روی runner و target deployment، بررسی user namespaces، syscall/seccomp policy، cgroup CPU/RAM/PID quotas، و آزمون نفوذ مستقل انجام نشده است.
+- تا تکمیل تست‌های سیستم‌عامل و سخت‌سازی بیشتر، Sandbox فقط برای executableهای trusted و allowlistشده در نظر گرفته شود؛ اجرای کد ناشناخته/دلخواه کاربر یا ابزارهای مهندسی حساس مجاز نیست.
