@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
-from .sandbox import BubblewrapSandbox, SandboxPolicy
+from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxUnavailable
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
