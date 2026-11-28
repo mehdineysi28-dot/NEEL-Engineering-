@@ -402,3 +402,25 @@
 - Final integrated CI for commit `b5979af727ac4c335bc7186ec479876b790edc8e` completed successfully: Python `173 tests — OK (skipped=1)`, PWA static checks passed, and deployment configuration checks (Compose, Docker image build, Caddy validation) passed. The one skip remains the real Bubblewrap execution test because the hosted runner blocks unprivileged user namespaces; validate it on a compatible deployment host.
 - Chat API still has no frontend project selector; the PWA must be updated to send and retain project_id for project-aware conversations.
 - Project memory is context only; it does not yet invoke specialist agents or parse quarantined files.
+
+
+## PWA Project Sync and Project-Scoped Chat — 2026-11-28
+
+### Implemented
+- Added a server-backed project selector to the authenticated PWA chat.
+- The selector reads the owner's projects from `GET /api/v1/projects`; it uses the API's actual `project_id` field and labels projects with their local device names when a matching local project exists.
+- Added an explicit "sync local projects" action. It creates missing owner-scoped server project records using a normalized 32-character UUID and stores the server ID mapping locally. Archived local projects are not uploaded.
+- Chat POST requests now include the selected `project_id`; general chat omits it.
+- Local chat history is separated by project ID. The project selector is locked while a chat request is in flight, preventing the user from switching context mid-request.
+- After session restoration or login, the PWA refreshes server project choices and restores the matching local project-scoped history. Logout clears the active project selection.
+- No provider key is exposed to the browser; requests continue through the same-origin authenticated API and CSRF header.
+
+### Important limitations
+- The current project API stores a project identifier, not the local project's title, type or description. The PWA displays local names only when the corresponding local record exists on that device; on a new device it falls back to a short project ID.
+- This sync operation transfers project identity only. It does not upload drawings, project descriptions or memory records.
+- Server deployment and provider configuration are separate; a successful CI run does not mean the user's PWA is already connected to a live deployed NEEL instance.
+
+### Verification
+- GitHub Actions run `46161189060` passed PWA static checks for commit `02be37f819af6047bbc89530fea270956433c2bc`.
+- A subsequent run for commit `a6eef618c259865bc7e7ea2c566efce9e8553ce9` reported PWA static checks successful; the overall run was superseded/cancelled while deployment checks were still running.
+- The latest project-label refinement commit `1b1f26f6668ac7787deb7a8d4ab688f27194346d` has a CI run queued/in progress; no full green result is claimed for that final commit yet.
