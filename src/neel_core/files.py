@@ -11,6 +11,8 @@ from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
+from .workspace import WorkspaceGuard
+
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
 MAX_OWNER_FILES = 50
@@ -60,16 +62,11 @@ class SecureFileStore:
             raise PermissionError("file store root must not be a symlink")
         requested.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.root = requested.resolve()
-        os.chmod(self.root, 0o700)
-        self.objects = self.root / "objects"
-        self.objects.mkdir(mode=0o700, exist_ok=True)
-        if self.objects.is_symlink():
-            raise PermissionError("file object directory must not be a symlink")
-        os.chmod(self.objects, 0o700)
+        self.guard = WorkspaceGuard(self.root)
+        self.root = self.guard.root
+        self.objects = self.guard.ensure_directory("objects", mode=0o700)
         self.db_path = self.root / "files.sqlite3"
-        if self.db_path.is_symlink():
-            raise PermissionError("file metadata database must not be a symlink")
-        fd = os.open(self.db_path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        fd = self.guard.open_file("files.sqlite3", os.O_CREAT | os.O_RDWR, 0o600)
         try:
             os.fchmod(fd, 0o600)
         finally:
@@ -104,7 +101,7 @@ class SecureFileStore:
         storage_name = file_id + extension
         path = self.objects / storage_name
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-        fd = os.open(path, flags, 0o600)
+        fd = self.guard.open_file(Path("objects") / storage_name, flags, 0o600)
         try:
             with os.fdopen(fd, "wb", closefd=True) as stream:
                 stream.write(content)
@@ -112,7 +109,7 @@ class SecureFileStore:
                 os.fsync(stream.fileno())
         except Exception:
             try:
-                path.unlink(missing_ok=True)
+                self.guard.unlink_file(Path("objects") / storage_name, missing_ok=True)
             finally:
                 raise
         digest = hashlib.sha256(content).hexdigest()
@@ -125,7 +122,7 @@ class SecureFileStore:
                 ).fetchone()
                 if usage[0] >= MAX_OWNER_FILES or int(usage[1]) + len(content) > MAX_OWNER_STORAGE_BYTES:
                     db.rollback()
-                    path.unlink(missing_ok=True)
+                    self.guard.unlink_file(Path("objects") / storage_name, missing_ok=True)
                     raise FileStoreError("owner file storage quota exceeded")
                 db.execute(
                     """INSERT INTO files(
@@ -136,7 +133,7 @@ class SecureFileStore:
                 )
                 db.commit()
         except Exception:
-            path.unlink(missing_ok=True)
+            self.guard.unlink_file(Path("objects") / storage_name, missing_ok=True)
             raise
         return {"id": file_id, "name": display_name, "mime": mime,
                 "size": len(content), "sha256": digest, "status": "quarantined",
@@ -172,7 +169,7 @@ class SecureFileStore:
         path = self.objects / row["storage_name"]
         if path.parent != self.objects or path.name != row["storage_name"]:
             raise PermissionError("stored path is invalid")
-        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        fd = self.guard.open_file(Path("objects") / row["storage_name"], os.O_RDONLY)
         try:
             info = os.fstat(fd)
             if not stat.S_ISREG(info.st_mode) or info.st_size != row["size"] or info.st_size > MAX_FILE_BYTES:
@@ -208,5 +205,5 @@ class SecureFileStore:
         path = self.objects / row["storage_name"]
         if path.parent != self.objects:
             raise PermissionError("stored path is invalid")
-        path.unlink(missing_ok=True)
+        self.guard.unlink_file(Path("objects") / row["storage_name"], missing_ok=True)
         return True

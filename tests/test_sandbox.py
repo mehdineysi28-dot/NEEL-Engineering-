@@ -109,6 +109,25 @@ class SandboxTests(unittest.TestCase):
         hidden = sandbox.run("/usr/bin/test", ["-e", str(host_secret)])
         self.assertEqual(hidden.returncode, 1, hidden.stderr.decode("utf-8", "replace"))
 
+    def test_sandbox_rejects_symlink_work_directory(self):
+        from neel_core.workspace import WorkspaceViolation
+        outside = Path(self.temp.name) / "outside-work"
+        outside.mkdir()
+        (self.root / ".sandbox-work").symlink_to(outside, target_is_directory=True)
+        before = outside.stat().st_mode & 0o777
+        with self.assertRaises(WorkspaceViolation):
+            self.make_sandbox()
+        self.assertEqual(outside.stat().st_mode & 0o777, before)
+
+    def test_input_file_total_size_is_bounded(self):
+        sandbox = self.make_sandbox()
+        payload = b"x" * (20 * 1024 * 1024)
+        with self.assertRaises(SandboxPolicyError):
+            sandbox.run_with_input_files(
+                str(self.executable), [],
+                {"one.bin": payload, "two.bin": payload, "three.bin": payload},
+            )
+
     def test_run_reports_timeout(self):
         sandbox = self.make_sandbox()
 

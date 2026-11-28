@@ -41,13 +41,14 @@ class ChatAPITests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def request(self, method, path, body=None, cookie=None, csrf=None, origin="https://neel.example.test", ip="127.0.0.1"):
+    def request(self, method, path, body=None, cookie=None, csrf=None, origin="https://neel.example.test", ip="127.0.0.1", content_type="application/json"):
         raw = b"" if body is None else json.dumps(body).encode()
         env = {
             "REQUEST_METHOD": method, "PATH_INFO": path,
             "CONTENT_LENGTH": str(len(raw)), "wsgi.input": io.BytesIO(raw),
             "REMOTE_ADDR": ip, "HTTP_ORIGIN": origin,
             "HTTP_COOKIE": cookie or self.cookie,
+            "CONTENT_TYPE": content_type,
         }
         if csrf is not None:
             env["HTTP_X_CSRF_TOKEN"] = csrf
@@ -67,6 +68,14 @@ class ChatAPITests(unittest.TestCase):
         self.csrf = data["csrf_token"]
         self.cookie_header = headers["Set-Cookie"]
         self.cookie = self.cookie_header.split(";", 1)[0]
+
+    def test_chat_store_secures_database_parent_directory(self):
+        private_dir = Path(self.tmp.name) / "loose-state"
+        private_dir.mkdir()
+        private_dir.chmod(0o755)
+        store = ChatStore(private_dir / "chat.sqlite3")
+        self.assertEqual(private_dir.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(store.path.stat().st_mode & 0o777, 0o600)
 
     def test_login_sets_secure_httponly_cookie(self):
         status, data, headers = self.request("GET", "/api/v1/session")
@@ -185,11 +194,50 @@ class ChatAPITests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.store.conversation_messages("a"*32, "someone-else")
 
+    def test_previous_csrf_token_survives_concurrent_session_refresh(self):
+        old_token = self.csrf
+        status, data, _ = self.request("GET", "/api/v1/session")
+        self.assertEqual(status, "200 OK")
+        self.assertNotEqual(data["csrf_token"], old_token)
+        status, _, _ = self.request(
+            "POST", "/api/v1/chat", {"message": "old tab"},
+            csrf=old_token,
+        )
+        self.assertEqual(status, "200 OK")
+
+    def test_previous_csrf_token_expires_after_overlap_window(self):
+        old_token = self.csrf
+        status, _, _ = self.request("GET", "/api/v1/session")
+        self.assertEqual(status, "200 OK")
+        self.now += 61
+        status, data, _ = self.request(
+            "POST", "/api/v1/chat", {"message": "expired token"},
+            csrf=old_token,
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(data["error"], "csrf_rejected")
+
     def test_logout_revokes_session(self):
         status, _, _ = self.request("POST", "/api/v1/logout", {}, csrf=self.csrf)
         self.assertEqual(status, "200 OK")
         status, _, _ = self.request("POST", "/api/v1/chat", {"message":"again"}, csrf=self.csrf)
         self.assertEqual(status, "401 Unauthorized")
+
+    def test_login_rate_limit_is_atomic_under_concurrency(self):
+        with ThreadPoolExecutor(max_workers=20) as pool:
+            outcomes = list(pool.map(
+                lambda _: self.store.record_login_attempt(self.store.digest("10.0.0.55")),
+                range(40),
+            ))
+        self.assertEqual(sum(outcomes), 5)
+
+    def test_rejects_non_json_content_type_on_login(self):
+        status, _, _ = self.request(
+            "POST", "/api/v1/login",
+            {"username": "owner", "password": self.password},
+            cookie="", content_type="text/plain",
+        )
+        self.assertEqual(status, "400 Bad Request")
 
     def test_login_rate_limit(self):
         for i in range(5):

@@ -25,6 +25,14 @@ class ProjectMemoryStoreTests(unittest.TestCase):
         values.update(kwargs)
         return self.store.add_record(**values)
 
+    def test_project_memory_secures_database_parent_directory(self):
+        private_dir = Path(self.tmp.name) / "loose-memory"
+        private_dir.mkdir()
+        private_dir.chmod(0o755)
+        store = ProjectMemoryStore(private_dir / "memory.sqlite3")
+        self.assertEqual(private_dir.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(store.path.stat().st_mode & 0o777, 0o600)
+
     def test_owner_confirmed_fact_is_confirmed_and_provenanced(self):
         row = self.add(source_ref="meeting-2026-01")
         self.assertEqual(row["status"], "confirmed")

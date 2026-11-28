@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+import secrets
 import sqlite3
 import time
 from contextlib import closing
@@ -26,6 +27,10 @@ from .workspace import WorkspaceGuard
 
 
 MAX_BODY_BYTES = 64 * 1024
+CLIENT_RATE_WINDOW_SECONDS = 60
+CLIENT_RATE_MAX_REQUESTS = 60
+CLIENT_MAX_PENDING_REQUESTS = 10
+COMPLETED_REQUEST_RETENTION_SECONDS = 30 * 24 * 60 * 60
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 
@@ -57,6 +62,10 @@ class BridgeAuthError(PermissionError):
 
 
 class BridgeConflict(RuntimeError):
+    pass
+
+
+class BridgeRateLimited(RuntimeError):
     pass
 
 
@@ -107,8 +116,20 @@ class BridgeStore:
             db.execute("""CREATE TABLE IF NOT EXISTS requests (
                 request_id TEXT PRIMARY KEY, body_hash TEXT NOT NULL,
                 state TEXT NOT NULL, response_json TEXT,
-                created_at INTEGER NOT NULL
+                created_at INTEGER NOT NULL, owner_token TEXT, client_id TEXT
             )""")
+            request_columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
+            if "owner_token" not in request_columns:
+                db.execute("ALTER TABLE requests ADD COLUMN owner_token TEXT")
+            if "client_id" not in request_columns:
+                db.execute("ALTER TABLE requests ADD COLUMN client_id TEXT")
+            db.execute("""CREATE TABLE IF NOT EXISTS client_attempts (
+                client_id TEXT NOT NULL, attempted_at INTEGER NOT NULL
+            )""")
+            db.execute("CREATE INDEX IF NOT EXISTS client_attempts_time ON client_attempts(client_id, attempted_at)")
+            db.execute("CREATE INDEX IF NOT EXISTS requests_client_state ON requests(client_id, state)")
+            db.execute("CREATE INDEX IF NOT EXISTS requests_state_created ON requests(state, created_at)")
+
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -123,6 +144,12 @@ class BridgeStore:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            # Idempotency response cache is retained for 30 days; current exposed
+            # operations are read-only/calculation-only and safe to recompute after expiry.
+            db.execute(
+                "DELETE FROM requests WHERE state='completed' AND created_at < ?",
+                (now - COMPLETED_REQUEST_RETENTION_SECONDS,),
+            )
             try:
                 # Nonces are unique per authenticated client, not globally.
                 nonce_key = hashlib.sha256(
@@ -136,41 +163,66 @@ class BridgeStore:
             except sqlite3.IntegrityError as exc:
                 db.rollback()
                 raise BridgeAuthError("nonce has already been used") from exc
+            db.execute("DELETE FROM client_attempts WHERE attempted_at < ?", (now - CLIENT_RATE_WINDOW_SECONDS,))
+            attempts = db.execute(
+                "SELECT COUNT(*) FROM client_attempts WHERE client_id=? AND attempted_at>=?",
+                (client_id, now - CLIENT_RATE_WINDOW_SECONDS),
+            ).fetchone()[0]
+            if attempts >= CLIENT_RATE_MAX_REQUESTS:
+                db.rollback()
+                raise BridgeRateLimited("client request rate exceeded")
+            db.execute("INSERT INTO client_attempts VALUES(?,?)", (client_id, now))
             row = db.execute(
-                "SELECT body_hash, state, response_json, created_at FROM requests WHERE request_id=?",
+                "SELECT body_hash, state, response_json, created_at, owner_token FROM requests WHERE request_id=?",
                 (storage_id,),
             ).fetchone()
             if row:
                 if row["body_hash"] != body_hash:
-                    db.rollback()
+                    db.commit()
                     raise BridgeConflict("request_id was already used with a different body")
                 if row["state"] == "completed":
                     db.commit()
                     return {"replay": True, "response": json.loads(row["response_json"])}
                 if now - int(row["created_at"]) >= self.pending_timeout_seconds:
-                    # Bridge-exposed operations are intentionally short-running.
-                    # Expired claims can be recovered after a process crash/restart.
-                    db.execute(
-                        "UPDATE requests SET created_at=? WHERE request_id=? AND state='pending'",
-                        (now, storage_id),
+                    # Re-issue ownership on recovery. A stale worker's fencing token
+                    # can no longer complete this request.
+                    owner_token = secrets.token_urlsafe(32)
+                    cursor = db.execute(
+                        "UPDATE requests SET created_at=?, owner_token=?, client_id=? "
+                        "WHERE request_id=? AND state='pending' AND created_at=?",
+                        (now, owner_token, client_id, storage_id, row["created_at"]),
                     )
+                    if cursor.rowcount != 1:
+                        db.rollback()
+                        raise BridgeConflict("request lease changed during recovery")
                     db.commit()
-                    return {"replay": False, "recovered": True}
-                db.rollback()
+                    return {"replay": False, "recovered": True, "owner_token": owner_token}
+                db.commit()
                 raise BridgeConflict("request is already being processed")
+            owner_token = secrets.token_urlsafe(32)
+            pending = db.execute(
+                "SELECT COUNT(*) FROM requests WHERE client_id=? AND state='pending'",
+                (client_id,),
+            ).fetchone()[0]
+            # Bound pending work independently for each authenticated client.
+            if pending >= CLIENT_MAX_PENDING_REQUESTS:
+                # Consume the nonce and account for this authenticated attempt.
+                db.commit()
+                raise BridgeRateLimited("bridge pending request capacity reached")
             db.execute(
-                "INSERT INTO requests(request_id, body_hash, state, created_at) VALUES(?, ?, 'pending', ?)",
-                (storage_id, body_hash, now),
+                "INSERT INTO requests(request_id, body_hash, state, created_at, owner_token, client_id) VALUES(?, ?, 'pending', ?, ?, ?)",
+                (storage_id, body_hash, now, owner_token, client_id),
             )
             db.commit()
-            return {"replay": False}
+            return {"replay": False, "owner_token": owner_token}
 
-    def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
+    def complete(self, request_id: str, response: dict[str, Any], client_id: str, owner_token: str) -> None:
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
         with closing(self._connect()) as db:
             cursor = db.execute(
-                "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
-                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
+                "UPDATE requests SET state='completed', response_json=? "
+                "WHERE request_id=? AND state='pending' AND owner_token=?",
+                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id, owner_token),
             )
             if cursor.rowcount != 1:
                 raise BridgeConflict("request is not pending or no longer exists")
@@ -294,6 +346,9 @@ class NEELBridge:
             return self._respond(start_response, "200 OK", payload)
         if method != "POST" or path not in {"/v1/tasks", "/v1/plans"}:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
+        content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            return self._respond(start_response, "415 Unsupported Media Type", {"error": "json_required"})
         try:
             try:
                 length = int(environ.get("CONTENT_LENGTH") or "0")
@@ -344,7 +399,7 @@ class NEELBridge:
                         ],
                     }
                     response = {"request_id": request_id, **result}
-                    self.store.complete(request_id, response, key_id)
+                    self.store.complete(request_id, response, key_id, claim["owner_token"])
                     self.audit.record(
                         "bridge_plan_created", request_id=request_id,
                         client_id=key_id, plan_id=plan.plan_id,
@@ -353,7 +408,7 @@ class NEELBridge:
                     return self._respond(start_response, "200 OK", response)
                 result = self._execute_task(self.engine, data)
                 response = {"request_id": request_id, **result}
-                self.store.complete(request_id, response, key_id)
+                self.store.complete(request_id, response, key_id, claim["owner_token"])
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
             except Exception as exc:
@@ -367,7 +422,7 @@ class NEELBridge:
                     "error": error_code,
                     "error_id": error_id,
                 }
-                self.store.complete(request_id, response, key_id)
+                self.store.complete(request_id, response, key_id, claim["owner_token"])
                 self.audit.record(
                     "bridge_request_failed", request_id=request_id,
                     client_id=key_id, error_id=error_id,
@@ -379,6 +434,8 @@ class NEELBridge:
             return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
         except BridgeConflict as exc:
             return self._respond(start_response, "409 Conflict", {"error": str(exc)})
+        except BridgeRateLimited as exc:
+            return self._respond(start_response, "429 Too Many Requests", {"error": str(exc)})
         except Exception:
             self.audit.record("bridge_internal_error", path=path)
             return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})

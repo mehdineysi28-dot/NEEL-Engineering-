@@ -10,9 +10,12 @@ import json
 import os
 import re
 import sqlite3
+import stat
 import time
 from contextlib import closing
 from pathlib import Path
+
+from .workspace import WorkspaceGuard
 from typing import Any, Callable
 from uuid import uuid4
 
@@ -37,13 +40,14 @@ class ProjectMemoryStore:
     """SQLite store with composite owner/project authorization on every query."""
 
     def __init__(self, path: str | Path, *, clock: Callable[[], float] = time.time):
-        self.path = Path(path).expanduser()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.is_symlink():
-            raise PermissionError("memory database must not be a symlink")
-        fd = os.open(self.path, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        requested = Path(path).expanduser()
+        self.workspace_guard = WorkspaceGuard(requested.parent)
+        self.path = self.workspace_guard.root / requested.name
+        fd = self.workspace_guard.open_file(
+            requested.name, os.O_CREAT | os.O_RDWR, 0o600
+        )
         try:
-            if not os.path.isfile(self.path):
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise PermissionError("memory database must be a regular file")
             os.fchmod(fd, 0o600)
         finally:

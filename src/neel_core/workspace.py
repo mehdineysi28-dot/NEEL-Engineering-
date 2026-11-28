@@ -107,6 +107,48 @@ class WorkspaceGuard:
                 os.close(fd)
         return self.root.joinpath(*parent_parts)
 
+    def ensure_directory(self, candidate: str | Path, mode: int = 0o700) -> Path:
+        """Create/open a directory without following symlinks in any path component."""
+        parts = self._relative_parts(candidate)
+        parent_fd, opened = self._open_parent_chain(parts[:-1])
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        if hasattr(os, "O_CLOEXEC"):
+            flags |= os.O_CLOEXEC
+        try:
+            try:
+                os.mkdir(parts[-1], mode=mode, dir_fd=parent_fd)
+            except FileExistsError:
+                pass
+            fd = os.open(parts[-1], flags, dir_fd=parent_fd)
+            try:
+                if not stat.S_ISDIR(os.fstat(fd).st_mode):
+                    raise WorkspaceViolation("Workspace item must be a directory")
+                os.fchmod(fd, mode)
+            finally:
+                os.close(fd)
+        except OSError as exc:
+            raise WorkspaceViolation("Directory cannot be safely created or opened") from exc
+        finally:
+            for directory_fd in reversed(opened):
+                os.close(directory_fd)
+        return self.root.joinpath(*parts)
+
+    def unlink_file(self, candidate: str | Path, *, missing_ok: bool = False) -> None:
+        """Unlink a directory entry through a pinned, symlink-free parent chain."""
+        parts = self._relative_parts(candidate)
+        parent_fd, opened = self._open_parent_chain(parts[:-1])
+        try:
+            try:
+                os.unlink(parts[-1], dir_fd=parent_fd)
+            except FileNotFoundError:
+                if not missing_ok:
+                    raise
+        except OSError as exc:
+            raise WorkspaceViolation("File cannot be safely removed inside the workspace") from exc
+        finally:
+            for directory_fd in reversed(opened):
+                os.close(directory_fd)
+
     def open_file(self, candidate: str | Path, flags: int = os.O_RDONLY, mode: int = 0o600) -> int:
         """Open a workspace file via pinned directory descriptors; caller must os.close(fd).
 

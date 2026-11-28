@@ -1,12 +1,35 @@
 import io
 import json
+import multiprocessing
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
-from neel_core.bridge import BridgeConflict
+from neel_core.bridge import BridgeConflict, BridgeRateLimited
+
+
+
+
+def _recover_bridge_claim_in_process(state_path, nonce, barrier, result_queue):
+    from neel_core import BridgeStore, WorkspaceGuard
+    from neel_core.bridge import BridgeConflict
+    try:
+        barrier.wait(timeout=10)
+        store = BridgeStore(
+            "bridge.sqlite3",
+            workspace_guard=WorkspaceGuard(state_path),
+            pending_timeout_seconds=300,
+        )
+        result = store.claim(
+            "multi-process-recovery", "a" * 64, nonce, 1301, "process-client"
+        )
+        result_queue.put({"kind": "recovered", "owner_token": result["owner_token"]})
+    except BridgeConflict:
+        result_queue.put({"kind": "conflict"})
+    except BaseException as exc:
+        result_queue.put({"kind": "error", "error": type(exc).__name__, "message": str(exc)})
 
 
 class BridgeTests(unittest.TestCase):
@@ -26,7 +49,7 @@ class BridgeTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None):
+    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None, content_type="application/json"):
         body = body if body is not None else json.dumps({
             "request_id": "request-0001",
             "task": {"title": "Add", "operation": "calculate",
@@ -39,7 +62,7 @@ class BridgeTests(unittest.TestCase):
             signature = signature_override
         environ = {
             "REQUEST_METHOD": method, "PATH_INFO": path,
-            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": "application/json",
+            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": content_type,
             "wsgi.input": io.BytesIO(body),
             "HTTP_X_NEEL_KEY_ID": client_id,
             "HTTP_X_NEEL_TIMESTAMP": timestamp,
@@ -84,6 +107,11 @@ class BridgeTests(unittest.TestCase):
         status, data = self.call(method="GET", path="/health", body=b"")
         self.assertEqual(status, "200 OK")
         self.assertEqual(data["status"], "ok")
+
+    def test_bridge_rejects_non_json_content_type(self):
+        status, response = self.call(content_type="text/plain")
+        self.assertEqual(status, "415 Unsupported Media Type")
+        self.assertEqual(response["error"], "json_required")
 
     def test_signed_calculation_request(self):
         status, data = self.call()
@@ -245,8 +273,12 @@ class BridgeTests(unittest.TestCase):
         )
         self.assertFalse(recovered["replay"])
         self.assertTrue(recovered["recovered"])
+        with self.assertRaises(BridgeConflict):
+            self.store.complete(
+                request_id, {"status": "stale"}, "test-client", first["owner_token"]
+            )
         self.store.complete(
-            request_id, {"status": "succeeded"}, "test-client"
+            request_id, {"status": "succeeded"}, "test-client", recovered["owner_token"]
         )
         replay = self.store.claim(
             request_id, body_hash, "nonce_recovery_replay_001",
@@ -256,9 +288,117 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(replay["response"]["status"], "succeeded")
 
 
+    def test_completed_idempotency_records_expire_after_retention_window(self):
+        import hashlib
+        request_id = "request-old-cache"
+        storage_id = hashlib.sha256(
+            ("test-client\0" + request_id).encode("utf-8")
+        ).hexdigest()
+        with self.store._connect() as db:
+            db.execute(
+                "INSERT INTO requests(request_id,body_hash,state,response_json,created_at,owner_token,client_id) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (storage_id, "a" * 64, "completed", '{"status":"old"}',
+                 self.now - 31 * 24 * 60 * 60, None, "test-client"),
+            )
+        claim = self.store.claim(
+            request_id, "b" * 64, "nonce_expired_cache_0001", self.now, "test-client"
+        )
+        self.assertFalse(claim["replay"])
+        self.assertTrue(claim["owner_token"])
+
+    def test_bridge_rate_limit_is_per_client_and_bounded(self):
+        for index in range(60):
+            request_id = f"rate-limit-{index:04d}"
+            claim = self.store.claim(
+                request_id, str(index) * 64, f"nonce_rate_limit_{index:04d}",
+                self.now, "test-client",
+            )
+            self.store.complete(
+                request_id, {"status": "done"}, "test-client", claim["owner_token"]
+            )
+        with self.assertRaises(BridgeRateLimited):
+            self.store.claim(
+                "rate-limit-0060", "z" * 64, "nonce_rate_limit_0060",
+                self.now, "test-client",
+            )
+
+    def test_lease_recovery_is_fenced_across_processes(self):
+        from neel_core import WorkspaceGuard
+        state = WorkspaceGuard(self.root / "multi-process-bridge-state")
+        store = BridgeStore(
+            "bridge.sqlite3", workspace_guard=state, pending_timeout_seconds=300
+        )
+        original = store.claim(
+            "multi-process-recovery", "a" * 64, "nonce_original_process_0001",
+            1000, "process-client",
+        )
+        ctx = multiprocessing.get_context("fork")
+        worker_count = 2
+        barrier = ctx.Barrier(worker_count)
+        results = ctx.Queue()
+        workers = [
+            ctx.Process(
+                target=_recover_bridge_claim_in_process,
+                args=(str(state.root), f"nonce_recover_process_{index:04d}", barrier, results),
+            )
+            for index in range(worker_count)
+        ]
+        for worker in workers:
+            worker.start()
+        for worker in workers:
+            worker.join(timeout=15)
+        self.assertTrue(all(not worker.is_alive() for worker in workers))
+        self.assertTrue(all(worker.exitcode == 0 for worker in workers))
+        outcomes = [results.get(timeout=5) for _ in workers]
+        self.assertFalse(any(item["kind"] == "error" for item in outcomes), outcomes)
+        recovered = [item for item in outcomes if item["kind"] == "recovered"]
+        self.assertEqual(len(recovered), 1)
+        with self.assertRaises(BridgeConflict):
+            store.complete(
+                "multi-process-recovery", {"status": "stale"},
+                "process-client", original["owner_token"],
+            )
+        store.complete(
+            "multi-process-recovery", {"status": "succeeded"},
+            "process-client", recovered[0]["owner_token"],
+        )
+
+    def test_pending_capacity_is_atomic_under_concurrency(self):
+        def claim(index):
+            try:
+                result = self.store.claim(
+                    f"race-pending-{index:04d}", str(index) * 64,
+                    f"nonce_race_pending_{index:04d}", self.now, "race-client",
+                )
+                return result
+            except BridgeRateLimited:
+                return None
+        with ThreadPoolExecutor(max_workers=24) as pool:
+            outcomes = list(pool.map(claim, range(40)))
+        self.assertEqual(sum(item is not None for item in outcomes), 10)
+
+    def test_pending_capacity_is_scoped_per_client(self):
+        for index in range(10):
+            self.store.claim(
+                f"pending-{index:04d}", str(index) * 64, f"nonce_pending_{index:04d}",
+                self.now, "test-client",
+            )
+        with self.assertRaises(BridgeRateLimited):
+            self.store.claim(
+                "pending-0010", "x" * 64, "nonce_pending_0010",
+                self.now, "test-client",
+            )
+        self.app.client_keys["second-client"] = b"c" * 32
+        other = self.store.claim(
+            "pending-other-01", "y" * 64, "nonce_pending_other_01",
+            self.now, "second-client",
+        )
+        self.assertFalse(other["replay"])
+
     def test_store_refuses_to_complete_missing_or_non_pending_request(self):
         with self.assertRaises(BridgeConflict) as caught:
-            self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client")
+            self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client", "not-a-token")
         self.assertIn("request is not pending", str(caught.exception))
 
 
@@ -314,11 +454,33 @@ class BridgeStoreWorkspaceTests(unittest.TestCase):
             BridgeStore("linked.sqlite3", workspace_guard=self.guard)
         self.assertEqual(outside.read_bytes(), b"not a database")
 
+    def test_legacy_request_database_migrates_fencing_columns(self):
+        import hashlib
+        import sqlite3
+        legacy = self.root / "legacy.sqlite3"
+        self.root.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(legacy) as db:
+            db.execute("""CREATE TABLE requests(
+                request_id TEXT PRIMARY KEY, body_hash TEXT NOT NULL,
+                state TEXT NOT NULL, response_json TEXT, created_at INTEGER NOT NULL
+            )""")
+            db.execute("INSERT INTO requests VALUES(?,?,?,?,?)",
+                       (hashlib.sha256(b"test-client\0legacy-id").hexdigest(), "a" * 64, "pending", None, 1000))
+        migrated = BridgeStore(legacy, pending_timeout_seconds=30)
+        with migrated._connect() as db:
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
+        self.assertIn("owner_token", columns)
+        self.assertIn("client_id", columns)
+        # A legacy pending claim can be recovered and receives a new fencing token.
+        claim = migrated.claim("legacy-id", "a" * 64, "nonce_legacy_recovery_01", 1031, "test-client")
+        self.assertTrue(claim["recovered"])
+        self.assertTrue(claim["owner_token"])
+
     def test_database_can_claim_and_complete_after_reopen(self):
         store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
         claim = store.claim("request-durable-01", "a" * 64, "nonce_durable_000001", 1000, "client")
         self.assertFalse(claim["replay"])
-        store.complete("request-durable-01", {"status": "done"}, "client")
+        store.complete("request-durable-01", {"status": "done"}, "client", claim["owner_token"])
         reopened = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
         replay = reopened.claim("request-durable-01", "a" * 64, "nonce_durable_000002", 1001, "client")
         self.assertTrue(replay["replay"])

@@ -12,6 +12,7 @@ import os
 import re
 import secrets
 import sqlite3
+import stat
 import time
 from contextlib import closing
 from email import policy
@@ -19,6 +20,8 @@ from email.parser import BytesParser
 from urllib.parse import parse_qs, quote
 from http.cookies import SimpleCookie
 from pathlib import Path
+
+from .workspace import WorkspaceGuard
 from urllib.parse import urlsplit
 from typing import Any, Callable
 from uuid import uuid4
@@ -73,14 +76,14 @@ class ChatStore:
     """SQLite session, conversation, message and rate-limit store."""
 
     def __init__(self, path: str | Path, *, clock: Callable[[], float] = time.time):
-        self.path = Path(path).expanduser()
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.is_symlink():
-            raise PermissionError("Chat database must not be a symlink")
-        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-        fd = os.open(self.path, flags, 0o600)
+        requested = Path(path).expanduser()
+        self.workspace_guard = WorkspaceGuard(requested.parent)
+        self.path = self.workspace_guard.root / requested.name
+        fd = self.workspace_guard.open_file(
+            requested.name, os.O_CREAT | os.O_RDWR, 0o600
+        )
         try:
-            if not os.path.isfile(self.path):
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
                 raise PermissionError("Chat database must be a regular file")
             os.fchmod(fd, 0o600)
         finally:
@@ -90,6 +93,7 @@ class ChatStore:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS sessions(
                     token_hash TEXT PRIMARY KEY, csrf_hash TEXT NOT NULL,
+                    previous_csrf_hash TEXT, previous_csrf_expires_at INTEGER,
                     created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS conversations(
@@ -122,6 +126,11 @@ class ChatStore:
                 CREATE INDEX IF NOT EXISTS file_attempts_time
                     ON file_attempts(owner_hash, attempted_at);
             """)
+            session_columns = {row["name"] for row in db.execute("PRAGMA table_info(sessions)")}
+            if "previous_csrf_hash" not in session_columns:
+                db.execute("ALTER TABLE sessions ADD COLUMN previous_csrf_hash TEXT")
+            if "previous_csrf_expires_at" not in session_columns:
+                db.execute("ALTER TABLE sessions ADD COLUMN previous_csrf_expires_at INTEGER")
             columns = {row["name"] for row in db.execute("PRAGMA table_info(conversations)")}
             if "project_id" not in columns:
                 db.execute("ALTER TABLE conversations ADD COLUMN project_id TEXT")
@@ -145,8 +154,8 @@ class ChatStore:
         with closing(self.connect()) as db:
             db.execute("DELETE FROM sessions WHERE expires_at < ?", (now,))
             db.execute(
-                "INSERT INTO sessions VALUES(?,?,?,?)",
-                (self.digest(token), self.digest(csrf), now, now + SESSION_TTL),
+                "INSERT INTO sessions(token_hash, csrf_hash, previous_csrf_hash, previous_csrf_expires_at, created_at, expires_at) VALUES(?,?,?,?,?,?)",
+                (self.digest(token), self.digest(csrf), None, None, now, now + SESSION_TTL),
             )
             db.commit()
         return token, csrf
@@ -155,7 +164,7 @@ class ChatStore:
         now = int(self.clock())
         with closing(self.connect()) as db:
             row = db.execute(
-                "SELECT token_hash, csrf_hash, expires_at FROM sessions WHERE token_hash=? AND expires_at>=?",
+                "SELECT token_hash, csrf_hash, previous_csrf_hash, previous_csrf_expires_at, expires_at FROM sessions WHERE token_hash=? AND expires_at>=?",
                 (self.digest(token), now),
             ).fetchone()
             return row
@@ -163,8 +172,11 @@ class ChatStore:
     def rotate_csrf(self, token_hash: str) -> str:
         csrf = secrets.token_urlsafe(32)
         with closing(self.connect()) as db:
-            db.execute("UPDATE sessions SET csrf_hash=? WHERE token_hash=?",
-                       (self.digest(csrf), token_hash))
+            db.execute(
+                "UPDATE sessions SET previous_csrf_hash=csrf_hash, "
+                "previous_csrf_expires_at=?, csrf_hash=? WHERE token_hash=?",
+                (int(self.clock()) + 60, self.digest(csrf), token_hash),
+            )
             db.commit()
         return csrf
 
@@ -176,18 +188,28 @@ class ChatStore:
     def login_allowed(self, ip_hash: str) -> bool:
         now = int(self.clock())
         with closing(self.connect()) as db:
-            db.execute("DELETE FROM login_attempts WHERE attempted_at < ?", (now-LOGIN_WINDOW,))
             count = db.execute(
                 "SELECT COUNT(*) FROM login_attempts WHERE ip_hash=? AND attempted_at>=?",
-                (ip_hash, now-LOGIN_WINDOW),
+                (ip_hash, now - LOGIN_WINDOW),
             ).fetchone()[0]
             return count < LOGIN_MAX_ATTEMPTS
 
-    def record_login_attempt(self, ip_hash: str) -> None:
+    def record_login_attempt(self, ip_hash: str) -> bool:
+        """Atomically record a failed login only while the IP remains below its limit."""
+        now = int(self.clock())
         with closing(self.connect()) as db:
-            db.execute("INSERT INTO login_attempts VALUES(?,?)",
-                       (ip_hash, int(self.clock())))
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM login_attempts WHERE attempted_at < ?", (now - LOGIN_WINDOW,))
+            count = db.execute(
+                "SELECT COUNT(*) FROM login_attempts WHERE ip_hash=? AND attempted_at>=?",
+                (ip_hash, now - LOGIN_WINDOW),
+            ).fetchone()[0]
+            if count >= LOGIN_MAX_ATTEMPTS:
+                db.rollback()
+                return False
+            db.execute("INSERT INTO login_attempts VALUES(?,?)", (ip_hash, now))
             db.commit()
+            return True
 
     def claim_chat_attempt(self, owner_hash: str) -> bool:
         """Atomically enforce the per-owner chat window across concurrent sessions."""
@@ -322,6 +344,19 @@ class NEELChatAPI:
             public_origin=origin, file_store=file_store, project_memory=project_memory,
         )
 
+    def _csrf_matches(self, session, supplied: str) -> bool:
+        """Accept current and immediately previous CSRF token to tolerate concurrent tab refreshes."""
+        supplied_hash = self.store.digest(supplied)
+        current_ok = hmac.compare_digest(supplied_hash, session["csrf_hash"])
+        previous_hash = session["previous_csrf_hash"]
+        previous_ok = (
+            previous_hash is not None
+            and session["previous_csrf_expires_at"] is not None
+            and int(self.clock()) <= int(session["previous_csrf_expires_at"])
+            and hmac.compare_digest(supplied_hash, previous_hash)
+        )
+        return current_ok or previous_ok
+
     @staticmethod
     def _respond(start_response, status: str, data: dict[str, Any], headers=None):
         body = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
@@ -348,6 +383,9 @@ class NEELChatAPI:
             return ""
 
     def _json_body(self, environ) -> dict[str, Any]:
+        content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            raise ValueError("application/json content type required")
         try:
             length = int(environ.get("CONTENT_LENGTH") or "0")
         except ValueError:
@@ -416,7 +454,7 @@ class NEELChatAPI:
             return self._respond(start_response, "200 OK", {"authenticated": True, "csrf_token": csrf})
         if method == "POST" and path == "/api/v1/logout":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             self.store.revoke_session(session["token_hash"])
             return self._respond(start_response, "200 OK", {"authenticated": False},
@@ -441,7 +479,7 @@ class NEELChatAPI:
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_file_query"})
         if path == "/api/v1/files" and method == "POST":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.file_store is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
@@ -490,7 +528,7 @@ class NEELChatAPI:
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_upload"})
         if extract_match and method == "POST":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.file_store is None or self.project_memory is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "document_service_unavailable"})
@@ -553,7 +591,7 @@ class NEELChatAPI:
             return [body]
         if file_match and method == "DELETE":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.file_store is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
@@ -572,7 +610,7 @@ class NEELChatAPI:
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
         if path == "/api/v1/projects" and method == "POST":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.project_memory is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
@@ -598,7 +636,7 @@ class NEELChatAPI:
                 return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
         if project_match and method == "POST":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.project_memory is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
@@ -620,7 +658,7 @@ class NEELChatAPI:
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_memory_request"})
         if project_match and method == "DELETE":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.project_memory is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
@@ -633,7 +671,7 @@ class NEELChatAPI:
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
         if method == "POST" and path == "/api/v1/chat":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
-            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+            if not self._csrf_matches(session, supplied):
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             # A per-owner quota prevents bypass by creating additional sessions.
             owner_rate_key = self.store.digest(self.username)

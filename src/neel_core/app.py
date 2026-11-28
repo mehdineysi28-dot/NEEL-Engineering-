@@ -10,7 +10,7 @@ from .engine import TaskEngine
 from .files import SecureFileStore
 from .providers import OpenAICompatibleChatProvider
 from .project_memory import ProjectMemoryStore
-from .security import ApprovalAuthority
+from .security import ApprovalAuthority, ApprovalNonceStore
 from .workspace import WorkspaceGuard
 
 
@@ -35,7 +35,12 @@ def build_bridge_from_environment() -> NEELBridge:
     engine = TaskEngine(
         audit,
         owner_id=owner_id,
-        approval_authority=ApprovalAuthority(approval_secret),
+        approval_authority=ApprovalAuthority(
+            approval_secret,
+            nonce_store=ApprovalNonceStore(
+                "approval-nonces.sqlite3", workspace_guard=workspace_guard
+            ),
+        ),
     )
     return NEELBridge.from_environment(engine, store, audit)
 
@@ -43,6 +48,8 @@ def build_bridge_from_environment() -> NEELBridge:
 def build_chat_api_from_environment() -> NEELChatAPI:
     """Build owner-authenticated Chat API with provider secrets kept server-side."""
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()
+    # Do not rely on the Bridge factory having run first to privatize shared state.
+    state_dir = WorkspaceGuard(state_dir).root
     store = ChatStore(state_dir / "chat.sqlite3")
     provider = OpenAICompatibleChatProvider.from_environment()
     file_store = SecureFileStore(state_dir / "files")
