@@ -90,6 +90,20 @@ class TaskAPITests(unittest.TestCase):
         task = self.queue.get_for_owner("task-api-0001", "owner-one")
         self.assertEqual(task["payload"]["payload"]["a"], 2)
 
+
+    def test_task_list_contains_only_authenticated_owners_tasks(self):
+        self.queue.enqueue(
+            "task-list-a001", {"operation": "analyze_text", "payload": {"text": "a"}},
+            now=100, owner_id="owner-one",
+        )
+        self.queue.enqueue(
+            "task-list-b001", {"operation": "analyze_text", "payload": {"text": "b"}},
+            now=100, owner_id="owner-two",
+        )
+        status, body = self.request("GET", "/api/v1/tasks")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual([item["task_id"] for item in body["tasks"]], ["task-list-a001"])
+
     def test_task_status_is_private_to_authenticated_owner(self):
         self.queue.enqueue(
             "task-api-0002", {"operation": "analyze_text", "payload": {"text": "hello"}},
