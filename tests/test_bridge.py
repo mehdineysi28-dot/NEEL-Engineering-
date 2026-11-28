@@ -281,6 +281,20 @@ class BridgeTests(unittest.TestCase):
                 self.now, "test-client",
             )
 
+    def test_pending_capacity_is_atomic_under_concurrency(self):
+        def claim(index):
+            try:
+                result = self.store.claim(
+                    f"race-pending-{index:04d}", str(index) * 64,
+                    f"nonce_race_pending_{index:04d}", self.now, "race-client",
+                )
+                return result
+            except BridgeRateLimited:
+                return None
+        with ThreadPoolExecutor(max_workers=24) as pool:
+            outcomes = list(pool.map(claim, range(40)))
+        self.assertEqual(sum(item is not None for item in outcomes), 10)
+
     def test_pending_capacity_is_scoped_per_client(self):
         for index in range(10):
             self.store.claim(
