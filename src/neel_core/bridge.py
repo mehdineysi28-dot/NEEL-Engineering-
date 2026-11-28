@@ -118,8 +118,12 @@ class NEELBridge:
         self, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog,
         client_keys: dict[str, bytes], *, clock: Callable[[], float] = time.time,
     ) -> None:
-        if not client_keys or any(len(secret) < 32 for secret in client_keys.values()):
-            raise ValueError("At least one client key of 32+ bytes is required")
+        if not client_keys or any(
+            not isinstance(key_id, str) or not key_id.strip() or len(key_id) > 128
+            or not isinstance(secret, bytes) or len(secret) < 32
+            for key_id, secret in client_keys.items()
+        ):
+            raise ValueError("Client keys require non-empty IDs (max 128 chars) and secrets of 32+ bytes")
         self.engine, self.store, self.audit = engine, store, audit
         self.client_keys, self.clock = dict(client_keys), clock
 
