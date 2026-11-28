@@ -1,10 +1,12 @@
 import io
 import json
 import tempfile
+import types
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
+from unittest.mock import patch
 
 from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
 from neel_core.files import SecureFileStore
@@ -111,6 +113,35 @@ class FileAPITests(unittest.TestCase):
         )
         self.assertEqual(status, "404 Not Found")
         self.assertEqual(data["error"], "project_not_found")
+    def test_pdf_extraction_requires_project_and_persists_page_provenance(self):
+        self.projects.create_project("owner", "foundation-a")
+        body, ctype = self.multipart(b"%PDF-1.7\\nplaceholder")
+        status, uploaded, _ = self.request(
+            "POST", "/api/v1/files?project_id=foundation-a", body, ctype, self.csrf
+        )
+        self.assertEqual(status, "201 Created")
+        fake_page = types.SimpleNamespace(extract_text=lambda: "نقشه فونداسیون F1")
+        fake_reader = types.SimpleNamespace(is_encrypted=False, pages=[fake_page])
+        fake_pdf = types.SimpleNamespace(PdfReader=lambda stream, strict=True: fake_reader)
+        with patch.dict("sys.modules", {"pypdf": fake_pdf}):
+            status, data, _ = self.request(
+                "POST", "/api/v1/files/" + uploaded["id"] + "/extract", csrf=self.csrf
+            )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(data["extraction"]["pages"][0]["page"], 1)
+        self.assertTrue(data["extraction"]["engineering_review_required"])
+        self.assertEqual(data["memory_record"]["source_type"], "document_extracted")
+        self.assertEqual(data["memory_record"]["source_ref"], "file:" + uploaded["id"])
+
+    def test_pdf_extraction_rejects_non_pdf_and_missing_project_link(self):
+        self.files.save("owner", "photo.png", b"\\x89PNG\\r\\n\\x1a\\nimage", now=100)
+        file_id = self.files.list_for_owner("owner")[0]["id"]
+        status, data, _ = self.request(
+            "POST", "/api/v1/files/" + file_id + "/extract", csrf=self.csrf
+        )
+        self.assertEqual(status, "415 Unsupported Media Type")
+        self.assertEqual(data["error"], "pdf_required")
+
     def test_upload_requires_csrf(self):
         body, ctype = self.multipart(b"%PDF-1.7\nminimal")
         status, data, _ = self.request("POST", "/api/v1/files", body, ctype)
