@@ -56,7 +56,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 pass
             def run_with_input_files(self, executable, args, input_files, *, cancel_event=None):
                 return denied
-        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+        with patch("neel_core.worker_service.create_sandbox", return_value=FakeSandbox(None, None)):
             with self.assertRaises(SandboxUnavailable):
                 sandbox_python({"code": "print(1)"}, self.context)
 
@@ -93,7 +93,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             }
             with patch.dict(os.environ, environment, clear=True), \
                  patch("neel_core.worker_service.signal.signal"), \
-                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.create_sandbox") as sandbox, \
                  patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
                 sandbox.return_value.verify_runtime.side_effect = SandboxUnavailable("host namespace denied")
                 with self.assertRaises(SandboxUnavailable):
