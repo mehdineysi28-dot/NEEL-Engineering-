@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from .worker_queue import PersistentTaskQueue, QueueConflict
+from .sandbox import SandboxPolicyError, SandboxUnavailable
 
 
 @dataclass(frozen=True)
@@ -155,6 +156,20 @@ class WorkerRuntime:
         except QueueConflict:
             stop_heartbeat()
             return self._cancelled_or_stale(task_id)
+        except (SandboxUnavailable, SandboxPolicyError):
+            stop_heartbeat()
+            if heartbeat_lost.is_set():
+                return self._cancelled_or_stale(task_id)
+            try:
+                self.queue.fail(
+                    task_id, self.worker_id, claim["fencing_token"],
+                    "sandbox_unavailable",
+                    now=(claimed_at if deterministic_clock else int(time.time())),
+                    retryable=False,
+                )
+            except QueueConflict:
+                return self._cancelled_or_stale(task_id)
+            return {"task_id": task_id, "status": "failed", "error": "sandbox_unavailable"}
         except Exception:
             stop_heartbeat()
             if heartbeat_lost.is_set():

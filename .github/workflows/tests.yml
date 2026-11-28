@@ -88,6 +88,8 @@ jobs:
               "NEEL_MODEL_TIMEOUT_SECONDS=5",
               "NEEL_MODEL_MAX_RESPONSE_BYTES=262144",
               "NEEL_MODEL_MAX_OUTPUT_TOKENS=1200",
+              "NEEL_SANDBOX_GATEWAY_TOKEN=ci-sandbox-gateway-token-at-least-32-bytes-long",
+              "NEEL_SANDBOX_GATEWAY_WAIT_SECONDS=22",
           ]
           Path(".env").write_text(chr(10).join(lines) + chr(10))
           PY
@@ -344,6 +346,42 @@ jobs:
           assert task["result"]["volume_m3"] == 4.0, task
           assert task["result"]["volume_liters"] == 4000.0, task
           print("PWA login → CSRF Task API → queue → isolated Worker → task list: passed")
+          PY
+      - name: Exercise authenticated Floot-to-Worker Sandbox gateway
+        run: |
+          docker compose exec -T neel python - <<'PY'
+          import json
+          import urllib.error
+          import urllib.request
+
+          base = "http://127.0.0.1:8765"
+          token = "ci-sandbox-gateway-token-at-least-32-bytes-long"
+
+          def call(path, method="GET", payload=None):
+              data = None if payload is None else json.dumps(payload).encode("utf-8")
+              req = urllib.request.Request(
+                  base + path,
+                  data=data,
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+                  method=method,
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=28) as response:
+                      return response.status, json.loads(response.read().decode("utf-8"))
+              except urllib.error.HTTPError as error:
+                  return error.code, json.loads(error.read().decode("utf-8"))
+
+          status, health = call("/api/v1/sandbox/health")
+          assert status == 200 and health["service"] == "neel-sandbox-gateway", (status, health)
+
+          status, result = call("/api/v1/sandbox/execute", "POST", {"source": "print(6 * 7)"})
+          if status == 200:
+              assert result["ok"] is True and result["stdout"].strip() == "42", result
+              assert result["execution"] == "bubblewrap", result
+              print("Floot gateway → shared queue → Bubblewrap Worker → result: passed")
+          else:
+              assert status == 503 and result.get("error") == "sandbox_unavailable", (status, result)
+              print("Floot gateway → shared queue → Worker fail-closed Bubblewrap unavailable: passed")
           PY
       - name: Show smoke-test logs on failure
         if: failure()

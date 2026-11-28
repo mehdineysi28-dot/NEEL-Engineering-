@@ -5,10 +5,12 @@ import math
 import os
 import signal
 import threading
+import sys
 from pathlib import Path
 
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
+from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxUnavailable
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -47,6 +49,52 @@ def concrete_volume(payload: dict, context: WorkerContext) -> dict:
     return calculate_rectangular_concrete_volume(payload)
 
 
+def sandbox_python(payload: dict, context: WorkerContext) -> dict:
+    """Execute owner-submitted Python only inside a fail-closed Bubblewrap namespace."""
+    if set(payload) != {"code"}:
+        raise ValueError("invalid sandbox Python payload")
+    code = payload["code"]
+    if not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 32768 or "\x00" in code:
+        raise ValueError("invalid sandbox Python payload")
+
+    state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
+    workspace = Path(os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))).expanduser()
+    policy = SandboxPolicy(
+        allowed_executables=(sys.executable,),
+        timeout_seconds=15,
+        memory_limit_bytes=256 * 1024 * 1024,
+        cpu_seconds=10,
+        max_output_bytes=65536,
+        max_processes=8,
+        max_open_files=32,
+    )
+    sandbox = BubblewrapSandbox(workspace, policy)
+    result = sandbox.run_with_input_files(
+        sys.executable,
+        ["-I", "-S", "-B", "/workspace/main.py"],
+        {"main.py": code.encode("utf-8")},
+    )
+    # Bubblewrap may return exit code 1 instead of raising when the host
+    # kernel denies unprivileged user namespaces. Treat this as unavailable
+    # isolation, never as an ordinary Python program failure.
+    stderr_lower = result.stderr.lower()
+    namespace_denied = (
+        b"no permissions to create a new namespace" in stderr_lower
+        or b"creating new namespace failed" in stderr_lower
+    )
+    if namespace_denied:
+        raise SandboxUnavailable("bubblewrap cannot create the required isolated namespace")
+    return {
+        "execution": "bubblewrap",
+        "exit_code": result.returncode,
+        "stdout": result.stdout.decode("utf-8", "replace"),
+        "stderr": result.stderr.decode("utf-8", "replace"),
+        "timed_out": result.timed_out,
+        "output_truncated": result.output_truncated,
+        "engineering_review_required": True,
+    }
+
+
 def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     database_path = Path(os.environ.get("NEEL_QUEUE_DB", "worker.sqlite3")).expanduser()
@@ -56,7 +104,7 @@ def main() -> None:
         workspace_root=state_dir,
         database_relative_path=str(database_path),
         worker_id_prefix=os.environ.get("NEEL_WORKER_ID", "neel-worker"),
-        handlers={"calculate": calculate, "analyze_text": analyze_text, "concrete_volume": concrete_volume},
+        handlers={"calculate": calculate, "analyze_text": analyze_text, "concrete_volume": concrete_volume, "sandbox_python": sandbox_python},
         worker_count=int(os.environ.get("NEEL_WORKER_COUNT", "1")),
         lease_seconds=60,
         poll_interval=0.25,

@@ -90,7 +90,7 @@ class NEELTaskAPI:
                 project_id = data.get("project_id")
                 if not isinstance(task_id, str) or not _TASK_ID.fullmatch(task_id):
                     raise ValueError("invalid task id")
-                if operation not in {"calculate", "analyze_text", "concrete_volume"} or not isinstance(payload, dict):
+                if operation not in {"calculate", "analyze_text", "concrete_volume", "sandbox_python"} or not isinstance(payload, dict):
                     raise ValueError("unsupported operation or invalid payload")
                 if operation == "concrete_volume":
                     from .engineering_calculations import validate_rectangular_concrete_volume
@@ -104,8 +104,13 @@ class NEELTaskAPI:
                         value = payload[key]
                         if isinstance(value, bool) or not isinstance(value, (int, float)):
                             raise ValueError("calculation values must be numeric")
-                elif set(payload) != {"text"} or not isinstance(payload["text"], str) or len(payload["text"]) > 20000:
-                    raise ValueError("invalid text-analysis payload")
+                elif operation == "analyze_text":
+                    if set(payload) != {"text"} or not isinstance(payload["text"], str) or len(payload["text"]) > 20000:
+                        raise ValueError("invalid text-analysis payload")
+                elif operation == "sandbox_python":
+                    code = payload.get("code")
+                    if set(payload) != {"code"} or not isinstance(code, str) or not code.strip() or len(code.encode("utf-8")) > 32768 or "\x00" in code:
+                        raise ValueError("invalid sandbox Python payload")
 
                 if project_id is not None:
                     if (

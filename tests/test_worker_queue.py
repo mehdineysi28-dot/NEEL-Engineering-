@@ -108,6 +108,11 @@ class PersistentTaskQueueTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             PersistentTaskQueue(bridge_store)
 
+    def test_owner_state_index_exists_for_capacity_queries(self):
+        with sqlite3.connect(self.store.path) as db:
+            indexes = {row[1] for row in db.execute("PRAGMA index_list(worker_tasks)")}
+        self.assertIn("idx_worker_tasks_owner_state", indexes)
+
     def test_queue_database_does_not_create_bridge_auth_tables(self):
         with sqlite3.connect(self.store.path) as db:
             tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
@@ -129,6 +134,50 @@ class PersistentTaskQueueTests(unittest.TestCase):
             self.queue.claim("worker-invalid", now=100, lease_seconds=2)
         with self.assertRaises(ValueError):
             self.queue.enqueue("task-invalid-0001", {}, now=100, max_attempts=0)
+
+    def test_owner_admission_limits_count_all_rows_and_enqueue_atomically(self):
+        for index in range(105):
+            self.queue.enqueue(
+                f"rate-task-{index:04d}", {"operation": "echo", "payload": {}},
+                now=1000 + index, owner_id="floot-sandbox-gateway",
+            )
+        denied = self.queue.enqueue_with_owner_limits(
+            "rate-task-new01", {"operation": "echo", "payload": {}},
+            now=1105, owner_id="floot-sandbox-gateway",
+            window_seconds=60, max_recent=10, max_active=200,
+        )
+        self.assertEqual(denied, {"created": False, "reason": "rate_limited"})
+        allowed = self.queue.enqueue_with_owner_limits(
+            "rate-task-new02", {"operation": "echo", "payload": {}},
+            now=1105, owner_id="another-owner",
+            window_seconds=60, max_recent=10, max_active=2,
+        )
+        self.assertTrue(allowed["created"])
+
+    def test_concurrent_owner_admissions_cannot_exceed_active_capacity(self):
+        def admit(index):
+            return self.queue.enqueue_with_owner_limits(
+                f"parallel-task-{index:04d}", {"operation": "echo", "payload": {}},
+                now=100, owner_id="floot-sandbox-gateway",
+                window_seconds=60, max_recent=10, max_active=1,
+            )
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(admit, range(8)))
+        self.assertEqual(sum(1 for result in results if result.get("created")), 1)
+        self.assertEqual(sum(1 for result in results if result.get("reason") == "capacity_reached"), 7)
+
+    def test_owner_admission_enforces_active_capacity(self):
+        for index in range(2):
+            self.queue.enqueue(
+                f"active-task-{index:04d}", {"operation": "echo", "payload": {}},
+                now=100, owner_id="floot-sandbox-gateway",
+            )
+        denied = self.queue.enqueue_with_owner_limits(
+            "active-task-new01", {"operation": "echo", "payload": {}},
+            now=101, owner_id="floot-sandbox-gateway",
+            window_seconds=60, max_recent=10, max_active=2,
+        )
+        self.assertEqual(denied, {"created": False, "reason": "capacity_reached"})
 
     def test_owner_scope_and_cancellation(self):
         self.queue.enqueue(

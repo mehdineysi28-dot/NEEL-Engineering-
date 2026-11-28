@@ -46,6 +46,19 @@ class WorkerRuntimeTests(unittest.TestCase):
         self.assertEqual(result["result"]["echo"], "hello")
         self.assertEqual(self.queue.get("runtime-task-001")["state"], "completed")
 
+    def test_sandbox_unavailable_fails_non_retryably(self):
+        from neel_core.sandbox import SandboxUnavailable
+        self.enqueue("runtime-sandbox-01", operation="sandbox_python")
+        def unavailable(payload, context):
+            raise SandboxUnavailable("bubblewrap unavailable")
+        runtime = WorkerRuntime(self.queue, "worker-sandbox-01", {"sandbox_python": unavailable})
+        result = runtime.run_once(now=101)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error"], "sandbox_unavailable")
+        task = self.queue.get("runtime-sandbox-01")
+        self.assertEqual(task["state"], "failed")
+        self.assertEqual(task["error_code"], "sandbox_unavailable")
+
     def test_unregistered_operation_fails_without_dynamic_import(self):
         self.enqueue("runtime-task-002", operation="shell")
         runtime = WorkerRuntime(self.queue, "worker-runtime-02", {"echo": _echo})

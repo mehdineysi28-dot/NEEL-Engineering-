@@ -150,6 +150,27 @@ class TaskAPITests(unittest.TestCase):
         self.assertEqual(body["status"], "completed")
         self.assertEqual(body["result"], {"result": 12})
 
+    def test_submit_sandbox_python_task_is_owner_scoped_and_bounded(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "task_id": "task-sandbox-001",
+            "operation": "sandbox_python",
+            "payload": {"code": "print(6 * 7)"},
+        })
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(body["status"], "queued")
+        task = self.queue.get_for_owner("task-sandbox-001", "owner-one")
+        self.assertEqual(task["payload"]["operation"], "sandbox_python")
+        self.assertEqual(task["payload"]["payload"]["code"], "print(6 * 7)")
+
+    def test_submit_sandbox_python_rejects_oversized_or_extra_payload(self):
+        for payload in ({"code": "x" * 32769}, {"code": "print(1)", "shell": True}):
+            with self.subTest(payload_size=len(payload.get("code", ""))):
+                status, body = self.request("POST", "/api/v1/tasks", {
+                    "operation": "sandbox_python", "payload": payload,
+                })
+                self.assertEqual(status, "400 Bad Request")
+                self.assertEqual(body["error"], "invalid_task_request")
+
     def test_submit_concrete_volume_task(self):
         status, body = self.request("POST", "/api/v1/tasks", {
             "task_id": "task-concrete-001",

@@ -1,7 +1,9 @@
 import unittest
+from unittest.mock import patch
+from neel_core.sandbox import SandboxResult, SandboxUnavailable
 
 from neel_core.worker_runtime import WorkerContext
-from neel_core.worker_service import analyze_text, calculate, concrete_volume
+from neel_core.worker_service import analyze_text, calculate, concrete_volume, sandbox_python
 
 
 class WorkerServiceHandlerTests(unittest.TestCase):
@@ -10,6 +12,55 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             task_id="worker-test-001", worker_id="worker-test-01",
             fencing_token=1, attempt=1, lease_until=200,
         )
+
+    def test_sandbox_python_uses_bubblewrap_with_bounded_policy(self):
+        code = "print(6 * 7)"
+        captured = {}
+        class FakeSandbox:
+            def __init__(self, workspace, policy):
+                captured["workspace"] = workspace
+                captured["policy"] = policy
+            def run_with_input_files(self, executable, args, input_files):
+                captured["executable"] = executable
+                captured["args"] = args
+                captured["input_files"] = input_files
+                return SandboxResult(0, b"42\\n", b"", False, False)
+        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+            result = sandbox_python({"code": code}, self.context)
+        self.assertEqual(result["execution"], "bubblewrap")
+        self.assertEqual(result["stdout"], "42\\n")
+        self.assertTrue(result["engineering_review_required"])
+        self.assertEqual(captured["input_files"], {"main.py": code.encode("utf-8")})
+        self.assertEqual(captured["args"], ["-I", "-S", "-B", "/workspace/main.py"])
+        self.assertEqual(captured["policy"].timeout_seconds, 15)
+        self.assertEqual(captured["policy"].memory_limit_bytes, 256 * 1024 * 1024)
+        self.assertEqual(captured["policy"].max_processes, 8)
+
+    def test_sandbox_python_rejects_invalid_code(self):
+        for payload in ({"code": ""}, {"code": "x" * 32769}, {"code": "bad\x00code"}, {"code": "x", "extra": True}):
+            with self.subTest(payload=payload):
+                with self.assertRaises(ValueError):
+                    sandbox_python(payload, self.context)
+
+    def test_sandbox_python_classifies_namespace_denial_as_unavailable(self):
+        denied = SandboxResult(
+            1, b"",
+            b"bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces.",
+            False, False,
+        )
+        class FakeSandbox:
+            def __init__(self, workspace, policy):
+                pass
+            def run_with_input_files(self, executable, args, input_files):
+                return denied
+        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+            with self.assertRaises(SandboxUnavailable):
+                sandbox_python({"code": "print(1)"}, self.context)
+
+    def test_sandbox_python_never_falls_back_when_bubblewrap_is_unavailable(self):
+        with patch("neel_core.worker_service.BubblewrapSandbox", side_effect=SandboxUnavailable("unavailable")):
+            with self.assertRaises(SandboxUnavailable):
+                sandbox_python({"code": "print('hello')"}, self.context)
 
     def test_calculate_add(self):
         self.assertEqual(
