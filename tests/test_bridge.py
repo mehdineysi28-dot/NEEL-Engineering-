@@ -201,6 +201,37 @@ class BridgeTests(unittest.TestCase):
         self.assertNotIn(secret_detail, self.audit.path.read_text())
 
 
+
+    def test_pending_request_can_be_recovered_after_lease_expiry(self):
+        request_id = "request-recovery-01"
+        body_hash = "a" * 64
+        first = self.store.claim(
+            request_id, body_hash, "nonce_recovery_first_001",
+            self.now, "test-client",
+        )
+        self.assertFalse(first["replay"])
+        with self.assertRaises(BridgeConflict):
+            self.store.claim(
+                request_id, body_hash, "nonce_recovery_active_001",
+                self.now + 299, "test-client",
+            )
+        recovered = self.store.claim(
+            request_id, body_hash, "nonce_recovery_after_001",
+            self.now + 301, "test-client",
+        )
+        self.assertFalse(recovered["replay"])
+        self.assertTrue(recovered["recovered"])
+        self.store.complete(
+            request_id, {"status": "succeeded"}, "test-client"
+        )
+        replay = self.store.claim(
+            request_id, body_hash, "nonce_recovery_replay_001",
+            self.now + 302, "test-client",
+        )
+        self.assertTrue(replay["replay"])
+        self.assertEqual(replay["response"]["status"], "succeeded")
+
+
     def test_store_refuses_to_complete_missing_or_non_pending_request(self):
         with self.assertRaises(BridgeConflict) as caught:
             self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client")
