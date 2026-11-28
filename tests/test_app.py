@@ -56,6 +56,7 @@ class AppFactoryTests(unittest.TestCase):
                 "NEEL_MODEL_ENDPOINT": "https://api.example.test/v1/chat/completions",
                 "NEEL_MODEL_API_KEY": "test-provider-key",
                 "NEEL_MODEL_NAME": "test-model",
+                "NEEL_SANDBOX_GATEWAY_TOKEN": "sandbox-gateway-test-token-32-bytes",
             }
             with patch.dict(os.environ, env, clear=False):
                 app = build_application_from_environment()
@@ -64,7 +65,31 @@ class AppFactoryTests(unittest.TestCase):
             self.assertTrue((__import__("pathlib").Path(temp) / "projects.sqlite3").exists())
             self.assertIsNotNone(app.chat_api.project_memory)
             self.assertIs(app.task_api.queue, app.bridge.queue)
+            self.assertIs(app.sandbox_gateway.queue, app.bridge.queue)
             self.assertNotEqual(app.bridge.store.path, app.bridge.queue.store.path)
+
+    def test_sandbox_gateway_is_configured_on_the_shared_queue(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env = {
+                "NEEL_OWNER_ID": "owner-test",
+                "NEEL_APPROVAL_SECRET_HEX": "aa" * 32,
+                "NEEL_BRIDGE_CLIENT_KEYS": '{"test-client":"' + "bb" * 32 + '"}',
+                "NEEL_STATE_DIR": temp,
+                "NEEL_BRIDGE_DB": "bridge.sqlite3",
+                "NEEL_QUEUE_DB": "queue/worker.sqlite3",
+                "NEEL_OWNER_USERNAME": "owner",
+                "NEEL_OWNER_PASSWORD_PBKDF2": hash_password("a-long-test-password-2026", salt=b"p" * 16),
+                "NEEL_PUBLIC_ORIGIN": "https://neel.example.test",
+                "NEEL_MODEL_ENDPOINT": "https://api.example.test/v1/chat/completions",
+                "NEEL_MODEL_API_KEY": "test-provider-key",
+                "NEEL_MODEL_NAME": "test-model",
+                "NEEL_SANDBOX_GATEWAY_TOKEN": "sandbox-gateway-test-token-32-bytes",
+            }
+            with patch.dict(os.environ, env, clear=False):
+                app = build_application_from_environment()
+            self.assertIsNotNone(app.sandbox_gateway)
+            self.assertIs(app.sandbox_gateway.queue, app.bridge.queue)
+            self.assertEqual(app.sandbox_gateway.token, env["NEEL_SANDBOX_GATEWAY_TOKEN"])
 
     def test_rejects_missing_owner(self):
         env = {
