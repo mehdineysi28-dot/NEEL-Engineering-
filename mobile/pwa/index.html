@@ -85,7 +85,7 @@
     <section class="panel"><h1>مدیریت نقشه‌ها و فایل‌ها</h1><p class="muted">PDF و تصویر نقشه را از گوشی انتخاب کن. فایل‌ها در حافظه همین مرورگر می‌مانند.</p>
       <form id="drawing-form"><label for="drawing-project">پروژه مرتبط</label><select id="drawing-project"><option value="">بدون اتصال به پروژه</option></select>
       <label for="drawing-files">انتخاب فایل (PDF، PNG، JPG، WEBP)</label><input id="drawing-files" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" multiple required>
-      <p class="task-hint">حداکثر ۲۰ مگابایت برای هر فایل. فایل‌ها به سرور ارسال نمی‌شوند.</p><button type="submit">ذخیره فایل‌ها روی گوشی</button><p id="drawing-feedback" aria-live="polite"></p></form></section>
+      <p class="task-hint">حداکثر ۲۰ مگابایت برای هر فایل. ذخیره اولیه روی گوشی است؛ با انتخاب «ارسال امن» فایل به فضای خصوصی سرور می‌رود و در وضعیت قرنطینه می‌ماند تا بررسی امنیتی جداگانه انجام شود.</p><button type="submit">ذخیره فایل‌ها روی گوشی</button><p id="drawing-feedback" aria-live="polite"></p></form></section>
     <section class="panel"><div class="section-head"><h2>فایل‌های ذخیره‌شده</h2><button class="secondary" id="refresh-drawings" type="button">نوسازی</button></div><ul id="drawing-list" class="project-list"><li>در حال بارگذاری…</li></ul></section>
     <div id="drawing-preview" class="panel" hidden><div class="section-head"><h2>پیش‌نمایش فایل</h2><button class="secondary" id="close-preview" type="button">بستن</button></div><div id="drawing-preview-content"></div></div>
   </section>
