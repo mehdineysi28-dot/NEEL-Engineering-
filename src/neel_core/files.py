@@ -13,6 +13,8 @@ from uuid import uuid4
 
 
 MAX_FILE_BYTES = 20 * 1024 * 1024
+MAX_OWNER_FILES = 50
+MAX_OWNER_STORAGE_BYTES = 100 * 1024 * 1024
 _FILE_ID = re.compile(r"^[0-9a-f]{32}$")
 _TYPES = {
     "pdf": ("application/pdf", b"%PDF-"),
@@ -111,6 +113,15 @@ class SecureFileStore:
         digest = hashlib.sha256(content).hexdigest()
         try:
             with closing(self._connect()) as db:
+                db.execute("BEGIN IMMEDIATE")
+                usage = db.execute(
+                    "SELECT COUNT(*), COALESCE(SUM(size),0) FROM files WHERE owner_id=?",
+                    (owner_id,),
+                ).fetchone()
+                if usage[0] >= MAX_OWNER_FILES or int(usage[1]) + len(content) > MAX_OWNER_STORAGE_BYTES:
+                    db.rollback()
+                    path.unlink(missing_ok=True)
+                    raise FileStoreError("owner file storage quota exceeded")
                 db.execute(
                     "INSERT INTO files VALUES(?,?,?,?,?,?,?,?,?)",
                     (file_id, owner_id, storage_name, display_name, mime,
