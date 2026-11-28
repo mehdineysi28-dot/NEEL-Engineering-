@@ -7,11 +7,8 @@ import signal
 import threading
 from pathlib import Path
 
-from .bridge import BridgeStore
-from .worker_queue import PersistentTaskQueue
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
-from .workspace import WorkspaceGuard
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -47,10 +44,7 @@ def analyze_text(payload: dict, context: WorkerContext) -> dict:
 
 def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel")).expanduser()
-    guard = WorkspaceGuard(state_dir)
     database_path = Path(os.environ.get("NEEL_BRIDGE_DB", "bridge.sqlite3")).expanduser()
-    store = BridgeStore(database_path, workspace_guard=guard)
-    queue = PersistentTaskQueue(store, default_lease_seconds=60)
     # The supervisor is PID 1; workers run in child processes and are restarted
     # under a bounded policy if they crash.
     supervisor = ProcessSupervisor(
