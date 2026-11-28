@@ -22,6 +22,7 @@
 | Specialist Registry | manifestهای deny-by-default و نقش‌های تخصصی ثبت می‌شوند | عامل‌های واقعی، قرارداد اجرایی، validator و ارزیابی کیفیت |
 | Orchestrator | مسیریابی واژه‌نامه‌ای و ساخت plan وجود دارد | مدل‌محور شدن کنترل‌شده و اتصال plan به صف/عامل‌ها؛ بدون فعال‌سازی خودکار side effect |
 | File Intelligence | دریافت فایل و استخراج محدود متن PDF وجود دارد | OCR، تشخیص نقشه/تصویر، DWG و اسکن بدافزار؛ این‌ها قابلیت‌های جداگانه و هنوز انجام‌نشده‌اند |
+| Engineering Calculations | یک محاسبه deterministic حجم هندسی بتن برای منشور مستطیلی، با واحد متر و اعتبارسنجی ورودی، به PWA/API/Bridge/Worker متصل شده است | سایر محاسبات، اشکال غیرمستطیلی، بازشوها، پرت، benchmark مهندسی و بازبینی حرفه‌ای هنوز انجام‌نشده‌اند |
 | NEEL AI Development Core | قراردادها و معماری اولیه تعریف شده‌اند | حلقه توسعه واقعی: تحلیل، patch، sandbox، تست، diff و تأیید مالک |
 | OSS Intake | بررسی ایستای OpenHands، Cline، OpenCode و Goose ثبت شده است | SBOM/اسکن کامل وابستگی و PoC ایزوله OpenHands هنوز انجام نشده‌اند |
 
@@ -205,3 +206,14 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - CI روی head `524d62dc3e03d60edc40bbe9db5e487eee0fbbde`، run [46172656806](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172656806): **224 passed, 1 skipped**؛ PWA، Compose، Docker build و Caddy checks موفق.
 - بررسی ایستای چهار پروژه OpenHands، Cline، OpenCode و Goose ثبت شد. تصمیم فعلی: OpenHands اولویت PoC، Cline گزینه دوم، OpenCode فقط در محیط ایزوله و Goose تا بلوغ oi-kit به تعویق افتد. هیچ پروژه خارجی نصب یا اجرا نشده است.
 - Bubblewrap همچنان به Worker وصل نشده و آزمون واقعی آن روی میزبان سازگار باقی است.
+
+
+## 9. نخستین محاسبه مهندسی متصل به صف — 2026-11-28
+
+- عملیات `concrete_volume` فقط حجم هندسی منشور مستطیلی را از طول، عرض و ضخامت بر حسب متر محاسبه می‌کند.
+- مسیر اجرایی: PWA → Task API یا Bridge HMAC → Queue → Worker → owner/client-scoped status.
+- ورودی‌ها باید مثبت، finite و حداکثر ۱۰۰۰ متر باشند؛ فیلدهای اضافی و مقادیر نامعتبر رد می‌شوند.
+- خروجی شامل مترمکعب، لیتر، ابعاد، فرضیات و برچسب نیاز به بازبینی مهندسی است.
+- این محاسبه، متره نهایی یا طراحی سازه نیست؛ بازشوها، پرت، تغییر مقطع و ضوابط طراحی را لحاظ نمی‌کند.
+- CI روی head `ae9d7034fe820056fb9fe1a5bbd0e5ae7a466fcc`، run [46173852475](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173852475): **233 passed, 1 skipped**؛ تست PWA، Compose، Docker build و Caddy نیز موفق.
+- تست Bridge امضاشده تا صف، اجرای Worker و دریافت نتیجه نیز اضافه و در CI موفق شد.

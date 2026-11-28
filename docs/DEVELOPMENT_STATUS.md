@@ -607,3 +607,12 @@ This changes the queue database location for new deployments. Existing deploymen
 
 
 - PWA cache version advanced to `neel-pwa-shell-v13` with the new server-side concrete-volume form so installed clients discard the older cached shell and load the updated interface.
+
+
+### Verification — concrete volume end-to-end
+
+- GitHub Actions run [46173852475](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173852475) succeeded on commit `ae9d7034fe820056fb9fe1a5bbd0e5ae7a466fcc`.
+- Python suite: **233 tests passed, 1 skipped**.
+- The Bridge HMAC concrete-volume task is tested through queue, WorkerRuntime and the client-scoped status response.
+- PWA JavaScript syntax, Compose least-privilege checks, non-root Docker image build and Caddy validation passed.
+- The skipped test remains the real Bubblewrap runtime test; no production host containment is claimed.
