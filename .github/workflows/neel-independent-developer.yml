@@ -39,11 +39,18 @@ jobs:
           sudo apt-get install --yes bubblewrap
           command -v bwrap
           command -v prlimit
-      - name: Diagnose Bubblewrap host namespace capability (read-only)
+      - name: Prepare isolated Docker execution image
+        run: |
+          docker info
+          docker pull python:3.12-slim
+          docker image inspect python:3.12-slim --format '{{index .RepoDigests 0}}' | tee neel-sandbox-image.txt
+      - name: Diagnose legacy Bubblewrap host capability (read-only)
         if: always()
         continue-on-error: true
         run: python scripts/neel_sandbox_host_diagnostics.py
-      - name: Run generated-code execution proof in isolated sandbox
+      - name: Run advanced developer execution proof in Docker sandbox
+        env:
+          NEEL_SANDBOX_IMAGE: python:3.12-slim
         run: python scripts/neel_independent_developer_execution_proof.py --output neel-execution-proof
       - name: Upload execution proof report
         if: always() && (hashFiles('neel-execution-proof/**') != '' || hashFiles('neel-host-diagnostics.json') != '')
@@ -53,6 +60,7 @@ jobs:
           path: |
             neel-execution-proof/
             neel-host-diagnostics.json
+            neel-sandbox-image.txt
           if-no-files-found: warn
           retention-days: 7
       - name: Verify least-privilege workflow configuration
