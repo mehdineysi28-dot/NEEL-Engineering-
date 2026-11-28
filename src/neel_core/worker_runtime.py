@@ -85,17 +85,17 @@ class WorkerRuntime:
             if handler is None:
                 self.queue.fail(
                     task_id, self.worker_id, claim["fencing_token"],
-                    "unsupported_operation", now=int(time.time()), retryable=False,
+                    "unsupported_operation", now=(claimed_at if now is not None else int(time.time())), retryable=False,
                 )
                 return {"task_id": task_id, "status": "failed", "error": "unsupported_operation"}
-            if time.time() >= claim["lease_until"]:
+            if (claimed_at if now is not None else int(time.time())) >= claim["lease_until"]:
                 raise QueueConflict("worker lease expired before handler start")
             result = handler(payload, context)
             if not isinstance(result, dict):
                 raise ValueError("handler_result_must_be_object")
             self.queue.complete(
                 task_id, self.worker_id, claim["fencing_token"],
-                result, now=int(time.time()),
+                result, now=(claimed_at if now is not None else int(time.time())),
             )
             return {"task_id": task_id, "status": "completed", "result": result}
         except QueueConflict:
@@ -105,7 +105,7 @@ class WorkerRuntime:
             try:
                 self.queue.fail(
                     task_id, self.worker_id, claim["fencing_token"],
-                    "handler_failed", now=int(time.time()), retryable=True,
+                    "handler_failed", now=(claimed_at if now is not None else int(time.time())), retryable=True,
                 )
             except QueueConflict:
                 return {"task_id": task_id, "status": "lease_lost"}
