@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from neel_core import (
-    ApprovalDecision, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
+    ApprovalAuthority, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
     WorkspaceGuard, WorkspaceViolation, classify_risk,
 )
 
@@ -14,7 +14,8 @@ class CoreTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.audit = JsonlAuditLog(self.root / "logs" / "events.jsonl")
-        self.engine = TaskEngine(self.audit, owner_id="owner-1")
+        self.authority = ApprovalAuthority(b"x" * 32, ttl_seconds=120)
+        self.engine = TaskEngine(self.audit, owner_id="owner-1", approval_authority=self.authority)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -32,17 +33,38 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(result.status, TaskStatus.BLOCKED)
         self.assertEqual(called, [])
 
-    def test_matching_owner_approval_allows_sensitive_task(self):
+    def test_valid_signed_approval_allows_sensitive_task(self):
         task = Task("Deploy", "deploy")
-        approval = ApprovalDecision(task.task_id, "owner-1", True)
+        approval = self.authority.issue(task, "owner-1")
         result = self.engine.execute(task, lambda _: "deployed", approval)
         self.assertEqual(result.status, TaskStatus.SUCCEEDED)
 
     def test_wrong_owner_approval_is_rejected(self):
         task = Task("Deploy", "deploy")
-        approval = ApprovalDecision(task.task_id, "other", True)
+        approval = self.authority.issue(task, "other")
         result = self.engine.execute(task, lambda _: "unsafe", approval)
         self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_tampered_signature_is_rejected(self):
+        from dataclasses import replace
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1")
+        tampered = replace(approval, signature="0" * 64)
+        result = self.engine.execute(task, lambda _: "unsafe", tampered)
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_approval_is_single_use(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1")
+        first = self.engine.execute(task, lambda _: "ok", approval)
+        second = self.engine.execute(task, lambda _: "should-not-run", approval)
+        self.assertEqual(first.status, TaskStatus.SUCCEEDED)
+        self.assertEqual(second.status, TaskStatus.BLOCKED)
+
+    def test_expired_approval_is_rejected(self):
+        task = Task("Deploy", "deploy")
+        approval = self.authority.issue(task, "owner-1", now=100)
+        self.assertFalse(self.authority.verify_and_consume(task, approval, "owner-1", now=221))
 
     def test_unknown_operation_fails_closed(self):
         task = Task("Mystery", "execute_shell")
