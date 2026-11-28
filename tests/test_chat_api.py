@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
+from neel_core.project_memory import ProjectMemoryStore
 from neel_core.providers import ChatMessage
 
 
@@ -24,12 +25,13 @@ class ChatAPITests(unittest.TestCase):
         self.now = 1_800_000_000
         self.store = ChatStore(Path(self.tmp.name) / "chat.sqlite3", clock=lambda: self.now)
         self.provider = FakeProvider()
+        self.memory = ProjectMemoryStore(Path(self.tmp.name) / "memory.sqlite3", clock=lambda: self.now)
         self.password = "a-very-long-owner-password-2026"
         self.app = NEELChatAPI(
             self.store, self.provider, username="owner",
             password_verifier=hash_password(self.password, salt=b"s"*16),
             public_origin="https://neel.example.test",
-            clock=lambda: self.now,
+            clock=lambda: self.now, project_memory=self.memory,
         )
         self.csrf = ""
         self.cookie = ""
@@ -146,6 +148,58 @@ class ChatAPITests(unittest.TestCase):
         with self.assertRaises(Exception):
             NEELChatAPI(self.store, self.provider, username="owner",
                 password_verifier="invalid", public_origin="https://neel.example.test")
+
+
+    def test_owner_can_create_and_list_projects(self):
+        status, data, _ = self.request("POST", "/api/v1/projects",
+            {"project_id": "house-001"}, csrf=self.csrf)
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(data["project"]["project_id"], "house-001")
+        status, data, _ = self.request("GET", "/api/v1/projects")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual([p["project_id"] for p in data["projects"]], ["house-001"])
+
+    def test_project_memory_write_and_read_are_owner_scoped(self):
+        self.memory.create_project("owner", "house-002")
+        status, data, _ = self.request("POST", "/api/v1/projects/house-002/memory", {
+            "kind": "project_fact", "key": "building.floors", "value": 4,
+            "source_type": "user_confirmed", "unit": "floor",
+        }, csrf=self.csrf)
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(data["memory"]["status"], "confirmed")
+        status, data, _ = self.request("GET", "/api/v1/projects/house-002/memory")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(data["memory"][0]["value"], 4)
+
+    def test_project_memory_requires_csrf_for_writes_and_delete(self):
+        self.memory.create_project("owner", "house-003")
+        status, _, _ = self.request("POST", "/api/v1/projects/house-003/memory", {
+            "kind": "project_fact", "key": "floors", "value": 3,
+            "source_type": "user_confirmed",
+        })
+        self.assertEqual(status, "403 Forbidden")
+        status, _, _ = self.request("DELETE", "/api/v1/projects/house-003/memory")
+        self.assertEqual(status, "403 Forbidden")
+
+    def test_project_memory_does_not_allow_model_inference_to_be_confirmed(self):
+        self.memory.create_project("owner", "house-004")
+        status, data, _ = self.request("POST", "/api/v1/projects/house-004/memory", {
+            "kind": "assumption", "key": "beam.size", "value": "unknown",
+            "source_type": "model_inferred", "status": "confirmed",
+        }, csrf=self.csrf)
+        self.assertEqual(status, "400 Bad Request")
+
+    def test_project_delete_requires_csrf_and_removes_owned_project(self):
+        self.memory.create_project("owner", "house-005")
+        status, data, _ = self.request("DELETE", "/api/v1/projects/house-005/memory", csrf=self.csrf)
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(data["deleted"])
+        status, _, _ = self.request("GET", "/api/v1/projects/house-005/memory")
+        self.assertEqual(status, "404 Not Found")
+
+    def test_unknown_project_is_not_disclosed(self):
+        status, _, _ = self.request("GET", "/api/v1/projects/unknown/memory")
+        self.assertEqual(status, "404 Not Found")
 
 
 if __name__ == "__main__":
