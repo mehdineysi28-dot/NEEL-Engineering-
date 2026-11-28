@@ -47,6 +47,47 @@ class DevelopmentCoreContractTests(unittest.TestCase):
         with self.assertRaises(DevelopmentCoreError):
             task.request_owner_decision()
 
+    def test_direct_construction_cannot_bypass_ordered_evidence(self):
+        test_and_diff_only = (
+            artifact(ArtifactKind.TEST_REPORT, "reports/tests.json"),
+            artifact(ArtifactKind.DIFF, "reports/change.diff"),
+        )
+        with self.assertRaises(DevelopmentCoreError):
+            DevelopmentTask(
+                "dev-task-001", "owner-1", "project-1", "Review",
+                stage=DevelopmentStage.AWAITING_OWNER,
+                artifacts=test_and_diff_only,
+            )
+
+        with self.assertRaises(DevelopmentCoreError):
+            DevelopmentTask(
+                "dev-task-001", "owner-1", "project-1", "Review",
+                stage=DevelopmentStage.APPROVED,
+                artifacts=(),
+                owner_decision_by="owner-1",
+            )
+
+    def test_failed_task_may_only_retain_a_valid_evidence_prefix(self):
+        with self.assertRaises(DevelopmentCoreError):
+            DevelopmentTask(
+                "dev-task-001", "owner-1", "project-1", "Review",
+                stage=DevelopmentStage.FAILED,
+                artifacts=(artifact(ArtifactKind.PATCH, "patches/change.patch"),),
+            )
+        valid = DevelopmentTask.create(
+            "dev-task-001", "owner-1", "project-1", "Review"
+        ).advance(
+            DevelopmentStage.INSPECTED,
+            artifact(ArtifactKind.INSPECTION_REPORT, "reports/inspection.json"),
+        ).fail()
+        self.assertEqual(valid.stage, DevelopmentStage.FAILED)
+
+    def test_artifact_paths_must_be_normalized(self):
+        for path in ("reports//patch.diff", "reports/./patch.diff", "reports/patch.diff/"):
+            with self.subTest(path=path):
+                with self.assertRaises(DevelopmentCoreError):
+                    artifact(ArtifactKind.PATCH, path)
+
     def test_non_owner_cannot_approve_or_reject(self):
         task = ready_for_owner()
         with self.assertRaises(DevelopmentCoreError):
