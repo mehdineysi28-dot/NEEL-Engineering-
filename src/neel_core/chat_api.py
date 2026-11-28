@@ -364,6 +364,9 @@ class NEELChatAPI:
             return ""
 
     def _json_body(self, environ) -> dict[str, Any]:
+        content_type = environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower()
+        if content_type != "application/json":
+            raise ValueError("application/json content type required")
         try:
             length = int(environ.get("CONTENT_LENGTH") or "0")
         except ValueError:
