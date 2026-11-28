@@ -619,3 +619,12 @@ This changes the queue database location for new deployments. Existing deploymen
 
 
 > این تفکیک پایگاه‌داده، طراحی موقت پیشین را که BridgeStore و صف Worker را در یک فایل SQLite قرار می‌داد، supersede می‌کند. مسیر جدید مرجع است: `bridge.sqlite3` در state خصوصی و `queue/worker.sqlite3` در volume مستقل صف.
+
+
+### Verification — separate Worker queue database
+
+- GitHub Actions run [46174373415](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174373415) succeeded on commit `61529c587de3fafc84d25e10d19f9db50b02352a`.
+- Python suite: **234 tests passed, 1 skipped**.
+- New tests verify that BridgeStore keeps `used_nonces` and `requests`, while QueueStore contains `worker_tasks` and none of the Bridge authentication/idempotency tables.
+- Application factory tests verify Bridge and Task API share the same QueueStore instance while BridgeStore and QueueStore use different database files.
+- Worker environment/volume allowlists, network isolation, Docker build, PWA checks and Caddy validation passed.

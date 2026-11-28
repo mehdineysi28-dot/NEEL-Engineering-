@@ -224,5 +224,5 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - `BridgeStore` و `PersistentTaskQueue` در production اکنون دو فایل SQLite مستقل دارند.
 - Worker فقط `neel_task_queue/worker.sqlite3` را mount می‌کند؛ فایل nonce/idempotency و جدول‌های Bridge در volume خصوصی state باقی می‌مانند.
 - ProcessSupervisor childها از `QueueStore` استفاده می‌کنند و دیگر BridgeStore را در container Worker باز نمی‌کنند.
-- CI باید وجود جدول‌های صف در DB مستقل و نبود جدول‌های `used_nonces`، `requests` و `client_attempts` در DB صف را تأیید کند.
+- CI روی run [46174373415](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174373415) موفق شد: **234 تست موفق، 1 تست Skip**؛ تست‌های factory و queue نبود جدول‌های `used_nonces`، `requests` و `client_attempts` در DB صف را تأیید می‌کنند.
 - برای استقرارهای قدیمی، backup و مهاجرت داده از volume مشترک قبلی الزامی است؛ هیچ مهاجرت خودکاری اجرا نمی‌شود.
