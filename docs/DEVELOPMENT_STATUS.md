@@ -100,3 +100,16 @@
 - GitHub Actions run `46151066796`: **success — 70 tests passed**.
 - آزمون‌ها شامل claim هم‌زمان هشت Worker، fencing token پس از انقضای Lease، رد heartbeat/complete از Worker قدیمی، heartbeat معتبر، محدودیت retry و بازیابی صف پس از بازگشایی SQLite هستند.
 - این نتیجه، تست خودکار CI است و هنوز جایگزین تست چندپردازشی واقعی، crash injection یا تست اثرات جانبی خارجی نیست.
+
+
+## اجرای واقعی Worker — 2026-11-28
+- ماژول `neel_core.worker_runtime.WorkerRuntime` اضافه شد؛ Worker یک وظیفه را از صف claim می‌کند و آن را فقط به handler ثبت‌شده در allowlist می‌سپارد.
+- payload باید envelope دقیق `operation` و `payload` داشته باشد؛ نام عملیات از ورودی کاربر به import یا اجرای پویا تبدیل نمی‌شود.
+- handler فقط می‌تواند نتیجه از نوع object برگرداند؛ خطاهای داخلی به کد عمومی `handler_failed` تبدیل می‌شوند و متن exception به خروجی Worker نشت نمی‌کند.
+- عملیات ثبت‌نشده با `unsupported_operation` به‌صورت غیرقابل retry شکست می‌خورد.
+- `run_forever(stop_event)` برای polling و توقف کنترل‌شده بین وظایف اضافه شد؛ وظیفه جاری اجازه تکمیل دارد.
+- `WorkerContext` شامل task_id، worker_id، fencing_token، attempt و lease_until است و API عمومی پکیج آن را export می‌کند.
+- تست چندپردازه‌ای واقعی با ۶ process مستقل و SQLite مشترک اضافه شد؛ فقط یک process موفق به claim یک وظیفه می‌شود.
+- تست‌های runtime: اجرای handler مجاز، رد عملیات ثبت‌نشده، sanitization خطا، envelope نامعتبر، نتیجه نامعتبر، صف خالی، اعتبارسنجی تنظیمات و رقابت چندپردازه‌ای.
+- GitHub Actions run `46151382326` روی commit `14780c5eb6793af0913542dd22c9b405865acdf2`: **success — 78 tests passed**.
+- محدودیت مهم: Worker Runtime فعلاً synchronous و مناسب handlerهای کوتاه و قابل محدودسازی است؛ heartbeat زمان اجرا، cancellation داخل handler، process supervisor، sandbox سیستم‌عامل، محدودیت CPU/RAM و مدیریت kill/restart هنوز پیاده‌سازی نشده‌اند. Worker نباید برای کد یا عملیات غیرقابل اعتماد استفاده شود.
