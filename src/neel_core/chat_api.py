@@ -16,7 +16,7 @@ import time
 from contextlib import closing
 from email import policy
 from email.parser import BytesParser
-from urllib.parse import quote
+from urllib.parse import parse_qs, quote
 from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -421,7 +421,21 @@ class NEELChatAPI:
         if path == "/api/v1/files" and method == "GET":
             if self.file_store is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
-            return self._respond(start_response, "200 OK", {"files": self.file_store.list_for_owner(self.username)})
+            try:
+                query = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True, strict_parsing=True)
+                if set(query) - {"project_id"} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError("invalid file query")
+                project_id = query.get("project_id", [None])[0]
+                if project_id is not None:
+                    if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", project_id):
+                        raise ValueError("invalid project id")
+                    if self.project_memory is None or not self.project_memory.project_exists(self.username, project_id):
+                        return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
+                return self._respond(start_response, "200 OK", {
+                    "files": self.file_store.list_for_owner(self.username, project_id)
+                })
+            except ValueError:
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_file_query"})
         if path == "/api/v1/files" and method == "POST":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
             if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
@@ -455,7 +469,19 @@ class NEELChatAPI:
                     raise ValueError("exactly one file part is required")
                 filename = parts[0].get_filename()
                 content = parts[0].get_payload(decode=True)
-                result = self.file_store.save(self.username, filename or "uploaded-file", content or b"", now=int(self.clock()))
+                query = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True, strict_parsing=True)
+                if set(query) - {"project_id"} or any(len(values) != 1 for values in query.values()):
+                    raise ValueError("invalid file query")
+                project_id = query.get("project_id", [None])[0]
+                if project_id is not None:
+                    if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", project_id):
+                        raise ValueError("invalid project id")
+                    if self.project_memory is None or not self.project_memory.project_exists(self.username, project_id):
+                        return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
+                result = self.file_store.save(
+                    self.username, filename or "uploaded-file", content or b"",
+                    now=int(self.clock()), project_id=project_id,
+                )
                 return self._respond(start_response, "201 Created", result)
             except (ValueError, TypeError, UnicodeDecodeError, FileStoreError):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_upload"})
