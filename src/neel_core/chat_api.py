@@ -272,7 +272,7 @@ class NEELChatAPI:
         self.file_store = file_store
 
     @classmethod
-    def from_environment(cls, store: ChatStore, provider: OpenAICompatibleChatProvider):
+    def from_environment(cls, store: ChatStore, provider: OpenAICompatibleChatProvider, file_store: SecureFileStore | None = None):
         username = os.environ.get("NEEL_OWNER_USERNAME", "")
         verifier = os.environ.get("NEEL_OWNER_PASSWORD_PBKDF2", "")
         origin = os.environ.get("NEEL_PUBLIC_ORIGIN", "")
@@ -280,7 +280,7 @@ class NEELChatAPI:
             raise ChatAPIConfigurationError(
                 "NEEL_OWNER_USERNAME, NEEL_OWNER_PASSWORD_PBKDF2 and NEEL_PUBLIC_ORIGIN are required"
             )
-        return cls(store, provider, username=username, password_verifier=verifier, public_origin=origin)
+        return cls(store, provider, username=username, password_verifier=verifier, public_origin=origin, file_store=file_store)
 
     @staticmethod
     def _respond(start_response, status: str, data: dict[str, Any], headers=None):
