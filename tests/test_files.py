@@ -47,6 +47,12 @@ class SecureFileStoreTests(unittest.TestCase):
         self.assertTrue(self.store.delete_for_owner("owner-a", saved["id"]))
         self.assertEqual(self.store.list_for_owner("owner-a"), [])
 
+    def test_owner_file_count_quota_is_enforced(self):
+        for index in range(50):
+            self.store.save("owner-a", f"plan-{index}.pdf", self.pdf, now=100 + index)
+        with self.assertRaises(FileStoreError):
+            self.store.save("owner-a", "one-too-many.pdf", self.pdf, now=200)
+
     def test_rejects_symlink_root(self):
         root = Path(self.temp.name)
         outside = root / "outside"
