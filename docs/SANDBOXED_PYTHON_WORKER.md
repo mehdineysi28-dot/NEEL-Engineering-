@@ -55,7 +55,7 @@ defaults to `$NEEL_STATE_DIR/sandbox` and can be overridden with
 2. Verify unprivileged user namespaces are available to the Worker service
    account. Do not run the Worker as root merely to bypass a host restriction.
 3. Run the real Bubblewrap integration test:
-   `NEEL_RUN_SANDBOX_INTEGRATION=1 python -m unittest tests.test_sandbox`.
+   `NEEL_RUN_SANDBOX_INTEGRATION=1 python -m unittest discover -s tests -p 'test_sandbox.py' -v`.
 4. Confirm a normal Python task completes, a timeout is reported, network access
    is unavailable, host files are invisible, and the task workspace is removed.
 5. Keep the Worker on a private network and behind the existing authenticated
