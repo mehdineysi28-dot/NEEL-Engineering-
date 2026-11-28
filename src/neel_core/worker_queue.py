@@ -78,8 +78,8 @@ class PersistentTaskQueue:
         self._validate_id(task_id, "task_id")
         if not isinstance(payload, dict):
             raise ValueError("payload must be an object")
-        if not isinstance(owner_id, str) or not owner_id or len(owner_id) > 128:
-            raise ValueError("owner_id must be a non-empty string of at most 128 characters")
+        if not isinstance(owner_id, str) or len(owner_id) > 128:
+            raise ValueError("owner_id must be a string of at most 128 characters")
         if project_id is not None and (
             not isinstance(project_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", project_id)
         ):
