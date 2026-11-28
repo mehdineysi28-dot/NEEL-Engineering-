@@ -267,3 +267,26 @@
 - آزمون رقابت ۶۰ درخواست هم‌زمان برای سقف ۲۰ درخواست اضافه شد.
 - CI run [46158520675](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46158520675): **125 tests — OK (1 skipped)**؛ سه job شامل تست Python، بررسی PWA و اعتبارسنجی Compose/Docker/Caddy موفق شدند.
 - یک skip همچنان مربوط به محدودیت محیطی sandbox است؛ این CI به‌تنهایی استقرار واقعی یا ممیزی امنیت مستقل نیست.
+
+
+## Specialist Agent Registry — 2026-11-28
+
+### Implemented in integration/neel-v0.1
+- Added `src/neel_core/agent_registry.py` with typed, immutable agent manifests and an in-memory registry.
+- Added eight metadata-only Persian specialist entries: Civil Engineering Tutor, Drawing Reader, Structural Assistant, Foundation Assistant, Architecture Assistant, MEP Coordinator, Quantity Surveying Assistant and Construction Planner.
+- Registry validation enforces semantic versions, stable agent IDs, supported input types, unique tool names, explicit registry-level tool allowlisting, owner/project scope and risk tiers.
+- Risk tier 2+ requires explicit owner approval; tier 3 remains disabled by default.
+- Registry operations are metadata-only: no agent code, plugins, shell, model calls, file access or engineering calculations are executed.
+- Exported registry types from `neel_core`.
+- Added `tests/test_agent_registry.py` with tests for default entries, duplicate IDs, unknown tools, approval requirements, project scope, unsupported inputs and disabled agents.
+
+### Commits
+- Registry: `bd849bc125102966c9b27b76a27606be2f4ef883`
+- Tests: `8e6806a72c2b1d142da35744f6bc91bf2f268956`
+- Public exports: `2f7b08ef72d24433fc7d644e911df663e1610eaa`
+- Manifest type-validation hardening: `c10d0d7642e9b67bf13a03222cb4c2ab498403c4`
+
+### Verification state
+- Files were fetched back from GitHub after creation and the latest commit diff was inspected.
+- No GitHub Actions run was returned for the latest commit at verification time. Therefore the new tests have **not** been reported as executed or passed in this update.
+- The registry is not yet connected to the Chat API, task orchestrator, project memory or an actual model provider. It does not yet execute agents.
