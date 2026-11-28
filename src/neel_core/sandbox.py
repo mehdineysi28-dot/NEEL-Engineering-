@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import os
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -73,6 +75,7 @@ class SandboxResult:
     stderr: bytes
     timed_out: bool
     output_truncated: bool
+    cancelled: bool = False
 
 
 class BubblewrapSandbox:
@@ -154,14 +157,32 @@ class BubblewrapSandbox:
         command.extend(["--", resolved, *args])
         return command
 
-    def run(self, executable: str, args: Sequence[str] = ()) -> SandboxResult:
+    def verify_runtime(self, executable: str | None = None) -> SandboxResult:
+        """Prove this host can launch an allowlisted process inside Bubblewrap.
+
+        Presence of bwrap is not sufficient: host user-namespace policy and
+        container security settings can still prevent namespace creation.
+        This check never falls back to unsandboxed execution.
+        """
+        selected = executable or self.policy.allowed_executables[0]
+        if os.path.realpath(selected) not in self.policy.allowed_executables:
+            raise SandboxPolicyError("sandbox preflight executable is not allowlisted")
+        result = self.run(selected, ())
+        if result.cancelled or result.timed_out or result.returncode != 0:
+            raise SandboxUnavailable(
+                "Bubblewrap runtime preflight failed; refusing sandbox-required execution"
+            )
+        return result
+
+    def run(self, executable: str, args: Sequence[str] = (), *, cancel_event=None) -> SandboxResult:
         # Each task receives a fresh writable directory; private state, DBs and audit logs are not mounted.
         with tempfile.TemporaryDirectory(prefix="task-", dir=self.workspace) as task_dir:
             command = self._build_command(executable, args, task_dir)
-            return self._run_command(command)
+            return self._run_command(command, cancel_event=cancel_event)
 
     def run_with_input_files(
         self, executable: str, args: Sequence[str], input_files: Mapping[str, bytes],
+        *, cancel_event=None,
     ) -> SandboxResult:
         """Run an allowlisted program with bounded, private input files."""
         if not isinstance(input_files, Mapping) or not input_files or len(input_files) > MAX_INPUT_FILES:
@@ -186,27 +207,52 @@ class BubblewrapSandbox:
                     stream.flush()
                     os.fsync(stream.fileno())
             command = self._build_command(executable, args, task_path)
-            return self._run_command(command)
+            return self._run_command(command, cancel_event=cancel_event)
 
-    def _run_command(self, command: list[str]) -> SandboxResult:
+    def _run_command(self, command: list[str], *, cancel_event=None) -> SandboxResult:
         # Temporary files avoid buffering unbounded child output in Python memory.
         with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
-            try:
-                completed = subprocess.run(
-                    command,
-                    stdin=subprocess.DEVNULL,
-                    stdout=stdout_file,
-                    stderr=stderr_file,
-                    timeout=self.policy.timeout_seconds,
-                    check=False,
-                    close_fds=True,
-                    env={"PATH": "/usr/bin:/bin"},
-                )
-                returncode = completed.returncode
-                timed_out = False
-            except subprocess.TimeoutExpired:
+            process = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=stdout_file,
+                stderr=stderr_file,
+                close_fds=True,
+                env={"PATH": "/usr/bin:/bin"},
+                start_new_session=True,
+            )
+            deadline = time.monotonic() + self.policy.timeout_seconds
+            timed_out = False
+            cancelled = False
+            while process.poll() is None:
+                if cancel_event is not None and cancel_event.is_set():
+                    cancelled = True
+                    break
+                if time.monotonic() >= deadline:
+                    timed_out = True
+                    break
+                time.sleep(0.025)
+            if cancelled or timed_out:
+                # Kill the complete subprocess group, not just the immediate
+                # prlimit/bwrap process, so descendants cannot outlive a task.
+                try:
+                    os.killpg(process.pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+                try:
+                    process.wait(timeout=0.5)
+                except subprocess.TimeoutExpired:
+                    pass
+                # The group may still contain descendants even if its leader
+                # exited; issue SIGKILL to the group after the grace period.
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait(timeout=1.0)
+            returncode = process.wait()
+            if cancelled or timed_out:
                 returncode = -1
-                timed_out = True
             stdout_file.seek(0)
             stderr_file.seek(0)
             stdout_raw = stdout_file.read(self.policy.max_output_bytes + 1)
@@ -217,4 +263,4 @@ class BubblewrapSandbox:
             )
             stdout = stdout_raw[:self.policy.max_output_bytes]
             stderr = stderr_raw[:self.policy.max_output_bytes]
-            return SandboxResult(returncode, stdout, stderr, timed_out, output_truncated)
+            return SandboxResult(returncode, stdout, stderr, timed_out, output_truncated, cancelled)

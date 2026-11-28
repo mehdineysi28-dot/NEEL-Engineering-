@@ -1,6 +1,9 @@
 import os
 import subprocess
+import sys
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,6 +13,7 @@ from neel_core.sandbox import (
     BubblewrapSandbox,
     SandboxPolicy,
     SandboxPolicyError,
+    SandboxResult,
     SandboxUnavailable,
 )
 
@@ -37,6 +41,30 @@ class SandboxTests(unittest.TestCase):
         with patch("neel_core.sandbox.shutil.which", side_effect=lambda name: None if name == "bwrap" else "/usr/bin/prlimit"):
             with self.assertRaises(SandboxUnavailable):
                 BubblewrapSandbox(self.root, self.policy)
+
+    def test_verify_runtime_requires_a_successful_isolated_process(self):
+        sandbox = self.make_sandbox()
+        success = SandboxResult(0, b"", b"", False, False)
+        with patch.object(sandbox, "run", return_value=success) as run:
+            self.assertIs(sandbox.verify_runtime(), success)
+            run.assert_called_once_with(self.policy.allowed_executables[0], ())
+
+    def test_verify_runtime_fails_closed_on_nonzero_or_timeout(self):
+        sandbox = self.make_sandbox()
+        for result in (
+            SandboxResult(1, b"", b"namespace denied", False, False),
+            SandboxResult(-1, b"", b"", True, False),
+            SandboxResult(-1, b"", b"", False, False, True),
+        ):
+            with self.subTest(result=result):
+                with patch.object(sandbox, "run", return_value=result):
+                    with self.assertRaises(SandboxUnavailable):
+                        sandbox.verify_runtime()
+
+    def test_verify_runtime_rejects_non_allowlisted_probe(self):
+        sandbox = self.make_sandbox()
+        with self.assertRaises(SandboxPolicyError):
+            sandbox.verify_runtime("/usr/bin/false")
 
     def test_non_allowlisted_executable_is_rejected(self):
         sandbox = self.make_sandbox()
@@ -77,14 +105,7 @@ class SandboxTests(unittest.TestCase):
 
     def test_run_bounds_output_and_reports_truncation(self):
         sandbox = self.make_sandbox()
-
-        def fake_run(command, **kwargs):
-            kwargs["stdout"].write(b"x" * 1200)
-            kwargs["stderr"].write(b"warning")
-            return SimpleNamespace(returncode=0)
-
-        with patch("neel_core.sandbox.subprocess.run", side_effect=fake_run):
-            result = sandbox.run(str(self.executable), [])
+        result = sandbox._run_command(["/usr/bin/printf", "x" * 1200])
         self.assertEqual(result.returncode, 0)
         self.assertEqual(len(result.stdout), 1024)
         self.assertTrue(result.output_truncated)
@@ -130,16 +151,24 @@ class SandboxTests(unittest.TestCase):
 
     def test_run_reports_timeout(self):
         sandbox = self.make_sandbox()
-
-        def fake_run(command, **kwargs):
-            kwargs["stderr"].write(b"partial")
-            raise subprocess.TimeoutExpired(command, 3)
-
-        with patch("neel_core.sandbox.subprocess.run", side_effect=fake_run):
-            result = sandbox.run(str(self.executable))
+        result = sandbox._run_command([sys.executable, "-c", "import time; time.sleep(5)"])
         self.assertTrue(result.timed_out)
         self.assertEqual(result.returncode, -1)
-        self.assertEqual(result.stderr, b"partial")
+
+    def test_run_cancellation_terminates_process_group(self):
+        sandbox = self.make_sandbox()
+        cancel_event = threading.Event()
+        trigger = threading.Thread(target=lambda: (time.sleep(0.2), cancel_event.set()))
+        trigger.start()
+        started = time.monotonic()
+        result = sandbox._run_command(
+            [sys.executable, "-c", "import time; time.sleep(30)"],
+            cancel_event=cancel_event,
+        )
+        trigger.join(timeout=2)
+        self.assertTrue(result.cancelled)
+        self.assertFalse(result.timed_out)
+        self.assertLess(time.monotonic() - started, 2)
 
 
 if __name__ == "__main__":

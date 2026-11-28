@@ -415,10 +415,11 @@ class NEELChatAPI:
         file_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})", path)
         extract_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})/extract", path)
         project_match = re.fullmatch(r"/api/v1/projects/([A-Za-z0-9_.:-]{1,160})/memory", path)
+        project_item_match = re.fullmatch(r"/api/v1/projects/([A-Za-z0-9_.:-]{1,160})", path)
         allowed_paths = {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat", "/api/v1/files", "/api/v1/projects"}
-        if path not in allowed_paths and file_match is None and extract_match is None and project_match is None:
+        if path not in allowed_paths and file_match is None and extract_match is None and project_match is None and project_item_match is None:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
-        if method in {"POST", "DELETE"}:
+        if method in {"POST", "PUT", "DELETE"}:
             if environ.get("HTTP_ORIGIN") != self.public_origin:
                 return self._respond(start_response, "403 Forbidden", {"error": "origin_rejected"})
         if method == "POST" and path == "/api/v1/login":
@@ -616,10 +617,39 @@ class NEELChatAPI:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
             try:
                 data = self._json_body(environ)
-                if set(data) != {"project_id"}:
-                    raise ValueError("project_id required")
-                project = self.project_memory.create_project(self.username, data["project_id"])
+                basic_fields = {"project_id"}
+                metadata_fields = {"project_id", "name", "kind", "description", "status"}
+                if set(data) not in (basic_fields, metadata_fields):
+                    raise ValueError("invalid project fields")
+                project = self.project_memory.create_project(
+                    self.username, data["project_id"],
+                    name=data.get("name"),
+                    kind=data.get("kind", "other"),
+                    description=data.get("description", ""),
+                    status=data.get("status", "active"),
+                )
                 return self._respond(start_response, "201 Created", {"project": project})
+            except (ValueError, ProjectMemoryError, UnicodeDecodeError, json.JSONDecodeError):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
+        if project_item_match and method == "PUT":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not self._csrf_matches(session, supplied):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "project_service_unavailable"})
+            project_id = project_item_match.group(1)
+            if not self.project_memory.project_exists(self.username, project_id):
+                return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
+            try:
+                data = self._json_body(environ)
+                if set(data) != {"name", "kind", "description", "status"}:
+                    raise ValueError("invalid project metadata fields")
+                project = self.project_memory.update_project_metadata(
+                    self.username, project_id,
+                    name=data["name"], kind=data["kind"],
+                    description=data["description"], status=data["status"],
+                )
+                return self._respond(start_response, "200 OK", {"project": project})
             except (ValueError, ProjectMemoryError, UnicodeDecodeError, json.JSONDecodeError):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_project_request"})
         if project_match and method == "GET":

@@ -1,6 +1,7 @@
 """Owner-authenticated task submission/status API backed by the durable Worker queue."""
 from __future__ import annotations
 
+import os
 import re
 import time
 from typing import Any, Callable
@@ -28,10 +29,15 @@ class NEELTaskAPI:
         queue: PersistentTaskQueue,
         *,
         clock: Callable[[], float] = time.time,
+        enable_sandbox_python: bool | None = None,
     ) -> None:
         self.chat_api = chat_api
         self.queue = queue
         self.clock = clock
+        self.enable_sandbox_python = (
+            os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
+            if enable_sandbox_python is None else bool(enable_sandbox_python)
+        )
 
     @staticmethod
     def _respond(start_response, status: str, data: dict[str, Any]):
@@ -92,6 +98,8 @@ class NEELTaskAPI:
                     raise ValueError("invalid task id")
                 if operation not in {"calculate", "analyze_text", "concrete_volume", "sandbox_python"} or not isinstance(payload, dict):
                     raise ValueError("unsupported operation or invalid payload")
+                if operation == "sandbox_python" and not self.enable_sandbox_python:
+                    raise ValueError("sandbox Python execution is disabled")
                 if operation == "concrete_volume":
                     from .engineering_calculations import validate_rectangular_concrete_volume
                     validate_rectangular_concrete_volume(payload)

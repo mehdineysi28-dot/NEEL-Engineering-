@@ -149,6 +149,33 @@ class WorkspaceGuard:
             for directory_fd in reversed(opened):
                 os.close(directory_fd)
 
+    def rename_file(self, source: str | Path, destination: str | Path) -> None:
+        """Atomically rename a regular workspace file without following symlinks."""
+        source_parts = self._relative_parts(source)
+        destination_parts = self._relative_parts(destination)
+        source_parent, source_opened = self._open_parent_chain(source_parts[:-1])
+        destination_parent, destination_opened = self._open_parent_chain(destination_parts[:-1])
+        try:
+            try:
+                info = os.stat(source_parts[-1], dir_fd=source_parent, follow_symlinks=False)
+            except FileNotFoundError:
+                raise
+            if not stat.S_ISREG(info.st_mode):
+                raise WorkspaceViolation("Only regular workspace files may be renamed")
+            os.rename(
+                source_parts[-1], destination_parts[-1],
+                src_dir_fd=source_parent, dst_dir_fd=destination_parent,
+            )
+        except FileNotFoundError:
+            raise
+        except OSError as exc:
+            raise WorkspaceViolation("File cannot be safely renamed inside the workspace") from exc
+        finally:
+            for directory_fd in reversed(destination_opened):
+                os.close(directory_fd)
+            for directory_fd in reversed(source_opened):
+                os.close(directory_fd)
+
     def open_file(self, candidate: str | Path, flags: int = os.O_RDONLY, mode: int = 0o600) -> int:
         """Open a workspace file via pinned directory descriptors; caller must os.close(fd).
 

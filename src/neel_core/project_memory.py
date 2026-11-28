@@ -29,6 +29,8 @@ _SOURCES = frozenset({
     "user_confirmed", "document_extracted", "measured", "calculated", "model_inferred",
 })
 _KEY_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,160}$")
+_PROJECT_KINDS = frozenset({"residential", "commercial", "industrial", "other"})
+_PROJECT_STATUSES = frozenset({"active", "archived"})
 _MAX_JSON_BYTES = 64 * 1024
 
 
@@ -58,7 +60,12 @@ class ProjectMemoryStore:
                 CREATE TABLE IF NOT EXISTS projects(
                     owner_id TEXT NOT NULL,
                     project_id TEXT NOT NULL,
+                    name TEXT NOT NULL DEFAULT '',
+                    kind TEXT NOT NULL DEFAULT 'other',
+                    description TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'active',
                     created_at INTEGER NOT NULL,
+                    updated_at INTEGER NOT NULL DEFAULT 0,
                     PRIMARY KEY(owner_id, project_id),
                     UNIQUE(project_id)
                 );
@@ -87,6 +94,21 @@ class ProjectMemoryStore:
                 PRAGMA journal_mode=WAL;
                 PRAGMA synchronous=FULL;
             """)
+            # Backward-compatible migration for databases created before project metadata.
+            project_columns = {row["name"] for row in db.execute("PRAGMA table_info(projects)")}
+            migrations = (
+                ("name", "ALTER TABLE projects ADD COLUMN name TEXT NOT NULL DEFAULT ''"),
+                ("kind", "ALTER TABLE projects ADD COLUMN kind TEXT NOT NULL DEFAULT 'other'"),
+                ("description", "ALTER TABLE projects ADD COLUMN description TEXT NOT NULL DEFAULT ''"),
+                ("status", "ALTER TABLE projects ADD COLUMN status TEXT NOT NULL DEFAULT 'active'"),
+                ("updated_at", "ALTER TABLE projects ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0"),
+            )
+            for column, statement in migrations:
+                if column not in project_columns:
+                    db.execute(statement)
+            db.execute("UPDATE projects SET name=project_id WHERE name='' ")
+            db.execute("UPDATE projects SET updated_at=created_at WHERE updated_at=0")
+            db.commit()
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=10)
@@ -101,21 +123,84 @@ class ProjectMemoryStore:
             raise ProjectMemoryError(f"{field} must be a non-empty string of at most 160 characters")
         return value.strip()
 
-    def create_project(self, owner_id: str, project_id: str) -> dict:
+    @staticmethod
+    def _project_text(value: object, field: str, *, maximum: int, allow_empty: bool = False) -> str:
+        if not isinstance(value, str) or len(value) > maximum or (not allow_empty and not value.strip()):
+            raise ProjectMemoryError(f"{field} is invalid")
+        if "\x00" in value:
+            raise ProjectMemoryError(f"{field} contains invalid characters")
+        return value.strip()
+
+    @classmethod
+    def _validate_project_metadata(cls, *, name: object, kind: object, description: object, status: object) -> tuple[str, str, str, str]:
+        clean_name = cls._project_text(name, "name", maximum=160)
+        clean_description = cls._project_text(description, "description", maximum=4000, allow_empty=True)
+        if not isinstance(kind, str) or kind not in _PROJECT_KINDS:
+            raise ProjectMemoryError("unsupported project kind")
+        if not isinstance(status, str) or status not in _PROJECT_STATUSES:
+            raise ProjectMemoryError("unsupported project status")
+        return clean_name, kind, clean_description, status
+
+    def create_project(
+        self, owner_id: str, project_id: str, *,
+        name: str | None = None, kind: str = "other",
+        description: str = "", status: str = "active",
+    ) -> dict:
         owner_id = self._identity(owner_id, "owner_id")
         project_id = self._identity(project_id, "project_id")
+        clean_name, kind, description, status = self._validate_project_metadata(
+            name=project_id if name is None else name,
+            kind=kind, description=description, status=status,
+        )
         now = int(self.clock())
         with closing(self.connect()) as db:
             try:
                 db.execute(
-                    "INSERT INTO projects(owner_id,project_id,created_at) VALUES(?,?,?)",
-                    (owner_id, project_id, now),
+                    """INSERT INTO projects(
+                        owner_id,project_id,name,kind,description,status,created_at,updated_at
+                    ) VALUES(?,?,?,?,?,?,?,?)""",
+                    (owner_id, project_id, clean_name, kind, description, status, now, now),
                 )
                 db.commit()
             except sqlite3.IntegrityError:
                 db.rollback()
                 raise ProjectMemoryError("project id already exists or is not available to this owner") from None
-        return {"owner_id": owner_id, "project_id": project_id, "created_at": now}
+        return self.get_project(owner_id, project_id)
+
+    def get_project(self, owner_id: str, project_id: str) -> dict:
+        owner_id = self._identity(owner_id, "owner_id")
+        project_id = self._identity(project_id, "project_id")
+        with closing(self.connect()) as db:
+            row = db.execute(
+                """SELECT owner_id,project_id,name,kind,description,status,created_at,updated_at
+                   FROM projects WHERE owner_id=? AND project_id=?""",
+                (owner_id, project_id),
+            ).fetchone()
+        if row is None:
+            raise ProjectMemoryError("project not found")
+        return dict(row)
+
+    def update_project_metadata(
+        self, owner_id: str, project_id: str, *,
+        name: str, kind: str, description: str, status: str,
+    ) -> dict:
+        owner_id = self._identity(owner_id, "owner_id")
+        project_id = self._identity(project_id, "project_id")
+        clean_name, kind, description, status = self._validate_project_metadata(
+            name=name, kind=kind, description=description, status=status,
+        )
+        now = int(self.clock())
+        with closing(self.connect()) as db:
+            cursor = db.execute(
+                """UPDATE projects SET name=?,kind=?,description=?,status=?,updated_at=?
+                   WHERE owner_id=? AND project_id=?""",
+                (clean_name, kind, description, status, now, owner_id, project_id),
+            )
+            if cursor.rowcount != 1:
+                db.rollback()
+                raise ProjectMemoryError("project not found")
+            db.commit()
+        return self.get_project(owner_id, project_id)
 
     def list_projects(self, owner_id: str, *, limit: int = 100) -> list[dict]:
         owner_id = self._identity(owner_id, "owner_id")
@@ -123,7 +208,8 @@ class ProjectMemoryStore:
             raise ProjectMemoryError("limit must be between 1 and 500")
         with closing(self.connect()) as db:
             rows = db.execute(
-                "SELECT owner_id,project_id,created_at FROM projects WHERE owner_id=? ORDER BY created_at DESC, project_id LIMIT ?",
+                """SELECT owner_id,project_id,name,kind,description,status,created_at,updated_at
+                   FROM projects WHERE owner_id=? ORDER BY created_at DESC, project_id LIMIT ?""",
                 (owner_id, limit),
             ).fetchall()
         return [dict(row) for row in rows]

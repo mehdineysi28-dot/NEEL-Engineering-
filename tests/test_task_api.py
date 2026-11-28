@@ -50,7 +50,7 @@ class TaskAPITests(unittest.TestCase):
         self.root = Path(self.temp.name)
         queue_store = QueueStore(self.root / "queue.sqlite3")
         self.queue = PersistentTaskQueue(queue_store)
-        self.api = NEELTaskAPI(FakeChatAPI(), self.queue, clock=lambda: 100)
+        self.api = NEELTaskAPI(FakeChatAPI(), self.queue, clock=lambda: 100, enable_sandbox_python=True)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -149,6 +149,19 @@ class TaskAPITests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual(body["status"], "completed")
         self.assertEqual(body["result"], {"result": 12})
+
+    def test_sandbox_python_is_disabled_by_default(self):
+        disabled_api = NEELTaskAPI(FakeChatAPI(), self.queue, clock=lambda: 100, enable_sandbox_python=False)
+        previous = self.api
+        self.api = disabled_api
+        try:
+            status, body = self.request("POST", "/api/v1/tasks", {
+                "operation": "sandbox_python", "payload": {"code": "print(1)"},
+            })
+        finally:
+            self.api = previous
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(body["error"], "invalid_task_request")
 
     def test_submit_sandbox_python_task_is_owner_scoped_and_bounded(self):
         status, body = self.request("POST", "/api/v1/tasks", {

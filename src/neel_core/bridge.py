@@ -33,6 +33,7 @@ CLIENT_MAX_PENDING_REQUESTS = 10
 COMPLETED_REQUEST_RETENTION_SECONDS = 30 * 24 * 60 * 60
 REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
+SIGNATURE_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 
 
 def _reject_json_constant(value: str):
@@ -276,7 +277,12 @@ class NEELBridge:
         nonce = environ.get("HTTP_X_NEEL_NONCE", "")
         signature = environ.get("HTTP_X_NEEL_SIGNATURE", "")
         secret = self.client_keys.get(key_id)
-        if secret is None or not timestamp.isdigit() or not NONCE_RE.fullmatch(nonce):
+        if (
+            secret is None
+            or not isinstance(timestamp, str) or not timestamp.isdigit()
+            or not isinstance(nonce, str) or not NONCE_RE.fullmatch(nonce)
+            or not isinstance(signature, str) or not SIGNATURE_RE.fullmatch(signature)
+        ):
             raise BridgeAuthError("missing or invalid authentication headers")
         now = int(self.clock())
         sent = int(timestamp)

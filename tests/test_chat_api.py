@@ -285,6 +285,70 @@ class ChatAPITests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual([p["project_id"] for p in data["projects"]], ["house-001"])
 
+    def test_project_metadata_sync_create_list_and_update(self):
+        status, created, _ = self.request(
+            "POST", "/api/v1/projects",
+            {
+                "project_id": "a" * 32,
+                "name": "ساختمان مسکونی",
+                "kind": "residential",
+                "description": "سه طبقه",
+                "status": "active",
+            },
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(created["project"]["name"], "ساختمان مسکونی")
+        self.assertEqual(created["project"]["description"], "سه طبقه")
+
+        status, listing, _ = self.request("GET", "/api/v1/projects")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(listing["projects"][0]["kind"], "residential")
+
+        status, updated, _ = self.request(
+            "PUT", "/api/v1/projects/" + "a" * 32,
+            {
+                "name": "ساختمان اداری",
+                "kind": "commercial",
+                "description": "چهار طبقه",
+                "status": "archived",
+            },
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(updated["project"]["name"], "ساختمان اداری")
+        self.assertEqual(updated["project"]["status"], "archived")
+
+        status, listing, _ = self.request("GET", "/api/v1/projects")
+        self.assertEqual(listing["projects"][0]["description"], "چهار طبقه")
+
+    def test_project_metadata_update_requires_csrf_and_owner_scope(self):
+        self.memory.create_project("owner", "owned-project")
+        metadata = {
+            "name": "پروژه من", "kind": "other",
+            "description": "", "status": "active",
+        }
+        status, _, _ = self.request("PUT", "/api/v1/projects/owned-project", metadata)
+        self.assertEqual(status, "403 Forbidden")
+        status, data, _ = self.request(
+            "PUT", "/api/v1/projects/not-owned",
+            metadata, csrf=self.csrf,
+        )
+        self.assertEqual(status, "404 Not Found")
+        self.assertEqual(data["error"], "project_not_found")
+
+    def test_project_metadata_rejects_invalid_kind(self):
+        status, data, _ = self.request(
+            "POST", "/api/v1/projects",
+            {
+                "project_id": "b" * 32, "name": "پروژه",
+                "kind": "unknown", "description": "", "status": "active",
+            },
+            csrf=self.csrf,
+        )
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(data["error"], "invalid_project_request")
+
     def test_project_memory_write_and_read_are_owner_scoped(self):
         self.memory.create_project("owner", "house-002")
         status, data, _ = self.request("POST", "/api/v1/projects/house-002/memory", {

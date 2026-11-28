@@ -49,6 +49,18 @@ def concrete_volume(payload: dict, context: WorkerContext) -> dict:
     return calculate_rectangular_concrete_volume(payload)
 
 
+def _sandbox_policy(*, timeout_seconds: int = 15) -> SandboxPolicy:
+    return SandboxPolicy(
+        allowed_executables=(sys.executable,),
+        timeout_seconds=timeout_seconds,
+        memory_limit_bytes=256 * 1024 * 1024,
+        cpu_seconds=10,
+        max_output_bytes=65536,
+        max_processes=8,
+        max_open_files=32,
+    )
+
+
 def sandbox_python(payload: dict, context: WorkerContext) -> dict:
     """Execute owner-submitted Python only inside a fail-closed Bubblewrap namespace."""
     if set(payload) != {"code"}:
@@ -59,21 +71,25 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
 
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     workspace = Path(os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))).expanduser()
-    policy = SandboxPolicy(
-        allowed_executables=(sys.executable,),
-        timeout_seconds=15,
-        memory_limit_bytes=256 * 1024 * 1024,
-        cpu_seconds=10,
-        max_output_bytes=65536,
-        max_processes=8,
-        max_open_files=32,
-    )
+    policy = _sandbox_policy()
     sandbox = BubblewrapSandbox(workspace, policy)
     result = sandbox.run_with_input_files(
         sys.executable,
         ["-I", "-S", "-B", "/workspace/main.py"],
         {"main.py": code.encode("utf-8")},
+        cancel_event=context.cancel_event,
     )
+    if result.cancelled or context.cancel_event.is_set():
+        return {
+            "execution": "bubblewrap",
+            "exit_code": -1,
+            "stdout": result.stdout.decode("utf-8", "replace"),
+            "stderr": result.stderr.decode("utf-8", "replace"),
+            "timed_out": False,
+            "cancelled": True,
+            "output_truncated": result.output_truncated,
+            "engineering_review_required": True,
+        }
     # Bubblewrap may return exit code 1 instead of raising when the host
     # kernel denies unprivileged user namespaces. Treat this as unavailable
     # isolation, never as an ordinary Python program failure.
@@ -98,13 +114,29 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
 def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     database_path = Path(os.environ.get("NEEL_QUEUE_DB", "worker.sqlite3")).expanduser()
+    sandbox_enabled = os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
+    require_bubblewrap = os.environ.get("NEEL_REQUIRE_BUBBLEWRAP", "0").strip() == "1"
+    if sandbox_enabled or require_bubblewrap:
+        workspace = Path(
+            os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))
+        ).expanduser()
+        preflight = BubblewrapSandbox(workspace, _sandbox_policy(timeout_seconds=5))
+        preflight.verify_runtime(sys.executable)
+
     # The supervisor is PID 1; workers run in child processes and are restarted
     # under a bounded policy if they crash.
     supervisor = ProcessSupervisor(
         workspace_root=state_dir,
         database_relative_path=str(database_path),
         worker_id_prefix=os.environ.get("NEEL_WORKER_ID", "neel-worker"),
-        handlers={"calculate": calculate, "analyze_text": analyze_text, "concrete_volume": concrete_volume, "sandbox_python": sandbox_python},
+        handlers={
+            "calculate": calculate,
+            "analyze_text": analyze_text,
+            "concrete_volume": concrete_volume,
+            **({"sandbox_python": sandbox_python}
+               if os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
+               else {}),
+        },
         worker_count=int(os.environ.get("NEEL_WORKER_COUNT", "1")),
         lease_seconds=60,
         poll_interval=0.25,
