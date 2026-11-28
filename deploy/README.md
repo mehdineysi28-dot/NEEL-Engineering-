@@ -43,7 +43,9 @@
 
 ## محدودیت‌ها
 - این یک الگوی استقرار اولیه است؛ پیش از داده واقعی، باید روی میزبان واقعی آزمون نفوذ، backup/restore، محدودیت منابع و مانیتورینگ انجام شود.
-- Bubblewrap/Seccomp/cgroups در کانتینر Compose به‌عنوان sandbox production فعال نشده‌اند.
+- اجرای Python در Sandbox به‌صورت پیش‌فرض خاموش است. `NEEL_ENABLE_SANDBOX_PYTHON=0` و `NEEL_REQUIRE_BUBBLEWRAP=0` را حفظ کن تا زمانی که تست‌های واقعی containment روی میزبان انجام شوند.
+- پس از تأیید میزبان، فقط با تنظیم هر دو متغیر روی `1`، Worker پیش از شروع صف `BubblewrapSandbox.verify_runtime()` را اجرا می‌کند؛ اگر namespace واقعی ساخته نشود، Worker بالا نمی‌آید و هیچ fallback ناایمنی ندارد.
+- این preflight فقط قابلیت اجرای Bubblewrap را می‌سنجد؛ جایگزین آزمون کامل containment، seccomp/cgroups، بررسی مستقل امنیتی یا تأیید عملیاتی نیست.
 - Chat API تک‌مالک است و MFA/بازیابی حساب ندارد.
 - اتصال واقعی provider فقط پس از تنظیم credential و کنترل هزینه فعال می‌شود.
 - این بسته جایگزین بازبینی مستقل امنیتی نیست.
