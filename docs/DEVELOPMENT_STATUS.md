@@ -470,3 +470,39 @@
 - Keyword matching is a heuristic only; no automatic structural interpretation, dimension reading, reinforcement counting or design approval is performed.
 - Before enabling real PDF processing in production, run an end-to-end sandbox test on the target Linux host and verify Bubblewrap user namespaces, resource limits, Python/pypdf availability and the no-network boundary.
 - A future step should add per-page image rendering and OCR as a separate sandboxed worker, then connect verified text and image evidence to specialist agents.
+
+---
+
+# الحاقیه وضعیت جاری — ممیزی 2026-11-28
+
+> این الحاقیه برای رفع ابهام نسخه‌های قدیمی‌تر همین سند است. در صورت تعارض با بخش‌های تاریخی بالا، برای وضعیت جاری از این الحاقیه و سند [END_TO_END_COMPLETION_PLAN.md](END_TO_END_COMPLETION_PLAN.md) استفاده شود.
+
+## شاخه و شواهد مبنا
+- آخرین شاخه امنیتی بررسی‌شده: `security/chat-bridge-hardening-v0.2`
+- Head بررسی‌شده: `d4065f6b86cbbfdc5874ada4768c7a53dc928164`
+- CI روی همین head: [run 46168484313](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46168484313)
+- نتیجه ثبت‌شده: 208 passed, 1 skipped؛ بررسی PWA، Compose، Docker build و Caddy validation موفق.
+- تست واقعی Bubblewrap به علت محدودیت user namespace میزبان CI اجرا نشده است؛ این مورد پاس‌شده محسوب نمی‌شود.
+- PRهای #1، #3، #4 و #5 هنگام ممیزی باز و Draft و ادغام‌نشده بودند. `main` در این مرحله تغییر داده نشده است.
+
+## کدهای موجود در شاخه امنیتی
+- Core، Bridge با HMAC/nonce/idempotency/quota، Chat API تک‌مالک و provider adapter؛
+- صف پایدار SQLite با claim، lease، heartbeat API، fencing، retry و recovery؛
+- Worker Runtime با handler allowlist و Process Supervisor؛
+- Bubblewrap sandbox به‌صورت opt-in و fail-closed؛
+- PWA فارسی RTL، IndexedDB و گفتار به متن مرورگر؛
+- فایل/حافظه پروژه و استخراج محدود متن PDF؛
+- registry نقش‌های تخصصی و orchestrator قواعد‌محور.
+
+## محدودیت‌های عملیاتی قطعی
+- Bridge endpoint وظیفه را هنوز مستقیماً از TaskEngine عبور می‌دهد؛ اتصال end-to-end به PersistentTaskQueue تکمیل نشده است.
+- Worker Runtime هنوز heartbeat خودکار حین اجرای handler طولانی، cancellation درون handler و recovery کامل اثرات جانبی ندارد.
+- Process Supervisor یک lifecycle manager است، نه sandbox؛ سرویس مستقل Worker در Compose و اتصال امن sandbox باید تکمیل شود.
+- Bubblewrap روی میزبان سازگار بدون skip اثبات نشده است.
+- PWA برخی مأموریت‌ها را فقط در IndexedDB محلی ثبت می‌کند؛ ثبت محلی به معنی enqueue روی سرور یا اجرای عامل نیست.
+- provider round-trip واقعی، TLS/DNS/firewall میزبان، backup/restore، Android acceptance و production deployment اثبات نشده‌اند.
+- orchestrator فعلی واژه‌نامه‌ای است؛ عامل‌های تخصصی مستقل و مدل‌محور هنوز اجرا نمی‌شوند.
+- OCR، تشخیص نقشه/تصویر، DWG و محاسبات مهندسی اعتبارسنجی‌شده در این head تکمیل نشده‌اند.
+
+## مسیر تکمیل
+برای معیارهای پذیرش و وابستگی‌های اجرایی به [END_TO_END_COMPLETION_PLAN.md](END_TO_END_COMPLETION_PLAN.md) مراجعه شود. این سند هیچ‌یک از موارد بالا را عملیاتی اعلام نمی‌کند.
