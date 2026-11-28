@@ -31,3 +31,24 @@ application = build_bridge_from_environment()
 
 ## هشدار
 این نسخه برای توسعه و آزمایش کنترل‌شده است. هنوز یک محصول production-ready یا یک اتصال زنده ChatGPT نیست. endpoint تأیید مالک برای عملیات حساس و رابط کاربری مدیریت کلیدها هنوز پیاده‌سازی نشده‌اند.
+
+## اجرای WSGI با Gunicorn (Linux)
+
+نصب وابستگی سرور:
+```bash
+python -m pip install -e ".[server]"
+```
+
+پس از تنظیم متغیرهای محیطی و تولید کلیدهای تصادفی مستقل:
+```bash
+gunicorn --workers 1 --threads 4 --timeout 30 --bind 127.0.0.1:8765 neel_core.wsgi:application
+```
+
+این فرمان فقط سرویس را روی loopback در دسترس قرار می‌دهد. برای دسترسی بیرونی، reverse proxy دارای TLS و allowlist شبکه لازم است. از بازکردن مستقیم پورت 8765 به اینترنت خودداری کنید. در مرحله MVP از یک worker استفاده کنید؛ افزایش workerها باید بعد از آزمون هم‌زمانی و بازیابی انجام شود.
+
+نمونه health check محلی:
+```bash
+curl --fail http://127.0.0.1:8765/health
+```
+
+فرمان بالا صرفاً سلامت process را نشان می‌دهد و جایگزین تست احراز هویت و درخواست امضاشده نیست.
