@@ -37,6 +37,22 @@
         <article class="employee-card"><div class="employee-avatar planner">ب</div><div><h3>برنامه‌ریز پروژه</h3><p>زمان‌بندی، پیگیری کارها و گزارش پیشرفت</p><span class="state-pill">در صف پیاده‌سازی</span></div></article>
       </div>
     </section>
+    <section class="panel task-desk">
+      <div class="section-head"><div><span class="eyebrow">مرکز فرماندهی</span><h2>میز مدیریت مأموریت‌ها</h2></div><span class="queue-count" id="task-count">۰ مأموریت</span></div>
+      <form id="task-form" class="task-form">
+        <label for="task-description">شرح مأموریت</label>
+        <textarea id="task-description" rows="3" maxlength="3000" required placeholder="مثلاً: اجزای نقشه فونداسیون را بررسی کن…"></textarea>
+        <div class="task-fields">
+          <div><label for="task-assignee">ارجاع به کارمند</label><select id="task-assignee" required><option value="architect">دستیار معماری</option><option value="structure" selected>دستیار سازه</option><option value="draftsman">نقشه‌خوان و ترسیم‌گر</option><option value="estimator">مترور و برآوردگر</option><option value="supervisor">ناظر اجرا و کنترل کیفیت</option><option value="planner">برنامه‌ریز پروژه</option></select></div>
+          <div><label for="task-priority">اولویت</label><select id="task-priority"><option value="normal" selected>عادی</option><option value="high">بالا</option><option value="urgent">فوری</option></select></div>
+        </div>
+        <button type="submit">ثبت مأموریت در صف</button>
+        <p class="task-hint">ثبت مأموریت به معنی اجرای خودکار آن نیست؛ فعلاً اینجا صف کارها را مدیریت می‌کنی.</p>
+        <p id="task-feedback" aria-live="polite"></p>
+      </form>
+      <div class="task-list-head"><h3>فهرست مأموریت‌ها</h3><button id="refresh-tasks" class="secondary" type="button">نوسازی</button></div>
+      <ul id="task-list" class="task-list"><li>در حال بارگذاری…</li></ul>
+    </section>
     <p class="team-disclaimer">این ساختار، چیدمان و شرح وظایف اولیه تیم آینده است؛ دستیارهای تخصصی هنوز به‌صورت عامل‌های مستقل ساخته و فعال نشده‌اند.</p>
   </section>
   <section class="page" id="page-projects" hidden><div class="panel"><h1>پروژه‌ها</h1><p>در این بخش پروژه‌های ساختمانی و مهندسی تو مدیریت خواهند شد.</p><p class="muted">مدیریت پروژه و ذخیره محلی اطلاعات در مرحله بعدی توسعه اضافه می‌شود.</p></div></section>
