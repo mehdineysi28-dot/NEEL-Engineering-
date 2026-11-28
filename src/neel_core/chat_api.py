@@ -16,6 +16,7 @@ import time
 from contextlib import closing
 from http.cookies import SimpleCookie
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Any, Callable
 from uuid import uuid4
 
@@ -250,8 +251,13 @@ class NEELChatAPI:
                     raise ValueError
             except (ValueError, AttributeError):
                 raise ChatAPIConfigurationError("owner password verifier is invalid") from None
-        if not public_origin.startswith("https://") or public_origin.endswith("/"):
-            raise ChatAPIConfigurationError("public origin must be an HTTPS origin without trailing slash")
+        parsed_origin = urlsplit(public_origin)
+        if (
+            parsed_origin.scheme != "https" or not parsed_origin.hostname
+            or parsed_origin.username is not None or parsed_origin.password is not None
+            or parsed_origin.path or parsed_origin.query or parsed_origin.fragment
+        ):
+            raise ChatAPIConfigurationError("public origin must be an HTTPS origin without path, credentials or query")
         self.store, self.provider = store, provider
         self.username, self.password_verifier = username, password_verifier
         self.public_origin, self.system_prompt, self.clock = public_origin, system_prompt, clock
@@ -329,8 +335,8 @@ class NEELChatAPI:
                     and hmac.compare_digest(username, self.username)
                     and _verify_password(password, self.password_verifier)
                 )
-                self.store.record_login_attempt(ip_hash)
                 if not valid:
+                    self.store.record_login_attempt(ip_hash)
                     return self._respond(start_response, "401 Unauthorized", {"error": "invalid_credentials"})
                 token, csrf = self.store.create_session()
                 cookie = f"{COOKIE_NAME}={token}; Path=/; Max-Age={SESSION_TTL}; Secure; HttpOnly; SameSite=Strict"
