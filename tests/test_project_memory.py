@@ -114,7 +114,7 @@ class ProjectMemoryStoreTests(unittest.TestCase):
 
     def test_search_escapes_sql_wildcard_characters(self):
         self.add(key="building.percent", value="100% complete")
-        self.assertEqual(self.store.search("owner-a", "project-a", "%"), [])
+        self.assertEqual(self.store.search("owner-a", "project-a", "_"), [])
         self.assertEqual(len(self.store.search("owner-a", "project-a", "100%")), 1)
 
 
