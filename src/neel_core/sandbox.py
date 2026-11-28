@@ -225,11 +225,14 @@ class BubblewrapSandbox:
                 try:
                     process.wait(timeout=0.5)
                 except subprocess.TimeoutExpired:
-                    try:
-                        os.killpg(process.pid, signal.SIGKILL)
-                    except ProcessLookupError:
-                        pass
-                    process.wait(timeout=1.0)
+                    pass
+                # The group may still contain descendants even if its leader
+                # exited; issue SIGKILL to the group after the grace period.
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait(timeout=1.0)
             returncode = process.wait()
             if cancelled or timed_out:
                 returncode = -1
