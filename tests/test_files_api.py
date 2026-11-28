@@ -151,15 +151,13 @@ class FileAPITests(unittest.TestCase):
         self.assertEqual(status, "503 Service Unavailable")
         self.assertEqual(data["error"], "isolated_document_worker_unavailable")
 
-    def test_pdf_extraction_rejects_non_pdf_and_missing_project_link(self):
-        self.files.save("owner", "photo.png", b"\\x89PNG\\r\\n\\x1a\\nimage", now=100)
-        file_id = self.files.list_for_owner("owner")[0]["id"]
+    def test_pdf_extraction_requires_project_link(self):
+        result = self.files.save("owner", "foundation.pdf", b"%PDF-1.7\\nplaceholder", now=100)
         status, data, _ = self.request(
-            "POST", "/api/v1/files/" + file_id + "/extract", csrf=self.csrf
+            "POST", "/api/v1/files/" + result["id"] + "/extract", csrf=self.csrf
         )
-        self.assertEqual(status, "415 Unsupported Media Type")
-        self.assertEqual(data["error"], "pdf_required")
-
+        self.assertEqual(status, "409 Conflict")
+        self.assertEqual(data["error"], "file_not_linked_to_project")
     def test_upload_requires_csrf(self):
         body, ctype = self.multipart(b"%PDF-1.7\nminimal")
         status, data, _ = self.request("POST", "/api/v1/files", body, ctype)
