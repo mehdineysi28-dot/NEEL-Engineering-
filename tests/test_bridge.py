@@ -2,6 +2,7 @@ import io
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
@@ -137,6 +138,29 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(status_a, "200 OK")
         self.assertEqual(status_b, "200 OK")
         self.assertNotEqual(response_a["task_id"], response_b["task_id"])
+
+
+    def test_concurrent_reuse_of_nonce_allows_only_one_request(self):
+        bodies = []
+        for request_id, text_value in (
+            ("request-race-0001", "first"),
+            ("request-race-0002", "second"),
+        ):
+            bodies.append(json.dumps({
+                "request_id": request_id,
+                "task": {"title": "Count", "operation": "analyze_text",
+                         "payload": {"text": text_value}},
+            }).encode())
+        shared_nonce = "nonce_concurrent_reuse_0001"
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [
+                pool.submit(self.call, body=body, nonce=shared_nonce)
+                for body in bodies
+            ]
+            results = [future.result() for future in futures]
+        statuses = sorted(status for status, _ in results)
+        self.assertEqual(statuses, ["200 OK", "401 Unauthorized"])
+
 
     def test_same_nonce_is_scoped_to_authenticated_client(self):
         self.app.client_keys["second-client"] = b"c" * 32
