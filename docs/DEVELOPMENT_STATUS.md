@@ -79,3 +79,17 @@
 - چهار تست جدید برای مجوز فایل و پوشه، مسیر خارج از workspace، symlink و دوام claim/completion پس از بازگشایی Store افزوده شد.
 - CI روی commit `ce52a8a240e02d595f1352283c2e436e944760fe`: **۶۰ تست موفق**.
 - محدودیت مهم: SQLite همچنان فایل را از طریق pathname خودش باز می‌کند و sidecarهای WAL/SHM را مدیریت می‌کند؛ خصوصی‌سازی directory مرز دفاعی را بهتر می‌کند اما جایگزین بررسی SQLite VFS یا sandbox سیستم‌عامل نیست. تست multi-process، crash/restart واقعی، backup/restore و رقابت فایل‌سیستم هنوز لازم‌اند.
+
+
+## هسته صف وظایف و Worker — 2026-11-28
+- ماژول جدید `neel_core.worker_queue.PersistentTaskQueue` بر پایه همان SQLite محافظت‌شده Bridge اضافه شد.
+- enqueue پایدار و idempotent است: شناسه تکراری با payload یکسان همان وظیفه را برمی‌گرداند؛ payload متفاوت با همان شناسه رد می‌شود.
+- claim با تراکنش `BEGIN IMMEDIATE` انجام می‌شود تا چند Worker نتوانند یک وظیفه را هم‌زمان تصاحب کنند.
+- Lease دارای زمان انقضا و fencing token افزایشی است؛ تصاحب مجدد پس از انقضا token را افزایش می‌دهد.
+- heartbeat، complete و fail فقط برای Worker مالک با fencing token فعلی و Lease معتبر پذیرفته می‌شوند.
+- retry محدود است؛ وظیفه پس از عبور از max_attempts به failed می‌رود، از جمله Lease منقضی‌شده در آخرین تلاش.
+- صف بعد از بازگشایی Store از همان پایگاه داده بازیابی می‌شود.
+- API عمومی `PersistentTaskQueue` و `QueueConflict` از پکیج صادر شده است.
+- این پیاده‌سازی تحویل at-least-once می‌دهد، نه exactly-once. عملیات جانبی Worker باید idempotent باشد و سامانه مقصد برای جلوگیری از اثر Worker قدیمی، fencing token را بررسی کند.
+- هنوز Worker loop اجرایی، heartbeat زمان‌بندی‌شده، sandbox، چندپردازشی واقعی و اتصال صف به Bridge endpoint ساخته نشده‌اند.
+- تست‌های جدید در `tests/test_worker_queue.py`: enqueue/idempotency، رقابت claim، fencing، heartbeat، retry limit، بازیابی Lease و دوام پس از بازگشایی DB.
