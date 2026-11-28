@@ -22,7 +22,7 @@ def calculate(payload: dict, context: WorkerContext) -> dict:
     for value in (a, b):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError("numeric values required")
-        if not math.isfinite(float(value)) or abs(value) > 1e100:
+        if abs(value) > 1e100 or not math.isfinite(float(value)):
             raise ValueError("numeric values outside supported range")
     if action == "divide" and b == 0:
         raise ValueError("division by zero")
