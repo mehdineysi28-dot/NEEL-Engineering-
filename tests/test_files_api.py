@@ -11,6 +11,7 @@ from unittest.mock import patch
 from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
 from neel_core.files import SecureFileStore
 from neel_core.project_memory import ProjectMemoryStore
+from neel_core.sandbox import SandboxUnavailable
 
 
 class FakeProvider:
@@ -120,10 +121,13 @@ class FileAPITests(unittest.TestCase):
             "POST", "/api/v1/files?project_id=foundation-a", body, ctype, self.csrf
         )
         self.assertEqual(status, "201 Created")
-        fake_page = types.SimpleNamespace(extract_text=lambda: "نقشه فونداسیون F1")
-        fake_reader = types.SimpleNamespace(is_encrypted=False, pages=[fake_page])
-        fake_pdf = types.SimpleNamespace(PdfReader=lambda stream, strict=True: fake_reader)
-        with patch.dict("sys.modules", {"pypdf": fake_pdf}):
+        extracted = {
+            "status": "extracted", "page_count": 1, "extracted_pages": 1,
+            "character_count": 20, "pages": [{"page": 1, "text": "نقشه فونداسیون F1"}],
+            "drawing_type_candidates": [{"type": "foundation", "matched_terms": ["فونداسیون"]}],
+            "ocr_performed": False, "engineering_review_required": True,
+        }
+        with patch("neel_core.chat_api.extract_pdf_sandboxed", return_value=extracted):
             status, data, _ = self.request(
                 "POST", "/api/v1/files/" + uploaded["id"] + "/extract", csrf=self.csrf
             )
@@ -132,6 +136,20 @@ class FileAPITests(unittest.TestCase):
         self.assertTrue(data["extraction"]["engineering_review_required"])
         self.assertEqual(data["memory_record"]["source_type"], "document_extracted")
         self.assertEqual(data["memory_record"]["source_ref"], "file:" + uploaded["id"])
+
+    def test_pdf_extraction_fails_closed_when_bubblewrap_is_unavailable(self):
+        self.projects.create_project("owner", "foundation-a")
+        body, ctype = self.multipart(b"%PDF-1.7\\nplaceholder")
+        status, uploaded, _ = self.request(
+            "POST", "/api/v1/files?project_id=foundation-a", body, ctype, self.csrf
+        )
+        self.assertEqual(status, "201 Created")
+        with patch("neel_core.chat_api.extract_pdf_sandboxed", side_effect=SandboxUnavailable("bwrap unavailable")):
+            status, data, _ = self.request(
+                "POST", "/api/v1/files/" + uploaded["id"] + "/extract", csrf=self.csrf
+            )
+        self.assertEqual(status, "503 Service Unavailable")
+        self.assertEqual(data["error"], "isolated_document_worker_unavailable")
 
     def test_pdf_extraction_rejects_non_pdf_and_missing_project_link(self):
         self.files.save("owner", "photo.png", b"\\x89PNG\\r\\n\\x1a\\nimage", now=100)
