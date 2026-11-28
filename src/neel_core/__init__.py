@@ -4,6 +4,7 @@ from .audit import JsonlAuditLog
 from .chat_api import ChatStore, NEELChatAPI, ChatAPIConfigurationError, hash_password
 from .bridge import BridgeStore, NEELBridge, sign_request
 from .engine import TaskEngine, TaskExecutionError
+from .files import SecureFileStore, FileStoreError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
 from .orchestrator import SpecialistRole, TaskOrchestrator, TaskPlan, WorkStep
 from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
@@ -14,6 +15,7 @@ from .process_supervisor import ProcessSupervisor
 from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPolicyError, SandboxUnavailable
 
 __all__ = [
+    "SecureFileStore", "FileStoreError",
     "ChatStore", "NEELChatAPI", "ChatAPIConfigurationError", "hash_password",
     "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
