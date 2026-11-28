@@ -131,12 +131,14 @@ class DockerSandbox:
             "--env", "PATH=/usr/local/bin:/usr/bin:/bin",
             "--env", "HOME=/tmp",
             "--env", "PYTHONDONTWRITEBYTECODE=1",
+        ]
+        for key, value in sorted(self.environment.items()):
+            command.extend(["--env", key + "=" + value])
+        command.extend([
             "--entrypoint", self.config.container_python,
             self.config.image,
             *args,
-        ]
-        for key, value in sorted(self.environment.items()):
-            command[-len(args)-1:0] = ["--env", f"{key}={value}"] if args else ["--env", f"{key}={value}"]
+        ])
         return command
 
     def verify_runtime(self, executable: str | None = None) -> SandboxResult:
