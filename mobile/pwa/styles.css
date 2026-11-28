@@ -77,3 +77,8 @@ ul{padding-right:20px;margin-bottom:0}li{padding:9px 0;border-bottom:1px solid #
 .chat-bubble.user{align-self:flex-end;background:#173d35;border:1px solid #286454}
 .chat-form textarea{width:100%;border:1px solid #566078;border-radius:11px;background:#151b2a;color:#fff;padding:12px;font:inherit}
 .chat-form button:disabled{opacity:.55;cursor:wait}
+
+.chat-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chat-toolbar button{font:inherit}
+.chat-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-speak{margin-top:8px;padding:6px 10px;font-size:.75rem}
