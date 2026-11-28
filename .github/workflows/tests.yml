@@ -327,6 +327,7 @@ jobs:
                   headers={"Cookie": cookie_header},
               )
               assert status == 200, listing
+              assert len(listing["tasks"]) == 1, listing["tasks"]
               task = next((item for item in listing["tasks"] if item["task_id"] == task_id), None)
               if task and task["status"] in {"completed", "failed", "cancelled"}:
                   break
