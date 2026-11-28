@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+import re
 from uuid import uuid4
 
 from .agent_registry import AgentRegistryError, SpecialistAgentRegistry, build_default_registry
@@ -83,6 +84,19 @@ _ROLE_TITLES = {
     SpecialistRole.PLANNING: ("برنامه‌ریزی پروژه", "شناسایی فعالیت‌ها، توالی و وابستگی‌های زمانی"),
 }
 
+def _term_matches(normalized_request: str, term: str) -> bool:
+    normalized_term = term.casefold()
+    # Very short Persian tokens such as «پی» must match whole words, not
+    # arbitrary substrings like «پیام» or «پیگیری».
+    if len(normalized_term) <= 2:
+        return re.search(
+            rf"(?<!\\w){re.escape(normalized_term)}(?!\\w)",
+            normalized_request,
+            flags=re.UNICODE,
+        ) is not None
+    return normalized_term in normalized_request
+
+
 # Default review order. Dependencies are generated only when both roles
 # were selected for this request.
 _REVIEW_ORDER = (
@@ -121,7 +135,7 @@ class TaskOrchestrator:
 
         matched: list[SpecialistRole] = []
         for role, terms in _ROLE_RULES:
-            if any(term.casefold() in normalized for term in terms):
+            if any(_term_matches(normalized, term) for term in terms):
                 matched.append(role)
 
         if not matched:
