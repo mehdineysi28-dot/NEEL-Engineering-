@@ -399,6 +399,6 @@
 ### Verification notes
 - CI for commit `a5580bca6e867cd3c713989dadb6ec38b61f3c13` exposed an indentation error in the first context-injection draft. It was corrected in `9b8aabdd6b58072b3e3395f7d44b99aa3531bb56`.
 - The next run exposed three test failures: the registry's expected count was stale, and project memory GET did not verify project existence after deletion. Both were corrected in `d3e5b0558ab7b287b12ea6b6383810817cdcb996` and `81558d4ee6e2c82864ade52be9dd5f3b7a764639`.
-- The latest push workflow for `81558d4ee6e2c82864ade52be9dd5f3b7a764639` was queued at the time of this note; do not treat the latest batch as CI-passed until that run completes.
+- Final integrated CI for commit `b5979af727ac4c335bc7186ec479876b790edc8e` completed successfully: Python `173 tests — OK (skipped=1)`, PWA static checks passed, and deployment configuration checks (Compose, Docker image build, Caddy validation) passed. The one skip remains the real Bubblewrap execution test because the hosted runner blocks unprivileged user namespaces; validate it on a compatible deployment host.
 - Chat API still has no frontend project selector; the PWA must be updated to send and retain project_id for project-aware conversations.
 - Project memory is context only; it does not yet invoke specialist agents or parse quarantined files.
