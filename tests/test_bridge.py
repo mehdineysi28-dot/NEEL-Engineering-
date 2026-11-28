@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
+from neel_core.bridge import BridgeConflict
 
 
 class BridgeTests(unittest.TestCase):
@@ -201,7 +202,7 @@ class BridgeTests(unittest.TestCase):
 
 
     def test_store_refuses_to_complete_missing_or_non_pending_request(self):
-        with self.assertRaises(Exception) as caught:
+        with self.assertRaises(BridgeConflict) as caught:
             self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client")
         self.assertIn("request is not pending", str(caught.exception))
 
