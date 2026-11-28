@@ -64,6 +64,13 @@ class ProviderConfig:
             raise ProviderConfigurationError("output token limit is outside the supported range")
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Reject every redirect for requests carrying provider credentials."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class OpenAICompatibleChatProvider:
     """Minimal non-streaming provider client with injectable transport for tests."""
 
@@ -104,13 +111,22 @@ class OpenAICompatibleChatProvider:
 
     @staticmethod
     def _https_transport(request: urllib.request.Request, timeout: float, limit: int) -> bytes:
+        # Never follow redirects for credential-bearing provider requests. A
+        # redirect can move the Authorization header to another origin or
+        # downgrade the request; callers must configure the final HTTPS URL.
+        opener = urllib.request.build_opener(_NoRedirectHandler())
         try:
-            with urllib.request.urlopen(request, timeout=timeout) as response:
+            with opener.open(request, timeout=timeout) as response:
                 if response.status != 200:
                     raise ProviderRequestError("model provider returned an unsuccessful status")
                 declared = response.headers.get("Content-Length")
-                if declared and int(declared) > limit:
-                    raise ProviderRequestError("model provider response exceeded the size limit")
+                if declared:
+                    try:
+                        declared_size = int(declared)
+                    except (TypeError, ValueError):
+                        raise ProviderRequestError("model provider returned an invalid response size") from None
+                    if declared_size < 0 or declared_size > limit:
+                        raise ProviderRequestError("model provider response exceeded the size limit")
                 body = response.read(limit + 1)
                 if len(body) > limit:
                     raise ProviderRequestError("model provider response exceeded the size limit")
