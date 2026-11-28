@@ -67,7 +67,7 @@ class WorkerRuntime:
             return {"task_id": task_id, "status": "cancelled"}
         return {"task_id": task_id, "status": "lease_lost"}
 
-    def run_once(self, *, now: int | None = None) -> dict[str, Any] | None:
+    def run_once(self, *, now: int | None = None, stop_event: Any | None = None) -> dict[str, Any] | None:
         deterministic_clock = now is not None
         claimed_at = int(time.time()) if now is None else now
         claim = self.queue.claim(
@@ -93,6 +93,11 @@ class WorkerRuntime:
         if not deterministic_clock:
             def maintain_lease() -> None:
                 while not heartbeat_stop.wait(self.heartbeat_interval_seconds):
+                    # A graceful service shutdown must stop cooperative handlers
+                    # before the parent supervisor reaches its terminate deadline.
+                    if stop_event is not None and stop_event.is_set():
+                        cancel_event.set()
+                        return
                     try:
                         self.queue.heartbeat(
                             task_id, self.worker_id, claim["fencing_token"],
@@ -143,7 +148,22 @@ class WorkerRuntime:
                 raise QueueConflict("worker lease expired before handler start")
             result = handler(payload, context)
             stop_heartbeat()
-            if heartbeat_lost.is_set() or cancel_event.is_set():
+            if heartbeat_lost.is_set():
+                return self._cancelled_or_stale(task_id)
+            if stop_event is not None and stop_event.is_set():
+                # Release the still-owned lease immediately. A retryable failure
+                # returns the task to the queue instead of waiting for lease expiry.
+                try:
+                    state = self.queue.fail(
+                        task_id, self.worker_id, claim["fencing_token"],
+                        "worker_shutdown",
+                        now=int(time.time()),
+                        retryable=True,
+                    )
+                except QueueConflict:
+                    return self._cancelled_or_stale(task_id)
+                return {"task_id": task_id, "status": state, "reason": "worker_shutdown"}
+            if cancel_event.is_set():
                 return self._cancelled_or_stale(task_id)
             if not isinstance(result, dict):
                 raise ValueError("handler_result_must_be_object")
@@ -175,6 +195,6 @@ class WorkerRuntime:
     def run_forever(self, stop_event: threading.Event) -> None:
         """Poll until asked to stop; current handler receives cooperative cancellation only on lease loss."""
         while not stop_event.is_set():
-            outcome = self.run_once()
+            outcome = self.run_once(stop_event=stop_event)
             if outcome is None:
                 stop_event.wait(self.poll_interval)
