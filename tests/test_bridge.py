@@ -168,7 +168,7 @@ class BridgeTests(unittest.TestCase):
         }).encode()
         status, response = self.call(body=body, nonce="nonce_nan_test_00001")
         self.assertEqual(status, "400 Bad Request")
-        self.assertIn("finite", response["error"])
+        self.assertEqual(response["error"], "invalid_request")
 
     def test_unexpected_calculation_field_is_rejected(self):
         body = json.dumps({
@@ -178,7 +178,26 @@ class BridgeTests(unittest.TestCase):
         }).encode()
         status, response = self.call(body=body, nonce="nonce_extra_test_0001")
         self.assertEqual(status, "400 Bad Request")
-        self.assertIn("only", response["error"])
+        self.assertEqual(response["error"], "invalid_request")
+
+    def test_internal_exception_details_are_not_exposed_or_audited(self):
+        secret_detail = "private-path-and-token-marker"
+
+        def explode(*args, **kwargs):
+            raise RuntimeError(secret_detail)
+
+        self.engine.execute = explode
+        body = json.dumps({
+            "request_id": "request-safe-error",
+            "task": {"title": "Count", "operation": "analyze_text",
+                     "payload": {"text": "safe"}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_safe_error_000001")
+        self.assertEqual(status, "500 Internal Server Error")
+        self.assertEqual(response["error"], "task_execution_failed")
+        self.assertTrue(response["error_id"])
+        self.assertNotIn(secret_detail, json.dumps(response))
+        self.assertNotIn(secret_detail, self.audit.path.read_text())
 
     def test_bridge_rejects_empty_client_key_id(self):
         with self.assertRaises(ValueError):
