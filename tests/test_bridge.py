@@ -26,7 +26,7 @@ class BridgeTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None):
+    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None, content_type="application/json"):
         body = body if body is not None else json.dumps({
             "request_id": "request-0001",
             "task": {"title": "Add", "operation": "calculate",
@@ -39,7 +39,7 @@ class BridgeTests(unittest.TestCase):
             signature = signature_override
         environ = {
             "REQUEST_METHOD": method, "PATH_INFO": path,
-            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": "application/json",
+            "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": content_type,
             "wsgi.input": io.BytesIO(body),
             "HTTP_X_NEEL_KEY_ID": client_id,
             "HTTP_X_NEEL_TIMESTAMP": timestamp,
@@ -84,6 +84,11 @@ class BridgeTests(unittest.TestCase):
         status, data = self.call(method="GET", path="/health", body=b"")
         self.assertEqual(status, "200 OK")
         self.assertEqual(data["status"], "ok")
+
+    def test_bridge_rejects_non_json_content_type(self):
+        status, response = self.call(content_type="text/plain")
+        self.assertEqual(status, "415 Unsupported Media Type")
+        self.assertEqual(response["error"], "json_required")
 
     def test_signed_calculation_request(self):
         status, data = self.call()
