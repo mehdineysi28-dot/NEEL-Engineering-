@@ -77,6 +77,23 @@ jobs:
           assert worker.get("network_mode") == "none", (
               "Worker must have no network access"
           )
+          for service_name in ("neel", "worker"):
+              service = services[service_name]
+              assert service.get("read_only") is True, (
+                  f"{service_name} root filesystem must be read-only"
+              )
+              assert set(service.get("cap_drop", [])) == {"ALL"}, (
+                  f"{service_name} must drop all Linux capabilities"
+              )
+              assert "no-new-privileges:true" in service.get("security_opt", []), (
+                  f"{service_name} must prevent privilege escalation"
+              )
+          assert worker.get("pids_limit") == 64, "Worker PID limit must remain 64"
+          assert worker.get("cpus") == 1.0, "Worker CPU limit must remain 1 CPU"
+          assert any(
+              "noexec" in str(item) and "nosuid" in str(item)
+              for item in worker.get("tmpfs", [])
+          ), "Worker /tmp must be noexec and nosuid"
           worker_volumes = {
               item.get("source") for item in worker.get("volumes", [])
               if item.get("type") == "volume"

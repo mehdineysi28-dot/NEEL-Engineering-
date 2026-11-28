@@ -1,4 +1,5 @@
 import sqlite3
+import stat
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -84,6 +85,23 @@ class PersistentTaskQueueTests(unittest.TestCase):
         self.assertIsNone(self.queue.claim("worker-002", now=106, lease_seconds=5))
         self.assertEqual(self.queue.get("task-expire-0001")["state"], "failed")
         self.assertEqual(self.queue.get("task-expire-0001")["error_code"], "lease_expired_max_attempts")
+
+    def test_queue_database_file_is_private(self):
+        mode = stat.S_IMODE(Path(self.store.path).stat().st_mode)
+        self.assertEqual(mode, 0o600)
+
+    def test_queue_store_rejects_path_outside_workspace(self):
+        outside = Path(self.temp.name) / "outside.sqlite3"
+        with self.assertRaises(PermissionError):
+            QueueStore(outside, workspace_guard=self.guard)
+
+    def test_queue_store_rejects_symlink(self):
+        from neel_core import WorkspaceViolation
+        target = Path(self.temp.name) / "target.sqlite3"
+        target.write_bytes(b"not a database")
+        (self.guard.root / "linked.sqlite3").symlink_to(target)
+        with self.assertRaises(WorkspaceViolation):
+            QueueStore("linked.sqlite3", workspace_guard=self.guard)
 
     def test_queue_rejects_bridge_auth_store(self):
         bridge_store = BridgeStore("bridge.sqlite3", workspace_guard=self.guard)
