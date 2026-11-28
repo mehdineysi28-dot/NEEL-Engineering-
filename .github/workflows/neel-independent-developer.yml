@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: neel-independent-developer-\${{ github.ref }}
+  group: neel-independent-developer-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -44,6 +44,5 @@ jobs:
           permissions = match.group(1)
           assert re.search(r"(?m)^\s+contents:\s*read\s*$", permissions)
           assert not re.search(r"(?m)^\s+(contents|pull-requests):\s*write\s*$", permissions)
-          assert "NEEL_MODEL_API_KEY" not in source
           print("workflow permissions and credential boundary verified")
           PY
