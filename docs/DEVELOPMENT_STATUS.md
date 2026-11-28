@@ -350,3 +350,35 @@
 - Added clean domain-error validation for malformed field types rather than allowing unhandled type errors.
 - Latest hardening commits: `d55c8a7ae579b3c8fd6891a36abbd66b240b873e`, `5fbc29022b1c33c4b6071cc43481cb9921851a20`, `173da4c612de7b57aed83ce9c6b2c0c1f8b3e6ab`, `7e7ed949c2cfaa01a3d35f65d0941783a1e281ff`.
 - Latest source and test files were fetched back from GitHub; 18 test methods are present in the memory test module. No associated Actions run was returned, so no test pass is claimed.
+
+
+## Authenticated Project API Integration — 2026-11-28
+
+### Implemented
+- Added owner-scoped project listing to `ProjectMemoryStore`.
+- Extended `NEELChatAPI` with optional project-memory dependency injection and environment-factory forwarding.
+- Added authenticated endpoints:
+  - `GET /api/v1/projects` — list projects belonging to the authenticated owner.
+  - `POST /api/v1/projects` — create a project from a project_id.
+  - `GET /api/v1/projects/{project_id}/memory` — list that project's memory records.
+  - `POST /api/v1/projects/{project_id}/memory` — add a provenance-bearing record.
+  - `DELETE /api/v1/projects/{project_id}/memory` — delete that owned project and its memory.
+- Mutating routes require same-origin checks, a valid session and CSRF token. All data operations pass the authenticated username as owner scope; clients cannot choose an owner_id.
+- Unknown projects return a non-disclosing 404. Project service can be disabled and returns 503.
+- Wired a persistent `projects.sqlite3` store into the environment-driven application factory under `NEEL_STATE_DIR`.
+- Added API tests for project creation/listing, memory write/read, CSRF enforcement, rejection of model-inferred confirmation, owner-scoped deletion and unknown-project handling. Added an app-factory assertion that the project store is provisioned.
+
+### Latest commits
+- Owner-scoped project listing: `3065eda85b70b9a9a2babd5f922d90d0bc119944`
+- Initial authenticated project routes: `a34ebed39c1c2e7da6a4d060834ca7e504b7e1dc`
+- Project API tests: `817d6d41843231ace75d19aca8289d1e267bf7ca`
+- Route-guard correction: `4aba4b8478f1c7d64f6edde56d4ed3cf06ab8ad3`
+- Application factory wiring: `f5aed68e258cf6451d8266144497f26b05738bfb`
+- Factory test: `0cc911d1ac1ec2ba509eea9951845403fec60fbb`
+- Environment factory forwarding fix: `416e257a93b9ca332948dab9b5a1ab335cfe2e02`
+
+### Verification and limitations
+- Latest `chat_api.py`, `app.py`, `test_chat_api.py` and `test_app.py` were fetched back from GitHub and inspected; the project route guard, dependency injection, factory wiring and six new API test methods are present.
+- The current connector response returned no PR-triggered workflow runs for these commits. Tests have not been independently executed and no pass result is claimed.
+- The API currently uses project_id as the project identifier; a project title/description and pagination/search controls remain future work.
+- Memory records are persisted and API-accessible but are not yet injected into the LLM prompt or specialist work plan. No automatic document extraction, PDF parsing or engineering conclusion is performed by these endpoints.
