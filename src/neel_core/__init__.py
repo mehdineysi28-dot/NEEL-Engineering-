@@ -1,6 +1,7 @@
 """NEEL Core: safety-first task orchestration primitives."""
 
 from .audit import JsonlAuditLog
+from .chat_api import ChatStore, NEELChatAPI, ChatAPIConfigurationError, hash_password
 from .bridge import BridgeStore, NEELBridge, sign_request
 from .engine import TaskEngine, TaskExecutionError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
@@ -13,6 +14,7 @@ from .process_supervisor import ProcessSupervisor
 from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPolicyError, SandboxUnavailable
 
 __all__ = [
+    "ChatStore", "NEELChatAPI", "ChatAPIConfigurationError", "hash_password",
     "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
     "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
