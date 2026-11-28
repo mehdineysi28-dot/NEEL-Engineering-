@@ -33,6 +33,22 @@ jobs:
         run: python -m pip install --no-deps -e .
       - name: Run complete unit test suite
         run: python -m unittest discover -s tests -v
+      - name: Install Bubblewrap sandbox runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap
+          command -v bwrap
+          command -v prlimit
+      - name: Run generated-code execution proof in isolated sandbox
+        run: python scripts/neel_independent_developer_execution_proof.py --output neel-execution-proof
+      - name: Upload execution proof report
+        if: always() && hashFiles('neel-execution-proof/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-independent-developer-execution-proof-${{ github.run_id }}
+          path: neel-execution-proof/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify least-privilege workflow configuration
         run: |
           python - <<'PY'
