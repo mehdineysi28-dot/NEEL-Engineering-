@@ -46,7 +46,7 @@ class TaskEngine:
         try:
             output = handler(task)
         except Exception as exc:
-            self.audit_log.record("task_failed", task_id=task.task_id, error=str(exc))
+            self.audit_log.record("task_failed", task_id=task.task_id, error_type=type(exc).__name__)
             return TaskResult(task.task_id, TaskStatus.FAILED, risk, error=str(exc))
 
         self.audit_log.record("task_succeeded", task_id=task.task_id)
