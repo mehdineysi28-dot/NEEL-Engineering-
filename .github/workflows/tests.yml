@@ -108,8 +108,10 @@ jobs:
           worker_env = worker.get("environment", {})
           assert set(worker_env) == {
               "NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID",
-              "NEEL_ENABLE_SANDBOX_PYTHON"
+              "NEEL_ENABLE_SANDBOX_PYTHON", "NEEL_REQUIRE_BUBBLEWRAP"
           }, f"worker has unexpected environment keys: {sorted(worker_env)}"
+          assert worker_env.get("NEEL_ENABLE_SANDBOX_PYTHON") == "0", "Sandbox Python must be disabled by default"
+          assert worker_env.get("NEEL_REQUIRE_BUBBLEWRAP") == "0", "Bubblewrap preflight must be opt-in in CI"
           assert worker.get("network_mode") == "none", (
               "Worker must have no network access"
           )
@@ -171,7 +173,7 @@ jobs:
           }
           assert volume_destinations == {"/var/lib/neel/queue"}, volume_destinations
           env = {item.split("=", 1)[0] for item in container["Config"]["Env"]}
-          required = {"NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID", "NEEL_ENABLE_SANDBOX_PYTHON"}
+          required = {"NEEL_STATE_DIR", "NEEL_QUEUE_DB", "NEEL_WORKER_ID", "NEEL_ENABLE_SANDBOX_PYTHON", "NEEL_REQUIRE_BUBBLEWRAP"}
           forbidden = {
               "NEEL_BRIDGE_DB", "NEEL_BRIDGE_CLIENT_KEYS",
               "NEEL_APPROVAL_SECRET_HEX", "NEEL_MODEL_API_KEY",
