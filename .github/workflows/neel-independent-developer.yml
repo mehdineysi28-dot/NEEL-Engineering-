@@ -1,0 +1,47 @@
+name: NEEL Independent Developer Runtime Checks
+
+on:
+  push:
+    branches:
+      - "feature/neel-independent-developer-runtime-v0.1"
+  pull_request:
+    branches:
+      - "feature/neel-independent-developer-runtime-v0.1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-independent-developer-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  runtime-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Compile Python sources and tests
+        run: python -m compileall -q src tests
+      - name: Run complete unit test suite
+        run: python -m unittest discover -s tests -v
+      - name: Verify least-privilege workflow configuration
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path(".github/workflows/neel-independent-developer.yml").read_text()
+          match = re.search(r"(?ms)^permissions:\s*\n((?:^[ \t].*\n)+)", source)
+          assert match, "explicit permissions block is required"
+          permissions = match.group(1)
+          assert re.search(r"(?m)^\s+contents:\s*read\s*$", permissions)
+          assert not re.search(r"(?m)^\s+(contents|pull-requests):\s*write\s*$", permissions)
+          assert "NEEL_MODEL_API_KEY" not in source
+          print("workflow permissions and credential boundary verified")
+          PY
