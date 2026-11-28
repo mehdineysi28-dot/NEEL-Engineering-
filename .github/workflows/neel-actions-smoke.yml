@@ -1,0 +1,26 @@
+name: NEEL Actions Smoke Test
+
+on:
+  push:
+    branches: ["feature/neel-actions-smoke-20261129"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm runner works
+        run: |
+          echo "GitHub Actions runner is working"
+          python --version
+          test "$GITHUB_REF_NAME" = "feature/neel-actions-smoke-20261129"
+      - name: Verify a tiny calculation
+        run: |
+          python - <<'PY'
+          assert 6 * 7 == 42
+          print("NEEL smoke test passed: 6 * 7 = 42")
+          PY
