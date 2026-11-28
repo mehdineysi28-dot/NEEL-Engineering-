@@ -273,3 +273,13 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - دستورهای backup و restore، مدیریت کلید age، volume mountها و زمان‌بندی میزبان در `docs/DEPLOYMENT_RELEASE_RUNBOOK.md` ثبت شده‌اند.
 - این ابزار زمان‌بندی خودکار ایجاد نمی‌کند؛ systemd timer یا cron میزبان باید جداگانه تنظیم شود. کلید خصوصی age و volumeهای Caddy نیز خارج از این آرشیو هستند.
 - تست‌های snapshot، بازیابی staging، بررسی دستکاری، رد symlink و جلوگیری از path traversal افزوده شده‌اند؛ CI روی head جدید باید اجرا شود.
+
+
+## 13. پیش‌راه‌اندازی واقعی Bubblewrap — 2026-11-29
+
+- تغییرات preflight شاخه PR #15 به‌صورت کنترل‌شده با کد فعلی Sandbox ادغام مفهومی شدند: `BubblewrapSandbox.verify_runtime()` یک اجرای واقعی allowlisted در namespace را انجام می‌دهد و در timeout، لغو یا exit code غیرصفر، `SandboxUnavailable` می‌دهد.
+- اگر `NEEL_ENABLE_SANDBOX_PYTHON=1` یا `NEEL_REQUIRE_BUBBLEWRAP=1` باشد، Worker پیش از ساخت Supervisor و ثبت Handler اجرای Python، preflight را اجرا می‌کند.
+- هر دو متغیر در Compose و `.env.example` به‌صورت پیش‌فرض `0` هستند؛ CI نیز همین وضعیت خاموش را assert می‌کند.
+- شکست preflight مانع بالا آمدن Worker می‌شود؛ هیچ fallback اجرای Python خارج از Bubblewrap وجود ندارد.
+- تست‌های unit برای موفقیت، شکست، timeout، لغو و فعال‌سازی/غیرفعال‌سازی startup gate افزوده شدند.
+- این preflight فقط قابلیت namespace را می‌سنجد. آزمون کامل isolation، seccomp/cgroups و اجرای واقعی روی میزبان تولید هنوز لازم است؛ تا آن زمان اجرای Python باید خاموش بماند.
