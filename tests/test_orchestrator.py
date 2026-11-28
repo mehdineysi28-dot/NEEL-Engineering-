@@ -33,6 +33,16 @@ class TaskOrchestratorTests(unittest.TestCase):
             [SpecialistRole.ARCHITECTURE, SpecialistRole.DRAWING],
         )
 
+    def test_short_persian_structural_token_does_not_match_inside_other_words(self):
+        plan = self.orchestrator.plan("پیام من را خلاصه کن")
+        self.assertTrue(plan.needs_clarification)
+        self.assertEqual(plan.steps, ())
+
+    def test_short_persian_structural_token_matches_as_a_whole_word(self):
+        plan = self.orchestrator.plan("پی ساختمان را بررسی کن")
+        self.assertEqual(plan.status, "planned")
+        self.assertEqual([step.specialist for step in plan.steps], [SpecialistRole.STRUCTURAL])
+
     def test_english_terms_are_supported(self):
         plan = self.orchestrator.plan("Review foundation and reinforcement drawings")
         self.assertIn(SpecialistRole.STRUCTURAL, [s.specialist for s in plan.steps])
