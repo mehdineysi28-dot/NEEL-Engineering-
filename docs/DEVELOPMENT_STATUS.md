@@ -678,7 +678,7 @@ This is a disposable CI runtime smoke test, not a production deployment. No real
 
 - PWA task results now render the concrete-volume answer in Persian, with a clear note that openings and waste are not deducted and engineering review is required.
 - PWA shell cache advanced to `neel-pwa-shell-v14` so installed clients reload the updated `app.js`.
-- CI run [46175875732](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175875732) passed end-to-end:
+- CI run [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431) passed end-to-end:
   - Login through `/api/v1/login` with a disposable CI owner.
   - Session cookie and CSRF token used for `POST /api/v1/tasks`.
   - The isolated Worker completed the concrete-volume task.
@@ -686,3 +686,6 @@ This is a disposable CI runtime smoke test, not a production deployment. No real
   - The owner-scoped list contained only that user's task; the Bridge client's task was not exposed.
 - Signed Bridge task flow also passed in the same live container run.
 - Python suite: **238 passed, 1 skipped**; PWA syntax, Compose hardening, Docker build, runtime checks, Caddy validation and cleanup passed.
+
+
+- آخرین CI روی head مستندات نیز run [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431) است: 238 تست موفق و 1 Skip؛ assertion مالکیت فهرست PWA نیز در این اجرا پاس شد.
