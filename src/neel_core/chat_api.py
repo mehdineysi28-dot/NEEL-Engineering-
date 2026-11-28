@@ -26,6 +26,7 @@ from uuid import uuid4
 from .providers import ChatMessage, OpenAICompatibleChatProvider, ProviderRequestError
 from .files import FileStoreError, MAX_FILE_BYTES, SecureFileStore
 from .project_memory import ProjectMemoryError, ProjectMemoryStore
+from .file_intelligence import PDFExtractionError, extract_pdf
 
 MAX_BODY = 16 * 1024
 MAX_MESSAGE = 8000
@@ -373,9 +374,10 @@ class NEELChatAPI:
         method = environ.get("REQUEST_METHOD", "GET").upper()
         path = environ.get("PATH_INFO", "/")
         file_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})", path)
+        extract_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})/extract", path)
         project_match = re.fullmatch(r"/api/v1/projects/([A-Za-z0-9_.:-]{1,160})/memory", path)
         allowed_paths = {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat", "/api/v1/files", "/api/v1/projects"}
-        if path not in allowed_paths and file_match is None and project_match is None:
+        if path not in allowed_paths and file_match is None and extract_match is None and project_match is None:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         if method in {"POST", "DELETE"}:
             if environ.get("HTTP_ORIGIN") != self.public_origin:
@@ -485,6 +487,44 @@ class NEELChatAPI:
                 return self._respond(start_response, "201 Created", result)
             except (ValueError, TypeError, UnicodeDecodeError, FileStoreError):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_upload"})
+        if extract_match and method == "POST":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.file_store is None or self.project_memory is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "document_service_unavailable"})
+            try:
+                meta, content = self.file_store.read_for_owner(self.username, extract_match.group(1))
+                if meta["mime"] != "application/pdf":
+                    return self._respond(start_response, "415 Unsupported Media Type", {"error": "pdf_required"})
+                if not meta.get("project_id"):
+                    return self._respond(start_response, "409 Conflict", {"error": "file_not_linked_to_project"})
+                extracted = extract_pdf(content)
+                excerpts = [{"page": item["page"], "excerpt": item["text"][:500]} for item in extracted["pages"][:20]]
+                record = self.project_memory.add_record(
+                    self.username, meta["project_id"], kind="document_reference",
+                    key="file:" + meta["id"] + ":pdf-extraction",
+                    value={
+                        "file_id": meta["id"], "name": meta["name"],
+                        "status": extracted["status"], "page_count": extracted["page_count"],
+                        "character_count": extracted["character_count"],
+                        "drawing_type_candidates": extracted["drawing_type_candidates"],
+                        "page_excerpts": excerpts, "ocr_performed": False,
+                    },
+                    source_type="document_extracted", source_ref="file:" + meta["id"],
+                )
+                return self._respond(start_response, "200 OK", {
+                    "file_id": meta["id"], "project_id": meta["project_id"],
+                    "extraction": extracted, "memory_record": record,
+                })
+            except FileNotFoundError:
+                return self._respond(start_response, "404 Not Found", {"error": "file_not_found"})
+            except PDFExtractionError as exc:
+                if str(exc) == "pdf_extractor_not_installed":
+                    return self._respond(start_response, "503 Service Unavailable", {"error": "pdf_extractor_not_installed"})
+                return self._respond(start_response, "422 Unprocessable Entity", {"error": str(exc)})
+            except (FileStoreError, ProjectMemoryError, PermissionError, OSError):
+                return self._respond(start_response, "422 Unprocessable Entity", {"error": "document_extraction_failed"})
         if file_match and method == "GET":
             if self.file_store is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
