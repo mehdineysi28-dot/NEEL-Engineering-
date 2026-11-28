@@ -267,5 +267,18 @@ class BridgeTests(unittest.TestCase):
             NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
 
 
+    def test_duplicate_json_keys_are_rejected(self):
+        body = b'{"request_id":"request-duplicate-01","request_id":"request-duplicate-02","task":{"title":"Count","operation":"analyze_text","payload":{"text":"safe"}}}'
+        status, response = self.call(body=body, nonce="nonce_duplicate_keys_0001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(response["error"], "invalid_json")
+
+    def test_non_standard_json_constants_are_rejected(self):
+        body = b'{"request_id":"request-nan-json-01","task":{"title":"Count","operation":"calculate","payload":{"action":"add","a":NaN,"b":1}}}'
+        status, response = self.call(body=body, nonce="nonce_nonstandard_json_01")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(response["error"], "invalid_json")
+
+
 if __name__ == "__main__":
     unittest.main()
