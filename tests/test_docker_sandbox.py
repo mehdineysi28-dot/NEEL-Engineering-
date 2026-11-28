@@ -47,7 +47,7 @@ class DockerSandboxTests(unittest.TestCase):
         joined = " ".join(command)
         for required in (
             "--network=none", "--read-only", "--cap-drop=ALL",
-            "--security-opt no-new-privileges:true", "--pids-limit 4",
+            "--security-opt=no-new-privileges:true", "--pids-limit 4",
             "--memory 134217728", "--memory-swap 134217728",
             "--user 65534:65534", "type=bind", "dst=/workspace,readonly",
             "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
