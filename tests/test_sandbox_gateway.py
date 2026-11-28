@@ -108,6 +108,13 @@ class SandboxGatewayTests(unittest.TestCase):
         self.assertEqual(response["status"], "503 Service Unavailable")
         self.assertEqual(response["body"]["error"], "sandbox_unavailable")
 
+    def test_disabled_sandbox_operation_is_reported_as_service_unavailable(self):
+        queue = FakeQueue(state="failed", error_code="unsupported_operation")
+        app = NEELSandboxGateway(queue, "t" * 32)
+        response = request(app, "POST", "/api/v1/sandbox/execute", body={"source": "print(1)"})
+        self.assertEqual(response["status"], "503 Service Unavailable")
+        self.assertEqual(response["body"]["error"], "sandbox_disabled")
+
     def test_gateway_rate_limits_recent_tasks(self):
         queue = FakeQueue()
         queue.recent = [{"created_at": 999, "state": "completed"} for _ in range(10)]
