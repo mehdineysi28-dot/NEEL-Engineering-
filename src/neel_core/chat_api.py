@@ -572,6 +572,15 @@ class NEELChatAPI:
                 if not isinstance(message, str) or not message.strip() or len(message) > MAX_MESSAGE:
                     raise ValueError("invalid message")
                 owner_id = self.username
+                selected_project_id = data.get("project_id")
+                if selected_project_id is not None:
+                    if (
+                        not isinstance(selected_project_id, str)
+                        or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", selected_project_id)
+                    ):
+                        raise ValueError("invalid project id")
+                    if self.project_memory is None or not self.project_memory.project_exists(owner_id, selected_project_id):
+                        return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
                 if conversation_id is None:
                     conversation_id = self.store.create_conversation(owner_id, data.get("project_id"))
                     history = []
@@ -582,15 +591,6 @@ class NEELChatAPI:
                 if not self.store.claim_chat_attempt(owner_rate_key):
                     return self._respond(start_response, "429 Too Many Requests", {"error": "chat_rate_limited"})
                 system_prompt = self.system_prompt
-                selected_project_id = data.get("project_id")
-                if selected_project_id is not None:
-                    if (
-                        not isinstance(selected_project_id, str)
-                        or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", selected_project_id)
-                    ):
-                        raise ValueError("invalid project id")
-                    if self.project_memory is None or not self.project_memory.project_exists(owner_id, selected_project_id):
-                        return self._respond(start_response, "404 Not Found", {"error": "project_not_found"})
                     records = self.project_memory.list_records(owner_id, selected_project_id, statuses=("confirmed",), limit=100)
                     if records:
                         memory_lines = []
