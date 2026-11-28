@@ -12,6 +12,14 @@ from neel_core.worker_runtime import WorkerRuntime
 
 
 class FakeStore:
+    @staticmethod
+    def digest(value):
+        return "owner-rate-key"
+
+    @staticmethod
+    def claim_chat_attempt(owner_hash):
+        return True
+
     def session(self, token):
         return {"token_hash": "owner-session"} if token == "valid-session" else None
 
