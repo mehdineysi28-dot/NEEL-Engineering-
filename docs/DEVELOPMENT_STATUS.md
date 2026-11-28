@@ -592,3 +592,15 @@ This changes the queue database location for new deployments. Existing deploymen
 - No production deployment, live provider round-trip, Android device acceptance, backup/restore drill or independent security audit has been performed.
 - Bubblewrap is not yet attached to the Worker; no arbitrary code, agent tool or file-processing handler may be enabled in the Worker until a separate sandbox integration and host-level containment test pass.
 - PR #6 remains Draft and unmerged; `main` and the security base branch remain unchanged.
+
+
+---
+
+## اولین ابزار محاسباتی مهندسی در صف Worker — 2026-11-28
+
+- عملیات `concrete_volume` به API مالک‌محور، Bridge HMAC و Worker allowlist اضافه شد.
+- محاسبه فقط حجم هندسی یک منشور مستطیلی از طول، عرض و ضخامت بر حسب متر است.
+- ورودی‌ها باید مثبت، finite و حداکثر ۱۰۰۰ متر باشند؛ فیلد اضافی یا نوع نامعتبر رد می‌شود.
+- خروجی حجم بر حسب مترمکعب و لیتر، ابعاد ورودی، فرضیات و برچسب `engineering_review_required` دارد.
+- بازشوها، پرت بتن، شکل‌های غیرمستطیلی، وزن آرماتور، طراحی سازه و تأیید آیین‌نامه‌ای در این عملیات لحاظ نمی‌شوند.
+- رابط PWA نیز فرم جداگانه‌ای برای ثبت همین محاسبه در صف واقعی سرور دارد.

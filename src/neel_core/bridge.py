@@ -350,9 +350,12 @@ class NEELBridge:
         title, operation, payload = task_data.get("title"), task_data.get("operation"), task_data.get("payload", {})
         if not isinstance(title, str) or not title.strip() or len(title) > 200:
             raise ValueError("invalid task title")
-        if operation not in {"calculate", "analyze_text"} or not isinstance(payload, dict):
+        if operation not in {"calculate", "analyze_text", "concrete_volume"} or not isinstance(payload, dict):
             raise ValueError("operation is not in the queue allowlist")
-        if operation == "calculate":
+        if operation == "concrete_volume":
+            from .engineering_calculations import validate_rectangular_concrete_volume
+            validate_rectangular_concrete_volume(payload)
+        elif operation == "calculate":
             if set(payload) != {"action", "a", "b"} or payload.get("action") not in {"add", "subtract", "multiply", "divide"}:
                 raise ValueError("invalid calculation payload")
             for value in (payload.get("a"), payload.get("b")):
@@ -362,7 +365,7 @@ class NEELBridge:
                     raise ValueError("calculation values exceed the supported range")
             if payload["action"] == "divide" and payload["b"] == 0:
                 raise ValueError("division by zero")
-        else:
+        elif operation == "analyze_text":
             if set(payload) != {"text"} or not isinstance(payload.get("text"), str) or len(payload["text"]) > 20000:
                 raise ValueError("invalid text-analysis payload")
         return operation, payload

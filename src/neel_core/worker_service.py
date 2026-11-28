@@ -42,6 +42,11 @@ def analyze_text(payload: dict, context: WorkerContext) -> dict:
     return {"characters": len(value), "words": len(value.split())}
 
 
+def concrete_volume(payload: dict, context: WorkerContext) -> dict:
+    from .engineering_calculations import calculate_rectangular_concrete_volume
+    return calculate_rectangular_concrete_volume(payload)
+
+
 def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel")).expanduser()
     database_path = Path(os.environ.get("NEEL_BRIDGE_DB", "bridge.sqlite3")).expanduser()
@@ -51,7 +56,7 @@ def main() -> None:
         workspace_root=state_dir,
         database_relative_path=str(database_path),
         worker_id_prefix=os.environ.get("NEEL_WORKER_ID", "neel-worker"),
-        handlers={"calculate": calculate, "analyze_text": analyze_text},
+        handlers={"calculate": calculate, "analyze_text": analyze_text, "concrete_volume": concrete_volume},
         worker_count=int(os.environ.get("NEEL_WORKER_COUNT", "1")),
         lease_seconds=60,
         poll_interval=0.25,

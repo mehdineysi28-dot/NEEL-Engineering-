@@ -90,9 +90,12 @@ class NEELTaskAPI:
                 project_id = data.get("project_id")
                 if not isinstance(task_id, str) or not _TASK_ID.fullmatch(task_id):
                     raise ValueError("invalid task id")
-                if operation not in {"calculate", "analyze_text"} or not isinstance(payload, dict):
+                if operation not in {"calculate", "analyze_text", "concrete_volume"} or not isinstance(payload, dict):
                     raise ValueError("unsupported operation or invalid payload")
-                if operation == "calculate":
+                if operation == "concrete_volume":
+                    from .engineering_calculations import validate_rectangular_concrete_volume
+                    validate_rectangular_concrete_volume(payload)
+                elif operation == "calculate":
                     if set(payload) != {"action", "a", "b"}:
                         raise ValueError("invalid calculation payload")
                     if payload["action"] not in {"add", "subtract", "multiply", "divide"}:

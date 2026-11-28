@@ -150,6 +150,25 @@ class TaskAPITests(unittest.TestCase):
         self.assertEqual(body["status"], "completed")
         self.assertEqual(body["result"], {"result": 12})
 
+    def test_submit_concrete_volume_task(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "task_id": "task-concrete-001",
+            "operation": "concrete_volume",
+            "payload": {"length_m": 5, "width_m": 4, "thickness_m": 0.2},
+        })
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(body["status"], "queued")
+        task = self.queue.get_for_owner("task-concrete-001", "owner-one")
+        self.assertEqual(task["payload"]["operation"], "concrete_volume")
+
+    def test_concrete_volume_rejects_invalid_dimensions(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "operation": "concrete_volume",
+            "payload": {"length_m": 5, "width_m": -4, "thickness_m": 0.2},
+        })
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(body["error"], "invalid_task_request")
+
     def test_unsupported_operation_is_rejected(self):
         status, body = self.request("POST", "/api/v1/tasks", {
             "operation": "shell", "payload": {"command": "id"},
