@@ -126,7 +126,7 @@ class ProjectMemoryStore:
     def _project_text(value: object, field: str, *, maximum: int, allow_empty: bool = False) -> str:
         if not isinstance(value, str) or len(value) > maximum or (not allow_empty and not value.strip()):
             raise ProjectMemoryError(f"{field} is invalid")
-        if "\\x00" in value:
+        if "\x00" in value:
             raise ProjectMemoryError(f"{field} contains invalid characters")
         return value.strip()
 
