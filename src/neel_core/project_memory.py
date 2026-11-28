@@ -254,13 +254,13 @@ class ProjectMemoryStore:
             raise ProjectMemoryError("query must contain 1 to 160 characters")
         if type(limit) is not int or not 1 <= limit <= 200:
             raise ProjectMemoryError("limit must be between 1 and 200")
-        pattern = "%" + query.strip().replace("%", "\\%").replace("_", "\\_") + "%"
+        pattern = "%" + query.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
         with closing(self.connect()) as db:
             rows = db.execute("""
                 SELECT * FROM memory_records
                 WHERE owner_id=? AND project_id=?
                   AND status IN ('confirmed','proposed','disputed')
-                  AND (record_key LIKE ? ESCAPE '\\' OR value_json LIKE ? ESCAPE '\\')
+                  AND (record_key LIKE ? ESCAPE '!' OR value_json LIKE ? ESCAPE '!')
                 ORDER BY CASE status WHEN 'confirmed' THEN 0 WHEN 'disputed' THEN 1 ELSE 2 END,
                          updated_at DESC
                 LIMIT ?
