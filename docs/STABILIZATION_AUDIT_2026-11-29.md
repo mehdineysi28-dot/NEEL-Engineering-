@@ -1,8 +1,8 @@
 # گزارش ممیزی و تثبیت فنی دستیار مهندسی | نیل
 
-تاریخ: 2026-11-29  
-شاخه بررسی‌شده: `fix/neel-orchestrator-guard-v1.4`  
-HEAD بررسی‌شده: `4bda1b7c44f980cc3866821b61b41f1402e872ca`  
+تاریخ: 2026-11-29
+شاخه بررسی‌شده: `fix/neel-orchestrator-guard-v1.4`
+HEAD بررسی‌شده: `4bda1b7c44f980cc3866821b61b41f1402e872ca`
 PR جاری: [#34](https://github.com/mehdineysi28-dot/NEEL-Engineering-/pull/34) — باز و Draft
 
 ## 1. شواهد قابل تأیید
