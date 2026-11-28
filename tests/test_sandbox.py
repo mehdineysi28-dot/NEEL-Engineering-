@@ -11,6 +11,7 @@ from neel_core.sandbox import (
     SandboxPolicy,
     SandboxPolicyError,
     SandboxUnavailable,
+    SandboxResult,
 )
 
 
@@ -32,6 +33,28 @@ class SandboxTests(unittest.TestCase):
     def make_sandbox(self, environment=None):
         with patch("neel_core.sandbox.shutil.which", side_effect=lambda name: f"/usr/bin/{name}"):
             return BubblewrapSandbox(self.root, self.policy, environment=environment)
+
+    def test_runtime_preflight_requires_allowlisted_probe(self):
+        sandbox = self.make_sandbox()
+        with self.assertRaises(SandboxPolicyError):
+            sandbox.verify_runtime("/usr/bin/printf")
+
+    def test_runtime_preflight_fails_closed_when_namespaces_are_unavailable(self):
+        sandbox = self.make_sandbox()
+        failed = SandboxResult(returncode=1, stdout=b"", stderr=b"namespace unavailable",
+                               timed_out=False, output_truncated=False)
+        with patch.object(sandbox, "run", return_value=failed):
+            with self.assertRaises(SandboxUnavailable):
+                sandbox.verify_runtime()
+
+    def test_runtime_preflight_accepts_successful_isolated_probe(self):
+        sandbox = self.make_sandbox()
+        passed = SandboxResult(returncode=0, stdout=b"", stderr=b"",
+                               timed_out=False, output_truncated=False)
+        with patch.object(sandbox, "run", return_value=passed) as run:
+            result = sandbox.verify_runtime()
+        self.assertEqual(result.returncode, 0)
+        run.assert_called_once_with("/usr/bin/true", ())
 
     def test_missing_bubblewrap_fails_closed(self):
         with patch("neel_core.sandbox.shutil.which", side_effect=lambda name: None if name == "bwrap" else "/usr/bin/prlimit"):
