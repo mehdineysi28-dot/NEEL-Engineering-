@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+neel-state/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
