@@ -86,7 +86,7 @@ class BubblewrapSandbox:
         self.policy = policy
         self.environment = dict(environment or {})
         for key, value in self.environment.items():
-            if not isinstance(key, str) or not key.replace("_", "a").isalnum() or not key[0].isalpha():
+            if not isinstance(key, str) or not key or not key.replace("_", "a").isalnum() or not key[0].isalpha():
                 raise SandboxPolicyError("environment variable names must be simple identifiers")
             if not isinstance(value, str) or "\x00" in value:
                 raise SandboxPolicyError("environment values must be NUL-free strings")
@@ -153,10 +153,12 @@ class BubblewrapSandbox:
                 timed_out = True
             stdout_file.seek(0)
             stderr_file.seek(0)
-            stdout = stdout_file.read(self.policy.max_output_bytes)
-            stderr = stderr_file.read(self.policy.max_output_bytes)
+            stdout_raw = stdout_file.read(self.policy.max_output_bytes + 1)
+            stderr_raw = stderr_file.read(self.policy.max_output_bytes + 1)
             output_truncated = (
-                stdout_file.tell() >= self.policy.max_output_bytes
-                or stderr_file.tell() >= self.policy.max_output_bytes
+                len(stdout_raw) > self.policy.max_output_bytes
+                or len(stderr_raw) > self.policy.max_output_bytes
             )
+            stdout = stdout_raw[:self.policy.max_output_bytes]
+            stderr = stderr_raw[:self.policy.max_output_bytes]
             return SandboxResult(returncode, stdout, stderr, timed_out, output_truncated)
