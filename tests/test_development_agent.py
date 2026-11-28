@@ -86,6 +86,51 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
         self.assertFalse(self.manager.cancel("mission-0001", owner_id="owner-0001"))
         self.assertEqual(self.manager.get("mission-0001", owner_id="owner-0001")["state"], "cancelled")
 
+    def test_admission_limits_bound_active_missions_and_preserve_idempotency(self):
+        manager = DevelopmentMissionManager(
+            self.queue, clock=lambda: self.now, max_active_missions=1,
+            max_missions_per_window=3,
+        )
+        first = manager.submit(
+            "mission-limit-01", owner_id="owner-limit", project_id="project-01",
+            request="First bounded mission",
+        )
+        duplicate = manager.submit(
+            "mission-limit-01", owner_id="owner-limit", project_id="project-01",
+            request="First bounded mission",
+        )
+        blocked = manager.submit(
+            "mission-limit-02", owner_id="owner-limit", project_id="project-01",
+            request="Second active mission",
+        )
+        self.assertTrue(first["created"])
+        self.assertFalse(duplicate["created"])
+        self.assertEqual(duplicate["state"], "queued")
+        self.assertFalse(blocked["created"])
+        self.assertEqual(blocked["reason"], "capacity_reached")
+
+    def test_admission_rate_limit_is_scoped_to_owner(self):
+        manager = DevelopmentMissionManager(
+            self.queue, clock=lambda: self.now, max_active_missions=5,
+            max_missions_per_window=1,
+        )
+        first = manager.submit(
+            "mission-rate-01", owner_id="owner-rate-01", project_id="project-01",
+            request="First owner mission",
+        )
+        limited = manager.submit(
+            "mission-rate-02", owner_id="owner-rate-01", project_id="project-01",
+            request="Second owner mission",
+        )
+        other_owner = manager.submit(
+            "mission-rate-03", owner_id="owner-rate-02", project_id="project-01",
+            request="Other owner mission",
+        )
+        self.assertTrue(first["created"])
+        self.assertFalse(limited["created"])
+        self.assertEqual(limited["reason"], "rate_limited")
+        self.assertTrue(other_owner["created"])
+
     def test_plan_is_read_only_and_explicitly_blocks_unavailable_capabilities(self):
         plan = build_read_only_development_plan({"request": "Inspect repository"})
         self.assertEqual(plan["mode"], "read_only_planning")
