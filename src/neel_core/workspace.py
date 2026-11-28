@@ -111,7 +111,7 @@ class WorkspaceGuard:
         """
         parts = self._relative_parts(candidate)
         parent_fd, opened = self._open_parent_chain(parts[:-1])
-        final_flags = flags | os.O_NOFOLLOW
+        final_flags = flags | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0)
         if hasattr(os, "O_CLOEXEC"):
             final_flags |= os.O_CLOEXEC
         try:
