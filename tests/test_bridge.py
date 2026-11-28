@@ -269,7 +269,7 @@ class BridgeTests(unittest.TestCase):
         import hashlib
         request_id = "request-old-cache"
         storage_id = hashlib.sha256(
-            ("test-client\\0" + request_id).encode("utf-8")
+            ("test-client\0" + request_id).encode("utf-8")
         ).hexdigest()
         with self.store._connect() as db:
             db.execute(
@@ -401,7 +401,7 @@ class BridgeStoreWorkspaceTests(unittest.TestCase):
                 state TEXT NOT NULL, response_json TEXT, created_at INTEGER NOT NULL
             )""")
             db.execute("INSERT INTO requests VALUES(?,?,?,?,?)",
-                       (hashlib.sha256(b"test-client\\0legacy-id").hexdigest(), "a" * 64, "pending", None, 1000))
+                       (hashlib.sha256(b"test-client\0legacy-id").hexdigest(), "a" * 64, "pending", None, 1000))
         migrated = BridgeStore(legacy, pending_timeout_seconds=30)
         with migrated._connect() as db:
             columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
