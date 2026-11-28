@@ -110,7 +110,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             }
             with patch.dict(os.environ, environment, clear=True), \
                  patch("neel_core.worker_service.signal.signal"), \
-                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.create_sandbox") as sandbox, \
                  patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
                 main()
             sandbox.assert_not_called()
