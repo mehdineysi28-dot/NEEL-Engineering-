@@ -14,6 +14,9 @@ import secrets
 import sqlite3
 import time
 from contextlib import closing
+from email import policy
+from email.parser import BytesParser
+from urllib.parse import quote
 from http.cookies import SimpleCookie
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -21,6 +24,7 @@ from typing import Any, Callable
 from uuid import uuid4
 
 from .providers import ChatMessage, OpenAICompatibleChatProvider, ProviderRequestError
+from .files import FileStoreError, MAX_FILE_BYTES, SecureFileStore
 
 MAX_BODY = 16 * 1024
 MAX_MESSAGE = 8000
@@ -245,6 +249,7 @@ class NEELChatAPI:
             "Do not claim to approve structural designs or replace a licensed engineer."
         ),
         clock: Callable[[], float] = time.time,
+        file_store: SecureFileStore | None = None,
     ):
         if not USERNAME_RE.fullmatch(username):
             raise ChatAPIConfigurationError("owner username is invalid")
@@ -264,6 +269,7 @@ class NEELChatAPI:
         self.store, self.provider = store, provider
         self.username, self.password_verifier = username, password_verifier
         self.public_origin, self.system_prompt, self.clock = public_origin, system_prompt, clock
+        self.file_store = file_store
 
     @classmethod
     def from_environment(cls, store: ChatStore, provider: OpenAICompatibleChatProvider):
@@ -328,7 +334,9 @@ class NEELChatAPI:
     def __call__(self, environ, start_response):
         method = environ.get("REQUEST_METHOD", "GET").upper()
         path = environ.get("PATH_INFO", "/")
-        if path not in {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat"}:
+        file_match = re.fullmatch(r"/api/v1/files/([0-9a-f]{32})", path)
+        allowed_paths = {"/api/v1/login", "/api/v1/logout", "/api/v1/session", "/api/v1/chat", "/api/v1/files"}
+        if path not in allowed_paths and file_match is None:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         if method in {"POST", "DELETE"}:
             if environ.get("HTTP_ORIGIN") != self.public_origin:
@@ -371,6 +379,69 @@ class NEELChatAPI:
             self.store.revoke_session(session["token_hash"])
             return self._respond(start_response, "200 OK", {"authenticated": False},
                                   [("Set-Cookie", f"{COOKIE_NAME}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Strict")])
+        if path == "/api/v1/files" and method == "GET":
+            if self.file_store is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
+            return self._respond(start_response, "200 OK", {"files": self.file_store.list_for_owner(self.username)})
+        if path == "/api/v1/files" and method == "POST":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.file_store is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH") or "0")
+                if length < 1 or length > MAX_FILE_BYTES + 128 * 1024:
+                    raise ValueError("invalid upload size")
+                raw = environ["wsgi.input"].read(length)
+                if len(raw) != length:
+                    raise ValueError("incomplete upload")
+                content_type = environ.get("CONTENT_TYPE", "")
+                if not content_type.lower().startswith("multipart/form-data;"):
+                    raise ValueError("multipart form data required")
+                header = ("Content-Type: " + content_type + "\\r\\nMIME-Version: 1.0\\r\\n\\r\\n").encode("ascii")
+                message = BytesParser(policy=policy.default).parsebytes(header + raw)
+                if not message.is_multipart():
+                    raise ValueError("multipart body required")
+                parts = list(message.iter_parts())
+                if len(parts) != 1 or parts[0].get_param("name", header="content-disposition") != "file":
+                    raise ValueError("exactly one file part is required")
+                filename = parts[0].get_filename()
+                content = parts[0].get_payload(decode=True)
+                result = self.file_store.save(self.username, filename or "uploaded-file", content or b"", now=int(self.clock()))
+                return self._respond(start_response, "201 Created", result)
+            except (ValueError, TypeError, UnicodeDecodeError, FileStoreError):
+                return self._respond(start_response, "400 Bad Request", {"error": "invalid_upload"})
+        if file_match and method == "GET":
+            if self.file_store is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
+            try:
+                meta, content = self.file_store.read_for_owner(self.username, file_match.group(1))
+            except FileNotFoundError:
+                return self._respond(start_response, "404 Not Found", {"error": "file_not_found"})
+            except (FileStoreError, PermissionError, OSError):
+                return self._respond(start_response, "404 Not Found", {"error": "file_not_found"})
+            filename = quote(meta["name"], safe="")
+            body = content
+            start_response("200 OK", [
+                ("Content-Type", "application/octet-stream"),
+                ("Content-Length", str(len(body))),
+                ("Content-Disposition", "attachment; filename*=UTF-8''" + filename),
+                ("Cache-Control", "no-store"),
+                ("X-Content-Type-Options", "nosniff"),
+                ("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"),
+            ])
+            return [body]
+        if file_match and method == "DELETE":
+            supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
+            if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
+                return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
+            if self.file_store is None:
+                return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
+            deleted = self.file_store.delete_for_owner(self.username, file_match.group(1))
+            if not deleted:
+                return self._respond(start_response, "404 Not Found", {"error": "file_not_found"})
+            return self._respond(start_response, "200 OK", {"deleted": True})
         if method == "POST" and path == "/api/v1/chat":
             supplied = environ.get("HTTP_X_CSRF_TOKEN", "")
             if not hmac.compare_digest(self.store.digest(supplied), session["csrf_hash"]):
