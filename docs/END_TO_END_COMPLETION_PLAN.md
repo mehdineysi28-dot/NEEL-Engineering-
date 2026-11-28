@@ -235,3 +235,12 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **Runtime smoke:** GitHub Actions run [46175187321](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175187321) started the API and Worker containers with disposable placeholder credentials. API health, Worker running state, `network_mode=none`, sole queue-volume mount, absence of Bridge/provider secrets in Worker env, and separation of Bridge/queue SQLite tables all passed. The job then removed its temporary containers and volumes. No production deployment or real provider call occurred.
+
+
+## 2026-11-28 — Worker graceful shutdown hardening
+
+- WorkerRuntime now receives the supervisor stop event and refuses to claim new tasks after shutdown begins.
+- Its heartbeat thread checks shutdown independently of lease renewal cadence (maximum 100 ms polling interval).
+- Cooperative handlers receive cancellation; after they return, still-owned work is requeued with retryable `worker_shutdown` and no result is committed.
+- Tests cover pre-claim shutdown, a heartbeat interval longer than the supervisor shutdown deadline, and a spawned ProcessSupervisor integration test for active-task requeue.
+- This is process lifecycle management, not OS sandbox isolation. Non-cooperative handlers remain subject to the supervisor's bounded terminate/kill deadline. Bubblewrap host isolation remains separately unproven.
