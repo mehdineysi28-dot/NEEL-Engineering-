@@ -1,92 +1,160 @@
 # ارزیابی پروژه‌های متن‌باز برای دستیار مهندسی | نیل
 
 > تاریخ بررسی: 2026-11-28  
-> وضعیت: ارزیابی مقدماتی مستندات و معماری؛ هنوز نصب، اجرای آزمایشی یا ادغام کد انجام نشده است.
+> روش: بررسی metadata، README، مجوز، manifest وابستگی و اسناد امنیتی/نمونه‌های رسمی در GitHub.  
+> وضعیت: بررسی ایستا؛ هیچ پروژه‌ای نصب، build یا اجرا نشده و هیچ کدی وارد مخزن نیل نشده است.
 
-## هدف
+## هدف و قواعد
 
-شناسایی قابلیت‌های آماده و قابل‌استفاده برای توسعه NEEL AI Development Core، بدون واگذاری کنترل اصلی نیل به عامل خارجی و بدون بازسازی غیرضروری قابلیت‌های موجود.
+هدف، استفاده از موتورهای آماده برای ساخت NEEL AI Development Core است؛ بدون واگذاری کنترل امنیت، مالکیت پروژه، تأیید عملیات و تاریخچه تغییرات به عامل خارجی.
 
-## نامزد اول: OpenHands Software Agent SDK
+برای هر نامزد باید این موارد بررسی شوند:
+- هویت مخزن canonical، commit ثابت و وضعیت نگهداری؛
+- مجوز پروژه و مجوز وابستگی‌های transitively installed؛
+- معماری، زبان، API و هزینه ادغام؛
+- ابزارهای shell/file/network و مدل تأیید عملیات؛
+- sandbox واقعی در برابر تأیید صرفاً رابط کاربری؛
+- نحوه مدیریت secret، prompt injection، MCP و telemetry؛
+- امکان اجرای isolated و بازگرداندن diff بدون دسترسی به main یا اسرار نیل.
+
+## خلاصه تصمیم
+
+| پروژه | مجوز | زبان/شکل اصلی | تناسب با نیل | تصمیم |
+|---|---|---|---|---|
+| OpenHands Software Agent SDK | MIT | Python SDK + Agent Server | بالا؛ نزدیک‌ترین گزینه برای موتور عامل توسعه و workspace راه‌دور | **اولویت اول برای PoC ایزوله** |
+| Cline | Apache-2.0 | TypeScript/Bun؛ SDK، CLI، IDE و Desktop | بالا برای ابزار توسعه و human-in-the-loop؛ هزینه ادغام TS در هسته Python | **اولویت دوم؛ آداپتور یا ابزار توسعه جداگانه** |
+| OpenCode | MIT | TypeScript/Bun؛ CLI و Desktop | ابزار قدرتمند توسعه، اما خود پروژه صریحاً sandbox ندارد | **عدم استفاده به‌عنوان موتور اجرای امن؛ فقط ابزار اختیاری در VM/Container** |
+| Goose / oi-kit | Apache-2.0 | Rust؛ CLI/Desktop و runtime قابل‌توسعه | معماری runtime جذاب و ACP/MCP؛ oi-kit هنوز Alpha و bindingهای Python محدودند | **تعویق؛ بازبینی مجدد پس از بلوغ API** |
+
+## 1. OpenHands Software Agent SDK
 
 - مخزن: https://github.com/OpenHands/software-agent-sdk
-- مجوز اعلام‌شده در مخزن: MIT
-- حوزه: چارچوب عامل برنامه‌نویسی، ابزارها، مکالمه‌ها، Workspace و Agent Server
-- رابط‌ها: Python SDK، TypeScript client و REST/WebSocket API
-- استقرار: اجرای محلی یا Workspace راه‌دور/ایزوله؛ مستندات رسمی Docker و Kubernetes را نیز برای محیط‌های جداشده توضیح می‌دهند.
+- commit بررسی‌شده: `4a2b9508e31c90e59145d1dd39368022465ceb6b`
+- مجوز: MIT
+- نسخه بسته‌های SDK/Tools/Agent Server در manifest بررسی‌شده: `1.64.1`
+- Python موردنیاز: `>=3.12`؛ با نسخه Python فعلی CI نیل سازگار است.
+- رابط‌ها: Python، TypeScript client و REST/WebSocket Agent Server.
+- workspace: محلی یا remote؛ نمونه رسمی DockerWorkspace و API/Kubernetes sandboxed workspace موجود است.
 
-### برداشت معماری
+### شواهد فنی
+- SDK اجزای Agent، Conversation، Tool و Workspace را جدا می‌کند.
+- Agent Server API راه‌دور و مدیریت session/workspace را عرضه می‌کند.
+- نمونه رسمی Docker sandbox و API sandboxed server وجود دارد.
+- امنیت داخلی شامل SecurityRisk، SecurityAnalyzer، ConfirmationPolicy و redaction اسرار است؛ ابزارها می‌توانند قبل از اجرا در حالت WAITING_FOR_CONFIRMATION متوقف شوند.
+- workflow امنیتی مخزن بررسی‌های supply-chain و dependency را انجام می‌دهد؛ این موضوع جای ممیزی مستقل کد را نمی‌گیرد.
 
-SDK اجزای عامل، ابزارها، مکالمه، رویدادها و Workspace را فراهم می‌کند. Agent Server لایه اجرای راه‌دور و API را عرضه می‌کند. رابط کاربری Agent Canvas در مخزن جداگانه نگهداری می‌شود؛ بنابراین برای استفاده از موتور توسعه، الزاماً نیازی به واردکردن کل رابط کاربری OpenHands به نیل نیست.
+### ریسک‌ها و هزینه ادغام
+- وابستگی‌ها گسترده‌اند: FastMCP، LiteLLM، Pydantic، Tree-sitter، WebSockets و ابزارهای متعدد.
+- Agent Server به Docker و اجزای زیرساختی جدا نیاز دارد.
+- تأیید داخلی OpenHands نباید جای ApprovalAuthority و approval gate نیل را بگیرد.
+- نباید Docker socket میزبان یا دسترسی به workspace اصلی به عامل داده شود.
+- نسخه و image باید به commit ثابت pin شوند؛ استفاده از `latest` ممنوع.
 
-### قابلیت‌های بالقوه مفید برای نیل
+### تصمیم
+**نامزد اول برای PoC.** ابتدا SDK و DockerWorkspace در محیط آزمایشی مستقل بررسی شوند؛ نه در سرویس اصلی نیل. آداپتور نیل باید مالکیت Task، تأیید مالک، AuditLog و مسیرهای مجاز را کنترل کند.
 
-- حلقه عامل برای برنامه‌ریزی و اجرای گام‌های توسعه؛
-- ابزارهای فایل و ترمینال؛
-- Workspace قابل‌تعویض؛
-- اجرای راه‌دور از طریق Agent Server؛
-- اتصال ابزارهای MCP؛
-- رویدادها و وضعیت مکالمه برای گزارش پیشرفت.
+## 2. Cline
 
-## ارزیابی سازگاری با معماری نیل
+- مخزن: https://github.com/cline/cline
+- commit بررسی‌شده: `d92f9393acec3f7f6d8b2bdf59f2c7e1d23ccb87`
+- مجوز: Apache-2.0
+- شکل محصول: SDK، CLI، VS Code extension، Desktop و JetBrains plugin.
+- stack اصلی: TypeScript و Bun؛ manifest ریشه Bun `1.4.2` و Node.js `>=22` را مشخص می‌کند.
+- قابلیت‌های مستندشده: اجرای command، ویرایش فایل، مرور وب، MCP و human-in-the-loop approval.
 
-| بخش نیل | قابلیت قابل بررسی در OpenHands | تصمیم مقدماتی |
-|---|---|---|
-| NEEL AI Development Core | SDK و Agent | نامزد استفاده به‌عنوان موتور عامل |
-| اجرای کد | Tools و Workspace | فقط در محیط ایزوله |
-| مدیریت ابزار | Tool system و MCP | بررسی آداپتور |
-| NEEL Bridge | REST/WebSocket Agent Server | اتصال مستقیم فعلاً تأیید نشده |
-| امنیت و تأیید مالک | سیاست‌های نیل و کنترل بیرونی | باید تحت کنترل نیل باقی بماند |
-| رابط فارسی/موبایل | Agent Canvas | فعلاً خارج از دامنه ادغام |
+### ریسک‌ها و هزینه ادغام
+- وابستگی به stack جداگانه TypeScript/Bun، مدیریت مدل و UI.
+- مجوز ابزار و approval باید به‌صورت دقیق در CLI/SDK و حالت‌های auto-approve بررسی شود.
+- وجود approval در رابط به‌تنهایی containment سیستم‌عامل را اثبات نمی‌کند.
+- سیاست امنیتی Cline اعلام می‌کند پشتیبانی امنیتی فعال عمدتاً روی آخرین minor release متمرکز است.
 
-## مرزهای امنیتی غیرقابل مذاکره
+### تصمیم
+**اولویت دوم.** برای مقایسه SDK و ACP و احتمالاً استفاده به‌عنوان ابزار توسعه اختیاری مناسب است؛ فعلاً موتور اصلی NEEL AI Development Core نشود. PoC باید با دسترسی محدود و محیط جدا اجرا شود.
 
-1. اجرای عامل روی فایل‌سیستم میزبان یا Workspace اصلی نیل مجاز نیست.
-2. آزمایش اولیه باید در Workspace موقت و ایزوله انجام شود.
-3. دسترسی شبکه، اسرار، متغیرهای محیطی و ابزارهای shell باید حداقلی و محدود باشند.
-4. مجوز عملیات حساس یا مخرب باید همچنان توسط سیاست و تأیید مالک در نیل کنترل شود؛ تأیید داخلی عامل جایگزین آن نیست.
-5. هر تغییر باید diff قابل بازبینی داشته باشد و پیش از ادغام، آزمون‌ها اجرا شوند.
-6. نسخه‌ها، مجوز تمام وابستگی‌ها، آسیب‌پذیری‌ها و تغییرات upstream باید ثبت شوند.
-7. شکست آزمون، ابهام در درخواست یا عبور از سطح دسترسی باید اجرای کار را متوقف کند.
+## 3. OpenCode
 
-## برنامه اثبات امکان‌پذیری (PoC)
+- مخزن: https://github.com/anomalyco/opencode
+- branch/commit بررسی‌شده: `dev` / `cc0677159ed1b2b5014d35a88bf51748fcc373b1`
+- مجوز: MIT
+- نسخه package manifest بررسی‌شده: `2.4.1`
+- stack: TypeScript/Bun؛ CLI، Desktop، agentها و subagentها.
 
-### مرحله A — بررسی بدون اجرا
-- بررسی ساختار بسته‌ها، نسخه Python موردنیاز، وابستگی‌ها و مجوزها؛
-- شناسایی APIهای Agent، Conversation، Workspace، Tool و Event؛
-- بررسی مدل احراز هویت و نحوه مدیریت کلیدها در Agent Server.
+### نکته امنیتی تعیین‌کننده
+فایل رسمی SECURITY.md صریحاً می‌گوید:
+- OpenCode agent را sandbox نمی‌کند.
+- permission system فقط برای آگاه‌سازی و درخواست تأیید کاربر است، نه isolation امنیتی.
+- برای isolation واقعی باید OpenCode داخل Docker یا VM اجرا شود.
+- Server mode بدون تنظیم رمز عبور، unauthenticated اجرا می‌شود.
 
-### مرحله B — آزمایش ایزوله
-- اجرای SDK در محیط آزمایشی جدا از نیل؛
-- واگذاری یک وظیفه محدود: خواندن یک پروژه نمونه و تهیه گزارش؛
-- سپس ایجاد یک فایل آزمایشی در Workspace موقت؛
+### تصمیم
+**رد به‌عنوان runtime اصلی یا اجرای مستقیم روی میزبان نیل.** فقط می‌توان آن را در یک VM/Container یک‌بارمصرف و با داده غیرحساس به‌عنوان ابزار کمکی توسعه آزمایش کرد. اگر چنین محیطی در دسترس نباشد، هیچ PoC اجرایی انجام نشود.
+
+## 4. Goose و oi-kit
+
+- مخزن canonical فعلی: https://github.com/aaif-goose/goose
+- مخزن قدیمی `block/goose` به مخزن AAIF منتقل شده است؛ از این پس فقط canonical repository بالا بررسی شود.
+- commit بررسی‌شده: `c546eaa1cd02696e4cd628e203df51429e158175`
+- مجوز: Apache-2.0
+- Rust toolchain اعلام‌شده در Cargo workspace: `1.95.0`
+- معماری: oi-kit اجزای Rust برای ساخت agent runtime؛ Goose برنامه کامل CLI/Desktop بر پایه آن است.
+- پروتکل‌ها و ابزارها: MCP و ACP.
+- وضعیت اعلام‌شده: oi-kit در Alpha است؛ bindingهای Python و Kotlin فعلاً پوشش محدودتری نسبت به runtime کامل Rust دارند.
+
+### ریسک‌ها و هزینه ادغام
+- پیوند دادن Rust runtime به هسته Python نیل به adapter/FFI یا ACP نیاز دارد.
+- SECURITY.md خود پروژه خطر prompt injection و اجرای اقدامات محلی را برجسته می‌کند و VM/Container، محدودسازی privilege، تأیید انسانی و بازبینی MCP را توصیه می‌کند.
+- بلوغ Alpha و تغییرات سریع API باید در هزینه نگهداری لحاظ شوند.
+
+### تصمیم
+**فعلاً تعویق.** پس از تثبیت API و adapterهای ACP، مقایسه مجدد انجام شود. برای PoC احتمالی، فقط از طریق ACP و sandbox مستقل.
+
+## معماری پیشنهادی برای ادغام با نیل
+
+هیچ‌یک از این پروژه‌ها نباید مالک policy یا workspace اصلی نیل شوند. الگوی پیشنهادی:
+
+`NEEL TaskEngine → NEEL ApprovalAuthority → isolated agent adapter → ephemeral workspace → tests → diff → NEEL AuditLog → owner approval`
+
+قواعد:
+1. عامل خارجی فقط یک workspace موقت با snapshot محدود دریافت کند.
+2. هیچ secret اصلی، توکن GitHub، کلید provider یا Docker socket به agent داده نشود.
+3. شبکه به‌صورت deny-by-default باشد؛ فقط endpointهای ضروری allowlist شوند.
+4. MCP serverها و toolها پیش از فعال‌سازی بررسی و allowlist شوند.
+5. عملیات write/delete/push/merge/deploy از مسیر approval مستقل نیل عبور کنند.
+6. نتیجه عامل ابتدا diff و test report باشد؛ نه commit یا merge خودکار.
+7. همه نسخه‌ها و container imageها به digest/commit ثابت pin شوند.
+8. آزمون prompt injection، path traversal، symlink، exfiltration، command escape، timeout و resource exhaustion لازم است.
+
+## PoC مرحله بعد: OpenHands
+
+### گام صفر — بدون اجرای کد خارجی
+- pin کردن commit و image؛
+- استخراج SBOM و مجوزهای transitive؛
+- اسکن CVE/OSV و بررسی زنجیره تأمین؛
+- بررسی تنظیمات network، filesystem، secret و user privileges؛
+- بازبینی Dockerfile و Agent Server entrypoint.
+
+### گام یک — آزمایش ایزوله
+- محیط جدا از Docker daemon سرویس اصلی نیل؛
+- workspace یک‌بارمصرف با fixture غیرحساس؛
+- فقط خواندن پروژه نمونه و تولید گزارش؛
+- سپس ایجاد patch در workspace آزمایشی؛
 - اجرای تست و دریافت diff؛
-- بررسی توقف امن و عدم دسترسی به مسیرهای خارج از Workspace.
+- آزمون عدم دسترسی به host، فایل‌های دیگر و شبکه غیرمجاز.
 
-### مرحله C — ارزیابی ادغام
-- ساخت آداپتور مستقل میان TaskEngine نیل و SDK؛
-- نگه‌داشتن ApprovalAuthority، WorkspaceGuard و AuditLog نیل به‌عنوان مرجع سیاست؛
-- اجرای تست‌های یکپارچه و مقایسه رفتار با هسته فعلی؛
-- تصمیم‌گیری درباره استفاده، استفاده محدود یا رد پروژه.
+### گام دو — آداپتور
+- تعریف interface مستقل `AgentBackend`؛
+- نگاشت Task/Events/Result به NEEL Core؛
+- حفظ مالکیت، approval و audit در نیل؛
+- عدم فعال‌سازی ابزارهای side-effect تا تکمیل آزمون‌های امنیتی.
 
-## معیار پذیرش
+### معیار پذیرش
+PoC تنها وقتی پذیرفته شود که همه آزمون‌های isolation، ownership، approval، audit، idempotency، timeout و cleanup موفق شوند و وابستگی اجباری به سرویس پولی خاص ایجاد نکند.
 
-ادغام فقط در صورتی پذیرفته شود که:
-- هیچ مسیر دسترسی خارج از Workspace آزمایشی ممکن نباشد؛
-- عملیات حساس بدون تأیید معتبر مالک اجرا نشود؛
-- اجرای تکراری، خطا و timeout رفتار قابل‌کنترل داشته باشند؛
-- گزارش رویداد و diff قابل ردیابی باشد؛
-- آزمون‌های امنیتی و عملکردی موفق باشند؛
-- وابستگی تجاری یا سرویس پولی اجباری ایجاد نشود.
+## وضعیت نهایی
 
-## منابع اولیه
+- **OpenHands:** اولویت PoC؛ هنوز اجرا یا ادغام نشده.
+- **Cline:** نامزد جایگزین/مکمل برای مقایسه SDK و ACP.
+- **OpenCode:** فقط ابزار اختیاری داخل محیط ایزوله؛ نه sandbox و نه runtime اصلی.
+- **Goose:** تعویق به دلیل Alpha بودن oi-kit و هزینه adapter Rust/Python.
 
-- https://github.com/OpenHands/software-agent-sdk
-- https://docs.openhands.dev/sdk
-- https://github.com/OpenHands/OpenHands
-
-## وضعیت نهایی این ارزیابی
-
-**تصمیم: ورود به بررسی فنی و PoC؛ عدم ادغام در این مرحله.**
-
-این سند به معنی نصب یا اجرای OpenHands نیست. هیچ کد خارجی در هسته نیل کپی یا اجرا نشده است.
+این بررسی ایستا است، نه ممیزی امنیتی مستقل. هیچ کد خارجی در مخزن نیل کپی یا اجرا نشده و هیچ اتصال یا نصب انجام نشده است.
