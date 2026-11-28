@@ -33,6 +33,58 @@ class ProjectMemoryStoreTests(unittest.TestCase):
         self.assertEqual(private_dir.stat().st_mode & 0o777, 0o700)
         self.assertEqual(store.path.stat().st_mode & 0o777, 0o600)
 
+    def test_project_metadata_create_update_and_owner_scope(self):
+        created = self.store.create_project(
+            "owner-a", "metadata-project",
+            name="ساختمان مسکونی", kind="residential",
+            description="سه طبقه", status="active",
+        )
+        self.assertEqual(created["name"], "ساختمان مسکونی")
+        self.assertEqual(created["kind"], "residential")
+        self.assertEqual(created["description"], "سه طبقه")
+        updated = self.store.update_project_metadata(
+            "owner-a", "metadata-project",
+            name="ساختمان اداری", kind="commercial",
+            description="چهار طبقه", status="archived",
+        )
+        self.assertEqual(updated["name"], "ساختمان اداری")
+        self.assertEqual(updated["status"], "archived")
+        with self.assertRaises(ProjectMemoryError):
+            self.store.update_project_metadata(
+                "owner-b", "metadata-project",
+                name="دسترسی غیرمجاز", kind="other",
+                description="", status="active",
+            )
+
+    def test_project_metadata_validation_rejects_invalid_values(self):
+        for values in (
+            {"name": "", "kind": "other", "description": "", "status": "active"},
+            {"name": "x", "kind": "unknown", "description": "", "status": "active"},
+            {"name": "x", "kind": "other", "description": "", "status": "deleted"},
+            {"name": "x", "kind": "other", "description": "bad\\x00value", "status": "active"},
+        ):
+            with self.subTest(values=values):
+                with self.assertRaises(ProjectMemoryError):
+                    self.store.create_project("owner-a", "invalid-" + str(len(values)) + str(list(values)[0]), **values)
+
+    def test_legacy_project_table_migrates_without_losing_rows(self):
+        import sqlite3
+        path = Path(self.tmp.name) / "legacy-projects.sqlite3"
+        with sqlite3.connect(path) as db:
+            db.execute("""CREATE TABLE projects(
+                owner_id TEXT NOT NULL, project_id TEXT NOT NULL,
+                created_at INTEGER NOT NULL, PRIMARY KEY(owner_id,project_id),
+                UNIQUE(project_id)
+            )""")
+            db.execute("INSERT INTO projects VALUES(?,?,?)", ("owner-a", "legacy-project", 1234))
+        migrated = ProjectMemoryStore(path, clock=lambda: 1800000000)
+        row = migrated.get_project("owner-a", "legacy-project")
+        self.assertEqual(row["name"], "legacy-project")
+        self.assertEqual(row["kind"], "other")
+        self.assertEqual(row["status"], "active")
+        self.assertEqual(row["created_at"], 1234)
+        self.assertEqual(row["updated_at"], 1234)
+
     def test_owner_confirmed_fact_is_confirmed_and_provenanced(self):
         row = self.add(source_ref="meeting-2026-01")
         self.assertEqual(row["status"], "confirmed")
