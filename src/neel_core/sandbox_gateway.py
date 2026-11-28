@@ -150,6 +150,7 @@ class NEELSandboxGateway:
                     "stderr": stderr[:65536],
                     "elapsedSeconds": round(max(0.0, self.monotonic() - started), 3),
                     "timedOut": timed_out,
+                    "outputTruncated": result.get("output_truncated") is True,
                     "sha256": __import__("hashlib").sha256(source_bytes).hexdigest(),
                     "execution": result.get("execution", "unknown"),
                     "engineeringReviewRequired": True,
