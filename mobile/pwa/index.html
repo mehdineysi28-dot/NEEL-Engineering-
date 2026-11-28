@@ -5,7 +5,8 @@
   <meta name="theme-color" content="#171923"><meta name="description" content="دستیار مهندسی نیل؛ محیط فارسی و محلی">
   <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
   <title>دستیار مهندسی | نیل</title>
-<style>input{width:100%;border:1px solid #566078;border-radius:11px;background:#151b2a;color:#fff;padding:12px;font:inherit;margin-bottom:12px} .project-item{padding:14px 0;border-bottom:1px solid #ffffff16}.project-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.project-item-head strong{overflow-wrap:anywhere}.project-status{font-size:.68rem;padding:3px 9px;border-radius:16px;background:#1d604533;color:#a9e4c3;white-space:nowrap}.project-status.archived{background:#ffffff12;color:#b9c1d0}.project-detail{font-size:.82rem;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.project-actions{margin-top:8px}</style>\n</head>
+<style>input{width:100%;border:1px solid #566078;border-radius:11px;background:#151b2a;color:#fff;padding:12px;font:inherit;margin-bottom:12px} .project-item{padding:14px 0;border-bottom:1px solid #ffffff16}.project-item-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.project-item-head strong{overflow-wrap:anywhere}.project-status{font-size:.68rem;padding:3px 9px;border-radius:16px;background:#1d604533;color:#a9e4c3;white-space:nowrap}.project-status.archived{background:#ffffff12;color:#b9c1d0}.project-detail{font-size:.82rem;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.project-actions{margin-top:8px}</style>
+</head>
 <body>
 <header><div><strong>نیل</strong><small>دستیار مهندسی</small></div><span id="network" role="status">در حال بررسی ارتباط…</span></header>
 <nav class="main-nav" aria-label="منوی اصلی">
@@ -67,9 +68,20 @@
     <section class="panel"><div class="section-head"><h2>فهرست پروژه‌ها</h2><button id="refresh-projects" class="secondary" type="button">نوسازی</button></div><ul id="project-list" class="project-list"><li>در حال بارگذاری…</li></ul></section>
     <p class="team-disclaimer">اطلاعات این بخش فعلاً فقط در حافظه همین گوشی ذخیره می‌شود؛ هنوز با سرور نیل همگام‌سازی نمی‌شود و فایل نقشه به پروژه پیوست نمی‌کند.</p>
   </section>
-  <section class="page" id="page-drawings" hidden><div class="panel"><h1>نقشه‌ها</h1><p>در این بخش می‌توانی نقشه‌های معماری و سازه را دسته‌بندی و مشاهده کنی.</p><p class="muted">بارگذاری و نمایش نقشه‌ها هنوز پیاده‌سازی نشده است.</p></div></section>
-  <section class="page" id="page-tools" hidden><div class="panel"><h1>ابزارهای مهندسی</h1><ul><li>محاسبات پایه</li><li>تبدیل واحدها</li><li>بررسی اجزای سازه</li><li>ابزارهای نقشه‌خوانی</li></ul><p class="muted">ابزارهای اجرایی در مراحل بعدی اضافه می‌شوند.</p></div></section>
-  <section class="page" id="page-settings" hidden><div class="panel"><h1>تنظیمات</h1><div class="setting-row"><span>زبان محیط</span><strong>فارسی</strong></div><div class="setting-row"><span>جهت نمایش</span><strong>راست‌چین</strong></div><div class="setting-row"><span>ذخیره‌سازی یادداشت‌ها</span><strong>روی همین دستگاه</strong></div><div class="setting-row"><span>نسخه برنامه</span><strong>نمونه اولیه ۰٫۲</strong></div><p class="muted">زبان محیط در این نسخه فارسی است و هنوز گزینه تغییر زبان ارائه نشده است.</p></div></section>
+  <section class="page" id="page-drawings" hidden>
+    <section class="panel"><h1>مدیریت نقشه‌ها و فایل‌ها</h1><p class="muted">PDF و تصویر نقشه را از گوشی انتخاب کن. فایل‌ها در حافظه همین مرورگر می‌مانند.</p>
+      <form id="drawing-form"><label for="drawing-project">پروژه مرتبط</label><select id="drawing-project"><option value="">بدون اتصال به پروژه</option></select>
+      <label for="drawing-files">انتخاب فایل (PDF، PNG، JPG، WEBP)</label><input id="drawing-files" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" multiple required>
+      <p class="task-hint">حداکثر ۲۰ مگابایت برای هر فایل. فایل‌ها به سرور ارسال نمی‌شوند.</p><button type="submit">ذخیره فایل‌ها روی گوشی</button><p id="drawing-feedback" aria-live="polite"></p></form></section>
+    <section class="panel"><div class="section-head"><h2>فایل‌های ذخیره‌شده</h2><button class="secondary" id="refresh-drawings" type="button">نوسازی</button></div><ul id="drawing-list" class="project-list"><li>در حال بارگذاری…</li></ul></section>
+    <div id="drawing-preview" class="panel" hidden><div class="section-head"><h2>پیش‌نمایش فایل</h2><button class="secondary" id="close-preview" type="button">بستن</button></div><div id="drawing-preview-content"></div></div>
+  </section>
+  <section class="page" id="page-tools" hidden>
+    <section class="panel"><h1>تبدیل واحد طول</h1><label for="length-value">مقدار</label><input id="length-value" type="number" step="any" value="1"><div class="task-fields"><div><label for="length-from">از واحد</label><select id="length-from"><option value="m">متر</option><option value="cm">سانتی‌متر</option><option value="mm">میلی‌متر</option><option value="km">کیلومتر</option></select></div><div><label for="length-to">به واحد</label><select id="length-to"><option value="cm">سانتی‌متر</option><option value="m">متر</option><option value="mm">میلی‌متر</option><option value="km">کیلومتر</option></select></div></div><p class="tool-result" id="length-result" aria-live="polite">۱۰۰ سانتی‌متر</p></section>
+    <section class="panel"><h1>حجم بتن مستطیلی</h1><p class="muted">محاسبه هندسی اولیه؛ بدون کسر بازشوها یا لحاظ‌کردن جزئیات اجرایی.</p><div class="task-fields"><div><label for="concrete-length">طول (متر)</label><input id="concrete-length" type="number" min="0" step="any" value="5"></div><div><label for="concrete-width">عرض (متر)</label><input id="concrete-width" type="number" min="0" step="any" value="4"></div><div><label for="concrete-height">ضخامت/ارتفاع (متر)</label><input id="concrete-height" type="number" min="0" step="any" value="0.2"></div></div><p class="tool-result" id="concrete-result" aria-live="polite">۴ مترمکعب</p></section>
+    <p class="team-disclaimer">این ابزارها محاسبات مقدماتی هستند و جایگزین طراحی سازه، کنترل آیین‌نامه‌ای یا تأیید مهندس مسئول نیستند.</p>
+  </section>
+  <section class="page" id="page-settings" hidden><div class="panel"><h1>تنظیمات</h1><div class="setting-row"><span>زبان محیط</span><strong>فارسی</strong></div><div class="setting-row"><span>جهت نمایش</span><strong>راست‌چین</strong></div><div class="setting-row"><span>ذخیره‌سازی یادداشت‌ها</span><strong>روی همین دستگاه</strong></div><div class="setting-row"><span>نسخه برنامه</span><strong>نمونه اولیه ۰٫۳</strong></div><p class="muted">زبان محیط در این نسخه فارسی است و هنوز گزینه تغییر زبان ارائه نشده است.</p></div></section>
 </main>
 <script src="./app.js" defer></script>
 </body></html>
