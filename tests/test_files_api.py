@@ -36,7 +36,7 @@ class FileAPITests(unittest.TestCase):
             "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": content_type,
             "wsgi.input": io.BytesIO(body), "REMOTE_ADDR": "127.0.0.1",
             "HTTP_ORIGIN": "https://neel.example.test",
-            "HTTP_COOKIE": cookie or self.cookie,
+            "HTTP_COOKIE": cookie if cookie is not None else getattr(self, "cookie", ""),
         }
         if csrf:
             env["HTTP_X_CSRF_TOKEN"] = csrf
