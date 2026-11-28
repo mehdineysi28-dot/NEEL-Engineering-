@@ -9,6 +9,7 @@ from neel_core.task_api import NEELTaskAPI
 from neel_core.worker_queue import PersistentTaskQueue, QueueStore
 from neel_core.worker_runtime import WorkerRuntime
 from neel_core.worker_service import concrete_volume
+from neel_core.development_agent import build_read_only_development_plan
 
 
 class FakeStore:
@@ -215,6 +216,37 @@ class TaskAPITests(unittest.TestCase):
         })
         self.assertEqual(status, "400 Bad Request")
         self.assertEqual(body["error"], "invalid_task_request")
+
+
+    def test_development_mission_is_submitted_with_owner_limits_and_runs_read_only(self):
+        status, body = self.request("POST", "/api/v1/tasks", {
+            "task_id": "dev-mission-001",
+            "operation": "development_plan",
+            "payload": {"request": "Review the engineering core and identify the next safe implementation step."},
+        })
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(body["status"], "queued")
+        task = self.queue.get_for_owner("dev-mission-001", "owner-one")
+        self.assertEqual(task["project_id"], "general")
+        runtime = WorkerRuntime(self.queue, "development-plan-worker", {
+            "development_plan": build_read_only_development_plan,
+        })
+        outcome = runtime.run_once(now=101)
+        self.assertEqual(outcome["status"], "completed")
+        self.assertEqual(outcome["result"]["mode"], "read_only_planning")
+        self.assertFalse(outcome["result"]["safety"]["repository_write"])
+        status, result = self.request("GET", "/api/v1/tasks/dev-mission-001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(result["status"], "completed")
+
+    def test_development_mission_rejects_invalid_payload(self):
+        for payload in ({"text": "wrong field"}, {"request": " "}, {"request": "x" * 4001}):
+            with self.subTest(payload=payload):
+                status, body = self.request("POST", "/api/v1/tasks", {
+                    "operation": "development_plan", "payload": payload,
+                })
+                self.assertEqual(status, "400 Bad Request")
+                self.assertEqual(body["error"], "invalid_task_request")
 
 
 if __name__ == "__main__":

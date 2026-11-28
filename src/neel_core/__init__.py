@@ -13,6 +13,7 @@ from .security import ApprovalAuthority, ApprovalNonceStore, ApprovalRequiredErr
 from .workspace import WorkspaceGuard, WorkspaceViolation
 from .worker_queue import PersistentTaskQueue, QueueConflict
 from .worker_runtime import WorkerContext, WorkerRuntime
+from .development_agent import DevelopmentMissionError, DevelopmentMissionManager, build_read_only_development_plan
 from .process_supervisor import ProcessSupervisor
 from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPolicyError, SandboxUnavailable
 
@@ -27,6 +28,7 @@ __all__ = [
     "SpecialistRole", "TaskOrchestrator", "TaskPlan", "WorkStep",
     "WorkspaceGuard", "WorkspaceViolation", "PersistentTaskQueue", "QueueConflict",
     "WorkerContext", "WorkerRuntime", "ProcessSupervisor",
+    "DevelopmentMissionError", "DevelopmentMissionManager", "build_read_only_development_plan",
     "BubblewrapSandbox", "SandboxPolicy", "SandboxResult", "SandboxPolicyError", "SandboxUnavailable",
     "classify_risk", "sign_request",
 ]

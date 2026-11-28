@@ -67,10 +67,10 @@
       <div class="task-list-head"><h3>فهرست مأموریت‌ها</h3><button id="refresh-tasks" class="secondary" type="button">نوسازی</button></div>
       <ul id="task-list" class="task-list"><li>در حال بارگذاری…</li></ul>
       <div class="task-list-head"><h3>ابزارهای اجرایی متصل به سرور</h3><button id="refresh-server-tasks" class="secondary" type="button">به‌روزرسانی وضعیت</button></div>
-      <p class="task-hint">این بخش واقعاً به صف سرور و Worker متصل است. در این نسخه فقط تحلیل متن و محاسبه ساده فعال‌اند؛ عامل‌های تخصصی هنوز در حال توسعه‌اند.</p>
+      <p class="task-hint">این بخش واقعاً به صف سرور و Worker متصل است. در این نسخه تحلیل متن، محاسبات و برنامه‌ریزی خواندنی مأموریت توسعه فعال‌اند؛ برنامه‌ریز هنوز کد مخزن را نمی‌خواند یا تغییر نمی‌دهد.</p>
       <form id="server-task-form" class="task-form">
         <label for="server-task-operation">نوع عملیات</label>
-        <select id="server-task-operation"><option value="analyze_text">تحلیل متن</option><option value="calculate">محاسبه ساده</option><option value="concrete_volume">حجم بتن مستطیلی</option></select>
+        <select id="server-task-operation"><option value="analyze_text">تحلیل متن</option><option value="development_plan">برنامه‌ریزی مأموریت توسعه (فقط خواندنی)</option><option value="calculate">محاسبه ساده</option><option value="concrete_volume">حجم بتن مستطیلی</option></select>
         <div id="server-task-text-fields">
           <label for="server-task-text">متن برای تحلیل</label>
           <textarea id="server-task-text" rows="3" maxlength="8000" placeholder="متن موردنظر را وارد کن…"></textarea>
