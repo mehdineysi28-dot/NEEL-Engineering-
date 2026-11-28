@@ -247,3 +247,8 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **CI hygiene:** latest full run [46176464848](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46176464848) also passed `git diff --check` against the PR base and `python -m compileall -q src tests`, in addition to the 238-test suite and live container checks.
+
+
+## 2026-11-28 — Bubblewrap deployment preflight
+
+A fail-closed `BubblewrapSandbox.verify_runtime()` probe checks more than binary presence: it executes only the explicitly allowlisted `/usr/bin/true` through the actual Bubblewrap path and raises `SandboxUnavailable` on timeout or any non-zero result. The Worker can opt into this startup gate with `NEEL_REQUIRE_BUBBLEWRAP=1`; default behavior remains unchanged until the deployment host is verified. This gate does **not** register an untrusted-code handler or prove full containment. Before enabling arbitrary agent execution, a separate reviewed adapter, host-compatible integration test, and end-to-end escape/secret-visibility tests are still required.
