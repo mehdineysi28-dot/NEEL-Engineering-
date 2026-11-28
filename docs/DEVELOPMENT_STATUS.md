@@ -232,3 +232,12 @@
 ### آخرین آزمون سهمیه فایل — 2026-11-28
 - CI run [46156825565](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46156825565): **122 tests — OK (1 skipped)** و PWA static checks موفق.
 - آزمون جدید سقف ۵۰ فایل برای هر مالک و rate limit پنج تلاش بارگذاری در ۱۵ دقیقه را پوشش می‌دهد.
+
+
+## الگوی استقرار Docker/Caddy — 2026-11-28
+- `Dockerfile`: تصویر Python 3.12، اجرای غیر root، فایل‌سیستم فقط‌خواندنی در Compose و محدودیت منابع.
+- `docker-compose.yml`: سرویس NEEL بدون port mapping عمومی، state volume پایدار، Caddy به‌عنوان تنها ورودی عمومی.
+- `deploy/Caddyfile`: TLS خودکار، CSP و security headers، عبور فقط `/api/*` به Chat API و مسدودکردن عمومی `/v1/*` و `/health`.
+- `.env.example` فقط placeholder دارد؛ `.env` و state در gitignore قرار گرفتند.
+- CI به‌روزرسانی شد تا Compose config، ساخت image و اعتبارسنجی Caddyfile را بررسی کند.
+- این بسته هنوز روی سرور واقعی اجرا نشده؛ DNS، firewall، secretهای واقعی، provider و backup/restore باید توسط مالک میزبان تنظیم شوند.
