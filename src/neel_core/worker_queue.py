@@ -186,6 +186,7 @@ class PersistentTaskQueue:
         max_recent: int,
         max_active: int,
         max_attempts: int = 1,
+        project_id: str | None = None,
     ) -> dict[str, Any]:
         """Atomically enforce per-owner admission limits and enqueue one task."""
         self._validate_id(task_id, "task_id")
@@ -193,6 +194,10 @@ class PersistentTaskQueue:
             raise ValueError("payload must be an object")
         if not isinstance(owner_id, str) or not owner_id or len(owner_id) > 128:
             raise ValueError("owner_id must be a non-empty string of at most 128 characters")
+        if project_id is not None and (
+            not isinstance(project_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", project_id)
+        ):
+            raise ValueError("project_id has an invalid format")
         for value, field, minimum in (
             (window_seconds, "window_seconds", 1),
             (max_recent, "max_recent", 1),
@@ -205,6 +210,19 @@ class PersistentTaskQueue:
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
         with closing(self.store._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
+            existing = db.execute(
+                "SELECT payload_json,state,attempts,owner_id,project_id FROM worker_tasks WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if existing is not None:
+                if existing["owner_id"] != owner_id or existing["project_id"] != project_id:
+                    db.rollback()
+                    raise QueueConflict("task_id belongs to another owner or project")
+                if existing["payload_json"] != encoded:
+                    db.rollback()
+                    raise QueueConflict("task_id already exists with a different payload")
+                db.commit()
+                return {"created": False, "state": existing["state"], "attempts": existing["attempts"]}
             recent_count = db.execute(
                 "SELECT COUNT(*) FROM worker_tasks WHERE owner_id=? AND created_at>=?",
                 (owner_id, now - window_seconds),
@@ -221,9 +239,9 @@ class PersistentTaskQueue:
                 return {"created": False, "reason": "capacity_reached"}
             db.execute(
                 """INSERT INTO worker_tasks
-                   (task_id,payload_json,state,max_attempts,owner_id,created_at,updated_at)
-                   VALUES(?,?,'queued',?,?,?,?)""",
-                (task_id, encoded, max_attempts, owner_id, now, now),
+                   (task_id,payload_json,state,max_attempts,owner_id,project_id,created_at,updated_at)
+                   VALUES(?,?,'queued',?,?,?,?,?)""",
+                (task_id, encoded, max_attempts, owner_id, project_id, now, now),
             )
             db.commit()
         return {"created": True, "state": "queued", "attempts": 0}
