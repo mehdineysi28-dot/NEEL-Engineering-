@@ -64,10 +64,14 @@ class BridgeStore:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
             try:
+                # Nonces are unique per authenticated client, not globally.
+                nonce_key = hashlib.sha256(
+                    (client_id + "\\0" + nonce).encode("utf-8")
+                ).hexdigest()
                 # Consume every authenticated nonce, including idempotent retries.
                 db.execute(
                     "INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)",
-                    (nonce, now + 300),
+                    (nonce_key, now + 300),
                 )
             except sqlite3.IntegrityError as exc:
                 db.rollback()
