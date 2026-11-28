@@ -91,5 +91,26 @@ class SpecialistAgentRegistryTests(unittest.TestCase):
             registry.register({"agent_id": "not-a-dataclass"})
 
 
+    def test_non_string_agent_id_rejected(self):
+        registry = SpecialistAgentRegistry()
+        with self.assertRaises(AgentRegistryError):
+            registry.register(self.manifest(agent_id=None))
+
+    def test_invalid_semver_rejected(self):
+        registry = SpecialistAgentRegistry()
+        with self.assertRaises(AgentRegistryError):
+            registry.register(self.manifest(version="v1"))
+
+    def test_non_string_input_item_rejected_cleanly(self):
+        registry = SpecialistAgentRegistry()
+        with self.assertRaises(AgentRegistryError):
+            registry.register(self.manifest(input_types=("pdf", object())))
+
+    def test_non_string_tool_item_rejected_cleanly(self):
+        registry = SpecialistAgentRegistry(allowed_tools={"safe"})
+        with self.assertRaises(AgentRegistryError):
+            registry.register(self.manifest(allowed_tools=("safe", object())))
+
+
 if __name__ == "__main__":
     unittest.main()
