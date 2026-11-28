@@ -11,6 +11,12 @@ def _supervisor_echo(payload, context):
     return {"ok": True}
 
 
+def _supervisor_wait_for_shutdown(payload, context):
+    Path(payload["started_path"]).write_text("started", encoding="utf-8")
+    context.cancel_event.wait(timeout=10)
+    return {"cancelled": context.cancel_event.is_set()}
+
+
 class ProcessSupervisorTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -47,6 +53,33 @@ class ProcessSupervisorTests(unittest.TestCase):
             supervisor.stop()
         self.assertEqual(supervisor.worker_pids, {})
         self.assertFalse(supervisor._started)
+
+    def test_active_task_is_requeued_before_supervisor_shutdown_deadline(self):
+        guard = WorkspaceGuard(self.root)
+        queue = PersistentTaskQueue(QueueStore("state/worker.sqlite3", workspace_guard=guard))
+        started_path = self.root / "handler-started.txt"
+        task_id = "supervisor-shutdown-01"
+        queue.enqueue(task_id, {"operation": "wait", "payload": {"started_path": str(started_path)}},
+                      now=int(time.time()))
+        supervisor = self.make_supervisor(handlers={"wait": _supervisor_wait_for_shutdown},
+                                           lease_seconds=60, shutdown_timeout_seconds=2)
+        supervisor.start()
+        try:
+            deadline = time.monotonic() + 5
+            while not started_path.exists() and time.monotonic() < deadline:
+                time.sleep(0.02)
+            self.assertTrue(started_path.exists(), "Worker handler did not start")
+            started = time.monotonic()
+            supervisor.stop()
+            elapsed = time.monotonic() - started
+        finally:
+            supervisor.stop()
+        task = queue.get(task_id)
+        self.assertLess(elapsed, 2)
+        self.assertEqual(task["state"], "queued")
+        self.assertEqual(task["error_code"], "worker_shutdown")
+        self.assertIsNone(task["worker_id"])
+        self.assertIsNone(task["result"])
 
     def test_monitor_schedules_then_performs_restart_after_backoff(self):
         supervisor = self.make_supervisor(restart_backoff_seconds=5)
