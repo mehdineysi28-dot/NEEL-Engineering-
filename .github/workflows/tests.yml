@@ -28,7 +28,7 @@ jobs:
       - name: Install OS sandbox tools
         run: sudo apt-get update && sudo apt-get install --yes bubblewrap util-linux
       - name: Install package
-        run: python -m pip install --upgrade pip && pip install -e .
+        run: python -m pip install --upgrade pip && pip install -e '.[documents]'
       - name: Run unit and sandbox integration tests
         env:
           NEEL_RUN_SANDBOX_INTEGRATION: "1"
