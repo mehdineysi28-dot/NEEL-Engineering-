@@ -138,6 +138,42 @@ class WorkerRuntimeTests(unittest.TestCase):
         self.assertEqual(task["state"], "failed")
         self.assertEqual(task["error_code"], "cancelled")
 
+    def test_graceful_shutdown_cancels_handler_and_requeues_task(self):
+        task_id = "runtime-shutdown-01"
+        self.queue.enqueue(
+            task_id, {"operation": "wait", "payload": {}},
+            now=int(time.time()), owner_id="owner-shutdown",
+        )
+        started = threading.Event()
+        stop_event = threading.Event()
+        outcome = {}
+
+        def cooperative_handler(payload, context):
+            started.set()
+            self.assertTrue(context.cancel_event.wait(timeout=3))
+            return {"must_not_commit": True}
+
+        runtime = WorkerRuntime(
+            self.queue, "worker-shutdown-01", {"wait": cooperative_handler},
+            lease_seconds=5, heartbeat_interval_seconds=0.05,
+        )
+        thread = threading.Thread(
+            target=lambda: outcome.update(runtime.run_once(stop_event=stop_event))
+        )
+        thread.start()
+        self.assertTrue(started.wait(timeout=3))
+        stop_event.set()
+        thread.join(timeout=3)
+
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(outcome["status"], "queued")
+        self.assertEqual(outcome["reason"], "worker_shutdown")
+        task = self.queue.get(task_id)
+        self.assertEqual(task["state"], "queued")
+        self.assertEqual(task["worker_id"], None)
+        self.assertEqual(task["error_code"], "worker_shutdown")
+        self.assertIsNone(task["result"])
+
     def test_multiple_processes_contend_for_one_task_atomically(self):
         self.enqueue("runtime-process-01")
         ctx = multiprocessing.get_context("spawn")
