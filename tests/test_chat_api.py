@@ -95,6 +95,28 @@ class ChatAPITests(unittest.TestCase):
         history = self.store.conversation_messages(data["conversation_id"], "owner")
         self.assertEqual([m.role for m in history], ["user", "assistant"])
 
+    def test_legacy_conversation_database_migrates_without_losing_rows(self):
+        import sqlite3
+        legacy_path = Path(self.tmp.name) / "legacy.sqlite3"
+        with sqlite3.connect(legacy_path) as db:
+            db.execute("""
+                CREATE TABLE conversations(
+                    id TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
+                    created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+                )
+            """)
+            db.execute(
+                "INSERT INTO conversations VALUES(?,?,?,?)",
+                ("a" * 32, "owner", self.now, self.now),
+            )
+        migrated = ChatStore(legacy_path, clock=lambda: self.now)
+        with migrated.connect() as db:
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(conversations)")}
+            row = db.execute("SELECT id, project_id FROM conversations WHERE id=?", ("a" * 32,)).fetchone()
+        self.assertIn("project_id", columns)
+        self.assertEqual(row["id"], "a" * 32)
+        self.assertIsNone(row["project_id"])
+
     def test_chat_includes_only_confirmed_memory_from_selected_project(self):
         self.memory.create_project("owner", "house-chat")
         self.memory.add_record(
