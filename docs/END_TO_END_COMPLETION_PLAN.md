@@ -247,3 +247,18 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **CI hygiene:** latest full run [46176464848](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46176464848) also passed `git diff --check` against the PR base and `python -m compileall -q src tests`, in addition to the 238-test suite and live container checks.
+
+
+## 11. بسته امنیت، پایداری Worker و همگام‌سازی PWA — 2026-11-29
+
+این بخش وضعیت تغییرات شاخه کاندید PR #23 را ثبت می‌کند؛ تا زمان تأیید CI روی آخرین head و بازبینی نهایی، این موارد بخشی از نسخه منتشرشده یا `main` محسوب نمی‌شوند.
+
+- Provider درخواست‌های دارای توکن را به Redirect دنبال نمی‌کند؛ قالب و اندازه پاسخ نیز اعتبارسنجی می‌شوند.
+- اجرای `sandbox_python` در API و Worker به‌صورت پیش‌فرض خاموش است. Gateway در حالت خاموش پاسخ `503 sandbox_disabled` می‌دهد.
+- Bridge قالب HMAC را پیش از مقایسه ثابت‌زمانی اعتبارسنجی می‌کند؛ nonce و idempotency همچنان در محدوده client نگه داشته می‌شوند.
+- Worker هنگام shutdown، handler تعاونی را لغو می‌کند و وظیفه مالکیت‌شده را به صف بازمی‌گرداند؛ نتیجه بعد از shutdown commit نمی‌شود.
+- Sandbox از process group برای توقف پردازش اصلی و فرزندان هنگام لغو یا timeout استفاده می‌کند؛ اجرای واقعی Bubblewrap روی میزبان سازگار همچنان نیازمند آزمون است.
+- ProjectMemoryStore اکنون نام، نوع، توضیحات، وضعیت و زمان به‌روزرسانی پروژه را ذخیره می‌کند و برای DBهای قدیمی migration سازگار دارد.
+- API پروژه، ساخت و به‌روزرسانی metadata را با مالکیت و CSRF کنترل می‌کند؛ PWA همگام‌سازی دستی metadata پروژه‌های فعال و بایگانی‌شده را انجام می‌دهد.
+- README و متن رابط PWA با قابلیت‌های واقعی API هماهنگ شدند؛ وابستگی Google Fonts از CSS حذف شد تا با CSP فعلی تعارض نداشته باشد و cache shell به v15 ارتقا یافت.
+- وضعیت CI این بسته پس از تغییرات metadata و PWA باید روی head جدید دوباره بررسی شود. اجرای واقعی Bubblewrap همچنان ممکن است در CI به علت محدودیت namespace به‌صورت Skip باقی بماند.
