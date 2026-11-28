@@ -424,3 +424,27 @@
 - GitHub Actions run `46161189060` passed PWA static checks for commit `02be37f819af6047bbc89530fea270956433c2bc`.
 - A subsequent run for commit `a6eef618c259865bc7e7ea2c566efce9e8553ce9` reported PWA static checks successful; the overall run was superseded/cancelled while deployment checks were still running.
 - The latest project-label refinement commit `1b1f26f6668ac7787deb7a8d4ab688f27194346d` has a CI run queued/in progress; no full green result is claimed for that final commit yet.
+
+## Project-Scoped Engineering File Storage and PWA Inventory — 2026-11-28
+
+### Implemented
+- Added nullable `files.project_id` metadata with a backward-compatible SQLite migration; existing file rows remain available and unbound.
+- Upload API accepts an optional `project_id` query parameter and verifies that the authenticated owner owns the project before storing the file.
+- File metadata responses now include `project_id`; listing can be filtered by an owner-owned project. Unknown or foreign projects return 404.
+- Existing quarantine state, opaque storage names, SHA-256 integrity verification, file quotas, CSRF, same-origin checks and owner-scoped download/delete behavior remain in place.
+- PWA uploads a project-linked local drawing only after the project has a confirmed server ID from project sync. It does not silently invent a server project.
+- Added a private server-file inventory in the Drawings page, including owner-authenticated download/preview and CSRF-protected deletion.
+- Server file metadata is cleared from the visible list on logout. The UI explicitly labels quarantined files as not yet scanned or analyzed.
+- Added tests for project ownership on upload/list, foreign/unknown project rejection, and migration of legacy file databases.
+
+### Verification
+- GitHub Actions run `46162747693` completed successfully for commit `13921a458a4f39108ccd1d1b8597b2f3ea86f818`.
+- Python suite: `176 tests — OK (skipped=1)`.
+- PWA JavaScript syntax and required-file checks passed.
+- Docker Compose validation, non-root image build and Caddy configuration validation passed.
+- The only skipped test is real Bubblewrap execution because the hosted runner blocks unprivileged user namespaces; a compatible deployment host is still required for that runtime check.
+
+### Remaining work
+- Uploaded files are quarantined only; no malware scanner, PDF parser, OCR, drawing extraction or engineering interpretation is connected yet.
+- File association currently covers project ID, not a document taxonomy/revision workflow.
+- Deployment and real-device end-to-end testing remain separate from CI.
