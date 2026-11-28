@@ -193,7 +193,7 @@ class BridgeTests(unittest.TestCase):
         }).encode()
         status, response = self.call(body=body, nonce="nonce_nan_test_00001")
         self.assertEqual(status, "400 Bad Request")
-        self.assertEqual(response["error"], "invalid_request")
+        self.assertEqual(response["error"], "invalid_json")
 
     def test_unexpected_calculation_field_is_rejected(self):
         body = json.dumps({
