@@ -94,6 +94,15 @@ class FileAPITests(unittest.TestCase):
         self.assertEqual(status, "400 Bad Request")
         self.assertEqual(data["error"], "invalid_upload")
 
+    def test_upload_attempts_are_rate_limited_per_owner(self):
+        for _ in range(5):
+            body, ctype = self.multipart(b"<not a valid file>")
+            status, _, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
+            self.assertEqual(status, "400 Bad Request")
+        body, ctype = self.multipart(b"%PDF-1.7\\nminimal")
+        status, data, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
+        self.assertEqual(status, "429 Too Many Requests")
+
     def test_download_is_not_public(self):
         body, ctype = self.multipart(b"%PDF-1.7\nminimal")
         _, uploaded, _ = self.request("POST", "/api/v1/files", body, ctype, self.csrf)
