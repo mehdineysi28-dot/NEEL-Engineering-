@@ -1,4 +1,4 @@
-"""End-to-end proof: deterministic agent patch generation followed by Bubblewrap execution."""
+"""End-to-end proof: advanced agent patch generation followed by isolated Docker execution."""
 from __future__ import annotations
 
 import argparse
@@ -66,6 +66,7 @@ def main() -> int:
         "provider": "deterministic_offline_test_fixture",
         "model_api_used": False,
         "generated_by_independent_developer": False,
+        "sandbox_backend": "docker",
         "sandbox_preflight": "not_run",
         "execution": {},
         "security_checks": {},
