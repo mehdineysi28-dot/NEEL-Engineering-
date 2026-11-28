@@ -124,6 +124,12 @@ class ProjectMemoryStore:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def project_exists(self, owner_id: str, project_id: str) -> bool:
+        owner_id = self._identity(owner_id, "owner_id")
+        project_id = self._identity(project_id, "project_id")
+        with closing(self.connect()) as db:
+            return self._project_exists(db, owner_id, project_id)
+
     @staticmethod
     def _project_exists(db: sqlite3.Connection, owner_id: str, project_id: str) -> bool:
         return db.execute(
