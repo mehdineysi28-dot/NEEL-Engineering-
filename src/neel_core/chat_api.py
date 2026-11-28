@@ -494,6 +494,9 @@ class NEELChatAPI:
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.file_store is None or self.project_memory is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "document_service_unavailable"})
+            owner_document_key = self.store.digest(self.username)
+            if not self.store.claim_file_upload_attempt(owner_document_key):
+                return self._respond(start_response, "429 Too Many Requests", {"error": "document_processing_rate_limited"})
             try:
                 meta, content = self.file_store.read_for_owner(self.username, extract_match.group(1))
                 if meta["mime"] != "application/pdf":
