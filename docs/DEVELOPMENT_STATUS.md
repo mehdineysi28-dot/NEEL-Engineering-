@@ -697,3 +697,44 @@ This is a disposable CI runtime smoke test, not a production deployment. No real
 - `git diff --check` passed against the PR base; Python `compileall` passed before unit tests.
 - Python suite: **238 passed, 1 skipped**.
 - Live Docker Compose checks passed, including signed Bridge execution, PWA session/CSRF task submission, owner-scoped listing, isolated Worker, database/secret separation and cleanup.
+
+
+
+---
+
+## وضعیت تأییدشده جاری — 2026-11-28 (پس از PR #15)
+
+> این بخش جدیدترین وضعیت قابل تأیید را ثبت می‌کند و بخش‌های تاریخی بالاتر را از نظر وضعیت فعلی supersede می‌کند.
+
+### شاخه‌ها و PR
+- شاخه یکپارچه کاری: `work/end-to-end-completion-v0.3`.
+- PR #15: [Add fail-closed Bubblewrap runtime preflight](https://github.com/mehdineysi28-dot/NEEL-Engineering-/pull/15).
+- وضعیت PR #15: باز، Draft، ادغام‌نشده؛ head branch برابر `hardening/bubblewrap-preflight-v0.3`.
+- Head آزموده‌شده: `3b8a4e4bde98c5cf0021ab91e1b6aae3b3f1474e`.
+- هیچ تغییری در `main` یا محیط production انجام نشده است.
+
+### تغییرات و شواهد CI
+- `BubblewrapSandbox.verify_runtime()` اکنون فقط executable مجاز `/usr/bin/true` را از مسیر واقعی Bubblewrap اجرا می‌کند و در timeout یا خروجی ناموفق fail-closed است.
+- متغیر opt-in با نام `NEEL_REQUIRE_BUBBLEWRAP=1` می‌تواند پیش از شروع ProcessSupervisor، قابلیت اجرای اولیه Bubblewrap را بررسی کند؛ مقدار پیش‌فرض رفتار فعلی را تغییر نمی‌دهد.
+- شکست preflight در حالت الزامی مانع شروع Supervisor می‌شود.
+- CI run [46176941549](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46176941549) روی head دقیق بالا موفق شد:
+  - Python: **242 passed, 1 skipped**.
+  - PWA static checks: موفق.
+  - Compose/Docker و smoke test کانتینرها: موفق.
+  - جداسازی شبکه، volume، پایگاه‌داده و متغیرهای محیطی Worker بررسی شد.
+  - مسیر HMAC Bridge → Queue → Worker و مسیر PWA session → CSRF → Task API → Worker → status با موفقیت اجرا شد.
+  - بررسی `git diff --check` و Python compilation موفق بود.
+
+### محدودیت مهم و مرز ادعا
+- یک تست اجرای واقعی Bubblewrap در GitHub-hosted runner به علت مسدود بودن unprivileged user namespaces اجرا نشده است. بنابراین containment واقعی در kernel/host هنوز اثبات نشده است.
+- این preflight فقط قابلیت اولیه راه‌اندازی Bubblewrap را روی میزبان بررسی می‌کند؛ sandbox کامل برای اجرای کد غیرقابل اعتماد یا اثبات escape-resistance نیست.
+- Worker همچنان فقط handlerهای allowlist‌شده و deterministic را اجرا می‌کند؛ هیچ arbitrary command API یا untrusted agent handler ثبت نشده است.
+- `NEEL_REQUIRE_BUBBLEWRAP=1` را در production فعال نکنید تا میزبان هدف، user namespace و سیاست امنیتی کانتینر بررسی و تأیید شوند.
+
+### گام‌های بعدی
+1. اجرای آزمون containment بدون skip روی میزبان Linux سازگار و ثبت نتیجه kernel/user-namespace؛ تا آن زمان اجرای کد عامل خارجی در Worker ممنوع است.
+2. تکمیل حلقه NEEL AI Development Core در محیط جدا: plan → inspect → patch → sandbox test → diff → owner approval.
+3. انجام intake ایستا و سپس PoC ایزوله OpenHands؛ بدون Docker socket میزبان، secrets یا دسترسی به workspace اصلی.
+4. حفظ تأیید مستقل مالک برای اعمال patch، push، merge و deploy.
+
+**وضعیت انتشار:** PR #15 همچنان Draft و ادغام‌نشده است. CI موفق به معنی تست میزبان واقعی، استقرار production یا تأیید امنیت کامل نیست.
