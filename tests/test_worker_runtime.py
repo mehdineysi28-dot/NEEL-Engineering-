@@ -163,7 +163,7 @@ class WorkerRuntimeTests(unittest.TestCase):
 
         runtime = WorkerRuntime(
             self.queue, "worker-shutdown-01", {"wait": cooperative_handler},
-            lease_seconds=5, heartbeat_interval_seconds=0.05,
+            lease_seconds=5, heartbeat_interval_seconds=4,
         )
         thread = threading.Thread(
             target=lambda: outcome.update(runtime.run_once(stop_event=stop_event))
