@@ -360,8 +360,12 @@ class IndependentDeveloper:
     ) -> dict[str, Any]:
         snapshot = scan_repository(source_repository)
         workspace = create_isolated_workspace(source_repository, isolated_workspace)
-        patch = generate_patch(request, snapshot, self.provider)
-        applied = apply_patch_to_isolated_workspace(workspace, patch)
+        try:
+            patch = generate_patch(request, snapshot, self.provider)
+            applied = apply_patch_to_isolated_workspace(workspace, patch)
+        except Exception:
+            shutil.rmtree(workspace, ignore_errors=True)
+            raise
         return {
             "status": "patch_prepared_for_review",
             "summary": patch["summary"],
