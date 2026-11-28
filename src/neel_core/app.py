@@ -7,6 +7,7 @@ from .audit import JsonlAuditLog
 from .bridge import BridgeStore, NEELBridge
 from .engine import TaskEngine
 from .security import ApprovalAuthority
+from .workspace import WorkspaceGuard
 
 
 def build_bridge_from_environment() -> NEELBridge:
@@ -23,7 +24,8 @@ def build_bridge_from_environment() -> NEELBridge:
     if len(approval_secret) < 32:
         raise RuntimeError("NEEL_APPROVAL_SECRET_HEX must decode to at least 32 bytes")
 
-    audit = JsonlAuditLog(state_dir / "audit.jsonl")
+    workspace_guard = WorkspaceGuard(state_dir)
+    audit = JsonlAuditLog("audit.jsonl", workspace_guard=workspace_guard)
     store = BridgeStore(os.environ.get("NEEL_BRIDGE_DB", str(state_dir / "bridge.sqlite3")))
     engine = TaskEngine(
         audit,
