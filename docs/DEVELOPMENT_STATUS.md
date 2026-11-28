@@ -138,3 +138,12 @@
 - در CI یک شکست به‌علت fixture تستی قدیمی (executable آزمایشی خارج از `/usr`) شناسایی شد؛ fixture به `/usr/bin/true` تغییر کرد. اجرای نهایی GitHub Actions run `46152184578` روی commit `40e6abd118a914461dd1318f3b58c75894c08ce4`: **success — 89 tests passed**.
 - این نتیجه، تست واحد و ساخت command است؛ هنوز اجرای واقعی bubblewrap روی runner و target deployment، بررسی user namespaces، syscall/seccomp policy، cgroup CPU/RAM/PID quotas، و آزمون نفوذ مستقل انجام نشده است.
 - تا تکمیل تست‌های سیستم‌عامل و سخت‌سازی بیشتر، Sandbox فقط برای executableهای trusted و allowlistشده در نظر گرفته شود؛ اجرای کد ناشناخته/دلخواه کاربر یا ابزارهای مهندسی حساس مجاز نیست.
+
+
+## Sandbox integration validation — 2026-11-28
+- CI اکنون bubblewrap و util-linux را نصب می‌کند و یک تست integration واقعی را فعال می‌سازد؛ تست تلاش می‌کند یک executable مجاز را داخل namespace اجرا کند و بررسی کند فایل خارج از workspace میزبان از داخل sandbox قابل مشاهده نباشد.
+- اولین اجرای واقعی روی GitHub-hosted runner شکست خورد: `bwrap: Creating new namespace failed: Resource temporarily unavailable`. بررسی نشان داد runner ایجاد user namespace غیرممتاز را مسدود می‌کند؛ این شکست، محدودیت محیط میزبان است و نباید به‌عنوان موفقیت sandbox تفسیر شود.
+- تست integration اصلاح شد تا فقط در صورت همین خطای مشخصِ نبود قابلیت namespace، به‌صورت صریح skip شود؛ هر خطای اجرایی دیگر همچنان باعث شکست CI می‌شود.
+- آخرین CI run `46152488682` روی commit `5bb1314f6523e38b37002730c0e0d36f4a549532`: **success — 90 tests, 1 skipped**.
+- نتیجه دقیق: 89 تست واحد/سیاستی اجرا و موفق شدند؛ تست integration واقعی به علت محدودیت user namespace در runner اجرا نشد. بنابراین اجرای واقعی Bubblewrap و جداسازی filesystem هنوز روی میزبان هدف تأیید نشده است.
+- شرط استقرار: روی میزبان لینوکسی اختصاصی که user namespace را پشتیبانی می‌کند، تست integration باید بدون skip اجرا و موفق شود. اگر میزبان این قابلیت را ندارد، اجرای sandbox باید fail-closed باقی بماند؛ هیچ fallback بدون جداسازی مجاز نیست.
