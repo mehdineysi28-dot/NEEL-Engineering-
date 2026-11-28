@@ -12,18 +12,18 @@
 | بخش | وضعیت قابل اثبات | کار باقی‌مانده برای تکمیل |
 |---|---|---|
 | NEEL Core | مدل Task، طبقه‌بندی ریسک، approval gate و audit وجود دارد | اتصال lifecycle سرتاسری، cancellation و گزارش وضعیت |
-| NEEL Bridge | HMAC، timestamp، nonce، idempotency، quota و endpointهای محدود وجود دارند | مسیر `/v1/tasks` هنوز مستقیماً TaskEngine را اجرا می‌کند و به صف پایدار متصل نیست |
+| NEEL Bridge | HMAC، timestamp، nonce، idempotency، quota و endpointهای محدود وجود دارند؛ در PR #6 مسیرهای HMAC task/status به صف وصل شده‌اند | اجرای Bridge→Queue در شاخه کاری تست شده؛ تغییر هنوز در شاخه مبنا merge نشده و آزمون استقرار واقعی باقی است |
 | Chat API | ورود تک‌مالک، session، CSRF، quota، مکالمه و provider adapter پیاده شده‌اند | round-trip واقعی provider و آزمون استقرار |
-| PWA | رابط فارسی RTL، ذخیره محلی، گفتار به متن مرورگر و مسیر Chat API وجود دارد | آزمون Android واقعی؛ مأموریت‌های صفحه فعلاً محلی‌اند و به صف سرور متصل نیستند |
-| Persistent Queue | صف SQLite، idempotent enqueue، claim تراکنشی، lease، fencing، retry و recovery کدنویسی و تست شده‌اند | اتصال API به صف، مالکیت/مجوز مشاهده وظیفه و چرخه end-to-end |
-| Worker Runtime | handler allowlist و اجرای وظیفه وجود دارد | heartbeat زمان اجرای handler، cancellation و تست crash/recovery کامل |
+| PWA | رابط فارسی RTL، ذخیره محلی، گفتار به متن مرورگر و فرم جداگانه وظایف سرور وجود دارد | فرم برنامه‌ریز عمومی local-only است؛ فرم ابزارهای سرور به صف متصل است؛ آزمون Android واقعی باقی است |
+| Persistent Queue | صف SQLite، owner/project scope، idempotent enqueue، claim، lease، fencing، retry و recovery وجود دارد | تست end-to-end API→Queue→Worker انجام شده؛ crash/power-loss و عملیات جانبی idempotent هنوز نیازمند آزمون‌اند |
+| Worker Runtime | handler allowlist، heartbeat زمان اجرا و cancellation cooperative وجود دارد | cancellation به همکاری handler وابسته است؛ crash/recovery کامل و تست میزبان باقی است |
 | Process Supervisor | pool فرایند، restart/backoff و توقف کنترل‌شده وجود دارد | سرویس اجرایی مستقل در Compose، health/metrics و آزمون عملیاتی |
 | Sandbox | سیاست Bubblewrap و محدودیت منابع پیاده شده است | اجرای واقعی روی Linux سازگار؛ اتصال به Worker و تأیید containment |
 | Specialist Registry | manifestهای deny-by-default و نقش‌های تخصصی ثبت می‌شوند | عامل‌های واقعی، قرارداد اجرایی، validator و ارزیابی کیفیت |
 | Orchestrator | مسیریابی واژه‌نامه‌ای و ساخت plan وجود دارد | مدل‌محور شدن کنترل‌شده و اتصال plan به صف/عامل‌ها؛ بدون فعال‌سازی خودکار side effect |
 | File Intelligence | دریافت فایل و استخراج محدود متن PDF وجود دارد | OCR، تشخیص نقشه/تصویر، DWG و اسکن بدافزار؛ این‌ها قابلیت‌های جداگانه و هنوز انجام‌نشده‌اند |
 | NEEL AI Development Core | قراردادها و معماری اولیه تعریف شده‌اند | حلقه توسعه واقعی: تحلیل، patch، sandbox، تست، diff و تأیید مالک |
-| OSS Intake | ارزیابی مقدماتی OpenHands مستند شده است | بررسی کد/مجوز/وابستگی/امنیت و PoC ایزوله برای OpenHands، Cline، OpenCode و Goose |
+| OSS Intake | بررسی ایستای OpenHands، Cline، OpenCode و Goose ثبت شده است | SBOM/اسکن کامل وابستگی و PoC ایزوله OpenHands هنوز انجام نشده‌اند |
 
 ## 2. شواهد CI موجود
 
