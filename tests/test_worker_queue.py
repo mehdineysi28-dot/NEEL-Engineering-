@@ -149,6 +149,18 @@ class PersistentTaskQueueTests(unittest.TestCase):
         )
         self.assertTrue(allowed["created"])
 
+    def test_concurrent_owner_admissions_cannot_exceed_active_capacity(self):
+        def admit(index):
+            return self.queue.enqueue_with_owner_limits(
+                f"parallel-task-{index:04d}", {"operation": "echo", "payload": {}},
+                now=100, owner_id="floot-sandbox-gateway",
+                window_seconds=60, max_recent=10, max_active=1,
+            )
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(admit, range(8)))
+        self.assertEqual(sum(1 for result in results if result.get("created")), 1)
+        self.assertEqual(sum(1 for result in results if result.get("reason") == "capacity_reached"), 7)
+
     def test_owner_admission_enforces_active_capacity(self):
         for index in range(2):
             self.queue.enqueue(
