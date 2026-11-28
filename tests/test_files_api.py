@@ -7,6 +7,7 @@ from pathlib import Path
 
 from neel_core.chat_api import ChatStore, NEELChatAPI, hash_password
 from neel_core.files import SecureFileStore
+from neel_core.project_memory import ProjectMemoryStore
 
 
 class FakeProvider:
@@ -20,11 +21,12 @@ class FileAPITests(unittest.TestCase):
         root = Path(self.temp.name)
         self.store = ChatStore(root / "chat.sqlite3")
         self.files = SecureFileStore(root / "private-files")
+        self.projects = ProjectMemoryStore(root / "projects.sqlite3")
         self.app = NEELChatAPI(
             self.store, FakeProvider(), username="owner",
             password_verifier=hash_password("a-long-test-password-2026", salt=b"p"*16),
             public_origin="https://neel.example.test",
-            file_store=self.files,
+            file_store=self.files, project_memory=self.projects,
         )
         self.cookie, self.csrf = self.login()
 
@@ -84,6 +86,28 @@ class FileAPITests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertTrue(result["deleted"])
 
+    def test_upload_is_bound_to_an_existing_owner_project(self):
+        self.projects.create_project("owner", "foundation-a")
+        body, ctype = self.multipart(b"%PDF-1.7\\nminimal")
+        status, uploaded, _ = self.request(
+            "POST", "/api/v1/files?project_id=foundation-a", body, ctype, self.csrf
+        )
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(uploaded["project_id"], "foundation-a")
+        status, listing, _ = self.request("GET", "/api/v1/files?project_id=foundation-a")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual([item["id"] for item in listing["files"]], [uploaded["id"]])
+        status, _, _ = self.request("GET", "/api/v1/files?project_id=another-project")
+        self.assertEqual(status, "404 Not Found")
+
+    def test_upload_rejects_project_owned_by_another_user_or_unknown(self):
+        self.projects.create_project("different-owner", "private-project")
+        body, ctype = self.multipart(b"%PDF-1.7\\nminimal")
+        status, data, _ = self.request(
+            "POST", "/api/v1/files?project_id=private-project", body, ctype, self.csrf
+        )
+        self.assertEqual(status, "404 Not Found")
+        self.assertEqual(data["error"], "project_not_found")
     def test_upload_requires_csrf(self):
         body, ctype = self.multipart(b"%PDF-1.7\nminimal")
         status, data, _ = self.request("POST", "/api/v1/files", body, ctype)
