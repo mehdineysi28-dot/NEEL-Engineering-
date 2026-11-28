@@ -1,0 +1,113 @@
+import multiprocessing
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+from neel_core import BridgeStore, WorkspaceGuard
+from neel_core.worker_queue import PersistentTaskQueue
+from neel_core.worker_runtime import WorkerRuntime
+
+
+def _process_claim(database_root: str, worker_id: str, output) -> None:
+    guard = WorkspaceGuard(Path(database_root))
+    store = BridgeStore("queue.sqlite3", workspace_guard=guard)
+    queue = PersistentTaskQueue(store)
+    output.put(queue.claim(worker_id, now=101, lease_seconds=30))
+
+
+def _echo(payload, context):
+    return {"echo": payload["value"], "attempt": context.attempt}
+
+
+class WorkerRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / "state"
+        self.guard = WorkspaceGuard(self.root)
+        self.store = BridgeStore("queue.sqlite3", workspace_guard=self.guard)
+        self.queue = PersistentTaskQueue(self.store)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def enqueue(self, task_id, operation="echo", payload=None, now=100):
+        return self.queue.enqueue(
+            task_id, {"operation": operation, "payload": payload or {"value": "hello"}},
+            now=now,
+        )
+
+    def test_runtime_executes_only_registered_handler_and_completes(self):
+        self.enqueue("runtime-task-001")
+        runtime = WorkerRuntime(self.queue, "worker-runtime-01", {"echo": _echo})
+        result = runtime.run_once(now=101)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["result"]["echo"], "hello")
+        self.assertEqual(self.queue.get("runtime-task-001")["state"], "completed")
+
+    def test_unregistered_operation_fails_without_dynamic_import(self):
+        self.enqueue("runtime-task-002", operation="shell")
+        runtime = WorkerRuntime(self.queue, "worker-runtime-02", {"echo": _echo})
+        result = runtime.run_once(now=101)
+        self.assertEqual(result["error"], "unsupported_operation")
+        self.assertEqual(self.queue.get("runtime-task-002")["state"], "failed")
+
+    def test_handler_failure_is_sanitized_and_retryable(self):
+        def broken(payload, context):
+            raise RuntimeError("secret path and token")
+        self.enqueue("runtime-task-003")
+        runtime = WorkerRuntime(self.queue, "worker-runtime-03", {"echo": broken})
+        result = runtime.run_once(now=101)
+        self.assertEqual(result["error"], "handler_failed")
+        self.assertNotIn("secret", str(result))
+        self.assertEqual(self.queue.get("runtime-task-003")["state"], "queued")
+
+    def test_invalid_task_envelope_is_failed_without_handler(self):
+        self.queue.enqueue(
+            "runtime-task-004", {"operation": "echo", "payload": [], "extra": True}, now=100
+        )
+        runtime = WorkerRuntime(self.queue, "worker-runtime-04", {"echo": _echo})
+        result = runtime.run_once(now=101)
+        self.assertEqual(result["error"], "handler_failed")
+        self.assertEqual(self.queue.get("runtime-task-004")["state"], "queued")
+
+    def test_non_object_handler_result_is_rejected(self):
+        self.enqueue("runtime-task-005")
+        runtime = WorkerRuntime(self.queue, "worker-runtime-05", {"echo": lambda p, c: ["not", "object"]})
+        result = runtime.run_once(now=101)
+        self.assertEqual(result["error"], "handler_failed")
+        self.assertEqual(self.queue.get("runtime-task-005")["state"], "queued")
+
+    def test_empty_queue_returns_none(self):
+        runtime = WorkerRuntime(self.queue, "worker-runtime-06", {"echo": _echo})
+        self.assertIsNone(runtime.run_once(now=101))
+
+    def test_worker_configuration_is_validated(self):
+        with self.assertRaises(ValueError):
+            WorkerRuntime(self.queue, "worker-runtime-07", {})
+        with self.assertRaises(ValueError):
+            WorkerRuntime(self.queue, "worker-runtime-08", {"bad-name!": _echo})
+        with self.assertRaises(ValueError):
+            WorkerRuntime(self.queue, "worker-runtime-09", {"echo": _echo}, lease_seconds=2)
+
+    def test_multiple_processes_contend_for_one_task_atomically(self):
+        self.enqueue("runtime-process-01")
+        ctx = multiprocessing.get_context("spawn")
+        output = ctx.Queue()
+        workers = [
+            ctx.Process(target=_process_claim, args=(str(self.root), f"worker-proc-{i:02d}", output))
+            for i in range(6)
+        ]
+        for process in workers:
+            process.start()
+        claims = [output.get(timeout=15) for _ in workers]
+        for process in workers:
+            process.join(timeout=15)
+            self.assertEqual(process.exitcode, 0)
+        acquired = [claim for claim in claims if claim is not None]
+        self.assertEqual(len(acquired), 1)
+        self.assertEqual(acquired[0]["fencing_token"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
