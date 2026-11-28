@@ -90,6 +90,23 @@ class SandboxTests(unittest.TestCase):
         self.assertTrue(result.output_truncated)
         self.assertFalse(result.timed_out)
 
+    @unittest.skipUnless(os.environ.get("NEEL_RUN_SANDBOX_INTEGRATION") == "1", "requires bubblewrap integration environment")
+    def test_real_bubblewrap_executes_allowlisted_binary(self):
+        policy = SandboxPolicy(
+            allowed_executables=("/usr/bin/printf", "/usr/bin/test"),
+            timeout_seconds=5,
+            max_output_bytes=1024,
+        )
+        sandbox = BubblewrapSandbox(self.root, policy)
+        result = sandbox.run("/usr/bin/printf", ["neel-sandbox-ok"])
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertEqual(result.stdout, b"neel-sandbox-ok")
+        # The original workspace root is not mounted in the sandbox namespace.
+        host_secret = self.root / "host-secret.txt"
+        host_secret.write_text("must-not-be-visible", encoding="utf-8")
+        hidden = sandbox.run("/usr/bin/test", ["-e", str(host_secret)])
+        self.assertEqual(hidden.returncode, 1, hidden.stderr.decode("utf-8", "replace"))
+
     def test_run_reports_timeout(self):
         sandbox = self.make_sandbox()
 
