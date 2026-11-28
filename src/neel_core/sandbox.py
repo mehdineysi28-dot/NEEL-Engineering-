@@ -19,6 +19,11 @@ from typing import Mapping, Sequence
 from .workspace import WorkspaceGuard
 
 
+MAX_INPUT_FILE_BYTES = 20 * 1024 * 1024
+MAX_INPUT_FILES = 8
+MAX_INPUT_FILES_TOTAL_BYTES = 40 * 1024 * 1024
+
+
 class SandboxUnavailable(RuntimeError):
     """Raised when required OS isolation primitives are unavailable."""
 
@@ -83,9 +88,7 @@ class BubblewrapSandbox:
         if os.name != "posix" or not Path("/proc").is_dir():
             raise SandboxUnavailable("sandbox currently requires a Linux host")
         self.guard = WorkspaceGuard(workspace)
-        self.workspace = self.guard.root / ".sandbox-work"
-        self.workspace.mkdir(mode=0o700, exist_ok=True)
-        os.chmod(self.workspace, 0o700)
+        self.workspace = self.guard.ensure_directory(".sandbox-work", mode=0o700)
         self.policy = policy
         self.environment = dict(environment or {})
         for key, value in self.environment.items():
@@ -161,16 +164,21 @@ class BubblewrapSandbox:
         self, executable: str, args: Sequence[str], input_files: Mapping[str, bytes],
     ) -> SandboxResult:
         """Run an allowlisted program with bounded, private input files."""
-        if not isinstance(input_files, Mapping) or not input_files or len(input_files) > 8:
+        if not isinstance(input_files, Mapping) or not input_files or len(input_files) > MAX_INPUT_FILES:
             raise SandboxPolicyError("one to eight input files are required")
+        total_bytes = 0
+        for name, content in input_files.items():
+            if (not isinstance(name, str) or not name or name in {".", ".."}
+                or Path(name).name != name or Path(name).is_absolute() or chr(0) in name):
+                raise SandboxPolicyError("input file names must be simple path components")
+            if not isinstance(content, bytes) or len(content) > MAX_INPUT_FILE_BYTES:
+                raise SandboxPolicyError("input files must be bytes no larger than 20 MiB")
+            total_bytes += len(content)
+            if total_bytes > MAX_INPUT_FILES_TOTAL_BYTES:
+                raise SandboxPolicyError("combined input files exceed the 40 MiB limit")
         with tempfile.TemporaryDirectory(prefix="task-", dir=self.workspace) as task_dir:
             task_path = Path(task_dir)
             for name, content in input_files.items():
-                if (not isinstance(name, str) or not name or name in {".", ".."}
-                    or Path(name).name != name or Path(name).is_absolute() or chr(0) in name):
-                    raise SandboxPolicyError("input file names must be simple path components")
-                if not isinstance(content, bytes) or len(content) > 20 * 1024 * 1024:
-                    raise SandboxPolicyError("input files must be bytes no larger than 20 MiB")
                 target = task_path / name
                 fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
                 with os.fdopen(fd, "wb") as stream:
