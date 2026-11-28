@@ -30,15 +30,19 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Validate mission length
+      - name: Validate selected mission
         env:
           NEEL_MISSION: ${{ inputs.mission }}
         run: |
           python - <<'PY'
-          import os, sys
+          import os
+          from pathlib import Path
           mission = os.environ.get("NEEL_MISSION", "")
+          if not mission:
+              mission = Path("docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md").read_text(encoding="utf-8")
           if not mission.strip() or len(mission) > 4000:
-              raise SystemExit("Mission must contain 1-4000 characters")
+              raise SystemExit("Selected mission must contain 1-4000 characters")
+          print(f"Validated mission: {len(mission)} characters")
           PY
       - name: Install local package
         run: python -m pip install --no-deps -e .
