@@ -342,3 +342,11 @@
 - The memory store is not yet exposed through authenticated Chat API project endpoints or connected to specialist context assembly.
 - Project IDs are currently globally unique within this SQLite database; a later multi-tenant migration may replace this with opaque owner-scoped project IDs.
 - The store is a persistence primitive, not a complete project management UI or encrypted-at-rest deployment.
+
+
+### Follow-up hardening — 2026-11-28
+- Tightened trust transitions: only records whose source is explicitly `user_confirmed` can be marked `confirmed`. Document-extracted, measured, calculated and model-inferred values remain proposed until explicit owner confirmation.
+- Corrected SQLite LIKE escaping to use a valid single-character escape and added wildcard regression coverage.
+- Added clean domain-error validation for malformed field types rather than allowing unhandled type errors.
+- Latest hardening commits: `d55c8a7ae579b3c8fd6891a36abbd66b240b873e`, `5fbc29022b1c33c4b6071cc43481cb9921851a20`, `173da4c612de7b57aed83ce9c6b2c0c1f8b3e6ab`, `7e7ed949c2cfaa01a3d35f65d0941783a1e281ff`.
+- Latest source and test files were fetched back from GitHub; 18 test methods are present in the memory test module. No associated Actions run was returned, so no test pass is claimed.
