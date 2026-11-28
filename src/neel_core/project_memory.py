@@ -108,6 +108,7 @@ class ProjectMemoryStore:
                     db.execute(statement)
             db.execute("UPDATE projects SET name=project_id WHERE name='' ")
             db.execute("UPDATE projects SET updated_at=created_at WHERE updated_at=0")
+            db.commit()
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=10)
