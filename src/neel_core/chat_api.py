@@ -33,6 +33,8 @@ LOGIN_WINDOW = 15 * 60
 LOGIN_MAX_ATTEMPTS = 5
 CHAT_WINDOW = 60
 CHAT_MAX_REQUESTS = 20
+FILE_UPLOAD_WINDOW = 15 * 60
+FILE_UPLOAD_MAX = 5
 COOKIE_NAME = "__Host-neel_session"
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.@-]{1,128}$")
 
@@ -111,6 +113,11 @@ class ChatStore:
                 );
                 CREATE INDEX IF NOT EXISTS chat_attempts_time
                     ON chat_attempts(token_hash, attempted_at);
+                CREATE TABLE IF NOT EXISTS file_attempts(
+                    owner_hash TEXT NOT NULL, attempted_at INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS file_attempts_time
+                    ON file_attempts(owner_hash, attempted_at);
             """)
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("PRAGMA synchronous=FULL")
@@ -190,6 +197,22 @@ class ChatStore:
         with closing(self.connect()) as db:
             db.execute("INSERT INTO chat_attempts VALUES(?,?)",
                        (token_hash, int(self.clock())))
+            db.commit()
+
+    def file_upload_allowed(self, owner_hash: str) -> bool:
+        now = int(self.clock())
+        with closing(self.connect()) as db:
+            db.execute("DELETE FROM file_attempts WHERE attempted_at < ?", (now-FILE_UPLOAD_WINDOW,))
+            count = db.execute(
+                "SELECT COUNT(*) FROM file_attempts WHERE owner_hash=? AND attempted_at>=?",
+                (owner_hash, now-FILE_UPLOAD_WINDOW),
+            ).fetchone()[0]
+            return count < FILE_UPLOAD_MAX
+
+    def record_file_upload_attempt(self, owner_hash: str) -> None:
+        with closing(self.connect()) as db:
+            db.execute("INSERT INTO file_attempts VALUES(?,?)",
+                       (owner_hash, int(self.clock())))
             db.commit()
 
     def conversation_messages(self, conversation_id: str, owner_id: str) -> list[ChatMessage]:
@@ -389,6 +412,10 @@ class NEELChatAPI:
                 return self._respond(start_response, "403 Forbidden", {"error": "csrf_rejected"})
             if self.file_store is None:
                 return self._respond(start_response, "503 Service Unavailable", {"error": "file_service_unavailable"})
+            owner_upload_key = self.store.digest(self.username)
+            if not self.store.file_upload_allowed(owner_upload_key):
+                return self._respond(start_response, "429 Too Many Requests", {"error": "file_upload_rate_limited"})
+            self.store.record_file_upload_attempt(owner_upload_key)
             try:
                 length = int(environ.get("CONTENT_LENGTH") or "0")
                 if length < 1 or length > MAX_FILE_BYTES + 128 * 1024:
