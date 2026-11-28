@@ -10,7 +10,6 @@ import re
 from dataclasses import dataclass, replace
 from enum import Enum
 from pathlib import PurePosixPath
-from typing import Iterable
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -75,7 +74,7 @@ class DevelopmentArtifact:
         path = PurePosixPath(self.relative_path)
         if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
             raise DevelopmentCoreError("artifact path must not escape its task workspace")
-        if "\\\\" in self.relative_path or "\\x00" in self.relative_path:
+        if "\\" in self.relative_path or "\x00" in self.relative_path:
             raise DevelopmentCoreError("artifact path contains an invalid character")
         if not isinstance(self.sha256, str) or not _SHA256.fullmatch(self.sha256):
             raise DevelopmentCoreError("artifact sha256 must be 64 lowercase hexadecimal characters")
