@@ -342,8 +342,14 @@ def apply_patch_to_isolated_workspace(
     return PatchResult(tuple(changed), total)
 
 
+class ExecutionAdapter(Protocol):
+    """Verified execution boundary; implementations must fail closed."""
+
+    def execute(self, workspace: Path, changed_files: tuple[str, ...]) -> dict[str, Any]: ...
+
+
 class IndependentDeveloper:
-    """Orchestrates inspect -> model proposal -> isolated patch; no code execution."""
+    """Orchestrates bounded patch/execute/repair when a verified adapter is supplied."""
 
     def __init__(self, provider: ModelProvider) -> None:
         self.provider = provider
@@ -351,6 +357,90 @@ class IndependentDeveloper:
     @classmethod
     def from_env(cls) -> "IndependentDeveloper":
         return cls(OpenAICompatibleProvider.from_env())
+
+    def run_mission_with_repair(
+        self,
+        request: str,
+        source_repository: str | Path,
+        isolated_workspace: str | Path,
+        executor: ExecutionAdapter,
+        *,
+        max_attempts: int = 3,
+    ) -> dict[str, Any]:
+        """Run at most three generate/execute/repair attempts via an injected verified adapter.
+
+        No subprocess or shell is launched here. The executor is a required,
+        explicit capability and must enforce OS isolation before running code.
+        """
+        if executor is None or not callable(getattr(executor, "execute", None)):
+            raise IndependentDeveloperError("verified_execution_adapter_required")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 3:
+            raise IndependentDeveloperError("repair_attempt_limit_must_be_between_1_and_3")
+        snapshot = scan_repository(source_repository)
+        workspace = create_isolated_workspace(source_repository, isolated_workspace)
+        attempts: list[dict[str, Any]] = []
+        current_request = request
+        try:
+            for attempt_number in range(1, max_attempts + 1):
+                patch = generate_patch(current_request, snapshot, self.provider)
+                applied = apply_patch_to_isolated_workspace(workspace, patch)
+                result = executor.execute(workspace, applied.changed_files)
+                if not isinstance(result, dict):
+                    raise IndependentDeveloperError("executor_result_must_be_an_object")
+                required = {"returncode", "stdout", "stderr", "timed_out", "output_truncated"}
+                if set(result) != required:
+                    raise IndependentDeveloperError("executor_result_schema_invalid")
+                if (isinstance(result["returncode"], bool) or not isinstance(result["returncode"], int)
+                    or not isinstance(result["stdout"], str) or not isinstance(result["stderr"], str)
+                    or not isinstance(result["timed_out"], bool) or not isinstance(result["output_truncated"], bool)):
+                    raise IndependentDeveloperError("executor_result_types_invalid")
+                stdout = result["stdout"][:8192]
+                stderr = result["stderr"][:8192]
+                passed = result["returncode"] == 0 and not result["timed_out"] and not result["output_truncated"]
+                attempts.append({
+                    "attempt": attempt_number,
+                    "summary": patch["summary"],
+                    "changed_files": list(applied.changed_files),
+                    "returncode": result["returncode"],
+                    "stdout": stdout,
+                    "stderr": stderr,
+                    "timed_out": result["timed_out"],
+                    "output_truncated": result["output_truncated"],
+                    "passed": passed,
+                })
+                if passed:
+                    return {
+                        "status": "verified",
+                        "attempt_count": attempt_number,
+                        "attempts": attempts,
+                        "workspace": str(workspace),
+                        "git_write": False,
+                        "merge": False,
+                        "deploy": False,
+                        "owner_approval_required": True,
+                    }
+                if attempt_number < max_attempts:
+                    snapshot = scan_repository(workspace)
+                    current_request = (
+                        request + "\\n\\nThe previous isolated execution failed. "
+                        "Repair the implementation using only this bounded evidence:\\n"
+                        + json.dumps({"returncode": result["returncode"], "stdout": stdout, "stderr": stderr,
+                                      "timed_out": result["timed_out"], "output_truncated": result["output_truncated"]},
+                                     ensure_ascii=False)
+                    )
+            return {
+                "status": "repair_exhausted",
+                "attempt_count": len(attempts),
+                "attempts": attempts,
+                "workspace": str(workspace),
+                "git_write": False,
+                "merge": False,
+                "deploy": False,
+                "owner_approval_required": True,
+            }
+        except Exception:
+            shutil.rmtree(workspace, ignore_errors=True)
+            raise
 
     def prepare_mission(
         self,
