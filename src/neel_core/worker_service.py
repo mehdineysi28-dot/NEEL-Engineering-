@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
+from .sandbox import BubblewrapSandbox, SandboxPolicy
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -50,6 +51,15 @@ def concrete_volume(payload: dict, context: WorkerContext) -> dict:
 def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     database_path = Path(os.environ.get("NEEL_QUEUE_DB", "worker.sqlite3")).expanduser()
+    if os.environ.get("NEEL_REQUIRE_BUBBLEWRAP") == "1":
+        # Opt-in deployment gate only. No untrusted-code operation is registered
+        # until a separately reviewed adapter and containment suite exist.
+        sandbox = BubblewrapSandbox(
+            state_dir,
+            SandboxPolicy(allowed_executables=("/usr/bin/true",), timeout_seconds=5),
+        )
+        sandbox.verify_runtime()
+
     # The supervisor is PID 1; workers run in child processes and are restarted
     # under a bounded policy if they crash.
     supervisor = ProcessSupervisor(
