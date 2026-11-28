@@ -21,6 +21,10 @@ class WorkspaceGuard:
         self.root.mkdir(parents=True, exist_ok=True)
         if not self.root.is_dir():
             raise WorkspaceViolation("Workspace root must be a directory")
+        # State/workspace directories contain secrets, audit data and SQLite files.
+        # Restrict the directory itself so SQLite-created WAL/SHM sidecars inherit
+        # a private parent-directory boundary.
+        os.chmod(self.root, 0o700)
 
     def resolve(self, candidate: str | Path) -> Path:
         """Resolve and check a path; do not use this result for security-sensitive open()."""
