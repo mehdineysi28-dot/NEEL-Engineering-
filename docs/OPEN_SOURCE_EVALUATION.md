@@ -158,3 +158,31 @@ PoC تنها وقتی پذیرفته شود که همه آزمون‌های isol
 - **Goose:** تعویق به دلیل Alpha بودن oi-kit و هزینه adapter Rust/Python.
 
 این بررسی ایستا است، نه ممیزی امنیتی مستقل. هیچ کد خارجی در مخزن نیل کپی یا اجرا نشده و هیچ اتصال یا نصب انجام نشده است.
+
+
+---
+
+## تصمیم معماری تکمیلی برای OpenHands در کنار Worker امن نیل — 2026-11-28
+
+### چرا OpenHands نباید داخل Worker فعلی نصب شود؟
+Worker فعلی عمداً `network_mode: none` دارد، فقط volume صف را می‌بیند و هیچ `.env` یا کلید provider دریافت نمی‌کند. این محدودیت باید حفظ شود. OpenHands SDK/Agent Server برای اجرای عامل و ارتباط با مدل به runtime/workspace و در بسیاری از سناریوها دسترسی کنترل‌شده به provider نیاز دارد؛ بنابراین قراردادن آن در همان Worker یا بازکردن شبکه Worker، مرز امنیتی فعلی را تضعیف می‌کند.
+
+### معماری پیشنهادی
+`NEEL TaskEngine + ApprovalAuthority → NEEL Development Dispatcher → authenticated private gateway → isolated OpenHands Agent Server → disposable Docker/Kubernetes workspace`
+
+- Worker فعلی فقط عملیات deterministic و allowlist شده را نگه می‌دارد.
+- Agent Server در محیط/ماشین جدا اجرا می‌شود؛ Docker socket میزبان اصلی نیل به آن یا به Worker داده نمی‌شود.
+- ارتباط نیل با Agent Server از gateway داخلی با احراز هویت سرویس‌به‌سرویس و مجوز محدود انجام می‌شود.
+- دسترسی Agent Server به مدل از مسیر egress کنترل‌شده و مقصدهای allowlist شده تأمین می‌شود؛ workspace عامل نباید به کلید provider دسترسی داشته باشد.
+- هر مأموریت در workspace یک‌بارمصرف و با snapshot حداقلی از فایل‌های مجاز اجرا می‌شود.
+- خروجی عامل فقط گزارش، تست و diff است؛ ذخیره/اعمال patch در مخزن اصلی، push، merge و deploy از اختیار عامل خارج است.
+- نتیجه به NEEL برمی‌گردد تا schema، مالکیت پروژه، تست‌ها و approval مستقل نیل را طی کند.
+
+### توالی PoC و معیار توقف
+1. **Static intake:** تثبیت commit و image digest، استخراج SBOM، بررسی مجوز وابستگی‌ها و اسکن CVE/OSV؛ بدون اجرای setup script خارجی.
+2. **Read-only trial:** fixture غیرحساس، workspace موقت و فقط خواندن/گزارش؛ بدون دسترسی به repository اصلی.
+3. **Patch trial:** تولید patch در workspace دورریختنی، اجرای تست و بازگرداندن diff؛ بدون push یا merge.
+4. **Adapter trial:** اتصال از طریق gateway محدود و ثبت eventها در NEEL AuditLog؛ تأیید مالک برای هر تغییر قابل اعمال.
+5. **Acceptance:** تست ownership، prompt injection، path traversal، symlink، network egress، secret exfiltration، timeout، cancellation، resource exhaustion و cleanup باید موفق شوند.
+
+**تصمیم فعلی:** OpenHands همچنان نامزد اول PoC است، اما تا آماده‌شدن محیط Agent Server جدا و gateway محدود، هیچ نصب یا اجرای آن در سرویس فعلی نیل انجام نمی‌شود. این تصمیم مانع از بازکردن شبکه یا دادن اسرار به Worker می‌شود.
