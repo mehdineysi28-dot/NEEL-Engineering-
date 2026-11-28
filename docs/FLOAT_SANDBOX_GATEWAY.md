@@ -54,6 +54,7 @@ or unavailable, the task fails closed with `sandbox_unavailable`.
 - Floot stores only a SHA-256 digest and bounded stdout/stderr, not submitted
   source code.
 - The gateway uses a dedicated queue owner and one attempt per execution.
+- The gateway rejects new work above 10 tasks per rolling minute or 2 active tasks for its dedicated owner.
 - No repository write, patch application, commit, deployment or self-edit is
   exposed by this endpoint.
 - All engineering outputs remain advisory and require qualified review.
