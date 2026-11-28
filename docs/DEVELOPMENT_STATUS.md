@@ -29,6 +29,7 @@
 
 ## نتایج تست
 - GitHub Actions در commit `36b58cc7004144d11432dce359851bb3ce6afa43`: **۴۰ آزمون موفق**.
+- آخرین GitHub Actions در commit `1ad053ab8372ae7842d7ec95f18e1bbd0c040278`: **۵۶ آزمون موفق**؛ شامل رد کلیدهای تکراری JSON، رد NaN/Infinity در parser و آزمون‌های ثبت audit محافظت‌شده. [گزارش اجرا](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46150562514).
 - آزمون‌ها شامل هسته، تأیید مالک، Bridge، nonce و idempotency، جداسازی کلاینت‌ها، خطای redaction، بازیابی pending، تکمیل درخواست و مسیریابی متخصص‌ها هستند.
 - این نتیجه تست واحد/یکپارچگی است؛ تست بار، تست استقرار واقعی و ممیزی مستقل محسوب نمی‌شود.
 
@@ -60,3 +61,10 @@
 - Workflow اصلی: دسترسی `contents: read`، timeout و concurrency محدود؛ actionهای checkout و setup-python به SHA ثابت pin شدند.
 - اجرای CI برای commitهای این مرحله در حال انجام/نیازمند نتیجه نهایی است؛ تا زمان مشاهده conclusion نهایی، موفقیت این تغییرات ادعا نمی‌شود.
 - محدودیت باقیمانده: مسیر SQLite در BridgeStore هنوز از API descriptor-based استفاده نمی‌کند؛ سایر مسیرهای فایل‌محور نیز باید بررسی شوند.
+
+
+## نتیجه نهایی دور فعلی CI
+- Commit: `1ad053ab8372ae7842d7ec95f18e1bbd0c040278`
+- GitHub Actions run: `46150562514`
+- نتیجه: **success — 56 tests passed**.
+- در همین دور، یک شکست CI به‌علت انتظار قدیمی تست NaN (انتظار `invalid_request` به‌جای `invalid_json`) مشاهده شد؛ تست با رفتار صحیح parser سخت‌گیر اصلاح شد و اجرای بعدی ۵۶ تست را با موفقیت گذراند.
