@@ -470,3 +470,230 @@
 - Keyword matching is a heuristic only; no automatic structural interpretation, dimension reading, reinforcement counting or design approval is performed.
 - Before enabling real PDF processing in production, run an end-to-end sandbox test on the target Linux host and verify Bubblewrap user namespaces, resource limits, Python/pypdf availability and the no-network boundary.
 - A future step should add per-page image rendering and OCR as a separate sandboxed worker, then connect verified text and image evidence to specialist agents.
+
+---
+
+# الحاقیه وضعیت جاری — ممیزی 2026-11-28
+
+> این الحاقیه برای رفع ابهام نسخه‌های قدیمی‌تر همین سند است. در صورت تعارض با بخش‌های تاریخی بالا، برای وضعیت جاری از این الحاقیه و سند [END_TO_END_COMPLETION_PLAN.md](END_TO_END_COMPLETION_PLAN.md) استفاده شود.
+
+## شاخه و شواهد مبنا
+- آخرین شاخه امنیتی بررسی‌شده: `security/chat-bridge-hardening-v0.2`
+- Head بررسی‌شده: `d4065f6b86cbbfdc5874ada4768c7a53dc928164`
+- CI روی همین head: [run 46168484313](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46168484313)
+- نتیجه ثبت‌شده: 208 passed, 1 skipped؛ بررسی PWA، Compose، Docker build و Caddy validation موفق.
+- تست واقعی Bubblewrap به علت محدودیت user namespace میزبان CI اجرا نشده است؛ این مورد پاس‌شده محسوب نمی‌شود.
+- PRهای #1، #3، #4 و #5 هنگام ممیزی باز و Draft و ادغام‌نشده بودند. `main` در این مرحله تغییر داده نشده است.
+
+## کدهای موجود در شاخه امنیتی
+- Core، Bridge با HMAC/nonce/idempotency/quota، Chat API تک‌مالک و provider adapter؛
+- صف پایدار SQLite با claim، lease، heartbeat API، fencing، retry و recovery؛
+- Worker Runtime با handler allowlist و Process Supervisor؛
+- Bubblewrap sandbox به‌صورت opt-in و fail-closed؛
+- PWA فارسی RTL، IndexedDB و گفتار به متن مرورگر؛
+- فایل/حافظه پروژه و استخراج محدود متن PDF؛
+- registry نقش‌های تخصصی و orchestrator قواعد‌محور.
+
+## محدودیت‌های عملیاتی قطعی
+- Bridge endpoint وظیفه را هنوز مستقیماً از TaskEngine عبور می‌دهد؛ اتصال end-to-end به PersistentTaskQueue تکمیل نشده است.
+- Worker Runtime هنوز heartbeat خودکار حین اجرای handler طولانی، cancellation درون handler و recovery کامل اثرات جانبی ندارد.
+- Process Supervisor یک lifecycle manager است، نه sandbox؛ سرویس مستقل Worker در Compose و اتصال امن sandbox باید تکمیل شود.
+- Bubblewrap روی میزبان سازگار بدون skip اثبات نشده است.
+- PWA برخی مأموریت‌ها را فقط در IndexedDB محلی ثبت می‌کند؛ ثبت محلی به معنی enqueue روی سرور یا اجرای عامل نیست.
+- provider round-trip واقعی، TLS/DNS/firewall میزبان، backup/restore، Android acceptance و production deployment اثبات نشده‌اند.
+- orchestrator فعلی واژه‌نامه‌ای است؛ عامل‌های تخصصی مستقل و مدل‌محور هنوز اجرا نمی‌شوند.
+- OCR، تشخیص نقشه/تصویر، DWG و محاسبات مهندسی اعتبارسنجی‌شده در این head تکمیل نشده‌اند.
+
+## مسیر تکمیل
+برای معیارهای پذیرش و وابستگی‌های اجرایی به [END_TO_END_COMPLETION_PLAN.md](END_TO_END_COMPLETION_PLAN.md) مراجعه شود. این سند هیچ‌یک از موارد بالا را عملیاتی اعلام نمی‌کند.
+
+
+---
+
+## پیشرفت اجرایی PR #6 — 2026-11-28
+
+- شاخه کاری: `work/end-to-end-completion-v0.3`
+- آخرین head آزموده‌شده: `1ad170e7d9bf310c944b54ab1124c157240bff87`
+- GitHub Actions run [46172302764](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172302764): **222 آزمون موفق، 1 آزمون Skip شده**؛ PWA static checks و deployment config checks نیز موفق.
+- API مالک‌محور ثبت/فهرست/وضعیت/لغو وظیفه، owner/project scoping در صف، PWA server task desk، Worker service مستقل Compose و heartbeat/cancellation cooperative در Worker Runtime به شاخه کاری افزوده شده‌اند.
+- تست end-to-end در CI مسیر API → Queue → Worker → owner-scoped status را پوشش می‌دهد.
+- تست Bubblewrap واقعی هنوز به علت محدودیت user namespace میزبان CI اجرا نشده است.
+- در شاخه کاری PR #6، Bridge HMAC `/v1/tasks` و `/v1/tasks/status` به صف متصل شده‌اند؛ این تغییر هنوز در شاخه امنیتی مبنا ادغام نشده است. Worker فقط calculate/analyze_text را مجاز می‌داند؛ sandbox به Worker متصل نشده؛ Android/provider/deployment واقعی انجام نشده است.
+- این تغییرات در PR #6 Draft قرار دارند و هنوز به شاخه امنیتی مبنا یا main ادغام نشده‌اند.
+
+
+---
+
+## Security hardening — isolate Worker credentials and persistent data — 2026-11-28
+
+### Finding
+The first Compose Worker configuration inherited the complete `.env` file and mounted the full `neel_state` volume. That exposed unrelated application/provider secrets and gave the Worker filesystem access to chat sessions, project memory, quarantined files and other private state it did not need.
+
+Caddy also inherited the complete `.env` file even though its configuration only requires the public hostname.
+
+### Change on the isolated PR #6 branch
+- Worker no longer uses `env_file: .env`; its environment is limited to `NEEL_STATE_DIR`, `NEEL_BRIDGE_DB` and `NEEL_WORKER_ID`.
+- A dedicated `neel_queue` volume holds the shared Bridge/queue database. The API mounts it at `/var/lib/neel/worker`; Worker mounts only that volume and uses it as its workspace root.
+- The API points BridgeStore and PersistentTaskQueue to `worker/bridge.sqlite3`, preserving one shared database while separating it from chat, project and file storage.
+- Caddy receives only `NEEL_DOMAIN`, not provider, owner or Bridge secrets.
+- The image pre-creates the queue mount point with the non-root service account's ownership for first-volume initialization.
+- CI asserts the Worker environment and volume allowlists and Caddy's environment allowlist.
+
+### Release note
+This changes the queue database location for new deployments. Existing deployments must be backed up and migrated deliberately before applying the new Compose layout; do not assume the old `bridge.sqlite3` is automatically moved into the new queue volume. No production deployment or database migration was performed by this commit.
+
+
+## پیشرفت تکمیلی PR #6 — اتصال Bridge و ارزیابی OSS
+
+- مسیر HMAC سرویس‌به‌سرویس `POST /v1/tasks` در صورت تزریق صف، عملیات allowlist شده را به PersistentTaskQueue می‌سپارد و پاسخ `202 Accepted` می‌دهد.
+- شناسه وظیفه برای هر Bridge client به‌صورت hash مشتق می‌شود؛ owner scope نیز با شناسه client جداست.
+- مسیر `POST /v1/tasks/status` با HMAC و nonce وضعیت همان client را برمی‌گرداند.
+- replay/idempotency درخواست Bridge حفظ شده و تست‌های صف/وضعیت/تکرار اضافه شده‌اند.
+- CI روی head `524d62dc3e03d60edc40bbe9db5e487eee0fbbde`، run [46172656806](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46172656806): **224 passed, 1 skipped**؛ PWA، Compose، Docker build و Caddy checks موفق.
+- بررسی ایستای چهار پروژه OpenHands، Cline، OpenCode و Goose ثبت شد. تصمیم فعلی: OpenHands اولویت PoC، Cline گزینه دوم، OpenCode فقط در محیط ایزوله و Goose تا بلوغ oi-kit به تعویق افتد. هیچ پروژه خارجی نصب یا اجرا نشده است.
+- Bubblewrap همچنان به Worker وصل نشده و آزمون واقعی آن روی میزبان سازگار باقی است.
+
+
+### Additional containment — Worker network disabled
+
+- The Worker has no outbound or inbound network interface (`network_mode: none`). It consumes tasks through the shared, narrowly mounted SQLite queue volume and does not require network access for its current allowlisted arithmetic/text handlers.
+- CI asserts that the Worker remains network-isolated, in addition to the environment and volume allowlists.
+- Any future handler that needs a network must use a separately reviewed broker/service with explicit destination allowlists; do not enable general Worker networking as a shortcut.
+
+
+## پیشرفت سرویس Worker — 2026-11-28
+
+- سرویس Worker در Compose اکنون `ProcessSupervisor` را به‌عنوان فرایند والد اجرا می‌کند.
+- Workerها با multiprocessing `spawn` اجرا می‌شوند؛ restart دارای سقف و backoff است و توقف با SIGTERM/SIGINT به supervisor می‌رسد.
+- این پیاده‌سازی جایگزین استفاده صرف از restart policy کانتینر برای هر crash داخلی Worker شده است؛ restart کانتینر همچنان برای crash خود supervisor برقرار است.
+- Head آزموده‌شده: `01eba2930e525e8fa3f189df86551dbe9184f2cb`; CI run [46173136401](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173136401): 224 passed, 1 skipped.
+- Bubblewrap isolation هنوز به handlerهای Worker متصل نشده و آزمون واقعی روی میزبان هدف باقی است.
+
+
+---
+
+## Worker process supervision and current CI evidence — 2026-11-28
+
+### Implemented on PR #6 work branch
+- Worker startup is managed by `ProcessSupervisor`; the supervisor starts a bounded pool of child processes using the multiprocessing `spawn` method.
+- Current deployment defaults to one worker process. The restart policy allows at most three restarts per 60-second window, with a one-second backoff; exhausted slots stop restarting.
+- SIGTERM/SIGINT trigger graceful shutdown; child processes are joined and then terminated/killed only after the configured shutdown grace period.
+- The supervisor starts only the fixed package WorkerRuntime entry point and explicitly registered, pickleable handlers. This is process lifecycle management, not an OS sandbox.
+- Worker remains isolated from network, receives no `.env` file, and mounts only the dedicated queue volume. Current handlers remain limited to arithmetic and bounded text analysis.
+
+### Verification
+- Latest verified work-branch head at this check: `01eba2930e525e8fa3f189df86551dbe9184f2cb`.
+- GitHub Actions run [46173136401](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173136401) completed successfully.
+- Python suite: **224 tests passed, 1 skipped**.
+- PWA syntax/required-file checks, Compose least-privilege assertions, non-root Docker image build and Caddy validation all passed.
+- The single skipped test is real Bubblewrap execution: the GitHub-hosted runner blocks unprivileged user namespaces. A compatible deployment Linux host is still required to prove actual sandbox containment.
+
+### Remaining operational gates
+- No production deployment, live provider round-trip, Android device acceptance, backup/restore drill or independent security audit has been performed.
+- Bubblewrap is not yet attached to the Worker; no arbitrary code, agent tool or file-processing handler may be enabled in the Worker until a separate sandbox integration and host-level containment test pass.
+- PR #6 remains Draft and unmerged; `main` and the security base branch remain unchanged.
+
+
+---
+
+## اولین ابزار محاسباتی مهندسی در صف Worker — 2026-11-28
+
+- عملیات `concrete_volume` به API مالک‌محور، Bridge HMAC و Worker allowlist اضافه شد.
+- محاسبه فقط حجم هندسی یک منشور مستطیلی از طول، عرض و ضخامت بر حسب متر است.
+- ورودی‌ها باید مثبت، finite و حداکثر ۱۰۰۰ متر باشند؛ فیلد اضافی یا نوع نامعتبر رد می‌شود.
+- خروجی حجم بر حسب مترمکعب و لیتر، ابعاد ورودی، فرضیات و برچسب `engineering_review_required` دارد.
+- بازشوها، پرت بتن، شکل‌های غیرمستطیلی، وزن آرماتور، طراحی سازه و تأیید آیین‌نامه‌ای در این عملیات لحاظ نمی‌شوند.
+- رابط PWA نیز فرم جداگانه‌ای برای ثبت همین محاسبه در صف واقعی سرور دارد.
+
+
+- PWA cache version advanced to `neel-pwa-shell-v13` with the new server-side concrete-volume form so installed clients discard the older cached shell and load the updated interface.
+
+
+### Verification — concrete volume end-to-end
+
+- GitHub Actions run [46173852475](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46173852475) succeeded on commit `ae9d7034fe820056fb9fe1a5bbd0e5ae7a466fcc`.
+- Python suite: **233 tests passed, 1 skipped**.
+- The Bridge HMAC concrete-volume task is tested through queue, WorkerRuntime and the client-scoped status response.
+- PWA JavaScript syntax, Compose least-privilege checks, non-root Docker image build and Caddy validation passed.
+- The skipped test remains the real Bubblewrap runtime test; no production host containment is claimed.
+
+
+> این تفکیک پایگاه‌داده، طراحی موقت پیشین را که BridgeStore و صف Worker را در یک فایل SQLite قرار می‌داد، supersede می‌کند. مسیر جدید مرجع است: `bridge.sqlite3` در state خصوصی و `queue/worker.sqlite3` در volume مستقل صف.
+
+
+### Verification — separate Worker queue database
+
+- GitHub Actions run [46174373415](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174373415) succeeded on commit `61529c587de3fafc84d25e10d19f9db50b02352a`.
+- Python suite: **234 tests passed, 1 skipped**.
+- New tests verify that BridgeStore keeps `used_nonces` and `requests`, while QueueStore contains `worker_tasks` and none of the Bridge authentication/idempotency tables.
+- Application factory tests verify Bridge and Task API share the same QueueStore instance while BridgeStore and QueueStore use different database files.
+- Worker environment/volume allowlists, network isolation, Docker build, PWA checks and Caddy validation passed.
+
+
+### QueueStore-only enforcement — verification
+
+- `PersistentTaskQueue` now accepts only `QueueStore`; passing `BridgeStore` raises `TypeError`. This prevents accidental reintroduction of a shared authentication/queue database through future factories.
+- Bridge and Task API tests use separate QueueStore instances; Worker runtime and ProcessSupervisor use QueueStore exclusively.
+- Latest verified run [46174690723](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174690723): **235 tests passed, 1 skipped**; PWA, Compose, Docker build and Caddy checks all passed.
+
+
+### QueueStore path and container hardening tests
+
+- QueueStore DB file permissions are asserted as `0600`.
+- Tests reject absolute paths outside the guarded workspace and symlink database paths.
+- Compose CI now asserts read-only root filesystems, all Linux capabilities dropped, no-new-privileges, Worker network isolation, PID/CPU limits and noexec/nosuid tmpfs.
+- Latest CI run [46174877977](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174877977) succeeded: **238 tests passed, 1 skipped**, plus PWA syntax, Compose, Docker image build and Caddy validation.
+
+
+---
+
+## Docker Compose runtime smoke test — 2026-11-28
+
+GitHub Actions run [46175187321](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175187321) succeeded on commit `8ee123bdbd3007c140239076ddd6ef3990afcc63`.
+
+- Built and started the actual `neel` API and `worker` containers using non-production placeholder credentials.
+- Confirmed API health and Worker process state `running`.
+- Confirmed Worker runtime network mode is `none`.
+- Inspected the live Worker container: its only mounted volume is `/var/lib/neel/queue`; no state volume is mounted.
+- Confirmed Worker environment has only queue configuration and worker identity; Bridge HMAC, approval, provider and owner-password secrets are absent.
+- Queried both live SQLite files: Bridge nonce/request tables exist only in `bridge.sqlite3`; `worker_tasks` exists only in `queue/worker.sqlite3`.
+- Confirmed Compose cleanup removes smoke-test containers and volumes afterward.
+- Python suite: **238 tests passed, 1 skipped**; PWA checks, Compose assertions, image build and Caddy configuration validation also passed.
+
+This is a disposable CI runtime smoke test, not a production deployment. No real provider request, public TLS issuance, Android-device acceptance or production backup/restore was performed. The Bubblewrap integration test remains skipped on the GitHub runner due to its user-namespace restriction.
+
+
+### Signed Bridge → live Worker → status result — end-to-end proof
+
+- GitHub Actions run [46175407007](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175407007) completed successfully.
+- The runtime smoke test created a real HMAC-signed `POST /v1/tasks` request inside the API container using disposable CI credentials.
+- The API returned `202 Accepted`; the isolated Worker (network mode `none`, queue volume only) claimed and executed the task.
+- A separately signed `POST /v1/tasks/status` request returned `completed` with `volume_m3 = 4.0` and `volume_liters = 4000.0`.
+- This proves the live container path: **HMAC Bridge → QueueStore → supervised Worker → QueueStore → authenticated Bridge status**.
+- Python suite remained **238 passed, 1 skipped**. PWA, Compose, live container, Caddy validation and cleanup all passed.
+- CI used placeholder provider credentials and made no model-provider request; this is not a production deployment.
+
+
+### PWA session/CSRF runtime verification and result presentation
+
+- PWA task results now render the concrete-volume answer in Persian, with a clear note that openings and waste are not deducted and engineering review is required.
+- PWA shell cache advanced to `neel-pwa-shell-v14` so installed clients reload the updated `app.js`.
+- CI run [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431) passed end-to-end:
+  - Login through `/api/v1/login` with a disposable CI owner.
+  - Session cookie and CSRF token used for `POST /api/v1/tasks`.
+  - The isolated Worker completed the concrete-volume task.
+  - `GET /api/v1/tasks` returned the completed result to the logged-in owner.
+  - The owner-scoped list contained only that user's task; the Bridge client's task was not exposed.
+- Signed Bridge task flow also passed in the same live container run.
+- Python suite: **238 passed, 1 skipped**; PWA syntax, Compose hardening, Docker build, runtime checks, Caddy validation and cleanup passed.
+
+
+- آخرین CI روی head مستندات نیز run [46175975431](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46175975431) است: 238 تست موفق و 1 Skip؛ assertion مالکیت فهرست PWA نیز در این اجرا پاس شد.
+
+
+### Final CI hygiene verification
+
+- Latest full run on code head [46176464848](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46176464848) passed all three jobs.
+- `git diff --check` passed against the PR base; Python `compileall` passed before unit tests.
+- Python suite: **238 passed, 1 skipped**.
+- Live Docker Compose checks passed, including signed Bridge execution, PWA session/CSRF task submission, owner-scoped listing, isolated Worker, database/secret separation and cleanup.

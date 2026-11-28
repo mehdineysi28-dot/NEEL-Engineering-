@@ -15,7 +15,7 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN python -m pip install --upgrade pip \
     && python -m pip install ".[server,documents]" \
-    && mkdir -p /var/lib/neel \
+    && mkdir -p /var/lib/neel/queue \
     && chown -R neel:neel /var/lib/neel /opt/neel
 
 USER 10001:10001

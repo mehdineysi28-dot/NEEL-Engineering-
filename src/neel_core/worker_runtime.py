@@ -1,15 +1,10 @@
-"""Allowlisted, synchronous Worker runtime for short, bounded tasks.
-
-This runtime deliberately does not load handlers from user payloads, import
-modules dynamically, execute shell commands, or run arbitrary code. Long-running
-handlers need a separately designed heartbeat/cancellation supervisor.
-"""
+"""Allowlisted Worker runtime with lease heartbeats and cooperative cancellation."""
 from __future__ import annotations
 
 import re
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from .worker_queue import PersistentTaskQueue, QueueConflict
@@ -22,13 +17,14 @@ class WorkerContext:
     fencing_token: int
     attempt: int
     lease_until: int
+    cancel_event: threading.Event = field(default_factory=threading.Event, compare=False)
 
 
 Handler = Callable[[dict[str, Any], WorkerContext], dict[str, Any]]
 
 
 class WorkerRuntime:
-    """Run one allowlisted queue task at a time; stop between tasks gracefully."""
+    """Run allowlisted tasks; renew leases while handlers run and signal stale work."""
 
     def __init__(
         self,
@@ -38,6 +34,7 @@ class WorkerRuntime:
         *,
         lease_seconds: int = 60,
         poll_interval: float = 0.5,
+        heartbeat_interval_seconds: float | None = None,
     ) -> None:
         queue._validate_id(worker_id, "worker_id")
         if not isinstance(handlers, dict) or not handlers:
@@ -51,13 +48,27 @@ class WorkerRuntime:
             raise ValueError("lease_seconds must be between 5 and 3600")
         if isinstance(poll_interval, bool) or not isinstance(poll_interval, (int, float)) or not 0.05 <= poll_interval <= 30:
             raise ValueError("poll_interval must be between 0.05 and 30 seconds")
+        heartbeat = max(0.05, lease_seconds / 3) if heartbeat_interval_seconds is None else heartbeat_interval_seconds
+        if (
+            isinstance(heartbeat, bool) or not isinstance(heartbeat, (int, float))
+            or not 0.01 <= heartbeat < lease_seconds
+        ):
+            raise ValueError("heartbeat interval must be positive and shorter than the lease")
         self.queue = queue
         self.worker_id = worker_id
         self.handlers = dict(handlers)
         self.lease_seconds = lease_seconds
         self.poll_interval = float(poll_interval)
+        self.heartbeat_interval_seconds = float(heartbeat)
+
+    def _cancelled_or_stale(self, task_id: str) -> dict[str, Any]:
+        task = self.queue.get(task_id)
+        if task is not None and task.get("error_code") == "cancelled":
+            return {"task_id": task_id, "status": "cancelled"}
+        return {"task_id": task_id, "status": "lease_lost"}
 
     def run_once(self, *, now: int | None = None) -> dict[str, Any] | None:
+        deterministic_clock = now is not None
         claimed_at = int(time.time()) if now is None else now
         claim = self.queue.claim(
             self.worker_id, now=claimed_at, lease_seconds=self.lease_seconds
@@ -66,13 +77,50 @@ class WorkerRuntime:
             return None
 
         task_id = claim["task_id"]
+        cancel_event = threading.Event()
+        heartbeat_stop = threading.Event()
+        heartbeat_lost = threading.Event()
         context = WorkerContext(
             task_id=task_id,
             worker_id=self.worker_id,
             fencing_token=claim["fencing_token"],
             attempt=claim["attempt"],
             lease_until=claim["lease_until"],
+            cancel_event=cancel_event,
         )
+
+        heartbeat_thread = None
+        if not deterministic_clock:
+            def maintain_lease() -> None:
+                while not heartbeat_stop.wait(self.heartbeat_interval_seconds):
+                    try:
+                        self.queue.heartbeat(
+                            task_id, self.worker_id, claim["fencing_token"],
+                            now=int(time.time()), lease_seconds=self.lease_seconds,
+                        )
+                    except QueueConflict:
+                        heartbeat_lost.set()
+                        cancel_event.set()
+                        return
+                    except Exception:
+                        # Fail closed: inability to renew means this worker must
+                        # stop treating itself as the current owner.
+                        heartbeat_lost.set()
+                        cancel_event.set()
+                        return
+
+            heartbeat_thread = threading.Thread(
+                target=maintain_lease,
+                name=f"neel-heartbeat-{self.worker_id}",
+                daemon=True,
+            )
+            heartbeat_thread.start()
+
+        def stop_heartbeat() -> None:
+            heartbeat_stop.set()
+            if heartbeat_thread is not None:
+                heartbeat_thread.join(timeout=max(1.0, self.heartbeat_interval_seconds * 2))
+
         try:
             task_payload = claim["payload"]
             if not isinstance(task_payload, dict) or set(task_payload) != {"operation", "payload"}:
@@ -83,36 +131,49 @@ class WorkerRuntime:
                 raise ValueError("invalid_task_envelope")
             handler = self.handlers.get(operation)
             if handler is None:
+                stop_heartbeat()
                 self.queue.fail(
                     task_id, self.worker_id, claim["fencing_token"],
-                    "unsupported_operation", now=(claimed_at if now is not None else int(time.time())), retryable=False,
+                    "unsupported_operation",
+                    now=(claimed_at if deterministic_clock else int(time.time())),
+                    retryable=False,
                 )
                 return {"task_id": task_id, "status": "failed", "error": "unsupported_operation"}
-            if (claimed_at if now is not None else int(time.time())) >= claim["lease_until"]:
+            if (claimed_at if deterministic_clock else int(time.time())) >= claim["lease_until"]:
                 raise QueueConflict("worker lease expired before handler start")
             result = handler(payload, context)
+            stop_heartbeat()
+            if heartbeat_lost.is_set() or cancel_event.is_set():
+                return self._cancelled_or_stale(task_id)
             if not isinstance(result, dict):
                 raise ValueError("handler_result_must_be_object")
             self.queue.complete(
                 task_id, self.worker_id, claim["fencing_token"],
-                result, now=(claimed_at if now is not None else int(time.time())),
+                result, now=(claimed_at if deterministic_clock else int(time.time())),
             )
             return {"task_id": task_id, "status": "completed", "result": result}
         except QueueConflict:
-            # A stale worker must never overwrite a newer owner's state.
-            return {"task_id": task_id, "status": "lease_lost"}
+            stop_heartbeat()
+            return self._cancelled_or_stale(task_id)
         except Exception:
+            stop_heartbeat()
+            if heartbeat_lost.is_set():
+                return self._cancelled_or_stale(task_id)
             try:
                 self.queue.fail(
                     task_id, self.worker_id, claim["fencing_token"],
-                    "handler_failed", now=(claimed_at if now is not None else int(time.time())), retryable=True,
+                    "handler_failed",
+                    now=(claimed_at if deterministic_clock else int(time.time())),
+                    retryable=True,
                 )
             except QueueConflict:
-                return {"task_id": task_id, "status": "lease_lost"}
+                return self._cancelled_or_stale(task_id)
             return {"task_id": task_id, "status": "failed", "error": "handler_failed"}
+        finally:
+            stop_heartbeat()
 
     def run_forever(self, stop_event: threading.Event) -> None:
-        """Poll until asked to stop; current handler is allowed to finish."""
+        """Poll until asked to stop; current handler receives cooperative cancellation only on lease loss."""
         while not stop_event.is_set():
             outcome = self.run_once()
             if outcome is None:

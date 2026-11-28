@@ -46,6 +46,8 @@ class WSGIEntryPointTests(unittest.TestCase):
                 module = importlib.import_module("neel_core.wsgi")
                 module = importlib.reload(module)
             self.assertTrue(callable(module.application))
+            self.assertIsNotNone(module.application.task_api)
+            self.assertIsNotNone(module.application.bridge.queue)
             approval_db = Path(temp) / "approval-nonces.sqlite3"
             self.assertTrue(approval_db.is_file())
             self.assertEqual(approval_db.stat().st_mode & 0o777, 0o600)

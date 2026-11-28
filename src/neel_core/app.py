@@ -11,6 +11,8 @@ from .files import SecureFileStore
 from .providers import OpenAICompatibleChatProvider
 from .project_memory import ProjectMemoryStore
 from .security import ApprovalAuthority, ApprovalNonceStore
+from .worker_queue import PersistentTaskQueue, QueueStore
+from .task_api import NEELTaskAPI
 from .workspace import WorkspaceGuard
 
 
@@ -42,7 +44,12 @@ def build_bridge_from_environment() -> NEELBridge:
             ),
         ),
     )
-    return NEELBridge.from_environment(engine, store, audit)
+    queue_database_path = Path(
+        os.environ.get("NEEL_QUEUE_DB", "queue/worker.sqlite3")
+    ).expanduser()
+    queue_store = QueueStore(queue_database_path, workspace_guard=workspace_guard)
+    queue = PersistentTaskQueue(queue_store)
+    return NEELBridge.from_environment(engine, store, audit, queue=queue)
 
 
 def build_chat_api_from_environment() -> NEELChatAPI:
@@ -60,21 +67,31 @@ def build_chat_api_from_environment() -> NEELChatAPI:
 
 
 class NEELApplication:
-    """Route same-origin browser API separately from the private Bridge protocol."""
+    """Route browser task/chat APIs separately from the private Bridge protocol."""
 
-    def __init__(self, bridge: NEELBridge, chat_api: NEELChatAPI):
-        self.bridge, self.chat_api = bridge, chat_api
+    def __init__(
+        self, bridge: NEELBridge, chat_api: NEELChatAPI,
+        task_api: NEELTaskAPI | None = None,
+    ):
+        self.bridge, self.chat_api, self.task_api = bridge, chat_api, task_api
 
     def __call__(self, environ, start_response):
         path = environ.get("PATH_INFO", "/")
+        if path == "/api/v1/tasks" or path.startswith("/api/v1/tasks/"):
+            if self.task_api is None:
+                return self.chat_api._respond(start_response, "503 Service Unavailable", {"error": "task_service_unavailable"})
+            return self.task_api(environ, start_response)
         if path == "/api/v1" or path.startswith("/api/v1/"):
             return self.chat_api(environ, start_response)
         return self.bridge(environ, start_response)
 
 
 def build_application_from_environment() -> NEELApplication:
-    """Build the complete WSGI application; all credentials come from server env."""
-    return NEELApplication(
-        build_bridge_from_environment(),
-        build_chat_api_from_environment(),
-    )
+    """Build the integrated WSGI application; all credentials come from server env."""
+    bridge = build_bridge_from_environment()
+    chat_api = build_chat_api_from_environment()
+    queue = bridge.queue
+    if queue is None:
+        raise RuntimeError("NEEL task queue is not configured")
+    task_api = NEELTaskAPI(chat_api, queue)
+    return NEELApplication(bridge, chat_api, task_api)

@@ -8,6 +8,9 @@ from pathlib import Path
 
 from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
 from neel_core.bridge import BridgeConflict, BridgeRateLimited
+from neel_core.worker_queue import PersistentTaskQueue, QueueStore
+from neel_core.worker_runtime import WorkerRuntime
+from neel_core.worker_service import concrete_volume
 
 
 
@@ -41,6 +44,7 @@ class BridgeTests(unittest.TestCase):
         self.audit = JsonlAuditLog(self.root / "audit.jsonl")
         self.engine = TaskEngine(self.audit, owner_id="owner")
         self.store = BridgeStore(self.root / "bridge.sqlite3")
+        self.queue_store = QueueStore(self.root / "queue.sqlite3")
         self.app = NEELBridge(
             self.engine, self.store, self.audit, {"test-client": self.secret},
             clock=lambda: self.now,
@@ -75,6 +79,94 @@ class BridgeTests(unittest.TestCase):
             captured["headers"] = headers
         payload = b"".join(self.app(environ, start_response))
         return captured["status"], json.loads(payload)
+
+
+    def test_authenticated_bridge_enqueues_and_reads_worker_result(self):
+        queue = PersistentTaskQueue(self.queue_store)
+        self.app = NEELBridge(
+            self.engine, self.store, self.audit, {"test-client": self.secret},
+            clock=lambda: self.now, queue=queue,
+        )
+        body = json.dumps({
+            "request_id": "bridge-queue-0001",
+            "task": {"title": "Add numbers", "operation": "calculate",
+                     "payload": {"action": "add", "a": 8, "b": 9}},
+        }).encode()
+        status, accepted = self.call(body=body, nonce="nonce_bridge_queue_000001")
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(accepted["status"], "queued")
+        runtime = WorkerRuntime(
+            queue, "bridge-worker-01",
+            {"calculate": lambda payload, context: {"result": payload["a"] + payload["b"]}},
+        )
+        result = runtime.run_once(now=self.now + 1)
+        self.assertEqual(result["status"], "completed")
+        status_body = json.dumps({
+            "request_id": "bridge-status-0001",
+            "task_id": accepted["task_id"],
+        }).encode()
+        status, completed = self.call(
+            path="/v1/tasks/status", body=status_body,
+            nonce="nonce_bridge_status_000001",
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(completed["status"], "completed")
+        self.assertEqual(completed["result"], {"result": 17})
+
+    def test_authenticated_bridge_concrete_volume_runs_through_queue(self):
+        queue = PersistentTaskQueue(self.queue_store)
+        self.app = NEELBridge(
+            self.engine, self.store, self.audit, {"test-client": self.secret},
+            clock=lambda: self.now, queue=queue,
+        )
+        body = json.dumps({
+            "request_id": "bridge-concrete-001",
+            "task": {
+                "title": "Concrete volume",
+                "operation": "concrete_volume",
+                "payload": {"length_m": 5, "width_m": 4, "thickness_m": 0.2},
+            },
+        }).encode()
+        status, accepted = self.call(
+            body=body, nonce="nonce_bridge_concrete_0001",
+        )
+        self.assertEqual(status, "202 Accepted")
+        runtime = WorkerRuntime(
+            queue, "bridge-concrete-worker",
+            {"concrete_volume": concrete_volume},
+        )
+        result = runtime.run_once(now=self.now + 1)
+        self.assertEqual(result["status"], "completed")
+        status_body = json.dumps({
+            "request_id": "bridge-concrete-status-001",
+            "task_id": accepted["task_id"],
+        }).encode()
+        status, completed = self.call(
+            path="/v1/tasks/status", body=status_body,
+            nonce="nonce_bridge_concrete_status_001",
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(completed["status"], "completed")
+        self.assertEqual(completed["result"]["volume_m3"], 4.0)
+        self.assertTrue(completed["result"]["engineering_review_required"])
+
+    def test_queued_bridge_replay_returns_same_task_id(self):
+        queue = PersistentTaskQueue(self.queue_store)
+        self.app = NEELBridge(
+            self.engine, self.store, self.audit, {"test-client": self.secret},
+            clock=lambda: self.now, queue=queue,
+        )
+        body = json.dumps({
+            "request_id": "bridge-queue-0002",
+            "task": {"title": "Count words", "operation": "analyze_text",
+                     "payload": {"text": "one two"}},
+        }).encode()
+        first_status, first = self.call(body=body, nonce="nonce_bridge_replay_000001")
+        second_status, second = self.call(body=body, nonce="nonce_bridge_replay_000002")
+        self.assertEqual(first_status, "202 Accepted")
+        self.assertEqual(second_status, "200 OK")
+        self.assertEqual(first["task_id"], second["task_id"])
+        self.assertEqual(len(queue.list_for_owner(self.app._queue_owner_id("test-client"))), 1)
 
     def test_specialist_plan_endpoint(self):
         body = json.dumps({
