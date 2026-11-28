@@ -190,7 +190,7 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 - Worker فعلی عمداً فقط عملیات محاسبه ساده و تحلیل متن را اجرا می‌کند؛ عامل‌های هوشمند و عملیات فایل/کد در این سرویس فعال نیستند.
 - cancellation برای handlerهای طولانی تعاونی است؛ handler باید `context.cancel_event` را بررسی کند. عملیات دارای side effect همچنان ممنوع‌اند.
 - Bubblewrap هنوز به Worker متصل نشده و اجرای واقعی sandbox روی میزبان سازگار اثبات نشده است.
-- ProcessSupervisor در سرویس Worker فعلی استفاده نشده؛ restart سطح سرویس بر عهده Docker است.
+- ProcessSupervisor اکنون فرایند والد سرویس Worker است و restart محدودشده فرایندهای فرزند را مدیریت می‌کند؛ health/metrics و آزمون عملیاتی روی میزبان هدف باقی است.
 - تست Android، provider round-trip، TLS/DNS واقعی، backup/restore و production deployment هنوز انجام نشده‌اند.
 
 این مرحله اتصال واقعی PWA → Task API → Queue → Worker → Task status را در سطح تست خودکار اثبات می‌کند؛ اما به معنی تأیید عملیاتی روی دستگاه یا میزبان تولید نیست.
