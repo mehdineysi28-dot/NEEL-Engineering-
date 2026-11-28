@@ -180,7 +180,6 @@ class ChatStore:
     def login_allowed(self, ip_hash: str) -> bool:
         now = int(self.clock())
         with closing(self.connect()) as db:
-            db.execute("DELETE FROM login_attempts WHERE attempted_at < ?", (now - LOGIN_WINDOW,))
             count = db.execute(
                 "SELECT COUNT(*) FROM login_attempts WHERE ip_hash=? AND attempted_at>=?",
                 (ip_hash, now - LOGIN_WINDOW),
