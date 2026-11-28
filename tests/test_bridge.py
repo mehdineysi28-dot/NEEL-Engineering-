@@ -24,21 +24,22 @@ class BridgeTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None):
+    def call(self, method="POST", path="/v1/tasks", body=None, nonce="nonce_abcdefghijklmnop", signature_override=None, client_id="test-client", secret=None):
         body = body if body is not None else json.dumps({
             "request_id": "request-0001",
             "task": {"title": "Add", "operation": "calculate",
                      "payload": {"action": "add", "a": 2, "b": 3}},
         }).encode()
         timestamp = str(self.now)
-        signature = sign_request(self.secret, method, path, timestamp, nonce, body)
+        secret = secret or self.secret
+        signature = sign_request(secret, method, path, timestamp, nonce, body)
         if signature_override is not None:
             signature = signature_override
         environ = {
             "REQUEST_METHOD": method, "PATH_INFO": path,
             "CONTENT_LENGTH": str(len(body)), "CONTENT_TYPE": "application/json",
             "wsgi.input": io.BytesIO(body),
-            "HTTP_X_NEEL_KEY_ID": "test-client",
+            "HTTP_X_NEEL_KEY_ID": client_id,
             "HTTP_X_NEEL_TIMESTAMP": timestamp,
             "HTTP_X_NEEL_NONCE": nonce,
             "HTTP_X_NEEL_SIGNATURE": signature,
@@ -93,6 +94,41 @@ class BridgeTests(unittest.TestCase):
         }).encode()
         status, _ = self.call(body=body, nonce="nonce_abcdefghijklmnop3")
         self.assertEqual(status, "409 Conflict")
+
+    def test_same_request_id_is_scoped_to_authenticated_client(self):
+        self.app.client_keys["second-client"] = b"c" * 32
+        body = json.dumps({
+            "request_id": "request-shared",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "one two"}},
+        }).encode()
+        status_a, response_a = self.call(body=body, nonce="nonce_client_a_00001")
+        status_b, response_b = self.call(
+            body=body, nonce="nonce_client_b_00001",
+            client_id="second-client", secret=b"c" * 32,
+        )
+        self.assertEqual(status_a, "200 OK")
+        self.assertEqual(status_b, "200 OK")
+        self.assertNotEqual(response_a["task_id"], response_b["task_id"])
+
+    def test_non_finite_calculation_input_is_rejected(self):
+        body = json.dumps({
+            "request_id": "request-nan-001",
+            "task": {"title": "Bad number", "operation": "calculate",
+                     "payload": {"action": "add", "a": float("nan"), "b": 1}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_nan_test_00001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertIn("finite", response["error"])
+
+    def test_unexpected_calculation_field_is_rejected(self):
+        body = json.dumps({
+            "request_id": "request-extra-01",
+            "task": {"title": "Extra", "operation": "calculate",
+                     "payload": {"action": "add", "a": 1, "b": 2, "run": "ignored"}},
+        }).encode()
+        status, response = self.call(body=body, nonce="nonce_extra_test_0001")
+        self.assertEqual(status, "400 Bad Request")
+        self.assertIn("only", response["error"])
 
 
 if __name__ == "__main__":
