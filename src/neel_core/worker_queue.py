@@ -99,10 +99,18 @@ class PersistentTaskQueue:
             raise ValueError("lease_seconds must be between 5 and 3600")
         with closing(self.store._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                """UPDATE worker_tasks
+                   SET state='failed',worker_id=NULL,lease_until=NULL,
+                       error_code='lease_expired_max_attempts',updated_at=?
+                   WHERE state='running' AND lease_until <= ? AND attempts >= max_attempts""",
+                (now, now),
+            )
             row = db.execute(
                 """SELECT task_id,payload_json,fencing_token,attempts,max_attempts
                    FROM worker_tasks
-                   WHERE state='queued' OR (state='running' AND lease_until <= ?)
+                   WHERE state='queued' OR
+                     (state='running' AND lease_until <= ? AND attempts < max_attempts)
                    ORDER BY created_at, task_id LIMIT 1""",
                 (now,),
             ).fetchone()
