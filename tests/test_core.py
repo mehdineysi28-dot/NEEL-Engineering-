@@ -81,6 +81,18 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(rows[0]["event"], "task_received")
         self.assertEqual(rows[-1]["event"], "task_succeeded")
 
+    def test_workspace_blocks_symlink_escape(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        workspace = WorkspaceGuard(self.root / "workspace")
+        link = workspace.root / "escape"
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are not supported in this environment")
+        with self.assertRaises(WorkspaceViolation):
+            workspace.resolve("escape/secret.txt")
+
 
 if __name__ == "__main__":
     unittest.main()
