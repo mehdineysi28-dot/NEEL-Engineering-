@@ -372,6 +372,7 @@ class BridgeStoreWorkspaceTests(unittest.TestCase):
         self.assertEqual(outside.read_bytes(), b"not a database")
 
     def test_legacy_request_database_migrates_fencing_columns(self):
+        import hashlib
         import sqlite3
         legacy = self.root / "legacy.sqlite3"
         self.root.mkdir(parents=True, exist_ok=True)
@@ -381,7 +382,7 @@ class BridgeStoreWorkspaceTests(unittest.TestCase):
                 state TEXT NOT NULL, response_json TEXT, created_at INTEGER NOT NULL
             )""")
             db.execute("INSERT INTO requests VALUES(?,?,?,?,?)",
-                       ("legacy-id", "a" * 64, "pending", None, 1000))
+                       (hashlib.sha256(b"test-client\\0legacy-id").hexdigest(), "a" * 64, "pending", None, 1000))
         migrated = BridgeStore(legacy, pending_timeout_seconds=30)
         with migrated._connect() as db:
             columns = {row["name"] for row in db.execute("PRAGMA table_info(requests)")}
