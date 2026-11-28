@@ -64,3 +64,13 @@ Keep the generated verifier in a server secret manager. The plaintext password i
 6. اجرای Bubblewrap روی میزبان سازگار و تکمیل seccomp/cgroups.
  
 **قاعده گزارش:** کدنویسی‌شده، تست‌شده، مستقرشده و عملیاتی چهار وضعیت مستقل‌اند. این بسته هنوز production-ready نیست و PRها Draft باقی می‌مانند.
+
+
+## File API (quarantine only)
+- `POST /api/v1/files`: authenticated multipart upload with exact Origin and CSRF; exactly one part named `file`.
+- `GET /api/v1/files`: owner-scoped metadata listing.
+- `GET /api/v1/files/{32-hex-id}`: owner-scoped download as attachment/octet-stream, with integrity verification.
+- `DELETE /api/v1/files/{32-hex-id}`: owner-scoped deletion with CSRF.
+- Content type is detected from file magic bytes; client filename, extension and MIME are not trusted.
+- Limits: 20 MiB per file, 50 files and 100 MiB per owner, 5 upload attempts per 15 minutes.
+- All new files are `quarantined`; they are not sent to the model. Malware scanning, isolated parsing and user-consented analysis are future gates.
