@@ -62,24 +62,24 @@ class SpecialistAgentRegistry:
     def validate(self, manifest: AgentManifest) -> AgentManifest:
         if not isinstance(manifest, AgentManifest):
             raise AgentRegistryError("manifest must be an AgentManifest")
-        if not _AGENT_ID.fullmatch(manifest.agent_id):
+        if not isinstance(manifest.agent_id, str) or not _AGENT_ID.fullmatch(manifest.agent_id):
             raise AgentRegistryError("agent_id has an invalid format")
-        if not _SEMVER.fullmatch(manifest.version):
+        if not isinstance(manifest.version, str) or not _SEMVER.fullmatch(manifest.version):
             raise AgentRegistryError("version must use semantic versioning")
         for field in ("name_fa", "name_en", "domain", "scope"):
             self._required_text(getattr(manifest, field), field)
-        if not isinstance(manifest.input_types, tuple) or not manifest.input_types:
-            raise AgentRegistryError("input_types must be a non-empty tuple")
+        if (not isinstance(manifest.input_types, tuple) or not manifest.input_types
+                or any(not isinstance(item, str) for item in manifest.input_types)):
+            raise AgentRegistryError("input_types must be a non-empty tuple of strings")
         if len(set(manifest.input_types)) != len(manifest.input_types):
             raise AgentRegistryError("input_types cannot contain duplicates")
         if any(item not in _ALLOWED_INPUTS for item in manifest.input_types):
             raise AgentRegistryError("input_types contains an unsupported type")
-        if not isinstance(manifest.allowed_tools, tuple):
-            raise AgentRegistryError("allowed_tools must be a tuple")
+        if (not isinstance(manifest.allowed_tools, tuple)
+                or any(not isinstance(tool, str) or not tool.strip() for tool in manifest.allowed_tools)):
+            raise AgentRegistryError("allowed_tools must be a tuple of non-empty strings")
         if len(set(manifest.allowed_tools)) != len(manifest.allowed_tools):
             raise AgentRegistryError("allowed_tools cannot contain duplicates")
-        if any(not isinstance(tool, str) or not tool.strip() for tool in manifest.allowed_tools):
-            raise AgentRegistryError("tool names must be non-empty strings")
         unknown = set(manifest.allowed_tools) - self._allowed_tools
         if unknown:
             raise AgentRegistryError("manifest requests tools not allowlisted by the registry")
