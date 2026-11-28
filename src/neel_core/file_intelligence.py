@@ -46,8 +46,8 @@ def extract_pdf(content: bytes) -> dict[str, Any]:
         used = 0
         for index, page in enumerate(reader.pages):
             text = page.extract_text() or ""
-            text = re.sub(r"[\\t\\r ]+", " ", text)
-            text = re.sub(r"\\n{3,}", "\\n\\n", text).strip()
+            text = re.sub(r"[\t\r ]+, " ", text)
+            text = re.sub(r"\n{3,}", "\n\n", text).strip()
             text = text[:_PAGE_TEXT_LIMIT]
             remaining = MAX_EXTRACTED_CHARS - used
             if remaining <= 0:
@@ -55,7 +55,7 @@ def extract_pdf(content: bytes) -> dict[str, Any]:
             text = text[:remaining]
             used += len(text)
             pages.append({"page": index + 1, "text": text})
-        combined = "\\n".join(item["text"] for item in pages)
+        combined = "\n".join(item["text"] for item in pages)
         lowered = combined.casefold()
         candidates = [
             {"type": kind, "matched_terms": [term for term in terms if term.casefold() in lowered]}
