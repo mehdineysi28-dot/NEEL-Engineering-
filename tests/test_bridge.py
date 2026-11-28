@@ -199,6 +199,13 @@ class BridgeTests(unittest.TestCase):
         self.assertNotIn(secret_detail, json.dumps(response))
         self.assertNotIn(secret_detail, self.audit.path.read_text())
 
+
+    def test_store_refuses_to_complete_missing_or_non_pending_request(self):
+        with self.assertRaises(Exception) as caught:
+            self.store.complete("request-that-was-never-claimed", {"status": "ok"}, "test-client")
+        self.assertIn("request is not pending", str(caught.exception))
+
+
     def test_bridge_rejects_empty_client_key_id(self):
         with self.assertRaises(ValueError):
             NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
