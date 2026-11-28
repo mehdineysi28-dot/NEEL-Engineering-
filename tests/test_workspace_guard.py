@@ -80,6 +80,12 @@ class WorkspaceGuardTests(unittest.TestCase):
         with self.assertRaises(WorkspaceViolation):
             self.guard.resolve("../../outside")
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires FIFO support")
+    def test_open_file_rejects_fifo_without_blocking(self):
+        os.mkfifo(self.root / "pipe")
+        with self.assertRaises(WorkspaceViolation):
+            self.guard.open_file("pipe")
+
 
 if __name__ == "__main__":
     unittest.main()
