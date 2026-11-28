@@ -2,8 +2,9 @@
 
 This is an opt-in execution boundary for explicitly allowlisted executables.
 It is not a container runtime and must be validated on the deployment kernel.
-No shell is used; network namespaces are disabled and only the workspace is
-writable inside the otherwise read-only host filesystem view.
+No shell is used; network namespaces are disabled, the namespace root is a
+fresh tmpfs with only selected runtime directories mounted read-only, and each
+task receives a private ephemeral writable workspace.
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from .workspace import WorkspaceGuard, WorkspaceViolation
+from .workspace import WorkspaceGuard
 
 
 class SandboxUnavailable(RuntimeError):
@@ -105,7 +106,8 @@ class BubblewrapSandbox:
             raise SandboxPolicyError("allowlisted executable is missing or not executable")
         if not isinstance(args, (list, tuple)) or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
             raise SandboxPolicyError("arguments must be a sequence of NUL-free strings")
-        root = str(self.workspace)
+        if not Path(resolved).is_relative_to("/usr"):
+            raise SandboxPolicyError("only executables installed under /usr are currently supported")
         task_dir = Path(workdir).resolve() if workdir is not None else self.workspace
         try:
             task_dir.relative_to(self.workspace)
@@ -125,7 +127,15 @@ class BubblewrapSandbox:
             "--die-with-parent",
             "--new-session",
             "--unshare-all",
-            "--ro-bind", "/", "/",
+            "--tmpfs", "/",
+            "--dir", "/usr",
+            "--ro-bind", "/usr", "/usr",
+            "--dir", "/etc",
+            "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache",
+            "--dir", "/lib",
+            "--ro-bind-try", "/lib", "/lib",
+            "--dir", "/lib64",
+            "--ro-bind-try", "/lib64", "/lib64",
             "--dev", "/dev",
             "--proc", "/proc",
             "--tmpfs", "/tmp",
