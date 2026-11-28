@@ -118,7 +118,7 @@ class AdvancedIndependentDeveloper(_ProviderPatchEngine):
             self._write_exclusive(diff_path, diff)
 
             task_id = self._sha256(
-                (source_digest + "\\0" + request.strip()).encode("utf-8")
+                (source_digest + "\0" + request.strip()).encode("utf-8")
             )[:32]
             evidence = {
                 "schema_version": 1,
@@ -148,7 +148,7 @@ class AdvancedIndependentDeveloper(_ProviderPatchEngine):
                 "merge": False,
                 "deploy": False,
             }
-            evidence_bytes = (json.dumps(evidence, ensure_ascii=False, indent=2) + "\\n").encode("utf-8")
+            evidence_bytes = (json.dumps(evidence, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
             self._write_exclusive(evidence_dir / "evidence.json", evidence_bytes)
             audit = [
                 {"event": "mission_started", "at_unix": int(started), "task_id": task_id},
@@ -159,7 +159,7 @@ class AdvancedIndependentDeveloper(_ProviderPatchEngine):
             ]
             self._write_exclusive(
                 evidence_dir / "audit.jsonl",
-                ("".join(json.dumps(item, ensure_ascii=False) + "\\n" for item in audit)).encode("utf-8"),
+                ("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in audit)).encode("utf-8"),
             )
             report.update({
                 "agent": "NEEL Advanced Independent Developer",
