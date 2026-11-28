@@ -1,57 +1,56 @@
-# مشخصات پروتکل NEEL Bridge (نسخه طراحی 0.1)
+# مشخصات پروتکل NEEL Bridge (نسخه MVP)
 
-## هدف
-ایجاد مرز ارتباطی امن میان کلاینت‌های مجاز و سرویس در حال اجرای NEEL. این سند به معنی فعال بودن endpoint یا اتصال عملیاتی نیست.
+## وضعیت
+پیاده‌سازی اولیه WSGI در `src/neel_core/bridge.py` موجود است. این سند رفتار فعلی MVP را توضیح می‌دهد؛ به معنی نصب یا فعال بودن سرویس روی دستگاه مالک نیست.
 
-## اصول امنیتی
-- فقط HTTPS/TLS؛ بدون انتشار مستقیم سرویس روی اینترنت عمومی.
-- هویت و کلید مستقل برای هر کلاینت؛ نگهداری کلید در secret manager.
-- امضای HMAC-SHA256 روی method، path، زمان، nonce و hash بدنه canonical.
-- پنجره زمانی کوتاه، nonce یک‌بارمصرف و ذخیره اتمیک مشترک برای جلوگیری از replay.
-- محدودسازی نرخ، اندازه بدنه، timeout و هم‌زمانی.
-- هیچ endpoint عمومی برای اجرای shell یا کد دلخواه وجود نداشته باشد.
-- عملیات حساس از تأیید مالک احراز هویت‌شده عبور کند.
-- اسرار و tokenها در log ثبت نشوند.
+## endpointهای پیاده‌سازی‌شده
+- `GET /health`: سلامت غیرحساس.
+- `POST /v1/tasks`: دریافت task محدود و allowlist شده.
 
-## قالب درخواست
+## احراز هویت درخواست
+هدرهای اجباری:
+- `X-NEEL-Key-Id`: شناسه کلید ثبت‌شده
+- `X-NEEL-Timestamp`: زمان Unix
+- `X-NEEL-Nonce`: مقدار تصادفی یک‌بارمصرف
+- `X-NEEL-Signature`: امضای HMAC-SHA256 هگز
+
+رشته canonical امضا:
+```
+METHOD
+PATH
+TIMESTAMP
+NONCE
+SHA256_HEX_OF_RAW_BODY
+```
+
+امضا با کلید متناظر در `NEEL_BRIDGE_CLIENT_KEYS` ساخته می‌شود. اختلاف ساعت مجاز حداکثر ۶۰ ثانیه است. کلید باید حداقل ۳۲ بایت تصادفی باشد و فقط در محیط امن نگهداری شود.
+
+## بدنه درخواست
 ```json
 {
-  "protocol_version": "1",
-  "request_id": "UUID",
-  "client_id": "registered-client",
-  "sent_at": 1795860000,
-  "nonce": "random-one-time-value",
+  "request_id": "request-0001",
   "task": {
-    "title": "Describe the task",
+    "title": "Add numbers",
     "operation": "calculate",
-    "payload": {}
+    "payload": {"action": "add", "a": 2, "b": 3}
   }
 }
 ```
 
-هدرهای پیشنهادی:
-- `Authorization: NEEL-HMAC-SHA256 <hex-signature>`
-- `Content-Type: application/json`
-- `X-NEEL-Key-Id: <registered-key-id>`
+## عملیات مجاز فعلی
+- `calculate`: فقط add/subtract/multiply/divide روی دو مقدار عددی
+- `analyze_text`: شمارش تعداد واژه‌ها و نویسه‌ها برای متن تا ۲۰۰۰۰ نویسه
 
-## پاسخ
-پاسخ شامل `protocol_version`، `request_id`، `task_id`، `status`، `risk` و در صورت مجاز بودن `output` یا `error` است. خروجی ابزارها داده نامطمئن است.
+هیچ shell، اجرای کد دلخواه، دسترسی عمومی به فایل یا نصب بسته‌ای از Bridge ارائه نمی‌شود. سایر عملیات طبق سیاست ریسک هسته مسدود می‌شوند.
 
-## endpointهای پیشنهادی
-- `GET /health`: سلامت غیرحساس.
-- `POST /v1/tasks`: ثبت taskهای allowlist شده.
-- `GET /v1/tasks/{task_id}`: وضعیت task.
-- `POST /v1/approvals`: ثبت تأیید مالک از کانال احراز هویت‌شده.
+## ضد replay و idempotency
+SQLite برای nonceهای مصرف‌شده و شناسه درخواست‌ها استفاده می‌شود. تکرار request_id با بدنه یکسان، نتیجه ذخیره‌شده را بازمی‌گرداند و دوباره اجرا نمی‌کند؛ بدنه متفاوت با همان request_id با 409 رد می‌شود.
 
-## idempotency و صف
-- `request_id` یکتا باشد؛ درخواست تکراری دوباره اجرا نشود.
-- taskها در storage پایدار ذخیره شوند.
-- nonceها و idempotency keyها در storage مشترک با عملیات اتمیک نگهداری شوند.
+## محدودیت‌ها
+- MVP هنوز تست بار، تست هم‌زمانی چند worker و بازبینی امنیتی مستقل ندارد.
+- درخواست‌های pending در صورت crash نیازمند سیاست بازیابی تکمیلی هستند.
+- /health صرفاً زنده بودن process را نشان می‌دهد، نه آمادگی کامل وابستگی‌ها.
+- سرویس فقط پشت TLS و شبکه خصوصی باید اجرا شود.
+- تا زمان استقرار و انجام round-trip از یک کلاینت واقعی، اتصال ChatGPT به نیل برقرارشده محسوب نمی‌شود.
 
-## مراحل پیاده‌سازی
-1. انتخاب runtime و محل استقرار.
-2. احراز هویت، nonce store و idempotency store.
-3. API، محدودسازی شبکه و ثبت رویداد.
-4. اتصال به TaskEngine از طریق registry عملیات مجاز.
-5. تست امنیتی و round-trip واقعی از کلاینت مجاز.
-6. فعال‌سازی پس از تأیید تست‌ها و تنظیمات استقرار.
+برای پیکربندی و استقرار به `docs/BRIDGE_DEPLOYMENT.md` مراجعه کنید.
