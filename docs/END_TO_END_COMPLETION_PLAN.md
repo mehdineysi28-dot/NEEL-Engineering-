@@ -229,3 +229,6 @@ Bridge HMAC خصوصی باید برای کلاینت‌های سرویس‌به
 
 
 - **QueueStore-only enforcement:** `PersistentTaskQueue` rejects `BridgeStore` at runtime. CI run [46174690723](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174690723) passed with **235 passed, 1 skipped**, including the negative test that verifies this rejection.
+
+
+- **QueueStore filesystem hardening:** CI run [46174877977](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174877977) passed with **238 passed, 1 skipped**. Queue DB mode is checked as `0600`; outside-workspace and symlink paths are rejected. Compose CI enforces read-only root filesystems, dropped capabilities, no-new-privileges, Worker no-network, PID/CPU limits and noexec/nosuid tmpfs.

@@ -635,3 +635,11 @@ This changes the queue database location for new deployments. Existing deploymen
 - `PersistentTaskQueue` now accepts only `QueueStore`; passing `BridgeStore` raises `TypeError`. This prevents accidental reintroduction of a shared authentication/queue database through future factories.
 - Bridge and Task API tests use separate QueueStore instances; Worker runtime and ProcessSupervisor use QueueStore exclusively.
 - Latest verified run [46174690723](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174690723): **235 tests passed, 1 skipped**; PWA, Compose, Docker build and Caddy checks all passed.
+
+
+### QueueStore path and container hardening tests
+
+- QueueStore DB file permissions are asserted as `0600`.
+- Tests reject absolute paths outside the guarded workspace and symlink database paths.
+- Compose CI now asserts read-only root filesystems, all Linux capabilities dropped, no-new-privileges, Worker network isolation, PID/CPU limits and noexec/nosuid tmpfs.
+- Latest CI run [46174877977](https://github.com/mehdineysi28-dot/NEEL-Engineering-/actions/runs/46174877977) succeeded: **238 tests passed, 1 skipped**, plus PWA syntax, Compose, Docker image build and Caddy validation.
