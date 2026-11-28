@@ -31,3 +31,36 @@ Keep the generated verifier in a server secret manager. The plaintext password i
 - Configure trusted proxy headers carefully; never trust client-supplied forwarded IP headers.
 - File upload, secure file processing, attachment scanning, and ChatGPT-to-NEEL bridge integration are not implemented by this module.
 - Add monitoring, encrypted backups, restore drills, secret rotation, lockout alerts and independent security review before public exposure.
+
+ 
+## ادامه توسعه یکپارچه — 2026-11-28 (Chat API / Provider)
+ 
+### کدنویسی‌شده در شاخه `hardening/bridge-security-v0.1`
+- `src/neel_core/providers.py`: adapter سروری API سازگار با OpenAI، HTTPS اجباری، اعتبارسنجی endpoint، timeout، سقف اندازه پاسخ/ورودی/خروجی و خطاهای sanitize‌شده.
+- `src/neel_core/chat_api.py`: API تک‌مالک با PBKDF2-HMAC-SHA256، نشست تصادفی opaque با hash سمت سرور، کوکی `__Host-` با Secure/HttpOnly/SameSite=Strict، بررسی دقیق Origin، CSRF، strict JSON، محدودیت تلاش ورود، سهمیه چت در سطح مالک، مکالمه SQLite و مالکیت مکالمه.
+- `tests/test_providers.py` و `tests/test_chat_api.py`: آزمون‌های adapter، ورود، CSRF، logout، محدودیت درخواست، جداسازی مکالمه و خطاهای provider.
+- `docs/NEEL_MODEL_PROVIDER.md` و `docs/NEEL_CHAT_API.md`: مستندات پیکربندی و مرزهای امنیتی.
+- API به‌عنوان single-owner MVP تعریف شده؛ multi-user، MFA، بازیابی حساب و فایل آپلود امن هنوز موجود نیست.
+ 
+### کدنویسی‌شده در شاخه `feature/neel-core-v0.1`
+- فرم ورود مالک، نشست same-origin، دریافت CSRF، ارسال مکالمه همراه conversation ID و خروج امن به PWA افزوده شد.
+- CSRF token فقط در حافظه JavaScript نگهداری می‌شود؛ کوکی نشست HttpOnly است.
+- پوسته آفلاین PWA به نسخه v9 ارتقا یافت.
+- تاریخچه محلی دستگاه همچنان جدا از تاریخچه سمت سرور است.
+ 
+### وضعیت تست و استقرار
+- Commitهای جدید ثبت شده‌اند، اما GitHub Actions برای headهای اخیر هنوز run/status قابل مشاهده‌ای برنگردانده است؛ بنابراین آزمون‌های تازه را پاس‌شده اعلام نمی‌کنیم.
+- Provider test از transport ساختگی استفاده می‌کند؛ اتصال واقعی به ارائه‌دهنده مدل و هزینه API هنوز پیکربندی نشده.
+- Chat API هنوز روی میزبان نصب نشده؛ HTTPS واقعی و تست اندروید انجام نشده.
+- فایل‌های PDF/تصویر هنوز فقط محلی‌اند؛ upload امن، quarantine/scanning و پردازش سمت سرور باقی است.
+- Sandbox واقعی، seccomp/cgroups، reverse-proxy rate limiting، backup/restore، monitoring و ممیزی مستقل باز هستند.
+ 
+### دروازه‌های بعدی
+1. اجرای CI کامل و رفع تمام شکست‌ها؛ skip شدن Bubblewrap باید شفاف بماند.
+2. بازبینی مستقل Chat API، session/CSRF، reverse proxy و provider configuration.
+3. پیاده‌سازی File API امن با مالکیت فایل، quarantine و اسکن؛ هیچ فایل بدون رضایت صریح کاربر به provider ارسال نشود.
+4. اتصال PWA به File API و تفکیک تاریخچه محلی/سروری.
+5. استقرار آزمایشی فقط روی HTTPS و شبکه خصوصی؛ round-trip واقعی provider و Android acceptance.
+6. اجرای Bubblewrap روی میزبان سازگار و تکمیل seccomp/cgroups.
+ 
+**قاعده گزارش:** کدنویسی‌شده، تست‌شده، مستقرشده و عملیاتی چهار وضعیت مستقل‌اند. این بسته هنوز production-ready نیست و PRها Draft باقی می‌مانند.
