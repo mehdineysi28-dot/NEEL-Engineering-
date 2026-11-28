@@ -22,8 +22,27 @@ class DeterministicProofProvider:
 
     def complete(self, *, system: str, user: str) -> str:
         request = json.loads(user)
-        if "mission" not in request or "repository_files" not in request:
+        if "mission" not in request:
             raise RuntimeError("agent request contract missing")
+        if "repository_paths" in request:
+            return json.dumps({
+                "title": "Docker sandbox proof",
+                "summary": "Prepare bounded Python execution and network isolation proof.",
+                "tasks": [{
+                    "id": "add_proof_programs",
+                    "title": "Add proof programs",
+                    "objective": "Create a rectangle area program and an outbound network denial probe.",
+                    "depends_on": [],
+                    "acceptance_criteria": [
+                        "Rectangle area program prints AREA=42",
+                        "Network probe reports NETWORK_BLOCKED in isolated execution",
+                    ],
+                    "risk": "low",
+                    "allowed_paths": ["src/rectangle_area.py", "src/network_probe.py"],
+                }],
+            })
+        if "repository_files" not in request:
+            raise RuntimeError("patch request contract missing")
         return json.dumps({
             "summary": "Generated rectangle-area and network-isolation proof programs.",
             "files": [
