@@ -21,6 +21,7 @@
 - برای شمارش درخواست‌های pending ایندکس `(client_id, state)` اضافه شده است.
 - مسیرهای POST فقط `application/json` می‌پذیرند.
 - factory مستقل Chat API نیز قبل از ساخت storeها پوشه state را با مجوز خصوصی ۷۰۰ ایجاد/سخت‌سازی می‌کند؛ دیگر به اجرای قبلی Bridge factory وابسته نیست.
+- ChatStore و ProjectMemoryStore نیز parent directory پایگاه‌داده را با WorkspaceGuard به ۷۰۰ محدود و فایل DB را با دسترسی descriptor-safe و مجوز ۶۰۰ ایجاد/باز می‌کنند؛ نوع فایل از روی descriptor بازشده بررسی می‌شود.
 
 ### Workspace، Sandbox و FileStore
 - `WorkspaceGuard.ensure_directory` و `unlink_file` با directory descriptor و `O_NOFOLLOW` مسیرهای ساخت/حذف پوشه و فایل را بدون دنبال‌کردن symlink انجام می‌دهند.
@@ -50,6 +51,7 @@
 - سهمیه نرخ کلاینت و سقف درخواست‌های pending به‌صورت مستقل برای هر کلاینت.
 - رد استفاده مجدد از تأیید مالک برای task دارای همان ID ولی payload/عملیات متفاوت.
 - پایداری مصرف nonce تأیید مالک پس از restart و جلوگیری از replay هم‌زمان بین دو نمونه Authority.
+- سخت‌سازی مستقل parent directory و مجوز پایگاه‌داده ChatStore و ProjectMemoryStore.
 - رد symlink در پوشه Sandbox و پوشه objects فایل‌ها، سقف مجموع فایل‌های ورودی و سخت‌سازی مستقل factory مربوط به Chat API.
 - پاک‌سازی رکوردهای idempotency تکمیل‌شده منقضی.
 
@@ -57,7 +59,7 @@
 1. اجرای CI کامل روی commit دقیق head همین PR؛ پیش از پذیرش نتیجه، SHA اجرا باید با SHA فعلی PR یکسان باشد و همه jobها به پایان رسیده باشند.
 2. تست واقعی چند worker/process روی SQLite و میزبان لینوکس.
 3. تست crash/restart هنگام اجرای task و بررسی بازیابی lease.
-4. تکمیل بازبینی symlink/race در تمام مسیرهای ChatStore و ProjectMemoryStore؛ FileStore و پوشه Sandbox اکنون از WorkspaceGuard descriptor-safe استفاده می‌کنند.
+4. بازبینی race در سطح SQLite و مسیرهای اتصال پس از بازشدن پایگاه‌داده در ChatStore و ProjectMemoryStore؛ ایجاد فایل و محدودسازی parent directory اکنون descriptor-safe است، اما خود SQLite همچنان از مسیر فایل اتصال برقرار می‌کند.
 5. آزمون Bubblewrap روی میزبان سازگار؛ CI فعلی ممکن است آن را به دلیل محدودیت user namespace رد یا skip کند.
 6. تنظیم rate limit در reverse proxy/firewall و محدودیت اتصال/بدنه.
 7. تست TLS واقعی، backup/restore، پایش و چرخش secretها.
