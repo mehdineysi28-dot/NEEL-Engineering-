@@ -170,7 +170,7 @@ class BridgeStore:
             ).fetchone()
             if row:
                 if row["body_hash"] != body_hash:
-                    db.rollback()
+                    db.commit()
                     raise BridgeConflict("request_id was already used with a different body")
                 if row["state"] == "completed":
                     db.commit()
@@ -180,16 +180,16 @@ class BridgeStore:
                     # can no longer complete this request.
                     owner_token = secrets.token_urlsafe(32)
                     cursor = db.execute(
-                        "UPDATE requests SET created_at=?, owner_token=? "
+                        "UPDATE requests SET created_at=?, owner_token=?, client_id=? "
                         "WHERE request_id=? AND state='pending' AND created_at=?",
-                        (now, owner_token, storage_id, row["created_at"]),
+                        (now, owner_token, client_id, storage_id, row["created_at"]),
                     )
                     if cursor.rowcount != 1:
                         db.rollback()
                         raise BridgeConflict("request lease changed during recovery")
                     db.commit()
                     return {"replay": False, "recovered": True, "owner_token": owner_token}
-                db.rollback()
+                db.commit()
                 raise BridgeConflict("request is already being processed")
             owner_token = secrets.token_urlsafe(32)
             pending = db.execute(
@@ -198,7 +198,8 @@ class BridgeStore:
             ).fetchone()[0]
             # Bound pending work independently for each authenticated client.
             if pending >= CLIENT_MAX_PENDING_REQUESTS:
-                db.rollback()
+                # Consume the nonce and account for this authenticated attempt.
+                db.commit()
                 raise BridgeRateLimited("bridge pending request capacity reached")
             db.execute(
                 "INSERT INTO requests(request_id, body_hash, state, created_at, owner_token, client_id) VALUES(?, ?, 'pending', ?, ?, ?)",
