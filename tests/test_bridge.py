@@ -265,6 +265,25 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(replay["response"]["status"], "succeeded")
 
 
+    def test_completed_idempotency_records_expire_after_retention_window(self):
+        import hashlib
+        request_id = "request-old-cache"
+        storage_id = hashlib.sha256(
+            ("test-client\\0" + request_id).encode("utf-8")
+        ).hexdigest()
+        with self.store._connect() as db:
+            db.execute(
+                "INSERT INTO requests(request_id,body_hash,state,response_json,created_at,owner_token,client_id) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (storage_id, "a" * 64, "completed", '{"status":"old"}',
+                 self.now - 31 * 24 * 60 * 60, None, "test-client"),
+            )
+        claim = self.store.claim(
+            request_id, "b" * 64, "nonce_expired_cache_0001", self.now, "test-client"
+        )
+        self.assertFalse(claim["replay"])
+        self.assertTrue(claim["owner_token"])
+
     def test_bridge_rate_limit_is_per_client_and_bounded(self):
         for index in range(60):
             request_id = f"rate-limit-{index:04d}"
