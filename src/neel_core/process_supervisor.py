@@ -152,7 +152,15 @@ class ProcessSupervisor:
                 if process is not None:
                     process.join(timeout=0)
                     self._processes.pop(slot, None)
-                if slot in self._exhausted_slots or current < self._next_restart_at[slot]:
+                if slot in self._exhausted_slots:
+                    continue
+                scheduled = self._next_restart_at[slot]
+                if scheduled:
+                    if current < scheduled:
+                        continue
+                    self._next_restart_at[slot] = 0.0
+                    self._spawn(slot)
+                    restarted.append(slot)
                     continue
                 recent = [t for t in self._restart_times[slot] if current - t <= self.restart_window_seconds]
                 self._restart_times[slot] = recent
@@ -161,8 +169,8 @@ class ProcessSupervisor:
                     exhausted.append(slot)
                     continue
                 self._restart_times[slot].append(current)
-                self._next_restart_at[slot] = current + self.restart_backoff_seconds
                 if self.restart_backoff_seconds:
+                    self._next_restart_at[slot] = current + self.restart_backoff_seconds
                     continue
                 self._spawn(slot)
                 restarted.append(slot)
