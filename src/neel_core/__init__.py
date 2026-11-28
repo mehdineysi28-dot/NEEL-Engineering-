@@ -6,6 +6,7 @@ from .chat_api import ChatStore, NEELChatAPI, ChatAPIConfigurationError, hash_pa
 from .bridge import BridgeStore, NEELBridge, sign_request
 from .engine import TaskEngine, TaskExecutionError
 from .files import SecureFileStore, FileStoreError
+from .project_memory import ProjectMemoryStore, ProjectMemoryError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
 from .orchestrator import SpecialistRole, TaskOrchestrator, TaskPlan, WorkStep
 from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
@@ -18,6 +19,7 @@ from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPol
 __all__ = [
     "AgentManifest", "AgentRegistryError", "SpecialistAgentRegistry", "build_default_registry",
     "SecureFileStore", "FileStoreError",
+    "ProjectMemoryStore", "ProjectMemoryError",
     "ChatStore", "NEELChatAPI", "ChatAPIConfigurationError", "hash_password",
     "ApprovalAuthority", "ApprovalDecision", "ApprovalRequiredError",
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
