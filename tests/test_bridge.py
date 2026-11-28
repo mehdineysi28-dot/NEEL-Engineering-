@@ -130,6 +130,10 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(status, "400 Bad Request")
         self.assertIn("only", response["error"])
 
+    def test_bridge_rejects_empty_client_key_id(self):
+        with self.assertRaises(ValueError):
+            NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
+
 
 if __name__ == "__main__":
     unittest.main()
