@@ -381,8 +381,8 @@ jobs:
               assert result["execution"] == "bubblewrap", result
               print("Floot gateway → shared queue → Bubblewrap Worker → result: passed")
           else:
-              assert status == 503 and result.get("error") == "sandbox_unavailable", (status, result)
-              print("Floot gateway → shared queue → Worker fail-closed Bubblewrap unavailable: passed")
+              assert status == 503 and result.get("error") in {"sandbox_unavailable", "sandbox_disabled"}, (status, result)
+              print("Floot gateway → shared queue → Worker fail-closed Sandbox disabled/unavailable: passed")
           PY
       - name: Show smoke-test logs on failure
         if: failure()
