@@ -74,6 +74,8 @@ class DevelopmentArtifact:
         path = PurePosixPath(self.relative_path)
         if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
             raise DevelopmentCoreError("artifact path must not escape its task workspace")
+        if str(path) != self.relative_path:
+            raise DevelopmentCoreError("artifact path must use normalized relative-path syntax")
         if "\\" in self.relative_path or "\x00" in self.relative_path:
             raise DevelopmentCoreError("artifact path contains an invalid character")
         if not isinstance(self.sha256, str) or not _SHA256.fullmatch(self.sha256):
@@ -112,9 +114,39 @@ class DevelopmentTask:
         paths = [item.relative_path for item in self.artifacts]
         if len(paths) != len(set(paths)):
             raise DevelopmentCoreError("artifact paths must be unique within a task")
+
+        required_sequence = (
+            ArtifactKind.INSPECTION_REPORT,
+            ArtifactKind.PATCH,
+            ArtifactKind.TEST_REPORT,
+            ArtifactKind.DIFF,
+        )
+        actual_sequence = tuple(item.kind for item in self.artifacts)
+        required_count_by_stage = {
+            DevelopmentStage.PLANNED: 0,
+            DevelopmentStage.INSPECTED: 1,
+            DevelopmentStage.PATCHED: 2,
+            DevelopmentStage.TESTED: 3,
+            DevelopmentStage.DIFF_READY: 4,
+            DevelopmentStage.AWAITING_OWNER: 4,
+            DevelopmentStage.APPROVED: 4,
+            DevelopmentStage.REJECTED: 4,
+        }
+        if self.stage is DevelopmentStage.FAILED:
+            valid_evidence = actual_sequence == required_sequence[:len(actual_sequence)]
+        else:
+            required_count = required_count_by_stage[self.stage]
+            valid_evidence = actual_sequence == required_sequence[:required_count]
+        if not valid_evidence:
+            raise DevelopmentCoreError("stage does not match its ordered evidence artifacts")
+
         if self.stage in {DevelopmentStage.APPROVED, DevelopmentStage.REJECTED}:
             if self.owner_decision_by != self.owner_id:
                 raise DevelopmentCoreError("final owner decision must be recorded by the task owner")
+            if self.owner_decision_note is not None and (
+                not isinstance(self.owner_decision_note, str) or len(self.owner_decision_note) > 1000
+            ):
+                raise DevelopmentCoreError("owner decision note must be a string of at most 1000 characters")
         elif self.owner_decision_by is not None or self.owner_decision_note is not None:
             raise DevelopmentCoreError("owner decision metadata is only valid for a final decision")
 
