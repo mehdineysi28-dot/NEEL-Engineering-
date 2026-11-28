@@ -2,17 +2,30 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#171923"><meta name="description" content="دستیار مهندسی نیل؛ نسخه محلی و آفلاین">
+  <meta name="theme-color" content="#171923"><meta name="description" content="دستیار مهندسی نیل؛ محیط فارسی و محلی">
   <link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
   <title>دستیار مهندسی | نیل</title>
 </head>
 <body>
 <header><div><strong>نیل</strong><small>دستیار مهندسی</small></div><span id="network" role="status">در حال بررسی ارتباط…</span></header>
+<nav class="main-nav" aria-label="منوی اصلی">
+  <button class="nav-button active" data-page="home" type="button">خانه</button>
+  <button class="nav-button" data-page="projects" type="button">پروژه‌ها</button>
+  <button class="nav-button" data-page="drawings" type="button">نقشه‌ها</button>
+  <button class="nav-button" data-page="tools" type="button">ابزارهای مهندسی</button>
+  <button class="nav-button" data-page="settings" type="button">تنظیمات</button>
+</nav>
 <main>
-  <section class="intro"><h1>سلام، من نیل هستم</h1><p>یادداشت‌ها و درخواست‌هایت را حتی بدون اینترنت ثبت کن. قابلیت‌های ابری پس از اتصال همگام می‌شوند.</p></section>
-  <section class="panel"><h2>یادداشت یا درخواست جدید</h2><form id="note-form"><label for="note">متن</label><textarea id="note" rows="4" maxlength="10000" required placeholder="درخواست یا یادداشتت را بنویس…"></textarea><button>ذخیره در گوشی</button></form><p id="feedback" aria-live="polite"></p></section>
-  <section class="panel"><div class="section-head"><h2>موارد ذخیره‌شده</h2><button id="refresh" class="secondary" type="button">به‌روزرسانی</button></div><ul id="items"><li>در حال بارگذاری…</li></ul></section>
-  <section class="footnote"><strong>حالت آفلاین:</strong> این نسخه می‌تواند پوسته برنامه و یادداشت‌های محلی را نگه دارد. هنوز به سرور نیل یا ChatGPT متصل نیست و درخواست‌ها را خودکار اجرا نمی‌کند.</section>
+  <section class="page active" id="page-home">
+    <section class="intro"><h1>سلام، من نیل هستم</h1><p>یادداشت‌ها و درخواست‌هایت را حتی بدون اینترنت ثبت کن. قابلیت‌های متصل پس از فراهم‌شدن ارتباط قابل استفاده خواهند بود.</p></section>
+    <section class="panel"><h2>یادداشت یا درخواست جدید</h2><form id="note-form"><label for="note">متن درخواست</label><textarea id="note" rows="4" maxlength="10000" required placeholder="درخواست یا یادداشتت را بنویس…"></textarea><button>ذخیره در گوشی</button></form><p id="feedback" aria-live="polite"></p></section>
+    <section class="panel"><div class="section-head"><h2>موارد ذخیره‌شده</h2><button id="refresh" class="secondary" type="button">نوسازی فهرست</button></div><ul id="items"><li>در حال بارگذاری…</li></ul></section>
+    <section class="footnote"><strong>وضعیت فعلی:</strong> این نسخه پوسته برنامه و یادداشت‌های محلی را نگه می‌دارد. هنوز به سرور نیل یا ChatGPT متصل نیست و درخواست‌ها را خودکار اجرا نمی‌کند.</section>
+  </section>
+  <section class="page" id="page-projects" hidden><div class="panel"><h1>پروژه‌ها</h1><p>در این بخش پروژه‌های ساختمانی و مهندسی تو مدیریت خواهند شد.</p><p class="muted">مدیریت پروژه و ذخیره محلی اطلاعات در مرحله بعدی توسعه اضافه می‌شود.</p></div></section>
+  <section class="page" id="page-drawings" hidden><div class="panel"><h1>نقشه‌ها</h1><p>در این بخش می‌توانی نقشه‌های معماری و سازه را دسته‌بندی و مشاهده کنی.</p><p class="muted">بارگذاری و نمایش نقشه‌ها هنوز پیاده‌سازی نشده است.</p></div></section>
+  <section class="page" id="page-tools" hidden><div class="panel"><h1>ابزارهای مهندسی</h1><ul><li>محاسبات پایه</li><li>تبدیل واحدها</li><li>بررسی اجزای سازه</li><li>ابزارهای نقشه‌خوانی</li></ul><p class="muted">ابزارهای اجرایی در مراحل بعدی اضافه می‌شوند.</p></div></section>
+  <section class="page" id="page-settings" hidden><div class="panel"><h1>تنظیمات</h1><div class="setting-row"><span>زبان محیط</span><strong>فارسی</strong></div><div class="setting-row"><span>جهت نمایش</span><strong>راست‌چین</strong></div><div class="setting-row"><span>ذخیره‌سازی یادداشت‌ها</span><strong>روی همین دستگاه</strong></div><div class="setting-row"><span>نسخه برنامه</span><strong>نمونه اولیه ۰٫۲</strong></div><p class="muted">زبان محیط در این نسخه فارسی است و هنوز گزینه تغییر زبان ارائه نشده است.</p></div></section>
 </main>
 <script src="./app.js" defer></script>
 </body></html>
