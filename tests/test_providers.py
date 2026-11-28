@@ -1,5 +1,8 @@
 import json
 import unittest
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import urllib.request
 from urllib.parse import urlsplit
 
 from neel_core.providers import (
@@ -33,6 +36,42 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(captured["auth"], "Bearer test-secret-not-for-logs")
         self.assertEqual(captured["body"]["stream"], False)
         self.assertEqual(captured["body"]["messages"][0]["role"], "user")
+
+    def test_transport_rejects_redirect_without_forwarding_credentials(self):
+        hits = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                hits.append((self.path, self.headers.get("Authorization")))
+                if self.path == "/start":
+                    self.send_response(302)
+                    self.send_header("Location", "/target")
+                    self.end_headers()
+                else:
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b'{"choices":[{"message":{"content":"unsafe"}}]}')
+
+            def log_message(self, *_args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            request = urllib.request.Request(
+                f"http://127.0.0.1:{server.server_port}/start",
+                data=b"{}",
+                headers={"Authorization": "Bearer redirect-test-secret"},
+                method="POST",
+            )
+            with self.assertRaises(ProviderRequestError):
+                OpenAICompatibleChatProvider._https_transport(request, 2.0, 1024)
+            self.assertEqual([path for path, _auth in hits], ["/start"])
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+            server.server_close()
 
     def test_rejects_non_https_endpoint(self):
         with self.assertRaises(ProviderConfigurationError):
