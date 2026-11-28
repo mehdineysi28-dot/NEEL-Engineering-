@@ -1,0 +1,65 @@
+name: NEEL GitHub Actions Repair Proof
+
+on:
+  push:
+    branches:
+      - "test/neel-github-actions-repair-proof-20261129"
+    paths:
+      - "repair_proof/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neel-repair-proof
+  cancel-in-progress: true
+
+jobs:
+  bounded-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Prove the seeded defect fails before repair
+        working-directory: repair_proof
+        run: |
+          set +e
+          python -m unittest -v test_target.py
+          result=$?
+          set -e
+          if [ "$result" -eq 0 ]; then
+            echo "Expected seeded regression to fail, but it passed."
+            exit 1
+          fi
+          echo "Confirmed: seeded defect fails before repair."
+
+      - name: Apply bounded repair
+        run: python scripts/neel_repair_proof.py
+
+      - name: Verify repaired code with regression test
+        working-directory: repair_proof
+        run: python -m unittest -v test_target.py
+
+      - name: Verify exact diff and commit repair to isolated branch
+        run: |
+          git diff --check
+          git diff -- repair_proof/target.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add repair_proof/target.py
+          if git diff --cached --quiet; then
+            echo "No repair diff to commit."
+          else
+            git commit -m "test: GitHub Actions repaired seeded defect"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
