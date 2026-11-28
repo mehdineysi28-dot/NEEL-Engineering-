@@ -1,17 +1,18 @@
+import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import WorkspaceGuard
-from neel_core.worker_queue import PersistentTaskQueue, QueueConflict
+from neel_core.worker_queue import PersistentTaskQueue, QueueConflict, QueueStore
 
 
 class PersistentTaskQueueTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.guard = WorkspaceGuard(Path(self.temp.name) / "state")
-        self.store = BridgeStore("queue.sqlite3", workspace_guard=self.guard)
+        self.store = QueueStore("queue.sqlite3", workspace_guard=self.guard)
         self.queue = PersistentTaskQueue(self.store, default_lease_seconds=30)
 
     def tearDown(self):
@@ -83,9 +84,17 @@ class PersistentTaskQueueTests(unittest.TestCase):
         self.assertEqual(self.queue.get("task-expire-0001")["state"], "failed")
         self.assertEqual(self.queue.get("task-expire-0001")["error_code"], "lease_expired_max_attempts")
 
+    def test_queue_database_does_not_create_bridge_auth_tables(self):
+        with sqlite3.connect(self.store.path) as db:
+            tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        self.assertIn("worker_tasks", tables)
+        self.assertNotIn("used_nonces", tables)
+        self.assertNotIn("requests", tables)
+        self.assertNotIn("client_attempts", tables)
+
     def test_queue_survives_store_reopen(self):
         self.queue.enqueue("task-durable-0001", {"operation": "inspect"}, now=100)
-        reopened_store = BridgeStore("queue.sqlite3", workspace_guard=self.guard)
+        reopened_store = QueueStore("queue.sqlite3", workspace_guard=self.guard)
         reopened = PersistentTaskQueue(reopened_store)
         claim = reopened.claim("worker-restart", now=101)
         self.assertEqual(claim["task_id"], "task-durable-0001")
