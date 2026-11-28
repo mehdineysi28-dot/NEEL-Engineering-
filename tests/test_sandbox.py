@@ -45,13 +45,16 @@ class SandboxTests(unittest.TestCase):
         with self.assertRaises(SandboxPolicyError):
             sandbox._build_command("/bin/echo", ["hello"])
 
-    def test_command_uses_namespaces_readonly_root_and_workspace_bind(self):
+    def test_command_uses_minimal_tmpfs_root_and_ephemeral_workspace_bind(self):
         sandbox = self.make_sandbox({"NEEL_MODE": "test"})
         command = sandbox._build_command(str(self.executable), ["arg with spaces"])
         self.assertIn("--unshare-all", command)
         self.assertIn("--ro-bind", command)
         self.assertIn("--bind", command)
-        self.assertIn(str(self.root), command)
+        self.assertIn(str(sandbox.workspace), command)
+        self.assertIn("--tmpfs", command)
+        self.assertIn("/", command)
+        self.assertNotIn(str(self.root / "private.db"), command)
         self.assertIn("--clearenv", command)
         self.assertIn("--setenv", command)
         self.assertIn("NEEL_MODE", command)
