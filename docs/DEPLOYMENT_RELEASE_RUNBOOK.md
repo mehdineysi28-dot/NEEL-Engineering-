@@ -110,7 +110,7 @@ After deployment to a private staging host:
 10. Verify oversize, malformed, MIME-mismatched and unauthorized file requests are rejected.
 11. Verify Bridge cannot be reached from the public network and HMAC replay/stale requests fail.
 12. Run Worker concurrency, crash/restart and fencing tests.
-13. Run Bubblewrap/seccomp/cgroups containment tests on the actual host. If required controls are unavailable, keep untrusted execution disabled (fail closed).
+13. Keep `NEEL_ENABLE_SANDBOX_PYTHON=0` and `NEEL_REQUIRE_BUBBLEWRAP=0` until host validation is complete. Run Bubblewrap/seccomp/cgroups containment tests on the actual host; only then set both flags to `1`. Worker startup must pass `BubblewrapSandbox.verify_runtime()` before it registers the Python handler. If required controls are unavailable, keep untrusted execution disabled (fail closed).
 14. Install the PWA on Android Chrome over HTTPS; test cold start, offline shell, IndexedDB persistence, upload, chat, microphone permission and text fallback.
 
 Record timestamp, commit SHA, host OS/kernel, test results and operator for every staging run. Redact secrets and personal data.
