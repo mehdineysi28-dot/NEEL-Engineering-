@@ -66,8 +66,11 @@ class ChatStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if self.path.is_symlink():
             raise PermissionError("Chat database must not be a symlink")
-        fd = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
+        flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+        fd = os.open(self.path, flags, 0o600)
         try:
+            if not os.path.isfile(self.path):
+                raise PermissionError("Chat database must be a regular file")
             os.fchmod(fd, 0o600)
         finally:
             os.close(fd)
@@ -243,14 +246,12 @@ class NEELChatAPI:
     ):
         if not USERNAME_RE.fullmatch(username):
             raise ChatAPIConfigurationError("owner username is invalid")
-        if not _verify_password("configuration-check-placeholder", password_verifier):
-            # Validate verifier structure without accepting a known placeholder as a login.
-            try:
-                salt_hex, digest_hex = password_verifier.split("$", 1)
-                if len(bytes.fromhex(salt_hex)) != 16 or len(bytes.fromhex(digest_hex)) != 32:
-                    raise ValueError
-            except (ValueError, AttributeError):
-                raise ChatAPIConfigurationError("owner password verifier is invalid") from None
+        try:
+            salt_hex, digest_hex = password_verifier.split("$", 1)
+            if len(bytes.fromhex(salt_hex)) != 16 or len(bytes.fromhex(digest_hex)) != 32:
+                raise ValueError
+        except (ValueError, AttributeError):
+            raise ChatAPIConfigurationError("owner password verifier is invalid") from None
         parsed_origin = urlsplit(public_origin)
         if (
             parsed_origin.scheme != "https" or not parsed_origin.hostname
@@ -308,7 +309,16 @@ class NEELChatAPI:
         raw = environ["wsgi.input"].read(length)
         if len(raw) != length:
             raise ValueError("incomplete request body")
-        data = json.loads(raw.decode("utf-8"))
+        def unique_object(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate JSON key")
+                result[key] = value
+            return result
+        def reject_constant(value):
+            raise ValueError("non-standard JSON constant")
+        data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object, parse_constant=reject_constant)
         if not isinstance(data, dict):
             raise ValueError("JSON object required")
         return data
