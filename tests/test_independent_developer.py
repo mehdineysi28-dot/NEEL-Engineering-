@@ -85,6 +85,62 @@ class IndependentDeveloperTests(unittest.TestCase):
             )
         self.assertFalse(self.workspace.exists())
 
+    def test_bounded_repair_loop_repairs_once_then_passes(self):
+        class SequenceProvider:
+            def __init__(self):
+                self.responses = [
+                    {"summary":"first attempt","files":[{"path":"src/neel_core/sample.py","content":"VALUE = 1\\n"}]},
+                    {"summary":"repair attempt","files":[{"path":"src/neel_core/sample.py","content":"VALUE = 42\\n"}]},
+                ]
+                self.prompts = []
+            def complete(self, *, system, user):
+                self.prompts.append(json.loads(user))
+                return json.dumps(self.responses.pop(0))
+        class SequenceExecutor:
+            def __init__(self):
+                self.calls = 0
+            def execute(self, workspace, changed_files):
+                self.calls += 1
+                value = (workspace / "src/neel_core/sample.py").read_text()
+                if "42" in value:
+                    return {"returncode":0,"stdout":"AREA=42\\n","stderr":"","timed_out":False,"output_truncated":False}
+                return {"returncode":1,"stdout":"","stderr":"expected 42","timed_out":False,"output_truncated":False}
+        provider = SequenceProvider()
+        executor = SequenceExecutor()
+        report = IndependentDeveloper(provider).run_mission_with_repair(
+            "Implement rectangle area", self.source, self.workspace, executor, max_attempts=3
+        )
+        self.assertEqual(report["status"], "verified")
+        self.assertEqual(report["attempt_count"], 2)
+        self.assertEqual(executor.calls, 2)
+        self.assertIn("previous isolated execution failed", provider.prompts[1]["mission"].lower())
+        self.assertFalse(report["git_write"])
+        self.assertFalse(report["merge"])
+        self.assertFalse(report["deploy"])
+
+    def test_repair_loop_requires_explicit_executor_and_caps_attempts(self):
+        agent = IndependentDeveloper(FakeProvider({"summary":"x","files":[]}))
+        with self.assertRaises(IndependentDeveloperError):
+            agent.run_mission_with_repair("mission", self.source, self.workspace, None)
+        class NoopExecutor:
+            def execute(self, workspace, changed_files):
+                return {"returncode":0,"stdout":"","stderr":"","timed_out":False,"output_truncated":False}
+        with self.assertRaises(IndependentDeveloperError):
+            agent.run_mission_with_repair("mission", self.source, self.workspace, NoopExecutor(), max_attempts=4)
+
+    def test_repair_loop_rejects_malformed_executor_result(self):
+        class NoopProvider:
+            def complete(self, *, system, user):
+                return json.dumps({"summary":"no files","files":[]})
+        class BadExecutor:
+            def execute(self, workspace, changed_files):
+                return {"returncode":"0"}
+        with self.assertRaises(IndependentDeveloperError):
+            IndependentDeveloper(NoopProvider()).run_mission_with_repair(
+                "mission", self.source, self.workspace, BadExecutor()
+            )
+        self.assertFalse(self.workspace.exists())
+
     def test_end_to_end_does_not_execute_or_push(self):
         provider = FakeProvider({"summary":"fix","files":[{"path":"src/neel_core/sample.py","content":"def value():\n    return 9\n"}]})
         report = IndependentDeveloper(provider).prepare_mission("Fix function",self.source,self.workspace)
