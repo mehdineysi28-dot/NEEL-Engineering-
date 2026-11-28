@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import sqlite3
@@ -55,7 +56,9 @@ class BridgeStore:
         db.row_factory = sqlite3.Row
         return db
 
-    def claim(self, request_id: str, body_hash: str, nonce: str, now: int) -> dict[str, Any]:
+    def claim(self, request_id: str, body_hash: str, nonce: str, now: int, client_id: str) -> dict[str, Any]:
+        # Idempotency keys are scoped to the authenticated client.
+        storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
@@ -70,7 +73,7 @@ class BridgeStore:
                 raise BridgeAuthError("nonce has already been used") from exc
             row = db.execute(
                 "SELECT body_hash, state, response_json FROM requests WHERE request_id=?",
-                (request_id,),
+                (storage_id,),
             ).fetchone()
             if row:
                 if row["body_hash"] != body_hash:
@@ -83,16 +86,17 @@ class BridgeStore:
                 raise BridgeConflict("request is already being processed")
             db.execute(
                 "INSERT INTO requests(request_id, body_hash, state, created_at) VALUES(?, ?, 'pending', ?)",
-                (request_id, body_hash, now),
+                (storage_id, body_hash, now),
             )
             db.commit()
             return {"replay": False}
 
-    def complete(self, request_id: str, response: dict[str, Any]) -> None:
+    def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
+        storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
         with self._connect() as db:
             db.execute(
                 "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
-                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), request_id),
+                (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
             )
 
 
@@ -164,17 +168,28 @@ class NEELBridge:
         def handler(item: Task):
             p = item.payload
             if item.operation == "calculate":
+                if set(p) != {"action", "a", "b"}:
+                    raise ValueError("calculate payload must contain only action, a and b")
                 action = p.get("action")
                 a, b = p.get("a"), p.get("b")
                 if action not in {"add", "subtract", "multiply", "divide"}:
                     raise ValueError("unsupported calculation action")
                 if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
                     raise ValueError("a and b must be numeric")
+                if abs(a) > 1e100 or abs(b) > 1e100:
+                    raise ValueError("numeric inputs exceed the supported range")
+                if (isinstance(a, float) and not math.isfinite(a)) or (isinstance(b, float) and not math.isfinite(b)):
+                    raise ValueError("numeric inputs must be finite")
                 if action == "divide" and b == 0:
                     raise ValueError("division by zero")
-                return {"result": {"add": lambda: a+b, "subtract": lambda: a-b,
-                                   "multiply": lambda: a*b, "divide": lambda: a/b}[action]()}
+                value = {"add": lambda: a+b, "subtract": lambda: a-b,
+                         "multiply": lambda: a*b, "divide": lambda: a/b}[action]()
+                if not math.isfinite(float(value)):
+                    raise ValueError("calculation result must be finite")
+                return {"result": value}
             if item.operation == "analyze_text":
+                if set(p) != {"text"}:
+                    raise ValueError("analyze_text payload must contain only text")
                 text = p.get("text")
                 if not isinstance(text, str) or len(text) > 20000:
                     raise ValueError("text must be a string up to 20000 characters")
@@ -216,13 +231,13 @@ class NEELBridge:
             if not isinstance(request_id, str) or not REQUEST_ID_RE.fullmatch(request_id):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_request_id"})
             body_hash = hashlib.sha256(body).hexdigest()
-            claim = self.store.claim(request_id, body_hash, nonce, int(self.clock()))
+            claim = self.store.claim(request_id, body_hash, nonce, int(self.clock()), key_id)
             if claim["replay"]:
                 return self._respond(start_response, "200 OK", claim["response"])
             try:
                 result = self._execute_task(self.engine, data)
                 response = {"request_id": request_id, **result}
-                self.store.complete(request_id, response)
+                self.store.complete(request_id, response, key_id)
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
             except Exception as exc:
