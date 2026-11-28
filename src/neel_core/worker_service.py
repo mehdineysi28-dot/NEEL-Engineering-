@@ -9,7 +9,8 @@ from pathlib import Path
 
 from .bridge import BridgeStore
 from .worker_queue import PersistentTaskQueue
-from .worker_runtime import WorkerContext, WorkerRuntime
+from .worker_runtime import WorkerContext
+from .process_supervisor import ProcessSupervisor
 from .workspace import WorkspaceGuard
 
 
@@ -50,17 +51,26 @@ def main() -> None:
     database_path = Path(os.environ.get("NEEL_BRIDGE_DB", "bridge.sqlite3")).expanduser()
     store = BridgeStore(database_path, workspace_guard=guard)
     queue = PersistentTaskQueue(store, default_lease_seconds=60)
-    runtime = WorkerRuntime(
-        queue,
-        os.environ.get("NEEL_WORKER_ID", "neel-worker-01"),
-        {"calculate": calculate, "analyze_text": analyze_text},
+    # The supervisor is PID 1; workers run in child processes and are restarted
+    # under a bounded policy if they crash.
+    supervisor = ProcessSupervisor(
+        workspace_root=state_dir,
+        database_relative_path=str(database_path),
+        worker_id_prefix=os.environ.get("NEEL_WORKER_ID", "neel-worker"),
+        handlers={"calculate": calculate, "analyze_text": analyze_text},
+        worker_count=int(os.environ.get("NEEL_WORKER_COUNT", "1")),
         lease_seconds=60,
         poll_interval=0.25,
+        max_restarts=3,
+        restart_window_seconds=60,
+        restart_backoff_seconds=1,
+        shutdown_timeout_seconds=10,
+        start_method="spawn",
     )
     stop = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
     signal.signal(signal.SIGINT, lambda *_: stop.set())
-    runtime.run_forever(stop)
+    supervisor.run_forever(stop, monitor_interval=0.25)
 
 
 if __name__ == "__main__":
