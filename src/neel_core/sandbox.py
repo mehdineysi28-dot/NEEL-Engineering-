@@ -82,7 +82,9 @@ class BubblewrapSandbox:
         if os.name != "posix" or not Path("/proc").is_dir():
             raise SandboxUnavailable("sandbox currently requires a Linux host")
         self.guard = WorkspaceGuard(workspace)
-        self.workspace = self.guard.root
+        self.workspace = self.guard.root / ".sandbox-work"
+        self.workspace.mkdir(mode=0o700, exist_ok=True)
+        os.chmod(self.workspace, 0o700)
         self.policy = policy
         self.environment = dict(environment or {})
         for key, value in self.environment.items():
@@ -95,7 +97,7 @@ class BubblewrapSandbox:
         if not self.bwrap or not self.prlimit:
             raise SandboxUnavailable("both bubblewrap (bwrap) and prlimit are required; refusing unsandboxed execution")
 
-    def _build_command(self, executable: str, args: Sequence[str]) -> list[str]:
+    def _build_command(self, executable: str, args: Sequence[str], workdir: str | Path | None = None) -> list[str]:
         resolved = os.path.realpath(executable)
         if resolved not in self.policy.allowed_executables:
             raise SandboxPolicyError("executable is not allowlisted")
@@ -104,6 +106,13 @@ class BubblewrapSandbox:
         if not isinstance(args, (list, tuple)) or any(not isinstance(arg, str) or "\x00" in arg for arg in args):
             raise SandboxPolicyError("arguments must be a sequence of NUL-free strings")
         root = str(self.workspace)
+        task_dir = Path(workdir).resolve() if workdir is not None else self.workspace
+        try:
+            task_dir.relative_to(self.workspace)
+        except ValueError as exc:
+            raise SandboxPolicyError("task workdir must stay inside the dedicated sandbox workspace") from exc
+        if not task_dir.is_dir():
+            raise SandboxPolicyError("task workdir must be an existing directory")
         command = [
             self.prlimit,
             f"--as={self.policy.memory_limit_bytes}",
@@ -120,8 +129,9 @@ class BubblewrapSandbox:
             "--dev", "/dev",
             "--proc", "/proc",
             "--tmpfs", "/tmp",
-            "--bind", root, root,
-            "--chdir", root,
+            "--tmpfs", "/workspace",
+            "--bind", str(task_dir), "/workspace",
+            "--chdir", "/workspace",
             "--clearenv",
             "--setenv", "PATH", "/usr/local/bin:/usr/bin:/bin",
             "--setenv", "HOME", "/tmp",
@@ -132,7 +142,12 @@ class BubblewrapSandbox:
         return command
 
     def run(self, executable: str, args: Sequence[str] = ()) -> SandboxResult:
-        command = self._build_command(executable, args)
+        # Each task receives a fresh writable directory; private state, DBs and audit logs are not mounted.
+        with tempfile.TemporaryDirectory(prefix="task-", dir=self.workspace) as task_dir:
+            command = self._build_command(executable, args, task_dir)
+            return self._run_command(command)
+
+    def _run_command(self, command: list[str]) -> SandboxResult:
         # Temporary files avoid buffering unbounded child output in Python memory.
         with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
             try:
