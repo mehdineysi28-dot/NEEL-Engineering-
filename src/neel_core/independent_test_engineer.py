@@ -241,8 +241,15 @@ class IndependentTestEngineerExecutionAdapter:
         result = self.executor.execute(workspace, execution_files)
         if not isinstance(result, dict):
             raise IndependentTestEngineerError("sandbox_executor_result_invalid")
+        execution_passed = (
+            result.get("returncode") == 0
+            and result.get("timed_out") is False
+            and result.get("output_truncated") is False
+        )
         self.last_report = {
-            "status": generated["status"],
+            "status": "generated_and_executed",
+            "generation_status": generated["status"],
+            "execution_status": "passed" if execution_passed else "failed",
             "generated_test_files": generated["changed_files"],
             "traceability": generated["traceability"],
             "categories_covered": generated["categories_covered"],
