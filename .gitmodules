@@ -21,3 +21,7 @@
 [submodule "third_party/llama_index"]
 	path = third_party/llama_index
 	url = https://github.com/run-llama/llama_index.git
+
+[submodule "third_party/docling"]
+	path = third_party/docling
+	url = https://github.com/docling-project/docling.git
