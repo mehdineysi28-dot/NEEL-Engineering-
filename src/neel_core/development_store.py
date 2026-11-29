@@ -363,25 +363,34 @@ class DevelopmentTaskStore:
         )
 
     def record_queue_cancellation(
-        self, task_id: str, owner_id: str, expected_revision: int
+        self, task_id: str, owner_id: str
     ) -> tuple[DevelopmentTask, int]:
-        """Append an owner-scoped audit event after the shared Worker queue cancels a task.
+        """Idempotently audit a cancellation already committed by the Worker queue.
 
-        Queue state remains authoritative for execution status; this event makes
-        the cancellation visible in the durable development-task audit history.
+        Queue and domain state live in separate SQLite databases, so the queue
+        cancellation is the authoritative side effect. This method serializes
+        the corresponding audit event against the latest domain revision rather
+        than failing after the queue has already cancelled the task.
         """
-        self._validate_revision(expected_revision)
         now = self._now()
         with self._transaction() as connection:
             task, revision = self._load(connection, task_id, owner_id)
-            if revision != expected_revision:
-                raise DevelopmentTaskConflict("stale_development_task_revision")
+            prior = connection.execute(
+                "SELECT revision FROM development_events "
+                "WHERE task_id = ? AND event = 'worker_queue_cancelled' "
+                "ORDER BY sequence DESC LIMIT 1",
+                (task_id,),
+            ).fetchone()
+            if prior is not None:
+                return task, revision
             next_revision = revision + 1
-            connection.execute(
+            cursor = connection.execute(
                 "UPDATE development_tasks SET revision = ?, updated_at = ? "
                 "WHERE task_id = ? AND owner_id = ? AND revision = ?",
                 (next_revision, now, task_id, owner_id, revision),
             )
+            if cursor.rowcount != 1:
+                raise DevelopmentTaskConflict("development_task_changed_during_cancellation_audit")
             self._record_event(
                 connection, task_id, next_revision, "worker_queue_cancelled",
                 {"worker_state": "cancelled"}, now,
