@@ -45,6 +45,13 @@ _WORKSTREAMS = {
 
 def _classify_workstream(request: str) -> str:
     normalized = request.casefold()
+
+    # Integration is a cross-cutting intent: requests such as
+    # "integrate the queue with the API" mention API vocabulary too, but
+    # should be routed to integration rather than the API-only workstream.
+    if any(term in normalized for term in _WORKSTREAMS["integration"]):
+        return "integration"
+
     scores = {
         name: sum(1 for term in terms if term in normalized)
         for name, terms in _WORKSTREAMS.items()
