@@ -44,7 +44,14 @@ def main() -> int:
             system="You are a local model connectivity test. Follow the requested JSON format.",
             user=prompt,
         )
-        result = json.loads(raw)
+        try:
+            result = json.loads(raw)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            print(json.dumps({
+                "status": "failed",
+                "reason": "model_response_was_not_expected_json",
+            }, ensure_ascii=False))
+            return 1
     except Exception as exc:
         print(json.dumps({
             "status": "failed",
