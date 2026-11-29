@@ -17,6 +17,7 @@ from .sandbox_gateway import NEELSandboxGateway
 from .workspace import WorkspaceGuard
 from .development_store import DevelopmentTaskStore
 from .development_task_api import NEELDevelopmentTaskAPI
+from .development_agent import DevelopmentMissionManager
 
 
 def build_bridge_from_environment() -> NEELBridge:
@@ -111,7 +112,8 @@ def build_application_from_environment() -> NEELApplication:
     task_api = NEELTaskAPI(chat_api, queue)
     state_dir = WorkspaceGuard(Path(os.environ.get("NEEL_STATE_DIR", "./neel-state")).expanduser()).root
     development_store = DevelopmentTaskStore(state_dir / "development.sqlite3")
-    development_task_api = NEELDevelopmentTaskAPI(chat_api, development_store)
+    development_mission_manager = DevelopmentMissionManager(queue)
+    development_task_api = NEELDevelopmentTaskAPI(chat_api, development_store, development_mission_manager)
     gateway = NEELSandboxGateway(
         queue,
         os.environ.get("NEEL_SANDBOX_GATEWAY_TOKEN"),
