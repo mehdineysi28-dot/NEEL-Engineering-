@@ -8,6 +8,10 @@ on:
       - 'docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md'
       - 'scripts/neel_independent_developer.py'
       - 'src/neel_core/advanced_independent_developer.py'
+      - 'src/neel_core/sandbox_test_runner.py'
+      - 'src/neel_core/__init__.py'
+      - 'tests/test_sandbox_test_runner.py'
+      - 'docs/NEEL_SANDBOXED_TEST_RUNNER.md'
       - '.github/workflows/neel-independent-developer-mission.yml'
   workflow_dispatch:
     inputs:
@@ -54,7 +58,53 @@ jobs:
           PY
       - name: Install local package
         run: python -m pip install --no-deps -e .
+      - name: Check provider configuration without exposing values
+        id: provider-check
+        env:
+          NEEL_MODEL_ENDPOINT: ${{ secrets.NEEL_MODEL_ENDPOINT }}
+          NEEL_MODEL_API_KEY: ${{ secrets.NEEL_MODEL_API_KEY }}
+          NEEL_MODEL_NAME: ${{ secrets.NEEL_MODEL_NAME }}
+        run: |
+          if [ -n "$NEEL_MODEL_ENDPOINT" ] && [ -n "$NEEL_MODEL_API_KEY" ] && [ -n "$NEEL_MODEL_NAME" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            mkdir -p neel-mission-output
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          report = {
+              "schema_version": 1,
+              "agent": "NEEL Independent Developer",
+              "status": "blocked_provider_unconfigured",
+              "provider": {
+                  "configured": False,
+                  "required_settings": [
+                      "NEEL_MODEL_ENDPOINT",
+                      "NEEL_MODEL_API_KEY",
+                      "NEEL_MODEL_NAME"
+                  ],
+                  "values_exposed": False
+              },
+              "execution": "not_run",
+              "patch_generation": "not_run",
+              "network_request_to_model": False,
+              "sandbox_execution": "not_run",
+              "git_write": False,
+              "commit": False,
+              "push": False,
+              "merge": False,
+              "deploy": False
+          }
+          Path("neel-mission-output/report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(report, ensure_ascii=False))
+          PY
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Generate isolated patch proposal
+        if: steps.provider-check.outputs.configured == 'true'
         env:
           NEEL_MODEL_ENDPOINT: ${{ secrets.NEEL_MODEL_ENDPOINT }}
           NEEL_MODEL_API_KEY: ${{ secrets.NEEL_MODEL_API_KEY }}
