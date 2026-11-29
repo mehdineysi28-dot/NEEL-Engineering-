@@ -1,0 +1,48 @@
+# NEEL Development Task Store
+
+## Scope
+
+`src/neel_core/development_store.py` adds SQLite persistence for the existing
+`DevelopmentTask` lifecycle contract. It is a persistence adapter, not an
+autonomous code executor or patch applier.
+
+## Guarantees implemented
+
+- SQLite schema for tasks, ordered evidence metadata, lifecycle events and
+  owner-scoped idempotency keys.
+- `BEGIN IMMEDIATE` around creation and state transitions so load/validate/
+  write operations are serialized.
+- Optimistic revision checks; stale worker updates fail with
+  `DevelopmentTaskConflict` and do not mutate the task.
+- Owner-scoped reads, lists and event retrieval. A task owned by another user
+  is reported as not found.
+- Ordered artifact metadata is revalidated against the domain model when
+  loaded from storage.
+- Every successful create/transition appends a sequenced event in the same
+  transaction as the state update.
+- Bounded list sizes and strict idempotency/failure reason formats.
+
+## Deliberate limitations
+
+- The database path must be placed in a private, persistent application data
+  directory by the eventual runtime adapter. This class does not choose a
+  deployment path or configure filesystem permissions for a service account.
+- This is not yet wired to HTTP API, Worker queue, PWA, or authenticated
+  session identity. Callers must pass the authenticated owner's stable ID;
+  never accept owner IDs supplied directly by an untrusted client.
+- SQLite durability does not implement distributed leases, cross-host
+  coordination, automatic checkpoint recovery, retention, or backup policy.
+- Artifact rows store metadata only; artifact bytes remain in a separately
+  guarded workspace.
+- Owner approval records a decision only. It does not apply patches, write Git,
+  commit, push, merge, or deploy.
+- No generated code is executed by this store.
+
+## Validation
+
+The focused tests in `tests/test_development_store.py` cover database reopen,
+idempotent creation, payload mismatch, stale revisions, owner isolation,
+project filtering, event sequencing, owner decision, terminal failure and the
+absence of patch/Git capabilities. The full existing Python test suite remains
+the CI gate; actual test results must be read from the matching GitHub Actions
+run for the commit under review.
