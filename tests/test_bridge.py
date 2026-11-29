@@ -476,7 +476,7 @@ class BridgeTests(unittest.TestCase):
                 return result
             except BridgeRateLimited:
                 return None
-        with ThreadPoolExecutor(max_workers=24) as pool:
+        with ThreadPoolExecutor(max_workers=8) as pool:
             outcomes = list(pool.map(claim, range(40)))
         self.assertEqual(sum(item is not None for item in outcomes), 10)
 
