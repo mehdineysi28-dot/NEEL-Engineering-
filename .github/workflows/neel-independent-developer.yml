@@ -52,13 +52,18 @@ jobs:
         env:
           NEEL_SANDBOX_IMAGE: python:3.12-slim
         run: python scripts/neel_independent_developer_execution_proof.py --output neel-execution-proof
+      - name: Run bounded repair loop end-to-end proof in Docker sandbox
+        env:
+          NEEL_SANDBOX_IMAGE: python:3.12-slim
+        run: python scripts/neel_repair_loop_execution_proof.py --output neel-repair-loop-proof
       - name: Upload execution proof report
-        if: always() && (hashFiles('neel-execution-proof/**') != '' || hashFiles('neel-host-diagnostics.json') != '')
+        if: always() && (hashFiles('neel-execution-proof/**') != '' || hashFiles('neel-repair-loop-proof/**') != '' || hashFiles('neel-host-diagnostics.json') != '')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: neel-independent-developer-execution-proof-${{ github.run_id }}
           path: |
             neel-execution-proof/
+            neel-repair-loop-proof/
             neel-host-diagnostics.json
             neel-sandbox-image.txt
           if-no-files-found: warn
