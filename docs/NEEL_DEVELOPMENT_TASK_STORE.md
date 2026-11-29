@@ -67,3 +67,35 @@ the audit database. A provider-unavailable condition is recorded as
 explicit library entry point, not yet enabled as a production Worker handler
 or automatically wired into the authenticated HTTP API. The actual sandbox
 host must still pass preflight before an execution adapter is constructed.
+
+
+## Worker/API integration and restart recovery
+
+The authenticated application and Worker now share the same
+`development.sqlite3` lifecycle database under the guarded state directory.
+The existing queue claim carries the persisted owner and project identifiers
+into `WorkerContext`; handlers must not infer ownership from request text.
+The Worker service registers the pickle-safe
+`PersistedDevelopmentPlanHandler` for the existing `development_plan`
+operation. It checks the queue envelope against the owner-scoped domain record
+before writing a checkpoint.
+
+This handler deliberately performs deterministic, read-only planning only.
+It does not instantiate a model provider, inspect a checkout, generate a
+patch, invoke a sandbox, or change Git. The plan is recorded as a
+`mission_checkpoint` event in the same store used by the API.
+
+Checkpoint writes accept an optional per-task idempotency key. The read-only
+plan uses `read-only-plan-v1`; a retry after a Worker process exits between
+checkpoint persistence and queue completion returns the existing checkpoint
+instead of appending a duplicate. The queue's existing lease expiry and
+fencing-token reclaim mechanism supplies at-least-once redelivery. A stale
+worker still cannot complete the queue item because queue completion checks
+the current fencing token.
+
+This is restart-safe recovery of the deterministic planning/checkpoint step,
+not a resumable model-driven patch/test/repair mission. Provider-backed
+generation, isolated patch execution, artifact materialization, and full
+mission-stage recovery remain disabled until separately implemented and
+verified. Owner approval, Git write, merge, and deployment remain separate
+capabilities and are not enabled by this integration.
