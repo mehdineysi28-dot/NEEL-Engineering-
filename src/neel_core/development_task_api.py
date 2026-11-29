@@ -187,13 +187,19 @@ class NEELDevelopmentTaskAPI:
                         start_response, "503 Service Unavailable",
                         {"error": "development_worker_unavailable"},
                     )
-                task, _ = self.store.get(cancel.group(1), owner)
+                task, revision = self.store.get(cancel.group(1), owner)
                 cancelled = self.mission_manager.cancel(task.task_id, owner_id=owner)
                 if not cancelled:
                     return self._respond(start_response, "409 Conflict", {"error": "task_not_cancellable"})
+                updated, next_revision = self.store.record_queue_cancellation(
+                    task.task_id, owner, revision
+                )
                 return self._respond(
                     start_response, "200 OK",
-                    {"task_id": task.task_id, "worker": self._worker_status(task.task_id, owner)},
+                    {
+                        "task": self._serialize(updated, next_revision),
+                        "worker": self._worker_status(task.task_id, owner),
+                    },
                 )
 
             if method == "GET" and events:
