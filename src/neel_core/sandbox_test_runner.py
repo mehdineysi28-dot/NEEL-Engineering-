@@ -1,4 +1,4 @@
-"""Fixed-command Python test runner over NEEL's verified Bubblewrap boundary.
+"""Fixed-command Python test runner over NEEL's verified sandbox boundary.
 
 Only unittest discovery is exposed. Callers cannot choose a shell, command,
 module, working directory, environment, or arbitrary interpreter arguments.
@@ -7,23 +7,24 @@ A failed sandbox preflight blocks the test run; there is no host fallback.
 from __future__ import annotations
 
 import re
-from dataclasses import asdict
 from typing import Mapping
 
-from .sandbox import BubblewrapSandbox, SandboxPolicyError
+from .docker_sandbox import DockerSandbox
+from .sandbox import MAX_INPUT_FILES, BubblewrapSandbox, SandboxPolicyError
 
-_TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\.py$")
-MAX_TEST_FILES = 32
+_TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\\.py$")
+MAX_TEST_FILES = MAX_INPUT_FILES
 MAX_TEST_FILE_BYTES = 128 * 1024
 MAX_TEST_TOTAL_BYTES = 1024 * 1024
+_SUPPORTED_SANDBOXES = (BubblewrapSandbox, DockerSandbox)
 
 
 class SandboxedTestRunner:
-    """Run a bounded set of Python unittest files in a fresh no-network sandbox."""
+    """Run bounded unittest files in a fresh no-network Docker/Bubblewrap sandbox."""
 
-    def __init__(self, sandbox: BubblewrapSandbox, *, python_executable: str = "/usr/bin/python3") -> None:
-        if not isinstance(sandbox, BubblewrapSandbox):
-            raise TypeError("sandbox must be a BubblewrapSandbox instance")
+    def __init__(self, sandbox: BubblewrapSandbox | DockerSandbox, *, python_executable: str = "/usr/bin/python3") -> None:
+        if not isinstance(sandbox, _SUPPORTED_SANDBOXES):
+            raise TypeError("sandbox must be a verified BubblewrapSandbox or DockerSandbox instance")
         if python_executable not in sandbox.policy.allowed_executables:
             raise SandboxPolicyError("python_executable_must_be_explicitly_allowlisted")
         self.sandbox = sandbox
@@ -60,6 +61,7 @@ class SandboxedTestRunner:
         return {
             "schema_version": 1,
             "runner": "neel_sandboxed_unittest",
+            "sandbox_backend": "docker" if isinstance(self.sandbox, DockerSandbox) else "bubblewrap",
             "status": (
                 "cancelled" if result.cancelled else
                 "timed_out" if result.timed_out else
