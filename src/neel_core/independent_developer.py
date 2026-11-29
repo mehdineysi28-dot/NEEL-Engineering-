@@ -348,15 +348,38 @@ def _read_regular_file_nofollow(base: Path, relative: str) -> bytes | None:
                 pass
 
 
-def scan_repository(root: str | Path) -> RepositorySnapshot:
-    """Read a bounded allowlist using descriptor-relative, no-follow opens."""
+def scan_repository(
+    root: str | Path,
+    *,
+    include_paths: tuple[str, ...] | None = None,
+) -> RepositorySnapshot:
+    """Read only selected approved roots, with bounded no-follow file access.
+
+    include_paths is an optional mission scope. It can select only existing
+    allowlisted top-level roots or approved root-level guide files. Omitting
+    it preserves the original full-snapshot behavior.
+    """
     base = Path(root).resolve(strict=True)
     if not base.is_dir():
         raise IndependentDeveloperError("repository_root_must_be_directory")
+    if include_paths is None:
+        selected_roots = _ALLOWED_ROOTS
+        selected_root_files = _ALLOWED_ROOT_FILES
+    else:
+        if (not isinstance(include_paths, tuple) or not include_paths
+                or any(not isinstance(item, str) for item in include_paths)
+                or len(set(include_paths)) != len(include_paths)):
+            raise IndependentDeveloperError("repository_scan_scope_invalid")
+        allowed_selectors = set(_ALLOWED_ROOTS) | _ALLOWED_ROOT_FILES
+        if any(item not in allowed_selectors for item in include_paths):
+            raise IndependentDeveloperError("repository_scan_scope_not_allowlisted")
+        selected_roots = tuple(item for item in include_paths if item in _ALLOWED_ROOTS)
+        selected_root_files = set(item for item in include_paths if item in _ALLOWED_ROOT_FILES)
+
     found: dict[str, str] = {}
     total = 0
     candidates: set[str] = set()
-    for root_name in _ALLOWED_ROOTS:
+    for root_name in selected_roots:
         folder = base / root_name
         if folder.is_dir() and not folder.is_symlink():
             for current, dirs, names in os.walk(folder, followlinks=False):
@@ -368,7 +391,7 @@ def scan_repository(root: str | Path) -> RepositorySnapshot:
                 )
                 for name in sorted(names):
                     candidates.add((current_path / name).relative_to(base).as_posix())
-    candidates.update(_ALLOWED_ROOT_FILES)
+    candidates.update(selected_root_files)
 
     for relative in sorted(candidates):
         data = _read_regular_file_nofollow(base, relative)
