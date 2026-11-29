@@ -97,3 +97,61 @@ class RunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepositoryRunnerTests(RunnerTests):
+    def make_repository_runner(self, backend=BubblewrapSandbox):
+        from neel_core.sandbox_test_runner import SandboxedRepositoryTestRunner
+        sandbox = object.__new__(backend)
+        sandbox.policy = SimpleNamespace(allowed_executables=("/usr/bin/python3",))
+        sandbox.verify_runtime = Mock(return_value=SandboxResult(0, b"", b"", False, False))
+        sandbox.run_with_input_files = Mock(return_value=SandboxResult(0, b"Ran 1 test", b"", False, False))
+        return SandboxedRepositoryTestRunner(sandbox), sandbox
+
+    def test_repository_snapshot_is_archived_and_run_after_preflight(self):
+        import io, zipfile
+        runner, sandbox = self.make_repository_runner()
+        report = runner.run({
+            "src/neel_core/example.py": b"VALUE = 42\\n",
+            "tests/test_example.py": b"def test_value(): assert True\\n",
+        })
+        sandbox.verify_runtime.assert_called_once_with("/usr/bin/python3")
+        args = sandbox.run_with_input_files.call_args.args
+        self.assertEqual(args[0], "/usr/bin/python3")
+        self.assertEqual(args[1][0:3], ["-B", "-c", args[1][2]])
+        self.assertIn("ZipFile", args[1][2])
+        archive = zipfile.ZipFile(io.BytesIO(args[2]["neel-source.zip"]))
+        self.assertEqual(set(archive.namelist()), {"src/neel_core/example.py", "tests/test_example.py"})
+        self.assertEqual(report["status"], "passed")
+        self.assertFalse(report["network_access"])
+        self.assertFalse(report["host_fallback"])
+
+    def test_repository_runner_rejects_traversal_and_untrusted_roots(self):
+        runner, sandbox = self.make_repository_runner()
+        for path in ("../escape.py", "src/../../escape.py", ".github/workflows/evil.py", "src\\\\evil.py"):
+            with self.subTest(path=path), self.assertRaises(SandboxPolicyError):
+                runner.run({path: b"x"})
+        sandbox.verify_runtime.assert_not_called()
+
+    def test_repository_runner_enforces_file_and_total_limits(self):
+        runner, sandbox = self.make_repository_runner()
+        with self.assertRaises(SandboxPolicyError):
+            runner.run({"src/" + "a" * 250 + ".py": b"x"})
+        with self.assertRaises(SandboxPolicyError):
+            runner.run({"src/large.py": b"x" * (256 * 1024 + 1)})
+        sandbox.verify_runtime.assert_not_called()
+
+    def test_repository_preflight_failure_blocks_execution(self):
+        runner, sandbox = self.make_repository_runner()
+        sandbox.verify_runtime.return_value = SandboxResult(1, b"", b"denied", False, False)
+        with self.assertRaises(SandboxUnavailable):
+            runner.run({"tests/test_x.py": b"def test_x(): pass"})
+        sandbox.run_with_input_files.assert_not_called()
+
+    def test_repository_runner_propagates_timeout_and_truncation(self):
+        runner, sandbox = self.make_repository_runner()
+        sandbox.run_with_input_files.return_value = SandboxResult(-1, b"", b"", True, True)
+        report = runner.run({"tests/test_x.py": b"def test_x(): pass"})
+        self.assertEqual(report["status"], "timed_out")
+        self.assertTrue(report["output_truncated"])
+        self.assertTrue(report["timed_out"])
