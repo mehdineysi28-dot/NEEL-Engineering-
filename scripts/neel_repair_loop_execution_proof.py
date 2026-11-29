@@ -23,11 +23,31 @@ from neel_core.sandbox_test_runner import (
 )
 
 
+class RecordingExecutor:
+    """Capture bounded fixture output for diagnosing the proof without secrets."""
+
+    def __init__(self, executor) -> None:
+        self.executor = executor
+        self.results: list[dict] = []
+
+    def execute(self, workspace, changed_files):
+        result = self.executor.execute(workspace, changed_files)
+        self.results.append({
+            "returncode": result.get("returncode"),
+            "stdout": str(result.get("stdout", ""))[-3000:],
+            "stderr": str(result.get("stderr", ""))[-3000:],
+            "timed_out": result.get("timed_out"),
+            "output_truncated": result.get("output_truncated"),
+        })
+        return result
+
+
 class DeterministicRepairProvider:
     """Offline fixture that intentionally fails once, then repairs from test evidence."""
 
     def __init__(self) -> None:
         self.patch_attempts = 0
+        self.repair_signals: list[bool] = []
 
     def complete(self, *, system: str, user: str) -> str:
         request = json.loads(user)
@@ -51,6 +71,7 @@ class DeterministicRepairProvider:
         self.patch_attempts += 1
         mission = request.get("mission", "")
         repaired = "AssertionError" in mission or "FAILED" in mission
+        self.repair_signals.append(repaired)
         implementation = (
             "def rectangle_area(width, height):\n"
             "    return width * height\n"
@@ -126,7 +147,8 @@ def main() -> int:
             runner = SandboxedRepositoryTestRunner(
                 sandbox, python_executable=python
             )
-            executor = SandboxedRepositoryExecutionAdapter(runner)
+            base_executor = SandboxedRepositoryExecutionAdapter(runner)
+            executor = RecordingExecutor(base_executor)
 
             provider = DeterministicRepairProvider()
             agent = AdvancedIndependentDeveloper(provider)
@@ -158,6 +180,8 @@ def main() -> int:
                 "attempts_used": result["attempts_used"],
                 "attempt_results": result["attempts"],
                 "provider_patch_calls": provider.patch_attempts,
+                "provider_repair_signals": provider.repair_signals,
+                "sandbox_outputs": executor.results,
                 "checkpoint_events": sum(
                     1 for event in events
                     if event["event"] in {"mission_checkpoint", "repair_attempt_completed"}
