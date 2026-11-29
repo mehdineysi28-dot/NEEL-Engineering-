@@ -5,10 +5,13 @@ from pathlib import Path
 from neel_core.development_agent import (
     DevelopmentMissionError,
     DevelopmentMissionManager,
+    PersistedDevelopmentPlanHandler,
     build_read_only_development_plan,
 )
 from neel_core.worker_queue import PersistentTaskQueue, QueueStore
-from neel_core.worker_runtime import WorkerRuntime
+from neel_core.worker_runtime import WorkerContext, WorkerRuntime
+from neel_core.development_core import DevelopmentTask
+from neel_core.development_store import DevelopmentTaskStore
 from neel_core.worker_service import build_read_only_development_plan as worker_planner
 from neel_core.workspace import WorkspaceGuard
 
@@ -173,6 +176,72 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
         for payload in ({}, {"request": " "}, {"request": "x" * 4001}, {"request": "ok", "extra": True}):
             with self.subTest(payload_keys=list(payload)), self.assertRaises(DevelopmentMissionError):
                 build_read_only_development_plan(payload)
+
+    def test_persisted_worker_handler_connects_queue_to_owner_scoped_store(self):
+        request = "Review the existing engineering core safely"
+        self.manager.submit(
+            "mission-persist-01", owner_id="owner-persist-01",
+            project_id="project-persist-01", request=request,
+        )
+        database = Path(self.temp.name) / "development.sqlite3"
+        store = DevelopmentTaskStore(database)
+        store.create(DevelopmentTask.create(
+            "mission-persist-01", "owner-persist-01", "project-persist-01", request,
+        ))
+        handler = PersistedDevelopmentPlanHandler(str(database))
+
+        # Simulate a process crash after the checkpoint write but before the
+        # queue completion transaction: the durable queue still says queued.
+        first_result = handler(
+            {"request": request},
+            WorkerContext(
+                task_id="mission-persist-01", worker_id="worker-crash-01",
+                fencing_token=1, attempt=1, lease_until=self.now + 60,
+                owner_id="owner-persist-01", project_id="project-persist-01",
+            ),
+        )
+        self.assertEqual(first_result["execution"], "not_run")
+        self.assertEqual(self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"], "queued")
+
+        runtime = WorkerRuntime(
+            self.queue, "worker-recovery-01",
+            {"development_plan": handler},
+        )
+        outcome = runtime.run_once(now=self.now + 1)
+        self.assertEqual(outcome["status"], "completed")
+        self.assertEqual(outcome["result"]["mode"], "read_only_planning")
+        self.assertFalse(outcome["result"]["git_write"])
+        self.assertFalse(outcome["result"]["merge"])
+        self.assertFalse(outcome["result"]["deploy"])
+        events = store.events("mission-persist-01", "owner-persist-01")
+        self.assertEqual(len(events), 2)  # task_created + one deduplicated checkpoint
+        self.assertEqual(events[-1]["event"], "mission_checkpoint")
+        self.assertEqual(events[-1]["payload"]["phase"], "read_only_plan_completed")
+        self.assertEqual(
+            self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"],
+            "completed",
+        )
+
+    def test_persisted_worker_handler_rejects_queue_store_scope_mismatch(self):
+        request = "Review the existing engineering core safely"
+        self.manager.submit(
+            "mission-scope-01", owner_id="owner-scope-01",
+            project_id="project-scope-01", request=request,
+        )
+        database = Path(self.temp.name) / "scope.sqlite3"
+        store = DevelopmentTaskStore(database)
+        store.create(DevelopmentTask.create(
+            "mission-scope-01", "owner-scope-01", "project-other", request,
+        ))
+        handler = PersistedDevelopmentPlanHandler(str(database))
+        runtime = WorkerRuntime(self.queue, "worker-scope-01", {"development_plan": handler})
+        outcome = runtime.run_once(now=self.now + 1)
+        self.assertEqual(outcome["status"], "failed")
+        self.assertEqual(outcome["error"], "handler_failed")
+        self.assertEqual(store.events("mission-scope-01", "owner-scope-01"), [
+            event for event in store.events("mission-scope-01", "owner-scope-01")
+            if event["event"] == "task_created"
+        ])
 
     def test_worker_executes_only_the_allowlisted_read_only_plan_handler(self):
         self.submit()
