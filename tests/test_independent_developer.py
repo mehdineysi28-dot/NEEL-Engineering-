@@ -14,6 +14,7 @@ class FakeProvider:
         self.calls = 0
     def complete(self, *, system, user):
         self.calls += 1
+        self.system = system
         self.payload = json.loads(user)
         return json.dumps(self.response)
 
