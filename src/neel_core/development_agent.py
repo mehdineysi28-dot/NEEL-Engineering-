@@ -260,10 +260,9 @@ class PersistedDevelopmentPlanHandler:
             event="mission_checkpoint",
             payload={
                 "phase": "read_only_plan_completed",
-                "worker_attempt": attempt,
-                "fencing_token": fencing_token,
                 "workstream": plan["workstream"],
             },
+            idempotency_key="read-only-plan-v1",
         )
         return {
             **plan,
