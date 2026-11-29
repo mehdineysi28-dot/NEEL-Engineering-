@@ -21,6 +21,8 @@ autonomous code executor or patch applier.
 - Every successful create/transition appends a sequenced event in the same
   transaction as the state update.
 - Bounded list sizes and strict idempotency/failure reason formats.
+- Database paths reject existing and dangling symbolic links and non-regular file targets.
+- Audit event reads support owner-scoped pagination with validated cursor and page-size bounds.
 
 ## Deliberate limitations
 
@@ -42,7 +44,7 @@ autonomous code executor or patch applier.
 
 The focused tests in `tests/test_development_store.py` cover database reopen,
 idempotent creation, payload mismatch, stale revisions, owner isolation,
-project filtering, event sequencing, owner decision, terminal failure and the
-absence of patch/Git capabilities. The full existing Python test suite remains
+project filtering, event sequencing and pagination, unsafe database path rejection, owner decision,
+terminal failure and the absence of patch/Git capabilities. The full existing Python test suite remains
 the CI gate; actual test results must be read from the matching GitHub Actions
 run for the commit under review.
