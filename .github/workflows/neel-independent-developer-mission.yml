@@ -6,6 +6,7 @@ on:
       - feature/neel-independent-developer-runtime-v0.1
     paths:
       - 'docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md'
+      - 'docs/NEEL_30_DAY_EXECUTION_PLAN.md'
       - 'scripts/neel_independent_developer.py'
       - 'src/neel_core/advanced_independent_developer.py'
       - 'src/neel_core/sandbox_test_runner.py'
