@@ -1,0 +1,107 @@
+name: NEEL Action Parallel Execution
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - '.github/workflows/neel-action-parallel-execution.yml'
+      - 'src/**/*.py'
+      - 'tests/**/*.py'
+      - 'pyproject.toml'
+      - 'docs/neel-action-parallel-execution-v0.1.md'
+  pull_request:
+    branches:
+      - 'feature/**'
+    paths:
+      - '.github/workflows/neel-action-parallel-execution.yml'
+      - 'src/**/*.py'
+      - 'tests/**/*.py'
+      - 'pyproject.toml'
+      - 'docs/neel-action-parallel-execution-v0.1.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-action-parallel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parallel-python-tests:
+    name: Python tests shard ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install isolated sandbox prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap util-linux age
+      - name: Install NEEL and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[documents]'
+      - name: Compile source and tests
+        run: python -m compileall -q src tests
+      - name: Run deterministic test shard
+        env:
+          NEEL_RUN_SANDBOX_INTEGRATION: "1"
+          NEEL_TEST_SHARD_INDEX: ${{ matrix.shard }}
+          NEEL_TEST_SHARD_COUNT: "4"
+        run: |
+          python - <<'PY'
+          import hashlib
+          import os
+          import sys
+          import unittest
+
+          shard_index = int(os.environ["NEEL_TEST_SHARD_INDEX"])
+          shard_count = int(os.environ["NEEL_TEST_SHARD_COUNT"])
+          if not 0 <= shard_index < shard_count:
+              raise SystemExit("invalid test shard configuration")
+
+          def flatten(suite):
+              for item in suite:
+                  if isinstance(item, unittest.TestSuite):
+                      yield from flatten(item)
+                  else:
+                      yield item
+
+          discovered = unittest.defaultTestLoader.discover("tests")
+          all_cases = list(flatten(discovered))
+          selected = []
+          for case in all_cases:
+              module = case.__class__.__module__
+              bucket = int.from_bytes(
+                  hashlib.sha256(module.encode("utf-8")).digest()[:4],
+                  "big",
+              ) % shard_count
+              if bucket == shard_index:
+                  selected.append(case)
+
+          if not selected:
+              raise SystemExit(f"test shard {shard_index} is empty")
+          print(
+              f"NEEL Action shard {shard_index + 1}/{shard_count}: "
+              f"{len(selected)} of {len(all_cases)} tests"
+          )
+          result = unittest.TextTestRunner(verbosity=2).run(
+              unittest.TestSuite(selected)
+          )
+          if not result.wasSuccessful():
+              sys.exit(1)
+          PY

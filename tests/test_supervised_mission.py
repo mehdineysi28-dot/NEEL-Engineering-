@@ -91,7 +91,11 @@ class SupervisedMissionRunnerTests(unittest.TestCase):
             )
             result = runner.run("Implement the public contract", self.root, self.workspace)
         self.assertEqual(result["status"], "verified")
-        self.assertEqual(result["independent_test_engineer"]["status"], "generated_not_yet_executed")
+        report = result["independent_test_engineer"]
+        self.assertEqual(report["status"], "generated_and_executed")
+        self.assertEqual(report["generation_status"], "generated_not_yet_executed")
+        self.assertEqual(report["execution_status"], "passed")
+        self.assertTrue(report["executed_with_implementation"])
         self.assertEqual(sandbox.calls, 1)
         self.assertTrue((self.workspace / "tests/test_neel_generated_public.py").is_file())
         self.assertFalse(result["git_write"])
