@@ -107,6 +107,10 @@ jobs:
         if: github.event_name != 'workflow_dispatch' || inputs.run_docker_proof
         continue-on-error: true
         run: |
+          # Pull the explicitly configured public sandbox image on the host
+          # before the sandbox's --pull=never preflight. Generated code still
+          # runs only inside the network-disabled container.
+          docker pull python:3.12-slim
           python scripts/neel_independent_developer_execution_proof.py \
             --output neel-night-shift-evidence/docker-proof
           test -s neel-night-shift-evidence/docker-proof/report.json
