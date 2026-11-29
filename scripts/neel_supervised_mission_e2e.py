@@ -49,7 +49,7 @@ class DeterministicDeveloperProvider:
             ),
             "files": [{
                 "path": "src/neel_core/sample.py",
-                "content": f"def answer():\\n    return {value}\\n",
+                "content": f"def answer():\n    return {value}\n",
             }],
         })
 
@@ -70,11 +70,11 @@ class DeterministicIndependentTestProvider:
             "tests": [{
                 "path": "tests/test_neel_generated_sample_contract.py",
                 "content": (
-                    "import unittest\\n"
-                    "from neel_core.sample import answer\\n"
-                    "class GeneratedSampleContractTests(unittest.TestCase):\\n"
-                    "    def test_answer_matches_acceptance_criterion(self):\\n"
-                    "        self.assertEqual(answer(), 42)\\n"
+                    "import unittest\n"
+                    "from neel_core.sample import answer\n"
+                    "class GeneratedSampleContractTests(unittest.TestCase):\n"
+                    "    def test_answer_matches_acceptance_criterion(self):\n"
+                    "        self.assertEqual(answer(), 42)\n"
                 ),
                 "criterion_ids": ["AC-1"],
                 "category": "positive",
@@ -115,7 +115,7 @@ def main() -> int:
             package.mkdir(parents=True)
             (source / "tests").mkdir()
             (package / "__init__.py").write_text("", encoding="utf-8")
-            original_source = "def answer():\\n    return -1\\n"
+            original_source = "def answer():\n    return -1\n"
             (package / "sample.py").write_text(original_source, encoding="utf-8")
             workspace = temp_root / "isolated-workspace"
             sandbox_host = temp_root / "sandbox-host"
@@ -216,11 +216,11 @@ def main() -> int:
         report["error_type"] = type(exc).__name__
         report["error"] = " ".join(str(exc).split())[:1200]
 
-    serialized = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+    serialized = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     report_path = output / "report.json"
     report_path.write_text(serialized, encoding="utf-8")
     report["report_sha256"] = hashlib.sha256(report_path.read_bytes()).hexdigest()
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "passed" else 1
 
