@@ -18,6 +18,7 @@ on:
       - 'src/neel_core/development_agent.py'
       - 'src/neel_core/mission_engine.py'
       - 'tests/test_mission_engine.py'
+      - 'tests/test_independent_developer_script.py'
       - 'docs/NEEL_DEVELOPMENT_TASK_API.md'
       - 'src/neel_core/app.py'
       - 'tests/test_development_task_api.py'
