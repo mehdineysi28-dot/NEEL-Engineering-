@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from neel_core.independent_developer import ModelUnavailable, OpenAICompatibleProvider
+from neel_core.independent_developer import ModelUnavailable, model_provider_from_env
 from neel_core.mission_control import MissionBudget, MissionPolicy, MissionSpec
 from neel_core.mission_engine import MissionEngine
 
@@ -41,7 +41,7 @@ def main() -> int:
         return 2
 
     try:
-        provider = OpenAICompatibleProvider.from_env()
+        provider = model_provider_from_env()
         roots = ("src", "tests", "docs")
         policy = MissionPolicy(
             allowed_path_roots=roots,
