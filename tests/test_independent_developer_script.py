@@ -33,7 +33,7 @@ class IndependentDeveloperScriptTests(unittest.TestCase):
             output = root / "neel-mission-output"
             with (
                 patch.object(MODULE, "ROOT", source),
-                patch.object(MODULE.OpenAICompatibleProvider, "from_env", return_value=FakeProvider()),
+                patch.object(MODULE, "model_provider_from_env", return_value=FakeProvider()),
                 patch.object(sys, "argv", ["neel_independent_developer.py", "--mission", "Create proposal", "--output", str(output)]),
             ):
                 result = MODULE.main()
