@@ -436,6 +436,7 @@ class IndependentDeveloper:
         executor: ExecutionAdapter,
         *,
         max_attempts: int = 3,
+        progress_callback=None,
     ) -> dict[str, Any]:
         """Run at most three generate/execute/repair attempts via an injected verified adapter.
 
@@ -468,7 +469,7 @@ class IndependentDeveloper:
                 stdout = result["stdout"][:8192]
                 stderr = result["stderr"][:8192]
                 passed = result["returncode"] == 0 and not result["timed_out"] and not result["output_truncated"]
-                attempts.append({
+                attempt_record = {
                     "attempt": attempt_number,
                     "summary": patch["summary"],
                     "changed_files": list(applied.changed_files),
@@ -478,7 +479,21 @@ class IndependentDeveloper:
                     "timed_out": result["timed_out"],
                     "output_truncated": result["output_truncated"],
                     "passed": passed,
-                })
+                }
+                attempts.append(attempt_record)
+                if progress_callback is not None:
+                    if not callable(progress_callback):
+                        raise IndependentDeveloperError("progress_callback_must_be_callable")
+                    evidence = (stdout + "\\n" + stderr).encode("utf-8")
+                    progress_callback({
+                        "attempt": attempt_number,
+                        "status": "passed" if passed else "failed",
+                        "returncode": result["returncode"],
+                        "changed_files": list(applied.changed_files),
+                        "timed_out": result["timed_out"],
+                        "output_truncated": result["output_truncated"],
+                        "evidence_sha256": __import__("hashlib").sha256(evidence).hexdigest(),
+                    })
                 if passed:
                     return {
                         "status": "verified",
@@ -551,6 +566,66 @@ class IndependentDeveloper:
             shutil.rmtree(workspace, ignore_errors=True)
             raise
 
+
+    def run_mission_with_repair_persisted(
+        self,
+        request: str,
+        source_repository: str | Path,
+        isolated_workspace: str | Path,
+        executor: ExecutionAdapter,
+        store,
+        task_id: str,
+        owner_id: str,
+        expected_revision: int,
+        *,
+        max_attempts: int = 3,
+    ) -> dict[str, Any]:
+        """Run repair with owner-scoped SQLite checkpoints after each verified attempt.
+
+        The supplied store is an audit/state adapter only. It never grants
+        queue, workspace, Git, merge, or deployment capabilities.
+        """
+        from .development_store import DevelopmentTaskStore
+
+        if not isinstance(store, DevelopmentTaskStore):
+            raise IndependentDeveloperError("development_task_store_required")
+        revision = expected_revision
+        checkpoint_count = 0
+
+        def persist(checkpoint: dict[str, Any]) -> None:
+            nonlocal revision, checkpoint_count
+            _, revision = store.record_progress(
+                task_id, owner_id, revision,
+                event="repair_attempt_completed",
+                payload=checkpoint,
+            )
+            checkpoint_count += 1
+
+        try:
+            report = self.run_mission_with_repair(
+                request, source_repository, isolated_workspace, executor,
+                max_attempts=max_attempts, progress_callback=persist,
+            )
+        except ModelUnavailable:
+            try:
+                _, revision = store.record_progress(
+                    task_id, owner_id, revision,
+                    event="mission_recovery_blocked",
+                    payload={"reason": "provider_unconfigured"},
+                )
+            except Exception:
+                raise
+            return {
+                "status": "blocked_provider_unconfigured",
+                "checkpoint_count": checkpoint_count,
+                "store_revision": revision,
+                "git_write": False, "merge": False, "deploy": False,
+            }
+        return {
+            **report,
+            "checkpoint_count": checkpoint_count,
+            "store_revision": revision,
+        }
 
     def prepare_advanced_mission(
         self,
