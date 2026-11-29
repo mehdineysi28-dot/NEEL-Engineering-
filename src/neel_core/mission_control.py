@@ -93,8 +93,11 @@ class MissionPolicy:
         if normalized != self.allowed_path_roots:
             raise MissionPolicyError("allowed_path_roots_must_be_normalized")
         for name in ("allow_network", "allow_shell", "allow_git_write"):
-            if type(getattr(self, name)) is not bool:
+            value = getattr(self, name)
+            if type(value) is not bool:
                 raise MissionPolicyError(f"{name}_must_be_boolean")
+            if value:
+                raise MissionPolicyError("unsafe_capability_not_permitted")
         if not isinstance(self.budget, MissionBudget):
             raise MissionPolicyError("budget_must_be_MissionBudget")
 
