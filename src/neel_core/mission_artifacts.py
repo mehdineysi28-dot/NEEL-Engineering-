@@ -9,6 +9,7 @@ import hashlib
 import os
 import re
 import stat
+import secrets
 from pathlib import Path
 from typing import Any
 
@@ -68,19 +69,15 @@ class MissionArtifactStore:
         except (FileNotFoundError, WorkspaceViolation):
             pass
 
+        # Write to a unique sibling temporary file, then atomically publish it.
+        # A process crash can leave an orphan .tmp file, but never a partial
+        # content-addressed blob that would poison the next idempotent retry.
+        temporary_path = f"{directory}/.{artifact_name}-{digest}-{secrets.token_hex(8)}.tmp"
         fd = None
         try:
             fd = self.workspace.open_file(
-                relative_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                temporary_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
             )
-        except FileExistsError:
-            # Another retry may have created the immutable blob. Never unlink
-            # a file we did not create; verify it through the guarded reader.
-            return self.get(
-                task_id, relative_path, expected_sha256=digest,
-                expected_size=len(content), artifact_name=artifact_name,
-            )
-        try:
             view = memoryview(content)
             written = 0
             while written < len(view):
@@ -89,14 +86,14 @@ class MissionArtifactStore:
                     raise MissionArtifactError("mission_artifact_write_incomplete")
                 written += count
             os.fsync(fd)
-        except Exception:
             os.close(fd)
             fd = None
-            self.workspace.unlink_file(relative_path, missing_ok=True)
-            raise
-        finally:
+            self.workspace.rename_file(temporary_path, relative_path)
+        except Exception:
             if fd is not None:
                 os.close(fd)
+            self.workspace.unlink_file(temporary_path, missing_ok=True)
+            raise
 
         return {
             "name": artifact_name, "path": relative_path,
