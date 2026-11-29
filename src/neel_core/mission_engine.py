@@ -64,18 +64,15 @@ class MissionEngine:
 
     @classmethod
     def _scoped_snapshot(cls, source: Path, spec: MissionSpec) -> RepositorySnapshot:
-        # Convert mission file/directory paths to the scanner's approved
-        # top-level selectors. The policy still filters every returned file.
-        # This avoids scanning unrelated roots before applying the mission scope.
+        # Pass the narrowest declared paths to the scanner. Exact file paths
+        # avoid reading unrelated, potentially large documentation trees.
         approved_roots = {"src", "tests", "docs"}
         approved_root_files = {"README.md", "pyproject.toml"}
         selectors: set[str] = set()
         for allowed_path in spec.allowed_paths:
             first = PurePosixPath(allowed_path).parts[0]
-            if allowed_path in approved_root_files:
+            if allowed_path in approved_root_files or first in approved_roots:
                 selectors.add(allowed_path)
-            elif first in approved_roots:
-                selectors.add(first)
             else:
                 raise MissionEngineError("mission_path_outside_repository_scan_allowlist")
         if not selectors:
