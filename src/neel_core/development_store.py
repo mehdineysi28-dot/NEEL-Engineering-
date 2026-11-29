@@ -362,6 +362,32 @@ class DevelopmentTaskStore:
             lambda task: task.fail(), {"reason_code": reason_code},
         )
 
+    def record_queue_cancellation(
+        self, task_id: str, owner_id: str, expected_revision: int
+    ) -> tuple[DevelopmentTask, int]:
+        """Append an owner-scoped audit event after the shared Worker queue cancels a task.
+
+        Queue state remains authoritative for execution status; this event makes
+        the cancellation visible in the durable development-task audit history.
+        """
+        self._validate_revision(expected_revision)
+        now = self._now()
+        with self._transaction() as connection:
+            task, revision = self._load(connection, task_id, owner_id)
+            if revision != expected_revision:
+                raise DevelopmentTaskConflict("stale_development_task_revision")
+            next_revision = revision + 1
+            connection.execute(
+                "UPDATE development_tasks SET revision = ?, updated_at = ? "
+                "WHERE task_id = ? AND owner_id = ? AND revision = ?",
+                (next_revision, now, task_id, owner_id, revision),
+            )
+            self._record_event(
+                connection, task_id, next_revision, "worker_queue_cancelled",
+                {"worker_state": "cancelled"}, now,
+            )
+            return task, next_revision
+
     def events(
         self, task_id: str, owner_id: str, *,
         after_sequence: int = 0, limit: int = 100,
