@@ -18,6 +18,7 @@ on:
       - 'src/neel_core/development_agent.py'
       - 'src/neel_core/mission_engine.py'
       - 'src/neel_core/independent_test_engineer.py'
+      - 'tests/test_independent_test_engineer.py'
       - 'src/neel_core/supervised_mission.py'
       - 'tests/test_independent_test_engineer.py'
       - 'tests/test_supervised_mission.py'
