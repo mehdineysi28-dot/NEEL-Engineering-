@@ -105,6 +105,31 @@ class BoundedRepairLoopTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.make_loop([], max_attempts=4)
 
+    def test_run_requires_and_uses_explicit_repository(self):
+        loop, executor = self.make_loop([
+            {"returncode": 0, "stdout": "OK", "stderr": ""}
+        ])
+        result = loop.run(self.task.task_id, self.task.owner_id, self.source)
+        self.assertEqual(result["status"], "passed_review_only")
+        self.assertEqual(len(executor.calls), 1)
+        self.assertEqual(self.proposals[0][1], self.source)
+
+    def test_rejects_non_normalized_and_hostile_changed_paths(self):
+        hostile = [
+            "src//module.py",
+            "src/./module.py",
+            "src/../tests/test_x.py",
+            "/src/module.py",
+            "src\\\\module.py",
+            "src/\x00module.py",
+        ]
+        for path in hostile:
+            with self.subTest(path=repr(path)):
+                with self.assertRaises(RepairLoopError):
+                    BoundedRepairLoop._changed_paths({
+                        "changed_files": [path]
+                    })
+
 
 if __name__ == "__main__":
     unittest.main()
