@@ -2,19 +2,19 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from neel_core.docker_sandbox import DockerSandbox
 from neel_core.sandbox import BubblewrapSandbox, SandboxPolicyError, SandboxResult
-from neel_core.sandbox_test_runner import SandboxedTestRunner
+from neel_core.sandbox_test_runner import MAX_TEST_FILES, SandboxedTestRunner
 
 
 class RunnerTests(unittest.TestCase):
-    def make_runner(self):
-        # Keep the production type guard intact while replacing only OS calls.
-        sandbox = object.__new__(BubblewrapSandbox)
+    def make_runner(self, backend=BubblewrapSandbox):
+        # Keep production type guards intact while replacing only OS calls.
+        sandbox = object.__new__(backend)
         sandbox.policy = SimpleNamespace(allowed_executables=("/usr/bin/python3",))
         sandbox.verify_runtime = Mock(return_value=SandboxResult(0, b"", b"", False, False))
         sandbox.run_with_input_files = Mock(return_value=SandboxResult(0, b"OK", b"", False, False))
-        runner = SandboxedTestRunner(sandbox)
-        return runner, sandbox
+        return SandboxedTestRunner(sandbox), sandbox
 
     def test_runs_only_fixed_unittest_discovery_after_preflight(self):
         runner, sandbox = self.make_runner()
@@ -24,8 +24,22 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(args[0], "/usr/bin/python3")
         self.assertEqual(args[1], ["-B", "-m", "unittest", "discover", "-s", "/workspace", "-p", "test_*.py", "-v"])
         self.assertEqual(report["status"], "passed")
+        self.assertEqual(report["sandbox_backend"], "bubblewrap")
         self.assertFalse(report["host_fallback"])
         self.assertFalse(report["network_access"])
+
+    def test_accepts_docker_backend_and_reports_it(self):
+        runner, sandbox = self.make_runner(DockerSandbox)
+        report = runner.run({"test_sample.py": b"import unittest"})
+        sandbox.verify_runtime.assert_called_once_with("/usr/bin/python3")
+        sandbox.run_with_input_files.assert_called_once()
+        self.assertEqual(report["sandbox_backend"], "docker")
+        self.assertEqual(report["status"], "passed")
+
+    def test_rejects_unknown_sandbox_implementation(self):
+        fake = SimpleNamespace(policy=SimpleNamespace(allowed_executables=("/usr/bin/python3",)))
+        with self.assertRaisesRegex(TypeError, "verified BubblewrapSandbox or DockerSandbox"):
+            SandboxedTestRunner(fake)
 
     def test_preflight_failure_prevents_test_execution(self):
         runner, sandbox = self.make_runner()
@@ -48,6 +62,14 @@ class RunnerTests(unittest.TestCase):
             runner.run({"test_sample.py": "not bytes"})
         with self.assertRaises(SandboxPolicyError):
             runner.run({"test_sample.py": b"x" * (128 * 1024 + 1)})
+
+    def test_file_count_limit_matches_shared_sandbox_limit(self):
+        self.assertEqual(MAX_TEST_FILES, 8)
+        runner, sandbox = self.make_runner()
+        too_many = {f"test_{index}.py": b"" for index in range(MAX_TEST_FILES + 1)}
+        with self.assertRaisesRegex(SandboxPolicyError, "test_file_count_limit_exceeded"):
+            runner.run(too_many)
+        sandbox.verify_runtime.assert_not_called()
 
     def test_reports_failure_timeout_and_cancellation(self):
         for result, expected in (
