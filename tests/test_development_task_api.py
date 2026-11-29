@@ -71,6 +71,12 @@ class DevelopmentTaskAPITests(unittest.TestCase):
         status, cancelled = self.req("POST", "/api/v1/development/tasks/dev-queue-0001/cancel")
         self.assertEqual(status, "200 OK")
         self.assertEqual(cancelled["worker"]["state"], "cancelled")
+        self.assertEqual(cancelled["task"]["revision"], 2)
+        self.assertEqual(cancelled["task"]["stage"], "planned")
+        status, events = self.req("GET", "/api/v1/development/tasks/dev-queue-0001/events")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(events["events"][-1]["event"], "worker_queue_cancelled")
+        self.assertEqual(events["events"][-1]["revision"], 2)
         self.assertIsNone(manager.get("dev-queue-0001", owner_id="owner-b"))
 
     def test_mission_api_owner_list_is_scoped(self):
