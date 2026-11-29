@@ -83,8 +83,11 @@ def main() -> int:
     output.mkdir(parents=True, exist_ok=False)
     report: dict = {
         "provider": "deterministic_offline_test_fixture",
+        "provider_mode": "offline_deterministic_fixture",
         "model_api_used": False,
-        "generated_by_independent_developer": False,
+        "live_model_used": False,
+        "agent_runtime_used": True,
+        "generated_by_live_model": False,
         "sandbox_backend": "docker",
         "sandbox_preflight": "not_run",
         "execution": {},
@@ -105,7 +108,6 @@ def main() -> int:
                 "that reports NETWORK_BLOCKED when outbound networking is unavailable."
             )
             prepared = agent.prepare_advanced_mission(mission, source, workspace)
-            report["generated_by_independent_developer"] = True
             report["agent_status"] = prepared["status"]
             report["agent_changed_files"] = prepared["changed_files"]
             report["source_unchanged"] = (
