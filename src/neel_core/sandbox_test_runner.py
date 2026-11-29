@@ -140,6 +140,39 @@ class SandboxedTestRunner:
         }
 
 
+class SandboxedRepositoryExecutionAdapter:
+    """Adapt the repository runner to IndependentDeveloper's explicit executor API."""
+
+    def __init__(self, runner: "SandboxedRepositoryTestRunner") -> None:
+        if not isinstance(runner, SandboxedRepositoryTestRunner):
+            raise TypeError("runner must be a SandboxedRepositoryTestRunner")
+        self.runner = runner
+
+    def execute(self, workspace, changed_files) -> dict:
+        # Reuse the repository scanner's descriptor-relative no-follow policy;
+        # never walk or read candidate paths supplied by the model.
+        from .independent_developer import scan_repository
+
+        if not isinstance(changed_files, (list, tuple)) or any(
+            not isinstance(path, str) for path in changed_files
+        ):
+            raise SandboxPolicyError("changed_files_must_be_a_sequence_of_paths")
+        snapshot = scan_repository(workspace)
+        repository_files = {
+            path: content.encode("utf-8")
+            for path, content in snapshot.files.items()
+            if path.startswith(("src/", "tests/"))
+        }
+        report = self.runner.run(repository_files)
+        return {
+            "returncode": report["returncode"],
+            "stdout": report["stdout"],
+            "stderr": report["stderr"],
+            "timed_out": bool(report["timed_out"] or report["cancelled"]),
+            "output_truncated": report["output_truncated"],
+        }
+
+
 class SandboxedRepositoryTestRunner:
     """Execute tests against the exact bounded src/tests snapshot inside the sandbox."""
 
