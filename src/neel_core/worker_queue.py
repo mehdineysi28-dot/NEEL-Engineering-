@@ -261,7 +261,7 @@ class PersistentTaskQueue:
                 (now, now),
             )
             row = db.execute(
-                """SELECT task_id,payload_json,fencing_token,attempts,max_attempts
+                """SELECT task_id,payload_json,fencing_token,attempts,max_attempts,owner_id,project_id
                    FROM worker_tasks
                    WHERE state='queued' OR
                      (state='running' AND lease_until <= ? AND attempts < max_attempts)
@@ -295,6 +295,8 @@ class PersistentTaskQueue:
                 "fencing_token": token,
                 "attempt": attempts,
                 "max_attempts": int(row["max_attempts"]),
+                "owner_id": row["owner_id"],
+                "project_id": row["project_id"],
             }
 
     def heartbeat(
