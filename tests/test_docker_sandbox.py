@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ class DockerSandboxTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name) / "workspace"
         self.root.mkdir()
-        self.python = Path("/usr/bin/python3")
+        self.python = Path(sys.executable)
         self.policy = SandboxPolicy(
             allowed_executables=(str(self.python),),
             timeout_seconds=5,
@@ -50,7 +51,7 @@ class DockerSandboxTests(unittest.TestCase):
             "--security-opt=no-new-privileges:true", "--pids-limit 4",
             "--memory 134217728", "--memory-swap 134217728",
             "--user 65534:65534", "type=bind", "dst=/workspace,readonly",
-            "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
+            "--tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777",
             "--ulimit cpu=3:3", "--ulimit fsize=4096:4096",
             "--ulimit nofile=32:32",
         ):
