@@ -72,6 +72,14 @@ class MissionArtifactStore:
             fd = self.workspace.open_file(
                 relative_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
             )
+        except FileExistsError:
+            # Another retry may have created the immutable blob. Never unlink
+            # a file we did not create; verify it through the guarded reader.
+            return self.get(
+                task_id, relative_path, expected_sha256=digest,
+                expected_size=len(content), artifact_name=artifact_name,
+            )
+        try:
             view = memoryview(content)
             written = 0
             while written < len(view):
@@ -81,19 +89,10 @@ class MissionArtifactStore:
                 written += count
             os.fsync(fd)
         except Exception:
-            if fd is not None:
-                os.close(fd)
-                fd = None
+            os.close(fd)
+            fd = None
             self.workspace.unlink_file(relative_path, missing_ok=True)
-            # A concurrent retry may have won the O_EXCL race. Re-open only
-            # through WorkspaceGuard and accept it only if its digest matches.
-            try:
-                return self.get(
-                    task_id, relative_path, expected_sha256=digest,
-                    expected_size=len(content), artifact_name=artifact_name,
-                )
-            except Exception:
-                raise
+            raise
         finally:
             if fd is not None:
                 os.close(fd)
