@@ -62,7 +62,7 @@ class MissionEngineTests(unittest.TestCase):
         provider = FakeProvider(
             '{"summary":"bad","files":[{"path":"tests/test_sample.py","content":"x"}]}'
         )
-        with self.assertRaisesRegex(MissionEngineError, "outside_mission_allowlist"):
+        with self.assertRaisesRegex(MissionEngineError, "outside_mission_scope"):
             MissionEngine(provider).prepare(
                 self.spec, self.root, Path(self.temp.name) / "workspace"
             )
