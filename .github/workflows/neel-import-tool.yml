@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: neel-vendor-\${{ github.ref }}
+  group: neel-vendor-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,7 +32,7 @@ jobs:
       - name: Checkout NEEL staging branch without initializing submodules
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
           submodules: false
 
@@ -40,9 +40,9 @@ jobs:
         id: request
         shell: bash
         env:
-          EVENT_NAME: \${{ github.event_name }}
-          INPUT_TOOL: \${{ inputs.tool }}
-          INPUT_SHA: \${{ inputs.upstream_sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_TOOL: ${{ inputs.tool }}
+          INPUT_SHA: ${{ inputs.upstream_sha }}
         run: |
           set -euo pipefail
           if [[ "$EVENT_NAME" == "push" ]]; then
@@ -59,8 +59,8 @@ jobs:
             crewai) repo="crewAIInc/crewAI"; dest="third_party/crewai"; section="submodule.third_party/crewai" ;;
             smolagents) repo="huggingface/smolagents"; dest="third_party/smolagents"; section="submodule.third_party/smolagents" ;;
             qdrant) repo="qdrant/qdrant"; dest="third_party/qdrant"; section="submodule.third_party/qdrant" ;;
-            llama-index) repo="run-llama/llama_index"; dest="third_party/llama_index"; section="submodule.third_party.llama_index" ;;
-            docling) repo="docling-project/docling"; dest="third_party/docling"; section="submodule.third_party.docling" ;;
+            llama-index) repo="run-llama/llama_index"; dest="third_party/llama_index"; section="submodule.third_party/llama_index" ;;
+            docling) repo="docling-project/docling"; dest="third_party/docling"; section="submodule.third_party/docling" ;;
             *) echo "Tool is not on the approved seven-tool allowlist" >&2; exit 1 ;;
           esac
           [[ "$sha" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "A pinned 40-character commit SHA is required" >&2; exit 1; }
@@ -73,8 +73,8 @@ jobs:
       - name: Fetch exact upstream commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: \${{ steps.request.outputs.repo }}
-          ref: \${{ steps.request.outputs.sha }}
+          repository: ${{ steps.request.outputs.repo }}
+          ref: ${{ steps.request.outputs.sha }}
           path: .neel-upstream
           fetch-depth: 1
           persist-credentials: false
@@ -83,11 +83,11 @@ jobs:
       - name: Replace submodule pointer with full source copy
         shell: bash
         env:
-          DEST: \${{ steps.request.outputs.dest }}
-          SECTION: \${{ steps.request.outputs.section }}
-          TOOL: \${{ steps.request.outputs.tool }}
-          UPSTREAM_REPO: \${{ steps.request.outputs.repo }}
-          UPSTREAM_SHA: \${{ steps.request.outputs.sha }}
+          DEST: ${{ steps.request.outputs.dest }}
+          SECTION: ${{ steps.request.outputs.section }}
+          TOOL: ${{ steps.request.outputs.tool }}
+          UPSTREAM_REPO: ${{ steps.request.outputs.repo }}
+          UPSTREAM_SHA: ${{ steps.request.outputs.sha }}
         run: |
           set -euo pipefail
           if git ls-files --stage "$DEST" | grep -q '^160000 '; then
@@ -130,9 +130,9 @@ jobs:
       - name: Commit and push vendored source
         shell: bash
         env:
-          DEST: \${{ steps.request.outputs.dest }}
-          TOOL: \${{ steps.request.outputs.tool }}
-          UPSTREAM_SHA: \${{ steps.request.outputs.sha }}
+          DEST: ${{ steps.request.outputs.dest }}
+          TOOL: ${{ steps.request.outputs.tool }}
+          UPSTREAM_SHA: ${{ steps.request.outputs.sha }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
