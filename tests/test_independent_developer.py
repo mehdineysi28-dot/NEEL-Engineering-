@@ -39,6 +39,22 @@ class IndependentDeveloperTests(unittest.TestCase):
         self.assertIn("tests/test_sample.py", snapshot.files)
         self.assertNotIn(".env", snapshot.files)
         self.assertNotIn("secrets/token.json", snapshot.files)
+    def test_scan_repository_can_limit_scan_to_selected_roots(self):
+        (self.source / "docs").mkdir()
+        (self.source / "docs/guide.md").write_text("guide")
+        (self.source / "README.md").write_text("readme")
+        # An unrelated oversized aggregate must not block a docs-only mission.
+        for index in range(6):
+            (self.source / "src/neel_core" / f"large_{index}.py").write_bytes(b"x" * (40 * 1024))
+        snapshot = scan_repository(self.source, include_paths=("docs", "README.md"))
+        self.assertEqual(set(snapshot.files), {"docs/guide.md", "README.md"})
+        self.assertEqual(snapshot.total_bytes, len("guide") + len("readme"))
+
+    def test_scan_repository_rejects_unapproved_scope(self):
+        for scope in (("secrets",), ("docs/../src",), (), ("docs", "docs")):
+            with self.subTest(scope=scope), self.assertRaises(IndependentDeveloperError):
+                scan_repository(self.source, include_paths=scope)
+
     def test_scan_repository_rejects_file_symlink(self):
         target = self.root / "outside.py"
         target.write_text("SECRET = 'must not be read'\\n")
