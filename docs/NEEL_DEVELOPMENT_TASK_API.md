@@ -23,6 +23,11 @@ second queue.
   appends a revisioned `worker_queue_cancelled` event to the development audit
   history. The queue remains authoritative for execution state; the domain
   lifecycle stage is not rewritten because it has no `cancelled` stage.
+- `POST /api/v1/development/tasks/{task_id}/decision`: owner-only review
+  decision with JSON `approved` (boolean), optional `note` (up to 1000
+  characters), and required `expected_revision`. Stale revisions return
+  conflict; the decision is audited and never applies a patch or grants
+  execution, Git, merge, or deploy capabilities.
 
 ## Security and capability boundary
 
@@ -52,6 +57,6 @@ The development lifecycle store is still a separate domain/audit record rather
 than the authoritative Worker state machine; the queue is authoritative for
 execution status. A later phase must reconcile those transitions transactionally
 or via an idempotent outbox before claiming unified recovery semantics.
-The PWA has not yet been wired to this mission API. Real-host sandbox proof,
+The PWA team page now submits, lists, refreshes, and cancels missions through this API after authenticated login. The UI shows both the domain lifecycle stage and queue state; it does not claim that a completed planning job has generated or executed a patch. Real-host sandbox proof,
 provider configuration, model-backed repository inspection, patch generation,
 repair loops, and GitHub diff artifacts remain blocked or unimplemented.
