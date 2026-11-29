@@ -10,6 +10,8 @@ on:
       - 'scripts/neel_independent_developer.py'
       - 'src/neel_core/advanced_independent_developer.py'
       - 'src/neel_core/sandbox_test_runner.py'
+      - 'src/neel_core/independent_developer.py'
+      - 'tests/test_independent_developer.py'
       - 'src/neel_core/development_store.py'
       - 'src/neel_core/development_task_api.py'
       - 'src/neel_core/development_agent.py'
