@@ -65,13 +65,14 @@ class AdvancedIndependentDeveloper(_ProviderPatchEngine):
         if workspace == source:
             raise IndependentDeveloperError("workspace_must_be_distinct_from_source_repository")
         try:
-            workspace_relative = workspace.relative_to(source)
+            workspace.relative_to(source)
         except ValueError:
-            workspace_relative = None
-        if workspace_relative is not None and workspace_relative.parts[0] in {
-            ".git", "src", "tests", "docs"
-        }:
-            raise IndependentDeveloperError("workspace_must_not_overlap_scanned_source_paths")
+            pass
+        else:
+            # Even an ignored top-level directory is part of the checkout.
+            # Keep every workspace outside the repository, not merely outside
+            # the currently scanned src/tests/docs subtrees.
+            raise IndependentDeveloperError("workspace_must_be_outside_source_repository")
         if workspace.exists():
             raise IndependentDeveloperError("isolated_workspace_destination_must_be_new")
         if not isinstance(request, str) or not request.strip() or len(request) > 4000:
