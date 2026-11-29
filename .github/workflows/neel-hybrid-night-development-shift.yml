@@ -115,6 +115,14 @@ jobs:
             --output neel-night-shift-evidence/docker-proof
           test -s neel-night-shift-evidence/docker-proof/report.json
 
+      - name: Phase 5 — execute tracked repository tests in isolated Docker
+        id: repository-runner
+        continue-on-error: true
+        run: |
+          python scripts/neel_repository_test_runner_proof.py \
+            | tee neel-night-shift-evidence/repository-test-runner-proof.json
+          test -s neel-night-shift-evidence/repository-test-runner-proof.json
+
       - name: Phase 5 — provider availability preflight only (no request, no activation)
         id: provider-preflight
         continue-on-error: true
@@ -152,6 +160,7 @@ jobs:
           PWA_OUTCOME: ${{ steps.pwa.outcome }}
           DOCKER_PROOF_OUTCOME: ${{ steps.docker-proof.outcome }}
           PROVIDER_PREFLIGHT_OUTCOME: ${{ steps.provider-preflight.outcome }}
+          REPOSITORY_RUNNER_OUTCOME: ${{ steps.repository-runner.outcome }}
           RUN_DOCKER_PROOF: ${{ github.event_name != 'workflow_dispatch' || inputs.run_docker_proof }}
         run: |
           python - <<'PY'
@@ -168,6 +177,7 @@ jobs:
                   else "not_requested"
               ),
               "provider_preflight": os.environ.get("PROVIDER_PREFLIGHT_OUTCOME", "unknown"),
+              "repository_test_runner": os.environ.get("REPOSITORY_RUNNER_OUTCOME", "unknown"),
           }
           hashes = {}
           for path in sorted(root.rglob("*")):
