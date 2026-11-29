@@ -179,7 +179,10 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
 
     def test_persisted_worker_handler_connects_queue_to_owner_scoped_store(self):
         request = "Review the existing engineering core safely"
-        self.manager.submit(
+        recovery_manager = DevelopmentMissionManager(
+            self.queue, clock=lambda: self.now, max_attempts=2,
+        )
+        recovery_manager.submit(
             "mission-persist-01", owner_id="owner-persist-01",
             project_id="project-persist-01", request=request,
         )
@@ -208,7 +211,7 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
             ),
         )
         self.assertEqual(first_result["execution"], "not_run")
-        self.assertEqual(self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"], "running")
+        self.assertEqual(recovery_manager.get("mission-persist-01", owner_id="owner-persist-01")["state"], "running")
 
         runtime = WorkerRuntime(
             self.queue, "worker-recovery-01",
