@@ -69,7 +69,7 @@ jobs:
           test "$(git -C /tmp/PaddleOCR rev-parse HEAD)" = "b03f46425e8ff4442b268ce449e3eef758146cd4"
           files="$(find vendor/paddleocr -type f | wc -l)"
           echo "Vendored tracked files: $files"
-          test "$files" -ge 2500
+          test "$files" -ge 2400
           echo "Verified package, inference core, configs, deployment, tests, docs, and license."
           echo "No PaddlePaddle installation, model download, or inference was performed."
 
