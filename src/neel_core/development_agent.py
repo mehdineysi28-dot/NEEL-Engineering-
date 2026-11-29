@@ -154,69 +154,6 @@ def build_read_only_development_plan(
     }
 
 
-def build_persisted_development_plan_handler(
-    manager: "DevelopmentMissionManager",
-    store,
-):
-    """Create an explicitly injected Worker handler that persists plan checkpoints.
-
-    This handler remains read-only: it does not construct a model provider,
-    inspect a checkout, create patches, or execute code. It binds the queue
-    task's owner to the matching DevelopmentTaskStore record before writing.
-    """
-    from .development_store import DevelopmentTaskStore
-
-    if not isinstance(manager, DevelopmentMissionManager):
-        raise TypeError("manager must be DevelopmentMissionManager")
-    if not isinstance(store, DevelopmentTaskStore):
-        raise TypeError("store must be DevelopmentTaskStore")
-
-    def handle(payload: dict[str, Any], context: Any) -> dict[str, Any]:
-        if not isinstance(payload, dict) or set(payload) != {"request"}:
-            raise DevelopmentMissionError("invalid_development_mission_payload")
-        task_id = getattr(context, "task_id", None)
-        cancel_event = getattr(context, "cancel_event", None)
-        if not isinstance(task_id, str) or cancel_event is None:
-            raise DevelopmentMissionError("invalid_worker_context")
-        if cancel_event.is_set():
-            raise DevelopmentMissionError("mission_cancelled_before_planning")
-
-        queued = manager.queue.get(task_id)
-        if queued is None or queued.get("payload", {}).get("operation") != "development_plan":
-            raise DevelopmentMissionError("development_queue_task_not_found")
-        owner_id = queued.get("owner_id")
-        if not isinstance(owner_id, str) or not owner_id:
-            raise DevelopmentMissionError("development_queue_owner_missing")
-        task, revision = store.get(task_id, owner_id)
-        if task.project_id != queued.get("project_id") or task.request != payload["request"]:
-            raise DevelopmentMissionError("development_store_queue_mismatch")
-        plan = build_read_only_development_plan(payload)
-        if cancel_event.is_set():
-            raise DevelopmentMissionError("mission_cancelled_before_checkpoint")
-
-        _, next_revision = store.record_progress(
-            task_id, owner_id, revision,
-            event="mission_checkpoint",
-            payload={
-                "phase": "read_only_plan_completed",
-                "worker_attempt": int(getattr(context, "attempt", 0)),
-                "fencing_token": int(getattr(context, "fencing_token", 0)),
-                "workstream": plan["workstream"],
-            },
-        )
-        return {
-            **plan,
-            "checkpoint_revision": next_revision,
-            "execution": "not_run",
-            "patch_generation": "not_run",
-            "git_write": False,
-            "merge": False,
-            "deploy": False,
-        }
-
-    return handle
-
-
 class PersistedDevelopmentPlanHandler:
     """Pickle-safe, read-only Worker handler with owner-scoped durable checkpoints."""
 
