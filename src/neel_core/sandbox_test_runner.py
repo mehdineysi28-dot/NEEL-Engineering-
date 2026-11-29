@@ -71,7 +71,9 @@ sys.path.insert(0, os.path.join(root, "src"))
 sys.path.insert(0, root)
 import unittest
 loader = unittest.TestLoader()
-suite = loader.discover(os.path.join(root, "tests"), pattern="test_*.py", top_level_dir=root)
+# Discover from the tests directory itself so repositories do not need
+# to turn tests/ into an importable package with an __init__.py file.
+suite = loader.discover(os.path.join(root, "tests"), pattern="test_*.py")
 if suite.countTestCases() == 0:
     raise SystemExit("repository_snapshot_contains_no_tests")
 result = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)
