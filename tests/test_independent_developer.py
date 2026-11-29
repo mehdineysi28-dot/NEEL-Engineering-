@@ -50,6 +50,21 @@ class IndependentDeveloperTests(unittest.TestCase):
         self.assertEqual(set(snapshot.files), {"docs/guide.md", "README.md"})
         self.assertEqual(snapshot.total_bytes, len("guide") + len("readme"))
 
+    def test_scan_repository_can_limit_scan_to_exact_document_files(self):
+        docs = self.source / "docs"
+        docs.mkdir()
+        (docs / "ANDROID_LOCAL_MODEL_SETUP_FA.md").write_text("local setup guide")
+        (docs / "large_unrelated.md").write_bytes(b"x" * (40 * 1024))
+        snapshot = scan_repository(
+            self.source,
+            include_paths=("docs/ANDROID_LOCAL_MODEL_SETUP_FA.md",),
+        )
+        self.assertEqual(
+            set(snapshot.files),
+            {"docs/ANDROID_LOCAL_MODEL_SETUP_FA.md"},
+        )
+        self.assertEqual(snapshot.total_bytes, len("local setup guide"))
+
     def test_scan_repository_rejects_unapproved_scope(self):
         for scope in (("secrets",), ("docs/../src",), (), ("docs", "docs")):
             with self.subTest(scope=scope), self.assertRaises(IndependentDeveloperError):
