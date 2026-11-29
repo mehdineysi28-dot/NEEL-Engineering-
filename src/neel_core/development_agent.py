@@ -217,6 +217,65 @@ def build_persisted_development_plan_handler(
     return handle
 
 
+class PersistedDevelopmentPlanHandler:
+    """Pickle-safe, read-only Worker handler with owner-scoped durable checkpoints."""
+
+    def __init__(self, database_path: str):
+        if not isinstance(database_path, str) or not database_path:
+            raise ValueError("development database path is required")
+        self.database_path = database_path
+
+    def __call__(self, payload: dict[str, Any], context: Any) -> dict[str, Any]:
+        from .development_store import DevelopmentTaskStore
+
+        if not isinstance(payload, dict) or set(payload) != {"request"}:
+            raise DevelopmentMissionError("invalid_development_mission_payload")
+        task_id = getattr(context, "task_id", None)
+        owner_id = getattr(context, "owner_id", None)
+        project_id = getattr(context, "project_id", None)
+        cancel_event = getattr(context, "cancel_event", None)
+        attempt = getattr(context, "attempt", None)
+        fencing_token = getattr(context, "fencing_token", None)
+        if (
+            not isinstance(task_id, str) or not isinstance(owner_id, str) or not owner_id
+            or not isinstance(project_id, str) or not project_id
+            or cancel_event is None
+            or type(attempt) is not int or attempt < 1
+            or type(fencing_token) is not int or fencing_token < 1
+        ):
+            raise DevelopmentMissionError("invalid_worker_context")
+        if cancel_event.is_set():
+            return {"status": "cancelled", "execution": "not_run"}
+
+        store = DevelopmentTaskStore(self.database_path)
+        task, revision = store.get(task_id, owner_id)
+        if task.project_id != project_id or task.request != payload["request"]:
+            raise DevelopmentMissionError("development_store_queue_mismatch")
+        plan = build_read_only_development_plan(payload)
+        if cancel_event.is_set():
+            return {"status": "cancelled", "execution": "not_run"}
+
+        _, next_revision = store.record_progress(
+            task_id, owner_id, revision,
+            event="mission_checkpoint",
+            payload={
+                "phase": "read_only_plan_completed",
+                "worker_attempt": attempt,
+                "fencing_token": fencing_token,
+                "workstream": plan["workstream"],
+            },
+        )
+        return {
+            **plan,
+            "checkpoint_revision": next_revision,
+            "execution": "not_run",
+            "patch_generation": "not_run",
+            "git_write": False,
+            "merge": False,
+            "deploy": False,
+        }
+
+
 class DevelopmentMissionManager:
     """Owner/project-scoped mission API backed by NEEL's existing durable queue."""
 
