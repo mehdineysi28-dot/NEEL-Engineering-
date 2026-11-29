@@ -52,11 +52,11 @@ class DeterministicRepairProvider:
         mission = request.get("mission", "")
         repaired = "AssertionError" in mission or "FAILED" in mission
         implementation = (
-            "def rectangle_area(width, height):\\n"
-            "    return width * height\\n"
+            "def rectangle_area(width, height):\n"
+            "    return width * height\n"
             if repaired else
-            "def rectangle_area(width, height):\\n"
-            "    return width + height\\n"
+            "def rectangle_area(width, height):\n"
+            "    return width + height\n"
         )
         return json.dumps({
             "summary": "Repair rectangle area implementation using bounded test feedback.",
@@ -89,15 +89,15 @@ def main() -> int:
             source = root / "source"
             (source / "src").mkdir(parents=True)
             (source / "tests").mkdir()
-            (source / "src" / "seed.py").write_text("SEED = True\\n", encoding="utf-8")
+            (source / "src" / "seed.py").write_text("SEED = True\n", encoding="utf-8")
             (source / "tests" / "test_area.py").write_text(
-                "import unittest\\n"
-                "from area import rectangle_area\\n"
-                "class RectangleAreaTests(unittest.TestCase):\\n"
-                "    def test_area(self):\\n"
-                "        self.assertEqual(rectangle_area(6, 7), 42)\\n"
-                "if __name__ == '__main__':\\n"
-                "    unittest.main()\\n",
+                "import unittest\n"
+                "from area import rectangle_area\n"
+                "class RectangleAreaTests(unittest.TestCase):\n"
+                "    def test_area(self):\n"
+                "        self.assertEqual(rectangle_area(6, 7), 42)\n"
+                "if __name__ == '__main__':\n"
+                "    unittest.main()\n",
                 encoding="utf-8",
             )
 
@@ -146,7 +146,7 @@ def main() -> int:
             )
             events = store.events(task.task_id, task.owner_id)
             source_unchanged = (
-                (source / "src" / "seed.py").read_text(encoding="utf-8") == "SEED = True\\n"
+                (source / "src" / "seed.py").read_text(encoding="utf-8") == "SEED = True\n"
                 and not (source / "src" / "area.py").exists()
             )
             report.update({
@@ -189,14 +189,14 @@ def main() -> int:
         report["error_type"] = type(exc).__name__
         report["error"] = str(exc)[:500]
         (output / "report.json").write_text(
-            json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1
 
     (output / "report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
