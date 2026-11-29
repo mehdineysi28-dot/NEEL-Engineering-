@@ -6,6 +6,7 @@ on:
       - feature/neel-independent-developer-runtime-v0.1
     paths:
       - '.github/workflows/neel-action-parallel-execution.yml'
+      - 'scripts/neel_test_shard.py'
       - 'src/**/*.py'
       - 'tests/**/*.py'
       - 'pyproject.toml'
@@ -47,52 +48,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e '.[documents]'
       - name: Compile source and tests
-        run: python -m compileall -q src tests
+        run: python -m compileall -q src tests scripts/neel_test_shard.py
       - name: Run deterministic test shard
         env:
           NEEL_RUN_SANDBOX_INTEGRATION: "1"
           NEEL_TEST_SHARD_INDEX: ${{ matrix.shard }}
           NEEL_TEST_SHARD_COUNT: "4"
-        run: |
-          python - <<'PY'
-          import hashlib
-          import os
-          import sys
-          import unittest
-
-          shard_index = int(os.environ["NEEL_TEST_SHARD_INDEX"])
-          shard_count = int(os.environ["NEEL_TEST_SHARD_COUNT"])
-          if not 0 <= shard_index < shard_count:
-              raise SystemExit("invalid test shard configuration")
-
-          def flatten(suite):
-              for item in suite:
-                  if isinstance(item, unittest.TestSuite):
-                      yield from flatten(item)
-                  else:
-                      yield item
-
-          discovered = unittest.defaultTestLoader.discover("tests")
-          all_cases = list(flatten(discovered))
-          selected = []
-          for case in all_cases:
-              module = case.__class__.__module__
-              bucket = int.from_bytes(
-                  hashlib.sha256(module.encode("utf-8")).digest()[:4],
-                  "big",
-              ) % shard_count
-              if bucket == shard_index:
-                  selected.append(case)
-
-          if not selected:
-              raise SystemExit(f"test shard {shard_index} is empty")
-          print(
-              f"NEEL Action shard {shard_index + 1}/{shard_count}: "
-              f"{len(selected)} of {len(all_cases)} tests"
-          )
-          result = unittest.TextTestRunner(verbosity=2).run(
-              unittest.TestSuite(selected)
-          )
-          if not result.wasSuccessful():
-              sys.exit(1)
-          PY
+        run: python scripts/neel_test_shard.py
