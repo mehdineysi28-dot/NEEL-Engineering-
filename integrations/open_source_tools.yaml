@@ -1,0 +1,120 @@
+schema_version: 1
+project: NEEL
+status: evaluation_only
+policy:
+  auto_import: false
+  auto_execute: false
+  require_immutable_commit: true
+  require_license_review: true
+  require_security_review: true
+  require_owner_approval_for_activation: true
+  merge_or_deploy_authorized: false
+candidates:
+  - id: openhands_sdk
+    repository: https://github.com/OpenHands/software-agent-sdk
+    category: coding_agent
+    status: evaluate
+  - id: langgraph
+    repository: https://github.com/langchain-ai/langgraph
+    category: agent_orchestration
+    status: evaluate
+  - id: crewai
+    repository: https://github.com/crewAIInc/crewAI
+    category: agent_orchestration
+    status: evaluate
+  - id: smolagents
+    repository: https://github.com/huggingface/smolagents
+    category: agent_framework
+    status: evaluate
+  - id: qdrant
+    repository: https://github.com/qdrant/qdrant
+    category: vector_store
+    status: evaluate
+  - id: llama_index
+    repository: https://github.com/run-llama/llama_index
+    category: retrieval
+    status: evaluate
+  - id: docling
+    repository: https://github.com/docling-project/docling
+    category: document_ingestion
+    status: evaluate
+  - id: paddleocr
+    repository: https://github.com/PaddlePaddle/PaddleOCR
+    category: ocr
+    status: evaluate
+  - id: whisper
+    repository: https://github.com/openai/whisper
+    category: speech_to_text
+    status: evaluate
+  - id: whisper_cpp
+    repository: https://github.com/ggml-org/whisper.cpp
+    category: speech_runtime
+    status: evaluate
+  - id: sherpa_onnx
+    repository: https://github.com/k2-fsa/sherpa-onnx
+    category: offline_audio
+    status: evaluate
+  - id: piper
+    repository: https://github.com/rhasspy/piper
+    category: text_to_speech
+    status: verify_persian_model
+  - id: browser_use
+    repository: https://github.com/browser-use/browser-use
+    category: browser_agent
+    status: evaluate
+  - id: playwright
+    repository: https://github.com/microsoft/playwright
+    category: browser_automation
+    status: evaluate
+  - id: capacitor
+    repository: https://github.com/ionic-team/capacitor
+    category: android_shell
+    status: preferred_candidate
+  - id: llama_cpp
+    repository: https://github.com/ggml-org/llama.cpp
+    category: local_model_runtime
+    status: evaluate
+  - id: onnxruntime
+    repository: https://github.com/microsoft/onnxruntime
+    category: model_runtime
+    status: evaluate
+  - id: freecad
+    repository: https://github.com/FreeCAD/FreeCAD
+    category: cad
+    status: evaluate
+  - id: ifcopenshell
+    repository: https://github.com/IfcOpenShell/IfcOpenShell
+    category: bim_ifc
+    status: evaluate
+  - id: opensees
+    repository: https://github.com/OpenSees/OpenSees
+    category: structural_analysis
+    status: evaluate
+  - id: calculix
+    repository: https://github.com/Dhondtguido/CalculiX
+    category: finite_element_analysis
+    status: verify_repository_and_license
+  - id: qgis
+    repository: https://github.com/qgis/QGIS
+    category: gis
+    status: evaluate
+  - id: n8n
+    repository: https://github.com/n8n-io/n8n
+    category: workflow_automation
+    status: license_review_required
+  - id: temporal
+    repository: https://github.com/temporalio/temporal
+    category: durable_workflows
+    status: evaluate
+  - id: langfuse
+    repository: https://github.com/langfuse/langfuse
+    category: observability
+    status: license_review_required
+  - id: gvisor
+    repository: https://github.com/google/gvisor
+    category: sandbox_isolation
+    status: evaluate
+  - id: firecracker
+    repository: https://github.com/firecracker-microvm/firecracker
+    category: microvm_isolation
+    status: evaluate
