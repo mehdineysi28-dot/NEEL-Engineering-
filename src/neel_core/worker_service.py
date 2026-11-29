@@ -143,7 +143,8 @@ def main() -> None:
             "analyze_text": analyze_text,
             "concrete_volume": concrete_volume,
             "development_plan": PersistedDevelopmentPlanHandler(
-                str((WorkspaceGuard(state_dir).root / "development.sqlite3").resolve())
+                str((WorkspaceGuard(state_dir).root / "development.sqlite3").resolve()),
+                str((WorkspaceGuard(state_dir).root / "development-artifacts").resolve()),
             ),
             **({"sandbox_python": sandbox_python}
                if os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
