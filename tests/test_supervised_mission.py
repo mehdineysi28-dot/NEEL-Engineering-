@@ -112,6 +112,51 @@ class SupervisedMissionRunnerTests(unittest.TestCase):
                 acceptance_criteria=("criterion",), max_attempts=4,
             )
 
+    def test_verified_mission_requires_passed_network_disabled_sandbox_attestation(self):
+        class AttestedSandbox(FakeSandboxAdapter):
+            def __init__(self, report):
+                super().__init__(returncode=0)
+                self.execution_reports = [report]
+
+        invalid = {
+            "status": "passed", "sandbox_backend": "docker", "preflight": "passed",
+            "network_access": True, "host_fallback": False, "archive_sha256": "abc",
+            "repository_file_count": 3,
+        }
+        with patch("neel_core.supervised_mission.IndependentDeveloper", FakeDeveloper):
+            runner = SupervisedMissionRunner(
+                FakeProvider({}), FakeProvider(test_response()), AttestedSandbox(invalid),
+                acceptance_criteria=("criterion",),
+            )
+            with self.assertRaisesRegex(SupervisedMissionError, "sandbox_attestation_failed"):
+                runner.run("mission", self.root, self.workspace)
+
+    def test_verified_mission_returns_sandbox_execution_evidence(self):
+        class AttestedSandbox(FakeSandboxAdapter):
+            def __init__(self):
+                super().__init__(returncode=0)
+                self.execution_reports = []
+
+            def execute(self, workspace, changed_files):
+                result = super().execute(workspace, changed_files)
+                self.execution_reports.append({
+                    "status": "passed", "sandbox_backend": "docker", "preflight": "passed",
+                    "network_access": False, "host_fallback": False, "archive_sha256": "abc",
+                    "repository_file_count": 3,
+                })
+                return result
+
+        sandbox = AttestedSandbox()
+        with patch("neel_core.supervised_mission.IndependentDeveloper", FakeDeveloper):
+            runner = SupervisedMissionRunner(
+                FakeProvider({}), FakeProvider(test_response()), sandbox,
+                acceptance_criteria=("criterion",),
+            )
+            result = runner.run("mission", self.root, self.workspace)
+        self.assertEqual(result["status"], "verified")
+        self.assertEqual(result["sandbox_execution_reports"][0]["sandbox_backend"], "docker")
+        self.assertFalse(result["sandbox_execution_reports"][0]["network_access"])
+
 
 if __name__ == "__main__":
     unittest.main()
