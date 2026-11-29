@@ -64,5 +64,26 @@ class MissionArtifactStoreTests(unittest.TestCase):
             self.store.put("mission-0001", "read_only_plan", b"x" * (2 * 1024 * 1024 + 1))
 
 
+    def test_interrupted_write_never_publishes_partial_content_addressed_blob(self):
+        from unittest.mock import patch
+        original_write = __import__("os").write
+        calls = {"count": 0}
+
+        def interrupted_write(fd, data):
+            calls["count"] += 1
+            if calls["count"] == 1:
+                return original_write(fd, data[:2])
+            raise OSError("simulated process interruption")
+
+        with patch("neel_core.mission_artifacts.os.write", side_effect=interrupted_write):
+            with self.assertRaises(OSError):
+                self.store.put("mission-0001", "patch", b"complete-patch")
+
+        task_artifacts = self.root / "tasks" / "mission-0001" / "artifacts"
+        final_blobs = list(task_artifacts.glob("patch-*.blob"))
+        self.assertEqual(final_blobs, [])
+        self.assertEqual(list(task_artifacts.glob("*.tmp")), [])
+
+
 if __name__ == "__main__":
     unittest.main()
