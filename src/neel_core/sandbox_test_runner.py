@@ -10,9 +10,14 @@ import re
 from typing import Mapping
 
 from .docker_sandbox import DockerSandbox
-from .sandbox import MAX_INPUT_FILES, BubblewrapSandbox, SandboxPolicyError
+from .sandbox import (
+    MAX_INPUT_FILES,
+    BubblewrapSandbox,
+    SandboxPolicyError,
+    SandboxUnavailable,
+)
 
-_TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\.py$")
+_TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\\.py$")
 MAX_TEST_FILES = MAX_INPUT_FILES
 MAX_TEST_FILE_BYTES = 128 * 1024
 MAX_TEST_TOTAL_BYTES = 1024 * 1024
@@ -52,6 +57,13 @@ class SandboxedTestRunner:
         """Preflight, then run only unittest discovery; return bounded evidence."""
         self._validate_tests(test_files)
         preflight = self.sandbox.verify_runtime(self.python_executable)
+        # A backend must prove a successful isolated launch before receiving
+        # any test payload. Never interpret a returned failure as permission
+        # to continue, and never fall back to host execution.
+        if preflight.cancelled or preflight.timed_out or preflight.returncode != 0:
+            raise SandboxUnavailable(
+                "sandbox runtime preflight did not succeed; refusing test execution"
+            )
         result = self.sandbox.run_with_input_files(
             self.python_executable,
             ["-B", "-m", "unittest", "discover", "-s", "/workspace", "-p", "test_*.py", "-v"],
@@ -81,3 +93,5 @@ class SandboxedTestRunner:
             "test_file_count": len(test_files),
             "test_file_names": sorted(test_files),
         }
+
+
