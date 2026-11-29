@@ -39,6 +39,40 @@ class DevelopmentTaskStoreTests(unittest.TestCase):
             )
         return self.store.request_owner_decision(task.task_id, task.owner_id, revision)
 
+    def test_database_path_rejects_dangling_symlink(self):
+        target = Path(self.temp.name) / "missing.sqlite3"
+        link = Path(self.temp.name) / "linked.sqlite3"
+        try:
+            link.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are unavailable on this platform")
+        with self.assertRaisesRegex(DevelopmentStoreError, "database_path_must_not_be_symlink"):
+            DevelopmentTaskStore(link)
+        self.assertFalse(target.exists())
+
+    def test_database_path_rejects_directory(self):
+        directory = Path(self.temp.name) / "database-directory"
+        directory.mkdir()
+        with self.assertRaisesRegex(DevelopmentStoreError, "database_path_must_be_regular_file"):
+            DevelopmentTaskStore(directory)
+
+    def test_events_support_bounded_pagination(self):
+        self._advance_to_review()
+        first_page = self.store.events("task-001", "owner-1", limit=2)
+        second_page = self.store.events(
+            "task-001", "owner-1", after_sequence=first_page[-1]["sequence"], limit=2
+        )
+        self.assertEqual(len(first_page), 2)
+        self.assertEqual(len(second_page), 2)
+        self.assertEqual(first_page[-1]["sequence"] + 1, second_page[0]["sequence"])
+        self.assertEqual(
+            self.store.events("task-001", "owner-1", after_sequence=999), []
+        )
+        with self.assertRaises(DevelopmentStoreError):
+            self.store.events("task-001", "owner-1", limit=501)
+        with self.assertRaises(DevelopmentStoreError):
+            self.store.events("task-001", "owner-1", after_sequence=-1)
+
     def test_create_persists_and_reopens_database(self):
         created, revision = self.store.create(self.task)
         reopened = DevelopmentTaskStore(self.database)
