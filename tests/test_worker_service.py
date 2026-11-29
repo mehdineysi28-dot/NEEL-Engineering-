@@ -1,6 +1,7 @@
 import os
 import sys
 import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from neel_core.sandbox import SandboxResult, SandboxUnavailable
