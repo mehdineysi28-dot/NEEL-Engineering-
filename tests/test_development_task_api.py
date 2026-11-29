@@ -2,6 +2,8 @@ import io,json,tempfile,unittest
 from pathlib import Path
 from neel_core.development_store import DevelopmentTaskStore
 from neel_core.development_task_api import NEELDevelopmentTaskAPI
+from neel_core.development_agent import DevelopmentMissionManager
+from neel_core.worker_queue import QueueStore, PersistentTaskQueue
 
 class SessionStore:
     def session(self,token): return {"token":token} if token=="ok" else None
@@ -50,6 +52,40 @@ class DevelopmentTaskAPITests(unittest.TestCase):
         s,b=self.req("GET","/api/v1/development/tasks/dev-api-0004/events")
         self.assertEqual(s,"200 OK"); self.assertEqual(b["events"][0]["event"],"task_created")
         self.assertEqual(self.req("GET","/api/v1/development/tasks/dev-api-0004/events",owner="owner-b")[0],"404 Not Found")
+    def test_mission_api_enqueues_on_shared_worker_queue_and_supports_status_cancel(self):
+        queue = PersistentTaskQueue(QueueStore(Path(self.tmp.name) / "worker.sqlite3"))
+        manager = DevelopmentMissionManager(queue, clock=lambda: 1000)
+        self.api = NEELDevelopmentTaskAPI(
+            Chat(), DevelopmentTaskStore(Path(self.tmp.name) / "integrated.sqlite3"), manager
+        )
+        status, created = self.req(
+            "POST", "/api/v1/development/tasks",
+            {"task_id": "dev-queue-0001", "request": "Inspect repository safely"},
+        )
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(created["worker"]["state"], "queued")
+        self.assertFalse(created["capabilities"]["patch_apply"])
+        status, fetched = self.req("GET", "/api/v1/development/tasks/dev-queue-0001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(fetched["worker"]["state"], "queued")
+        status, cancelled = self.req("POST", "/api/v1/development/tasks/dev-queue-0001/cancel")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(cancelled["worker"]["state"], "cancelled")
+        self.assertIsNone(manager.get("dev-queue-0001", owner_id="owner-b"))
+
+    def test_mission_api_owner_list_is_scoped(self):
+        queue = PersistentTaskQueue(QueueStore(Path(self.tmp.name) / "list-worker.sqlite3"))
+        manager = DevelopmentMissionManager(queue, clock=lambda: 1000)
+        self.api = NEELDevelopmentTaskAPI(
+            Chat(), DevelopmentTaskStore(Path(self.tmp.name) / "list.sqlite3"), manager
+        )
+        self.req("POST", "/api/v1/development/tasks",
+                 {"task_id": "dev-list-0001", "request": "List me"})
+        status, result = self.req("GET", "/api/v1/development/tasks")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(len(result["tasks"]), 1)
+        self.assertEqual(result["tasks"][0]["worker"]["state"], "queued")
+
     def test_csrf_and_client_owner_spoofing_rejected(self):
         p={"task_id":"dev-api-0005","request":"No spoof"}
         self.assertEqual(self.req("POST","/api/v1/development/tasks",p,csrf=False)[0],"403 Forbidden")
