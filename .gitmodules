@@ -1,7 +1,3 @@
-[submodule "third_party/smolagents"]
-	path = third_party/smolagents
-	url = https://github.com/huggingface/smolagents.git
-
 [submodule "third_party/qdrant"]
 	path = third_party/qdrant
 	url = https://github.com/qdrant/qdrant.git
