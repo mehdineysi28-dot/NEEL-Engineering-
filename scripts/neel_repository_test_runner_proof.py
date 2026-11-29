@@ -28,7 +28,7 @@ def tracked_python_snapshot() -> dict[str, bytes]:
         cwd=ROOT, check=True, capture_output=True,
     )
     files: dict[str, bytes] = {}
-    for raw_path in result.stdout.split(b"\\0"):
+    for raw_path in result.stdout.split(b"\0"):
         if not raw_path:
             continue
         path = raw_path.decode("utf-8")
