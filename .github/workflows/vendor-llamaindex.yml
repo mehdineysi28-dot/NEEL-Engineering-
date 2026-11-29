@@ -1,0 +1,85 @@
+name: Vendor LlamaIndex core
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - .github/workflows/vendor-llamaindex.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-llamaindex-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    name: Import pinned LlamaIndex core source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout NEEL feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          fetch-depth: 0
+
+      - name: Fetch exact upstream revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/llama_index
+          git -C /tmp/llama_index remote add origin https://github.com/run-llama/llama_index.git
+          git -C /tmp/llama_index fetch --depth 1 origin 3aaab93a2e823b9637ce3c6f0611e5e18a4a7a5b
+          git -C /tmp/llama_index checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/llama_index rev-parse HEAD)" = "3aaab93a2e823b9637ce3c6f0611e5e18a4a7a5b"
+
+      - name: Vendor LlamaIndex core package and license
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf vendor/llamaindex
+          mkdir -p vendor/llamaindex
+          cp -a /tmp/llama_index/llama-index-core/llama_index vendor/llamaindex/
+          cp /tmp/llama_index/llama-index-core/LICENSE vendor/llamaindex/LICENSE
+          cp /tmp/llama_index/llama-index-core/README.md vendor/llamaindex/README.md
+          cp /tmp/llama_index/llama-index-core/pyproject.toml vendor/llamaindex/pyproject.toml
+          cat > vendor/llamaindex/NEEL_UPSTREAM.md <<'EOF'
+          Upstream: https://github.com/run-llama/llama_index
+          Component: llama-index-core
+          Tag: v0.14.26
+          Commit: 3aaab93a2e823b9637ce3c6f0611e5e18a4a7a5b
+          License: MIT; see the included upstream LICENSE file.
+          Imported by NEEL GitHub Actions. Source was not installed or executed.
+          Only the core Python package is vendored; optional integrations are not bundled.
+          EOF
+          test -s vendor/llamaindex/llama_index/core/__init__.py
+          test -s vendor/llamaindex/LICENSE
+          test -s vendor/llamaindex/pyproject.toml
+
+      - name: Verify pinned source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C /tmp/llama_index rev-parse HEAD)" = "3aaab93a2e823b9637ce3c6f0611e5e18a4a7a5b"
+          test -s vendor/llamaindex/llama_index/core/__init__.py
+          test -s vendor/llamaindex/LICENSE
+          find vendor/llamaindex -type f | wc -l
+          echo "No package install, model/provider initialization, or code execution was performed."
+
+      - name: Commit vendored package to same feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/llamaindex
+          if git diff --cached --quiet; then
+            echo "Pinned LlamaIndex core is already present; no commit required."
+            exit 0
+          fi
+          git commit -m "vendor(llamaindex): import pinned core v0.14.26"
+          git push origin HEAD:feature/neel-independent-developer-runtime-v0.1
