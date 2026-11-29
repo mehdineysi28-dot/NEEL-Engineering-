@@ -12,7 +12,7 @@ from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
 from .sandbox import SandboxPolicy, SandboxUnavailable
 from .docker_sandbox import create_sandbox
-from .development_agent import build_read_only_development_plan
+from .development_agent import PersistedDevelopmentPlanHandler
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -141,7 +141,9 @@ def main() -> None:
             "calculate": calculate,
             "analyze_text": analyze_text,
             "concrete_volume": concrete_volume,
-            "development_plan": build_read_only_development_plan,
+            "development_plan": PersistedDevelopmentPlanHandler(
+                str((WorkspaceGuard(state_dir).root / "development.sqlite3").resolve())
+            ),
             **({"sandbox_python": sandbox_python}
                if os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
                else {}),
