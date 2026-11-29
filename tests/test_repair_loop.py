@@ -93,6 +93,26 @@ class BoundedRepairLoopTests(unittest.TestCase):
         events = self.store.events(self.task.task_id, self.task.owner_id)
         self.assertEqual(events[-1]["event"], "mission_recovery_blocked")
 
+    def test_timeout_stops_without_another_repair_attempt(self):
+        loop, executor = self.make_loop([
+            {"returncode": 124, "stdout": "", "stderr": "timeout", "timed_out": True},
+            {"returncode": 0, "stdout": "must not run", "stderr": ""},
+        ])
+        result = loop.run_from_source(self.task.task_id, self.task.owner_id, self.source)
+        self.assertEqual(result["status"], "stopped_timeout")
+        self.assertEqual(result["attempts_used"], 1)
+        self.assertEqual(len(executor.calls), 1)
+
+    def test_truncated_sandbox_output_stops_without_repair(self):
+        loop, executor = self.make_loop([
+            {"returncode": 1, "stdout": "partial", "stderr": "", "output_truncated": True},
+            {"returncode": 0, "stdout": "must not run", "stderr": ""},
+        ])
+        result = loop.run_from_source(self.task.task_id, self.task.owner_id, self.source)
+        self.assertEqual(result["status"], "stopped_output_truncated")
+        self.assertEqual(result["attempts_used"], 1)
+        self.assertEqual(len(executor.calls), 1)
+
     def test_workspace_inside_source_is_rejected(self):
         loop = BoundedRepairLoop(
             self.store, self.prepare, FakeExecutor([]),
