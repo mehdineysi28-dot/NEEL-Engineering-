@@ -13,6 +13,7 @@ from .process_supervisor import ProcessSupervisor
 from .sandbox import SandboxPolicy, SandboxUnavailable
 from .docker_sandbox import create_sandbox
 from .development_agent import PersistedDevelopmentPlanHandler
+from .workspace import WorkspaceGuard
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
