@@ -170,14 +170,61 @@ def _is_allowed_relative_path(relative: str) -> bool:
     return True
 
 
+def _read_regular_file_nofollow(base: Path, relative: str) -> bytes | None:
+    """Read a file through directory descriptors without following any symlink.
+
+    Path-based lstat/read sequences are vulnerable to a replacement between
+    validation and open. Walking from an already-open root descriptor with
+    O_NOFOLLOW on every component closes that race on supported POSIX hosts.
+    """
+    if not _is_allowed_relative_path(relative):
+        return None
+    directory_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    file_flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    descriptors: list[int] = []
+    try:
+        current_fd = os.open(base, directory_flags)
+        descriptors.append(current_fd)
+        parts = PurePosixPath(relative).parts
+        for part in parts[:-1]:
+            current_fd = os.open(part, directory_flags, dir_fd=current_fd)
+            descriptors.append(current_fd)
+        file_fd = os.open(parts[-1], file_flags, dir_fd=current_fd)
+        descriptors.append(file_fd)
+        info = os.fstat(file_fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > _MAX_FILE_BYTES:
+            return None
+        chunks: list[bytes] = []
+        total = 0
+        while total <= _MAX_FILE_BYTES:
+            chunk = os.read(file_fd, min(8192, _MAX_FILE_BYTES + 1 - total))
+            if not chunk:
+                break
+            chunks.append(chunk)
+            total += len(chunk)
+        if total > _MAX_FILE_BYTES:
+            return None
+        return b"".join(chunks)
+    except (OSError, NotImplementedError):
+        # Unsupported dir_fd/O_NOFOLLOW behavior must fail closed: skip the
+        # candidate rather than falling back to an unsafe path-based read.
+        return None
+    finally:
+        for descriptor in reversed(descriptors):
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+
+
 def scan_repository(root: str | Path) -> RepositorySnapshot:
-    """Read only a bounded allowlist of regular text files; reject symlinks."""
+    """Read a bounded allowlist using descriptor-relative, no-follow opens."""
     base = Path(root).resolve(strict=True)
     if not base.is_dir():
         raise IndependentDeveloperError("repository_root_must_be_directory")
     found: dict[str, str] = {}
     total = 0
-    candidates: list[Path] = []
+    candidates: set[str] = set()
     for root_name in _ALLOWED_ROOTS:
         folder = base / root_name
         if folder.is_dir() and not folder.is_symlink():
@@ -189,22 +236,13 @@ def scan_repository(root: str | Path) -> RepositorySnapshot:
                     and not (current_path / name).is_symlink()
                 )
                 for name in sorted(names):
-                    candidates.append(current_path / name)
-    for name in sorted(_ALLOWED_ROOT_FILES):
-        candidate = base / name
-        if candidate.exists():
-            candidates.append(candidate)
+                    candidates.add((current_path / name).relative_to(base).as_posix())
+    candidates.update(_ALLOWED_ROOT_FILES)
 
-    for candidate in sorted(candidates):
-        if candidate.is_symlink() or not candidate.is_file():
+    for relative in sorted(candidates):
+        data = _read_regular_file_nofollow(base, relative)
+        if data is None:
             continue
-        relative = candidate.relative_to(base).as_posix()
-        if not _is_allowed_relative_path(relative):
-            continue
-        info = candidate.stat(follow_symlinks=False)
-        if not stat.S_ISREG(info.st_mode) or info.st_size > _MAX_FILE_BYTES:
-            continue
-        data = candidate.read_bytes()
         try:
             content = data.decode("utf-8")
         except UnicodeDecodeError:
