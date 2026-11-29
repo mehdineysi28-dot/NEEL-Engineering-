@@ -43,10 +43,18 @@ class DevelopmentTaskStore:
         if not 0.1 <= timeout_seconds <= 60:
             raise ValueError("timeout_seconds must be between 0.1 and 60 seconds")
         raw_path = Path(database_path).expanduser()
-        raw_path.parent.mkdir(parents=True, exist_ok=True)
-        if raw_path.exists() and raw_path.is_symlink():
+        # Check is_symlink() independently of exists(): dangling symlinks also
+        # redirect SQLite file creation and must never be accepted.
+        if raw_path.is_symlink():
             raise DevelopmentStoreError("database_path_must_not_be_symlink")
-        self.path = raw_path.resolve()
+        raw_path.parent.mkdir(parents=True, exist_ok=True)
+        parent = raw_path.parent.resolve(strict=True)
+        candidate = parent / raw_path.name
+        if candidate.is_symlink():
+            raise DevelopmentStoreError("database_path_must_not_be_symlink")
+        if candidate.exists() and not candidate.is_file():
+            raise DevelopmentStoreError("database_path_must_be_regular_file")
+        self.path = candidate
         self.timeout_seconds = float(timeout_seconds)
         self._initialize()
 
@@ -354,13 +362,22 @@ class DevelopmentTaskStore:
             lambda task: task.fail(), {"reason_code": reason_code},
         )
 
-    def events(self, task_id: str, owner_id: str) -> list[dict[str, Any]]:
+    def events(
+        self, task_id: str, owner_id: str, *,
+        after_sequence: int = 0, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """Return a bounded, owner-scoped page of append-only audit events."""
+        if type(after_sequence) is not int or after_sequence < 0:
+            raise DevelopmentStoreError("after_sequence_must_be_non_negative_integer")
+        if type(limit) is not int or not 1 <= limit <= 500:
+            raise DevelopmentStoreError("event_limit_must_be_between_1_and_500")
         with self._session() as connection:
             self._load(connection, task_id, owner_id)
             rows = connection.execute(
                 "SELECT sequence, revision, event, payload_json, created_at "
-                "FROM development_events WHERE task_id = ? ORDER BY sequence",
-                (task_id,),
+                "FROM development_events WHERE task_id = ? AND sequence > ? "
+                "ORDER BY sequence LIMIT ?",
+                (task_id, after_sequence, limit),
             ).fetchall()
             return [
                 {
