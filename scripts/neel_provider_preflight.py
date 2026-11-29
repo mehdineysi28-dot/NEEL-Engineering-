@@ -14,6 +14,7 @@ from typing import Mapping
 
 from neel_core.providers import (
     OpenAICompatibleChatProvider,
+    ProviderConfig,
     ProviderConfigurationError,
 )
 
@@ -49,10 +50,19 @@ def build_report(env: Mapping[str, str]) -> dict:
     try:
         # Constructing the adapter validates endpoint, key and bounded limits.
         # No complete() call is made and no transport is invoked here.
-        OpenAICompatibleChatProvider.from_environment(
+        config = ProviderConfig(
+            endpoint=env["NEEL_MODEL_ENDPOINT"].strip(),
+            api_key=env["NEEL_MODEL_API_KEY"],
+            model=env["NEEL_MODEL_NAME"].strip(),
+            timeout_seconds=float(env.get("NEEL_MODEL_TIMEOUT_SECONDS", "25")),
+            max_response_bytes=int(env.get("NEEL_MODEL_MAX_RESPONSE_BYTES", str(256 * 1024))),
+            max_output_tokens=int(env.get("NEEL_MODEL_MAX_OUTPUT_TOKENS", "1200")),
+        )
+        OpenAICompatibleChatProvider(
+            config,
             transport=lambda *_args: (_ for _ in ()).throw(
                 AssertionError("preflight_must_never_invoke_transport")
-            )
+            ),
         )
     except (ProviderConfigurationError, ValueError, TypeError):
         report["status"] = "blocked_invalid_configuration"
