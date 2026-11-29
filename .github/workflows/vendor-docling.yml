@@ -1,4 +1,4 @@
-name: Vendor Docling source
+name: Vendor Docling full source
 
 on:
   push:
@@ -17,9 +17,9 @@ concurrency:
 
 jobs:
   vendor:
-    name: Import pinned Docling source
+    name: Import complete tracked Docling repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout NEEL feature branch
         uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
           ref: feature/neel-independent-developer-runtime-v0.1
           fetch-depth: 0
 
-      - name: Fetch exact upstream revision
+      - name: Fetch pinned upstream Docling revision
         shell: bash
         run: |
           set -euo pipefail
@@ -37,39 +37,43 @@ jobs:
           git -C /tmp/docling checkout --detach FETCH_HEAD
           test "$(git -C /tmp/docling rev-parse HEAD)" = "6b5ab0d12ace4e222cb454051492a1ae5db8aa99"
 
-      - name: Vendor Docling package and notices
+      - name: Copy the entire tracked upstream repository
         shell: bash
         run: |
           set -euo pipefail
           rm -rf vendor/docling
           mkdir -p vendor/docling
-          cp -a /tmp/docling/docling vendor/docling/
-          cp /tmp/docling/LICENSE vendor/docling/LICENSE
-          cp /tmp/docling/README.md vendor/docling/README.md
-          cp /tmp/docling/pyproject.toml vendor/docling/pyproject.toml
+          git -C /tmp/docling archive --format=tar HEAD | tar -xf - -C vendor/docling
           cat > vendor/docling/NEEL_UPSTREAM.md <<'EOF'
           Upstream: https://github.com/docling-project/docling
           Tag: v2.154.0
           Commit: 6b5ab0d12ace4e222cb454051492a1ae5db8aa99
-          License: MIT; see the included upstream LICENSE file.
-          Imported by NEEL GitHub Actions. Source was not installed or executed.
-          The Docling Python package is vendored; model weights and optional runtime dependencies are not bundled.
+          License: see upstream license files included in this snapshot.
+          Import method: git archive of the complete tracked repository at the pinned commit.
+          This snapshot includes tracked source, tests, documentation, examples, and project metadata.
+          Git internals, untracked files, external model weights, and separately hosted runtime assets are not included.
+          No package installation, model download, or upstream code execution is performed by this import workflow.
           EOF
           test -s vendor/docling/docling/__init__.py
-          test -s vendor/docling/LICENSE
           test -s vendor/docling/pyproject.toml
+          test -s vendor/docling/LICENSE
+          test -d vendor/docling/tests
+          test -d vendor/docling/docs
 
-      - name: Verify pinned source
+      - name: Verify snapshot completeness and record manifest
         shell: bash
         run: |
           set -euo pipefail
           test "$(git -C /tmp/docling rev-parse HEAD)" = "6b5ab0d12ace4e222cb454051492a1ae5db8aa99"
-          test -s vendor/docling/docling/document_converter.py
-          test -s vendor/docling/LICENSE
+          upstream_count="$(git -C /tmp/docling ls-tree -r --name-only HEAD | wc -l | tr -d ' ')"
+          vendored_count="$(git -C /tmp/docling archive --format=tar HEAD | tar -tf - | wc -l | tr -d ' ')"
+          test "$upstream_count" = "$vendored_count"
+          printf 'Pinned upstream commit: %s\nTracked upstream files: %s\nArchived entries: %s\n' \
+            "$(git -C /tmp/docling rev-parse HEAD)" "$upstream_count" "$vendored_count"
           find vendor/docling -type f | wc -l
-          echo "No package install, model download, or upstream code execution was performed."
+          echo "Import verification passed: archive entry count matches the upstream tracked tree."
 
-      - name: Commit vendored package to same feature branch
+      - name: Commit full Docling snapshot to the feature branch
         shell: bash
         run: |
           set -euo pipefail
@@ -77,8 +81,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add vendor/docling
           if git diff --cached --quiet; then
-            echo "Pinned Docling source is already present; no commit required."
+            echo "Pinned complete Docling snapshot is already present."
             exit 0
           fi
-          git commit -m "vendor(docling): import pinned source v2.154.0"
+          git commit -m "vendor(docling): import complete upstream source v2.154.0"
           git push origin HEAD:feature/neel-independent-developer-runtime-v0.1
