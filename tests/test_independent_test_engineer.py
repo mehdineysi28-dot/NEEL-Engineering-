@@ -129,7 +129,9 @@ class IndependentTestEngineerTests(unittest.TestCase):
         executor.execute.assert_called_once()
         executed_files = executor.execute.call_args.args[1]
         self.assertIn("tests/test_neel_generated_contract.py", executed_files)
-        self.assertEqual(adapter.last_report["status"], "generated_not_yet_executed")
+        self.assertEqual(adapter.last_report["status"], "generated_and_executed")
+        self.assertEqual(adapter.last_report["generation_status"], "generated_not_yet_executed")
+        self.assertEqual(adapter.last_report["execution_status"], "passed")
         self.assertTrue(adapter.last_report["executed_with_implementation"])
         self.assertEqual(result["returncode"], 0)
         self.assertEqual(set(result), {
