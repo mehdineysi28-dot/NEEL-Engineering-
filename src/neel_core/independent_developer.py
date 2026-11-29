@@ -371,10 +371,16 @@ def scan_repository(
                 or len(set(include_paths)) != len(include_paths)):
             raise IndependentDeveloperError("repository_scan_scope_invalid")
         allowed_selectors = set(_ALLOWED_ROOTS) | _ALLOWED_ROOT_FILES
-        if any(item not in allowed_selectors for item in include_paths):
-            raise IndependentDeveloperError("repository_scan_scope_not_allowlisted")
+        for item in include_paths:
+            if item in allowed_selectors:
+                continue
+            if not _is_allowed_relative_path(item) or PurePosixPath(item).parts[0] not in _ALLOWED_ROOTS:
+                raise IndependentDeveloperError("repository_scan_scope_not_allowlisted")
         selected_roots = tuple(item for item in include_paths if item in _ALLOWED_ROOTS)
-        selected_root_files = set(item for item in include_paths if item in _ALLOWED_ROOT_FILES)
+        selected_root_files = {
+            item for item in include_paths
+            if item in _ALLOWED_ROOT_FILES or item not in _ALLOWED_ROOTS
+        }
 
     found: dict[str, str] = {}
     total = 0
