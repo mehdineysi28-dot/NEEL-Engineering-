@@ -231,7 +231,14 @@ class IndependentTestEngineerExecutionAdapter:
             acceptance_criteria=self.acceptance_criteria,
             workspace=workspace,
         )
-        result = self.executor.execute(workspace, changed_files)
+        # The developer repair loop requires an exact execution-result schema.
+        # Include generated test paths in the same sandbox run, but keep the
+        # independent-engineer evidence on this adapter rather than widening
+        # the executor result contract.
+        execution_files = tuple(dict.fromkeys(
+            tuple(changed_files) + tuple(generated["changed_files"])
+        ))
+        result = self.executor.execute(workspace, execution_files)
         if not isinstance(result, dict):
             raise IndependentTestEngineerError("sandbox_executor_result_invalid")
         self.last_report = {
@@ -240,5 +247,6 @@ class IndependentTestEngineerExecutionAdapter:
             "traceability": generated["traceability"],
             "categories_covered": generated["categories_covered"],
             "provider_used": generated["provider_used"],
+            "executed_with_implementation": True,
         }
-        return {**result, "test_engineer": self.last_report}
+        return result
