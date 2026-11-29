@@ -157,6 +157,43 @@ class DevelopmentTaskStoreTests(unittest.TestCase):
         with self.assertRaises(DevelopmentStoreError):
             self.store.create(self.task, idempotency_key="../bad")
 
+    def test_record_progress_persists_bounded_owner_scoped_checkpoints(self):
+        self.store.create(self.task)
+        task, revision = self.store.record_progress(
+            "task-001", "owner-1", 1,
+            event="repair_attempt_completed",
+            payload={"attempt": 1, "status": "failed", "changed_files": ["src/example.py"]},
+        )
+        self.assertEqual(task.stage, DevelopmentStage.PLANNED)
+        self.assertEqual(revision, 2)
+        events = self.store.events("task-001", "owner-1")
+        self.assertEqual(events[-1]["event"], "repair_attempt_completed")
+        self.assertEqual(events[-1]["payload"]["attempt"], 1)
+        with self.assertRaises(DevelopmentTaskNotFound):
+            self.store.record_progress(
+                "task-001", "intruder", 2,
+                event="mission_checkpoint", payload={"phase": "retry"},
+            )
+
+    def test_record_progress_rejects_stale_revision_invalid_event_and_oversize_payload(self):
+        self.store.create(self.task)
+        with self.assertRaises(DevelopmentTaskConflict):
+            self.store.record_progress(
+                "task-001", "owner-1", 2,
+                event="mission_checkpoint", payload={"phase": "retry"},
+            )
+        with self.assertRaises(DevelopmentStoreError):
+            self.store.record_progress(
+                "task-001", "owner-1", 1,
+                event="arbitrary_event", payload={},
+            )
+        with self.assertRaises(DevelopmentStoreError):
+            self.store.record_progress(
+                "task-001", "owner-1", 1,
+                event="mission_checkpoint", payload={"data": "x" * 9000},
+            )
+        self.assertEqual(self.store.get("task-001", "owner-1")[1], 1)
+
     def test_failure_is_audited_and_terminal(self):
         self.store.create(self.task)
         failed, revision = self.store.fail(
