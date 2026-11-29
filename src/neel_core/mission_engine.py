@@ -64,9 +64,23 @@ class MissionEngine:
 
     @classmethod
     def _scoped_snapshot(cls, source: Path, spec: MissionSpec) -> RepositorySnapshot:
-        # Apply the mission scope before reading files so unrelated roots
-        # cannot exhaust the global snapshot budget.
-        snapshot = scan_repository(source, include_paths=spec.allowed_paths)
+        # Convert mission file/directory paths to the scanner's approved
+        # top-level selectors. The policy still filters every returned file.
+        # This avoids scanning unrelated roots before applying the mission scope.
+        approved_roots = {"src", "tests", "docs"}
+        approved_root_files = {"README.md", "pyproject.toml"}
+        selectors: set[str] = set()
+        for allowed_path in spec.allowed_paths:
+            first = PurePosixPath(allowed_path).parts[0]
+            if allowed_path in approved_root_files:
+                selectors.add(allowed_path)
+            elif first in approved_roots:
+                selectors.add(first)
+            else:
+                raise MissionEngineError("mission_path_outside_repository_scan_allowlist")
+        if not selectors:
+            raise MissionEngineError("mission_scan_scope_empty")
+        snapshot = scan_repository(source, include_paths=tuple(sorted(selectors)))
         selected: dict[str, str] = {}
         total = 0
         for relative, content in snapshot.files.items():
