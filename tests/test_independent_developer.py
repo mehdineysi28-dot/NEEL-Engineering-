@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from neel_core.independent_developer import (
     IndependentDeveloper, IndependentDeveloperError, ModelUnavailable,
-    OpenAICompatibleProvider, apply_patch_to_isolated_workspace,
+    OpenAICompatibleProvider, LocalOpenAICompatibleProvider, model_provider_from_env, apply_patch_to_isolated_workspace,
     create_isolated_workspace, generate_patch, scan_repository,
 )
 
@@ -175,6 +175,56 @@ class IndependentDeveloperTests(unittest.TestCase):
         self.workspace.mkdir()
         with self.assertRaises(IndependentDeveloperError):
             apply_patch_to_isolated_workspace(self.workspace, {"summary":"x","files":[]})
+
+    def test_local_provider_accepts_loopback_and_needs_no_cloud_key(self):
+        for endpoint in ("http://127.0.0.1:11434/v1/chat/completions", "http://[::1]:8080/v1/chat/completions", "http://localhost:1234/v1/chat/completions"):
+            with self.subTest(endpoint=endpoint):
+                provider = LocalOpenAICompatibleProvider(endpoint, "local-model")
+                self.assertEqual(provider.api_key, "")
+
+    def test_local_provider_rejects_non_loopback_and_unsafe_urls(self):
+        for endpoint in ("http://192.168.1.10:11434/v1/chat/completions", "https://provider.example/v1/chat/completions", "http://localhost.example/v1/chat/completions", "http://user:pass@127.0.0.1:11434/v1/chat/completions", "http://127.0.0.1:11434/v1/chat/completions?x=1", "http://127.0.0.1:11434/v1/chat/completions#fragment"):
+            with self.subTest(endpoint=endpoint), self.assertRaises(IndependentDeveloperError):
+                LocalOpenAICompatibleProvider(endpoint, "local-model")
+
+    def test_local_provider_sends_no_auth_header_by_default(self):
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        import threading
+        captured = {}
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                captured["authorization"] = self.headers.get("Authorization")
+                captured["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                payload = json.dumps({"choices":[{"message":{"content":"{\\"ok\\": true}"}}]}).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(payload)))
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(payload)
+            def log_message(self, *_args):
+                pass
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            provider = LocalOpenAICompatibleProvider(f"http://127.0.0.1:{server.server_port}/v1/chat/completions", "test-model")
+            self.assertEqual(provider.complete(system="system", user="user"), "{\\"ok\\": true}")
+            self.assertIsNone(captured["authorization"])
+            self.assertEqual(captured["body"]["model"], "test-model")
+        finally:
+            server.shutdown()
+            thread.join(timeout=2)
+            server.server_close()
+
+    def test_local_mode_does_not_fall_back_to_cloud(self):
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"NEEL_MODEL_PROVIDER":"local", "NEEL_LOCAL_MODEL_NAME":"", "NEEL_MODEL_ENDPOINT":"https://cloud.example/api", "NEEL_MODEL_API_KEY":"secret"}, clear=True):
+            with self.assertRaises(ModelUnavailable):
+                model_provider_from_env()
+        with patch.dict("os.environ", {"NEEL_MODEL_PROVIDER":"invalid"}, clear=True):
+            with self.assertRaises(IndependentDeveloperError):
+                model_provider_from_env()
+
     def test_provider_requires_https_and_configuration(self):
         with self.assertRaises(IndependentDeveloperError):
             OpenAICompatibleProvider("http://example.test/api","key","model")
