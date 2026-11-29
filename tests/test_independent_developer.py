@@ -187,6 +187,58 @@ class IndependentDeveloperTests(unittest.TestCase):
         with self.assertRaises(IndependentDeveloperError):
             agent.run_mission_with_repair("mission", self.source, self.workspace, NoopExecutor(), max_attempts=4)
 
+    def test_repair_loop_stops_immediately_on_timeout_or_truncated_output(self):
+        class OnePatchProvider:
+            def __init__(self):
+                self.calls = 0
+            def complete(self, *, system, user):
+                self.calls += 1
+                return json.dumps({"summary":"attempt","files":[{"path":"src/neel_core/sample.py","content":"VALUE = 2\\n"}]})
+        class UnsafeEvidenceExecutor:
+            def __init__(self, *, timed_out=False, truncated=False):
+                self.timed_out = timed_out
+                self.truncated = truncated
+                self.calls = 0
+            def execute(self, workspace, changed_files):
+                self.calls += 1
+                return {"returncode":1,"stdout":"partial","stderr":"incomplete",
+                        "timed_out":self.timed_out,"output_truncated":self.truncated}
+        for timed_out, truncated, expected in (
+            (True, False, "stopped_timeout"),
+            (False, True, "stopped_output_truncated"),
+        ):
+            with self.subTest(expected=expected):
+                provider = OnePatchProvider()
+                executor = UnsafeEvidenceExecutor(timed_out=timed_out, truncated=truncated)
+                report = IndependentDeveloper(provider).run_mission_with_repair(
+                    "fix", self.source, self.workspace, executor, max_attempts=3
+                )
+                self.assertEqual(report["status"], expected)
+                self.assertEqual(provider.calls, 1)
+                self.assertEqual(executor.calls, 1)
+
+    def test_repair_loop_stops_on_repeated_failure_evidence(self):
+        class RepeatingProvider:
+            def __init__(self):
+                self.calls = 0
+            def complete(self, *, system, user):
+                self.calls += 1
+                return json.dumps({"summary":"same attempt","files":[{"path":"src/neel_core/sample.py","content":f"VALUE = {self.calls}\\n"}]})
+        class RepeatingExecutor:
+            def __init__(self):
+                self.calls = 0
+            def execute(self, workspace, changed_files):
+                self.calls += 1
+                return {"returncode":1,"stdout":"","stderr":"same deterministic failure",
+                        "timed_out":False,"output_truncated":False}
+        provider, executor = RepeatingProvider(), RepeatingExecutor()
+        report = IndependentDeveloper(provider).run_mission_with_repair(
+            "fix", self.source, self.workspace, executor, max_attempts=3
+        )
+        self.assertEqual(report["status"], "stopped_repeated_error")
+        self.assertEqual(provider.calls, 2)
+        self.assertEqual(executor.calls, 2)
+
     def test_repair_loop_rejects_malformed_executor_result(self):
         class NoopProvider:
             def complete(self, *, system, user):
