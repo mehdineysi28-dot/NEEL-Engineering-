@@ -149,6 +149,8 @@ class SandboxedRepositoryExecutionAdapter:
         if not callable(getattr(runner, "run", None)):
             raise TypeError("runner must provide a callable run method")
         self.runner = runner
+        self.last_report: dict | None = None
+        self.execution_reports: list[dict] = []
 
     def execute(self, workspace, changed_files) -> dict:
         # Reuse the repository scanner's descriptor-relative no-follow policy;
@@ -166,6 +168,8 @@ class SandboxedRepositoryExecutionAdapter:
             if path.startswith(("src/", "tests/", "scripts/"))
         }
         report = self.runner.run(repository_files)
+        self.last_report = report
+        self.execution_reports.append(report)
         return {
             "returncode": report["returncode"],
             "stdout": report["stdout"],
