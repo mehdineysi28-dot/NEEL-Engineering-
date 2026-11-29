@@ -5,3 +5,7 @@
 [submodule "third_party/langgraph"]
 	path = third_party/langgraph
 	url = https://github.com/langchain-ai/langgraph.git
+
+[submodule "third_party/crewai"]
+	path = third_party/crewai
+	url = https://github.com/crewAIInc/crewAI.git
