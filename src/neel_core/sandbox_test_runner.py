@@ -12,7 +12,7 @@ from typing import Mapping
 
 from .sandbox import BubblewrapSandbox, SandboxPolicyError
 
-_TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\\.py$")
+_TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\.py$")
 MAX_TEST_FILES = 32
 MAX_TEST_FILE_BYTES = 128 * 1024
 MAX_TEST_TOTAL_BYTES = 1024 * 1024
