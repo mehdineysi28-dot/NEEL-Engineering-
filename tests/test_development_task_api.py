@@ -1,6 +1,7 @@
 import io,json,tempfile,unittest
 from pathlib import Path
 from neel_core.development_store import DevelopmentTaskStore
+from neel_core.development_core import ArtifactKind, DevelopmentArtifact, DevelopmentStage
 from neel_core.development_task_api import NEELDevelopmentTaskAPI
 from neel_core.development_agent import DevelopmentMissionManager
 from neel_core.worker_queue import QueueStore, PersistentTaskQueue
@@ -102,6 +103,67 @@ class DevelopmentTaskAPITests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual(len(result["tasks"]), 1)
         self.assertEqual(result["tasks"][0]["worker"]["state"], "queued")
+
+    def test_owner_decision_endpoint_records_approval_without_execution_capabilities(self):
+        store = DevelopmentTaskStore(Path(self.tmp.name) / "decision.sqlite3")
+        self.api = NEELDevelopmentTaskAPI(Chat(), store)
+        self.req("POST", "/api/v1/development/tasks",
+                 {"task_id": "dev-decision-0001", "request": "Prepare a reviewable patch"})
+        task, revision = store.get("dev-decision-0001", "owner-a")
+        evidence = (
+            (DevelopmentStage.INSPECTED, ArtifactKind.INSPECTION_REPORT, "inspection.json"),
+            (DevelopmentStage.PATCHED, ArtifactKind.PATCH, "proposal.patch"),
+            (DevelopmentStage.TESTED, ArtifactKind.TEST_REPORT, "tests.json"),
+            (DevelopmentStage.DIFF_READY, ArtifactKind.DIFF, "proposal.diff"),
+        )
+        for stage, kind, path in evidence:
+            task, revision = store.advance(
+                task.task_id, task.owner_id, revision, stage,
+                DevelopmentArtifact(kind, path, "a" * 64, 10),
+            )
+        task, revision = store.request_owner_decision(task.task_id, task.owner_id, revision)
+        self.assertEqual(task.stage, DevelopmentStage.AWAITING_OWNER)
+        status, response = self.req(
+            "POST", "/api/v1/development/tasks/dev-decision-0001/decision",
+            {"approved": True, "note": "Reviewed", "expected_revision": revision},
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(response["task"]["stage"], "approved")
+        self.assertEqual(response["task"]["revision"], revision + 1)
+        self.assertFalse(response["capabilities"]["patch_apply"])
+        self.assertFalse(response["capabilities"]["git_write"])
+        self.assertEqual(store.events("dev-decision-0001", "owner-a")[-1]["event"],
+                         "owner_decision_recorded")
+
+    def test_owner_decision_rejects_stale_revision_and_other_owner(self):
+        store = DevelopmentTaskStore(Path(self.tmp.name) / "decision-scope.sqlite3")
+        self.api = NEELDevelopmentTaskAPI(Chat(), store)
+        self.req("POST", "/api/v1/development/tasks",
+                 {"task_id": "dev-decision-0002", "request": "Wait for owner"})
+        task, revision = store.get("dev-decision-0002", "owner-a")
+        evidence = (
+            (DevelopmentStage.INSPECTED, ArtifactKind.INSPECTION_REPORT, "inspection.json"),
+            (DevelopmentStage.PATCHED, ArtifactKind.PATCH, "proposal.patch"),
+            (DevelopmentStage.TESTED, ArtifactKind.TEST_REPORT, "tests.json"),
+            (DevelopmentStage.DIFF_READY, ArtifactKind.DIFF, "proposal.diff"),
+        )
+        for stage, kind, path in evidence:
+            task, revision = store.advance(
+                task.task_id, task.owner_id, revision, stage,
+                DevelopmentArtifact(kind, path, "c" * 64, 10),
+            )
+        task, revision = store.request_owner_decision(task.task_id, task.owner_id, revision)
+        payload = {"approved": False, "expected_revision": revision}
+        self.assertEqual(self.req(
+            "POST", "/api/v1/development/tasks/dev-decision-0002/decision",
+            payload, owner="owner-b"
+        )[0], "404 Not Found")
+        self.assertEqual(self.req(
+            "POST", "/api/v1/development/tasks/dev-decision-0002/decision",
+            {**payload, "expected_revision": revision - 1}
+        )[0], "409 Conflict")
+        self.assertEqual(store.get("dev-decision-0002", "owner-a")[0].stage,
+                         DevelopmentStage.AWAITING_OWNER)
 
     def test_csrf_and_client_owner_spoofing_rejected(self):
         p={"task_id":"dev-api-0005","request":"No spoof"}
