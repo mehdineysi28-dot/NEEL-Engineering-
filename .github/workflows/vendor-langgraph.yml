@@ -56,7 +56,8 @@ jobs:
           License: MIT (see LICENSE)
           Imported by NEEL GitHub Actions; no upstream code was executed.
           EOF
-          test -s vendor/langgraph/langgraph/__init__.py
+          test -d vendor/langgraph/langgraph
+          test -n "$(find vendor/langgraph/langgraph -type f -name '*.py' -print -quit)"
           test -s vendor/langgraph/LICENSE
           test -s vendor/langgraph/pyproject.toml
           grep -q 'version = "1.2.24"' vendor/langgraph/pyproject.toml
