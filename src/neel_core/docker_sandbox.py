@@ -131,7 +131,7 @@ class DockerSandbox:
             "--ulimit", f"fsize={self.policy.max_output_bytes}:{self.policy.max_output_bytes}",
             "--ulimit", f"nofile={self.policy.max_open_files}:{self.policy.max_open_files}",
             "--user", f"{self.config.runtime_uid}:{self.config.runtime_gid}",
-            "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777",
+            "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777",
             "--mount", f"type=bind,src={task_dir},dst=/workspace,readonly",
             "--workdir", "/workspace",
             "--env", "PATH=/usr/local/bin:/usr/bin:/bin",
