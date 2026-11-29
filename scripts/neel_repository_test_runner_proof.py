@@ -24,7 +24,7 @@ from neel_core.sandbox_test_runner import SandboxedRepositoryTestRunner
 
 def tracked_python_snapshot() -> dict[str, bytes]:
     result = subprocess.run(
-        ["git", "ls-files", "-z", "--", "src", "tests"],
+        ["git", "ls-files", "-z"],
         cwd=ROOT, check=True, capture_output=True,
     )
     files: dict[str, bytes] = {}
