@@ -1,21 +1,46 @@
 # NEEL Development Task API
 
-Optional WSGI adapter: `NEELDevelopmentTaskAPI(chat_api, development_store)`.
+The integrated application mounts `NEELDevelopmentTaskAPI` at
+`/api/v1/development/tasks`, using the existing Chat API session authority,
+the persistent `DevelopmentTaskStore`, and the same durable
+`PersistentTaskQueue` already used by the Worker. It does not create a
+second queue.
+
+## Routes
 
 - `POST /api/v1/development/tasks`: create a planned task using JSON
   `task_id`, `request`, and optional `project_id`. Optional
-  `Idempotency-Key` is scoped to the authenticated owner.
-- `GET /api/v1/development/tasks/{task_id}`: owner-scoped task read.
+  `Idempotency-Key` is scoped to the authenticated owner. When the Worker
+  manager is wired, the task is admitted to the shared queue and returns
+  `202 Accepted` plus queue state.
+- `GET /api/v1/development/tasks`: bounded owner-scoped list; optional
+  `limit` (1-100) and `project_id` query parameters.
+- `GET /api/v1/development/tasks/{task_id}`: owner-scoped task and queue status.
 - `GET /api/v1/development/tasks/{task_id}/events?after_sequence=0&limit=100`:
   bounded owner-scoped audit pagination.
+- `POST /api/v1/development/tasks/{task_id}/cancel`: owner-scoped cooperative
+  queue cancellation. Cancellation fences off the previous worker lease.
+
+## Security and capability boundary
 
 The adapter reuses the Chat API session, requires same-origin plus CSRF for
 POST, and never accepts owner identity from the client. Cross-owner reads are
-reported as not found. It is an opt-in adapter and is not mounted automatically;
-the application composition root must route this prefix to an instance using
-the same Chat API session authority and a private persistent database path.
+reported as not found. Queue admission uses the existing per-owner rate and
+active-task limits, bounded retries, lease ownership, and fencing tokens.
 
-Only planned-task intake and reads are exposed. No evidence advancement, patch
-application, execution, Git write, approval, merge, or deploy route is present.
-Evidence transitions must wait until artifact bytes can be verified in a guarded
-workspace. The adapter does not claim to execute a development mission.
+The API does **not** expose patch application, arbitrary command execution,
+Git writes, merge, or deploy. The registered Worker operation currently
+produces a deterministic read-only plan; it does not inspect repository
+contents or call a model. Owner approval is not treated as an execution grant.
+The API reports that code execution and patch application remain disabled.
+
+## Remaining work
+
+Artifact bytes and verified workspace paths are not yet part of this flow.
+The development lifecycle store is still a separate domain/audit record rather
+than the authoritative Worker state machine; the queue is authoritative for
+execution status. A later phase must reconcile those transitions transactionally
+or via an idempotent outbox before claiming unified recovery semantics.
+The PWA has not yet been wired to this mission API. Real-host sandbox proof,
+provider configuration, model-backed repository inspection, patch generation,
+repair loops, and GitHub diff artifacts remain blocked or unimplemented.
