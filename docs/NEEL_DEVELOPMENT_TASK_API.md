@@ -37,6 +37,14 @@ produces a deterministic read-only plan; it does not inspect repository
 contents or call a model. Owner approval is not treated as an execution grant.
 The API reports that code execution and patch application remain disabled.
 
+The Worker planning response now includes a deterministic `workstream`
+classification (`tests`, `security`, `api`, `worker`, `pwa`, `docs`,
+`integration`, or `general`) and a small set of workstream-specific
+acceptance criteria. This is explicit keyword routing, not model reasoning or
+repository inspection. Plans also state that patch attempts are disabled and
+tests remain blocked until a verified sandbox is available. These fields help
+make queued requests reviewable without expanding execution privileges.
+
 ## Remaining work
 
 Artifact bytes and verified workspace paths are not yet part of this flow.
