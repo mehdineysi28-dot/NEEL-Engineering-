@@ -71,7 +71,13 @@ class BoundedRepairLoop:
             if not isinstance(value, str) or not _SAFE_CHANGED_PATH.fullmatch(value):
                 raise RepairLoopError("proposal_changed_path_not_allowlisted")
             path = PurePosixPath(value)
-            if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+            if (
+                path.is_absolute()
+                or str(path) != value
+                or any(part in {"", ".", ".."} for part in path.parts)
+                or "\\" in value
+                or "\x00" in value
+            ):
                 raise RepairLoopError("proposal_changed_path_not_allowlisted")
             paths.append(value)
         if len(paths) != len(set(paths)):
@@ -97,13 +103,18 @@ class BoundedRepairLoop:
         )
         return next_revision
 
-    def run(self, task_id: str, owner_id: str) -> dict[str, Any]:
-        task, revision = self.store.get(task_id, owner_id)
-        if not task.request.strip():
-            raise RepairLoopError("mission_request_missing")
-        source = Path(".").resolve()
-        # A caller must provide a repository path through source_repository().
-        raise RepairLoopError("use_run_from_source_with_explicit_repository")
+    def run(
+        self,
+        task_id: str,
+        owner_id: str,
+        source_repository: str | Path,
+    ) -> dict[str, Any]:
+        """Run a mission against an explicit source checkout.
+
+        Requiring the source path prevents accidental use of the process working
+        directory and keeps the execution boundary visible at every call site.
+        """
+        return self.run_from_source(task_id, owner_id, source_repository)
 
     def run_from_source(
         self, task_id: str, owner_id: str, source_repository: str | Path
