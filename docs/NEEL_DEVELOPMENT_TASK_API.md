@@ -19,7 +19,10 @@ second queue.
 - `GET /api/v1/development/tasks/{task_id}/events?after_sequence=0&limit=100`:
   bounded owner-scoped audit pagination.
 - `POST /api/v1/development/tasks/{task_id}/cancel`: owner-scoped cooperative
-  queue cancellation. Cancellation fences off the previous worker lease.
+  queue cancellation. Cancellation fences off the previous worker lease and
+  appends a revisioned `worker_queue_cancelled` event to the development audit
+  history. The queue remains authoritative for execution state; the domain
+  lifecycle stage is not rewritten because it has no `cancelled` stage.
 
 ## Security and capability boundary
 
