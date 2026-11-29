@@ -59,10 +59,11 @@ class ProviderPreflightTests(unittest.TestCase):
             "NEEL_MODEL_API_KEY": "secret",
             "NEEL_MODEL_NAME": "test-model",
         }
-        with patch("scripts.neel_provider_preflight.OpenAICompatibleChatProvider.from_environment") as factory:
-            build_report(env)
-            factory.assert_called_once()
-            self.assertTrue(callable(factory.call_args.kwargs["transport"]))
+        with patch("scripts.neel_provider_preflight.OpenAICompatibleChatProvider.complete") as complete:
+            report = build_report(env)
+            complete.assert_not_called()
+            self.assertEqual(report["status"], "configuration_valid")
+            self.assertFalse(report["network_accessed"])
 
 
 if __name__ == "__main__":
