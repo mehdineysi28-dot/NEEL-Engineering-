@@ -9,12 +9,13 @@ from pathlib import Path
 OUT = Path("neel-offline-evidence")
 OUT.mkdir(parents=True, exist_ok=True)
 bwrap = shutil.which("bwrap")
-python = shutil.which("python3")
+true_executable = shutil.which("true")
 report = {
     "purpose": "host_namespace_diagnostics_only",
     "generated_code_executed": False,
     "unsandboxed_fallback": False,
     "bubblewrap": bwrap,
+    "probe_executable": true_executable,
     "probes": [],
 }
 
@@ -22,9 +23,19 @@ def probe(label: str, flags: list[str]) -> None:
     if not bwrap:
         report["probes"].append({"name": label, "status": "blocked", "reason": "bwrap_missing"})
         return
-    command = [bwrap, "--die-with-parent", *flags,
-               "--ro-bind", "/usr", "/usr", "--proc", "/proc", "--dev", "/dev",
-               "--", "/usr/bin/true"]
+    if not true_executable:
+        report["probes"].append({"name": label, "status": "blocked", "reason": "true_executable_missing"})
+        return
+    # Bind the executable's standard runtime locations. On Ubuntu, /bin may
+    # be a symlink into /usr and the dynamic loader can live under /lib64;
+    # mounting only /usr makes a valid namespace look like an executable error.
+    mounts = []
+    for source, target in (("/usr", "/usr"), ("/bin", "/bin"),
+                           ("/lib", "/lib"), ("/lib64", "/lib64")):
+        if Path(source).exists():
+            mounts.extend(["--ro-bind", source, target])
+    command = [bwrap, "--die-with-parent", *flags, *mounts,
+               "--proc", "/proc", "--dev", "/dev", "--", true_executable]
     try:
         result = subprocess.run(command, capture_output=True, text=True, timeout=8, check=False)
         report["probes"].append({
