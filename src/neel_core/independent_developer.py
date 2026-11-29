@@ -8,6 +8,7 @@ disabled capabilities until a verified sandbox/approval adapter is supplied.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 import re
@@ -180,6 +181,105 @@ class OpenAICompatibleProvider:
         if not isinstance(content, str) or not content.strip():
             raise IndependentDeveloperError("empty_model_response")
         return content
+
+
+class LocalOpenAICompatibleProvider:
+    """OpenAI-compatible model adapter restricted to the local loopback host."""
+
+    def __init__(self, endpoint: str, model: str, *, api_key: str = "",
+                 timeout_seconds: int = 120,
+                 max_response_bytes: int = _MAX_RESPONSE_BYTES) -> None:
+        parsed = urlsplit(endpoint) if isinstance(endpoint, str) else None
+        hostname = (parsed.hostname or "").lower() if parsed else ""
+        is_loopback = hostname == "localhost"
+        if hostname and not is_loopback:
+            try:
+                is_loopback = ipaddress.ip_address(hostname).is_loopback
+            except ValueError:
+                is_loopback = False
+        if (parsed is None or parsed.scheme not in {"http", "https"} or not hostname
+                or not is_loopback or parsed.username is not None
+                or parsed.password is not None or parsed.query or parsed.fragment):
+            raise IndependentDeveloperError("local_model_endpoint_must_be_loopback")
+        try:
+            port = parsed.port
+        except ValueError:
+            raise IndependentDeveloperError("local_model_endpoint_invalid_port") from None
+        if port is not None and not 1 <= port <= 65535:
+            raise IndependentDeveloperError("local_model_endpoint_invalid_port")
+        if not isinstance(model, str) or not model.strip() or len(model) > 200:
+            raise IndependentDeveloperError("local_model_name_missing_or_invalid")
+        if not isinstance(api_key, str) or len(api_key) > 4096 or any(c in api_key for c in "\\r\\n"):
+            raise IndependentDeveloperError("local_model_token_invalid")
+        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= 300:
+            raise IndependentDeveloperError("model_timeout_out_of_range")
+        if isinstance(max_response_bytes, bool) or not isinstance(max_response_bytes, int) or not 1024 <= max_response_bytes <= 2 * 1024 * 1024:
+            raise IndependentDeveloperError("model_response_limit_out_of_range")
+        self.endpoint, self.model, self.api_key = endpoint, model.strip(), api_key
+        self.timeout_seconds, self.max_response_bytes = timeout_seconds, max_response_bytes
+
+    @classmethod
+    def from_env(cls) -> "LocalOpenAICompatibleProvider":
+        endpoint = os.environ.get("NEEL_LOCAL_MODEL_ENDPOINT", "http://127.0.0.1:11434/v1/chat/completions").strip()
+        model = os.environ.get("NEEL_LOCAL_MODEL_NAME", "").strip()
+        if not model:
+            raise ModelUnavailable("local_model_unavailable: configure NEEL_LOCAL_MODEL_NAME and start a local model server")
+        try:
+            timeout = int(os.environ.get("NEEL_LOCAL_MODEL_TIMEOUT_SECONDS", "120"))
+        except ValueError:
+            raise IndependentDeveloperError("invalid_model_timeout") from None
+        return cls(endpoint, model, api_key=os.environ.get("NEEL_LOCAL_MODEL_TOKEN", ""), timeout_seconds=timeout)
+
+    def complete(self, *, system: str, user: str) -> str:
+        body = json.dumps({
+            "model": self.model, "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        }).encode("utf-8")
+        headers = {"Content-Type": "application/json", "Accept": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        request = urllib.request.Request(self.endpoint, data=body, headers=headers, method="POST")
+        try:
+            opener = urllib.request.build_opener(_NoRedirectHandler())
+            with opener.open(request, timeout=self.timeout_seconds) as response:
+                if response.status != 200:
+                    raise IndependentDeveloperError("local_model_unsuccessful_status")
+                declared = response.headers.get("Content-Length")
+                if declared is not None:
+                    try:
+                        declared_size = int(declared)
+                    except (TypeError, ValueError):
+                        raise IndependentDeveloperError("model_provider_invalid_response_size") from None
+                    if declared_size < 0 or declared_size > self.max_response_bytes:
+                        raise IndependentDeveloperError("model_response_too_large")
+                raw = response.read(self.max_response_bytes + 1)
+        except IndependentDeveloperError:
+            raise
+        except urllib.error.HTTPError as exc:
+            raise IndependentDeveloperError(f"local_model_http_error:{exc.code}") from None
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+            raise IndependentDeveloperError("local_model_connection_failed") from None
+        if len(raw) > self.max_response_bytes:
+            raise IndependentDeveloperError("model_response_too_large")
+        try:
+            envelope = json.loads(raw.decode("utf-8"))
+            content = envelope["choices"][0]["message"]["content"]
+        except (UnicodeDecodeError, json.JSONDecodeError, KeyError, IndexError, TypeError):
+            raise IndependentDeveloperError("invalid_model_response_envelope") from None
+        if not isinstance(content, str) or not content.strip():
+            raise IndependentDeveloperError("empty_model_response")
+        return content
+
+
+def model_provider_from_env() -> ModelProvider:
+    """Select a provider explicitly; local mode never falls back to cloud."""
+    mode = os.environ.get("NEEL_MODEL_PROVIDER", "cloud").strip().lower()
+    if mode == "local":
+        return LocalOpenAICompatibleProvider.from_env()
+    if mode == "cloud":
+        return OpenAICompatibleProvider.from_env()
+    raise IndependentDeveloperError("unsupported_model_provider_mode")
 
 
 def _is_allowed_relative_path(relative: str) -> bool:
@@ -428,7 +528,7 @@ class IndependentDeveloper:
 
     @classmethod
     def from_env(cls) -> "IndependentDeveloper":
-        return cls(OpenAICompatibleProvider.from_env())
+        return cls(model_provider_from_env())
 
     def run_mission_with_repair(
         self,
