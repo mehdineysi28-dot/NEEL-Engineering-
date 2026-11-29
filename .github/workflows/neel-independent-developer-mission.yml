@@ -6,6 +6,7 @@ on:
       - feature/neel-independent-developer-runtime-v0.1
     paths:
       - 'docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md'
+      - 'docs/NEEL_AUTONOMOUS_DEVELOPER_AND_TEST_ENGINEER_EXECUTION_MISSION.md'
       - 'docs/NEEL_30_DAY_EXECUTION_PLAN.md'
       - 'scripts/neel_independent_developer.py'
       - 'src/neel_core/advanced_independent_developer.py'
@@ -33,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       mission:
-        description: "Optional custom task; leave blank to run the advanced completion mission file"
+        description: "Optional custom task; leave blank to run the dual-agent completion mission file"
         required: false
         default: ""
         type: string
@@ -68,7 +69,7 @@ jobs:
           from pathlib import Path
           mission = os.environ.get("NEEL_MISSION", "")
           if not mission:
-              mission = Path("docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md").read_text(encoding="utf-8")
+              mission = Path("docs/NEEL_AUTONOMOUS_DEVELOPER_AND_TEST_ENGINEER_EXECUTION_MISSION.md").read_text(encoding="utf-8")
           if not mission.strip() or len(mission) > 30000:
               raise SystemExit("Selected mission file must contain 1-30000 characters")
           print(f"Validated mission: {len(mission)} characters")
@@ -134,7 +135,7 @@ jobs:
           if [ -n "$NEEL_MISSION" ]; then
             python scripts/neel_independent_developer.py --mission "$NEEL_MISSION" --output neel-mission-output
           else
-            python scripts/neel_independent_developer.py --mission-file docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md --output neel-mission-output
+            python scripts/neel_independent_developer.py --mission-file docs/NEEL_AUTONOMOUS_DEVELOPER_AND_TEST_ENGINEER_EXECUTION_MISSION.md --output neel-mission-output
           fi
       - name: Upload review-only proposal
         if: always() && hashFiles('neel-mission-output/**') != ''
