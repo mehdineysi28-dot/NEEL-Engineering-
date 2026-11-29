@@ -29,11 +29,11 @@ def valid_response():
         "tests": [{
             "path": "tests/test_neel_generated_contract.py",
             "content": (
-                "import unittest\\n"
-                "from neel_core.example import public_value\\n"
-                "class ContractTests(unittest.TestCase):\\n"
-                "    def test_public_value(self):\\n"
-                "        self.assertEqual(public_value(), 7)\\n"
+                "import unittest\n"
+                "from neel_core.example import public_value\n"
+                "class ContractTests(unittest.TestCase):\n"
+                "    def test_public_value(self):\n"
+                "        self.assertEqual(public_value(), 7)\n"
             ),
             "criterion_ids": ["AC-1"],
             "category": "positive",
@@ -48,7 +48,7 @@ class IndependentTestEngineerTests(unittest.TestCase):
         (self.root / "src/neel_core").mkdir(parents=True)
         (self.root / "tests").mkdir()
         (self.root / "src/neel_core/example.py").write_text(
-            "def public_value(): return 7\\n", encoding="utf-8"
+            "def public_value(): return 7\n", encoding="utf-8"
         )
         self.workspace = Path(self.temp.name) / "workspace"
         create_isolated_workspace(self.root, self.workspace)
@@ -73,8 +73,8 @@ class IndependentTestEngineerTests(unittest.TestCase):
     def test_rejects_vacuous_assertion(self):
         response = valid_response()
         response["tests"][0]["content"] = (
-            "import unittest\\nclass T(unittest.TestCase):\\n"
-            " def test_empty(self):\\n  self.assertTrue(True)\\n"
+            "import unittest\nclass T(unittest.TestCase):\n"
+            " def test_empty(self):\n  self.assertTrue(True)\n"
         )
         with self.assertRaisesRegex(IndependentTestEngineerError, "assertion_missing"):
             IndependentTestEngineer(FakeProvider(response)).generate(
@@ -84,8 +84,8 @@ class IndependentTestEngineerTests(unittest.TestCase):
     def test_rejects_private_api_and_invalid_traceability(self):
         response = valid_response()
         response["tests"][0]["content"] = (
-            "import unittest\\nclass T(unittest.TestCase):\\n"
-            " def test_private(self):\\n  self.assertEqual(self._secret, 1)\\n"
+            "import unittest\nclass T(unittest.TestCase):\n"
+            " def test_private(self):\n  self.assertEqual(self._secret, 1)\n"
         )
         with self.assertRaisesRegex(IndependentTestEngineerError, "private_api"):
             IndependentTestEngineer(FakeProvider(response)).generate(
