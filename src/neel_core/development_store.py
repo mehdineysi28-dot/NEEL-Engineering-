@@ -397,6 +397,42 @@ class DevelopmentTaskStore:
             )
             return task, next_revision
 
+    def record_progress(
+        self, task_id: str, owner_id: str, expected_revision: int, *,
+        event: str, payload: dict[str, Any],
+    ) -> tuple[DevelopmentTask, int]:
+        """Persist a bounded, allowlisted runtime checkpoint without changing stage."""
+        if event not in {"repair_attempt_completed", "mission_checkpoint", "mission_recovery_blocked"}:
+            raise DevelopmentStoreError("progress_event_not_allowlisted")
+        if not isinstance(payload, dict) or len(payload) > 16:
+            raise DevelopmentStoreError("progress_payload_must_be_a_bounded_object")
+        try:
+            encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, allow_nan=False)
+        except (TypeError, ValueError):
+            raise DevelopmentStoreError("progress_payload_must_be_json_safe") from None
+        if len(encoded.encode("utf-8")) > 8192:
+            raise DevelopmentStoreError("progress_payload_too_large")
+        now = self._now()
+        with self._transaction() as connection:
+            task, revision = self._load(connection, task_id, owner_id)
+            self._validate_revision(expected_revision)
+            if revision != expected_revision:
+                raise DevelopmentTaskConflict("development_task_revision_conflict")
+            if task.stage in {
+                DevelopmentStage.APPROVED, DevelopmentStage.REJECTED, DevelopmentStage.FAILED,
+            }:
+                raise DevelopmentTaskConflict("final_development_task_cannot_record_progress")
+            next_revision = revision + 1
+            cursor = connection.execute(
+                "UPDATE development_tasks SET revision = ?, updated_at = ? "
+                "WHERE task_id = ? AND owner_id = ? AND revision = ?",
+                (next_revision, now, task_id, owner_id, revision),
+            )
+            if cursor.rowcount != 1:
+                raise DevelopmentTaskConflict("development_task_changed_during_progress_checkpoint")
+            self._record_event(connection, task_id, next_revision, event, payload, now)
+            return task, next_revision
+
     def events(
         self, task_id: str, owner_id: str, *,
         after_sequence: int = 0, limit: int = 100,
