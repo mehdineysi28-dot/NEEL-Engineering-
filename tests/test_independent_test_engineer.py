@@ -20,6 +20,7 @@ class FakeProvider:
     def complete(self, *, system, user):
         self.calls += 1
         self.user = user
+        self.system = system
         return json.dumps(self.response)
 
 
@@ -67,7 +68,7 @@ class IndependentTestEngineerTests(unittest.TestCase):
         self.assertEqual(result["status"], "generated_not_yet_executed")
         self.assertEqual(result["traceability"][0]["criterion_ids"], ["AC-1"])
         self.assertTrue((self.workspace / "tests/test_neel_generated_contract.py").is_file())
-        self.assertIn("Independent Test Engineer", provider.user or "")
+        self.assertIn("Independent Test Engineer", provider.system or "")
         self.assertEqual(provider.calls, 1)
 
     def test_rejects_vacuous_assertion(self):
