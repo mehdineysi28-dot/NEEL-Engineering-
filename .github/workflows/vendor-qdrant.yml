@@ -1,0 +1,81 @@
+name: Vendor Qdrant source
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - .github/workflows/vendor-qdrant.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-qdrant-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    name: Fetch and vendor pinned Qdrant source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout NEEL feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          fetch-depth: 0
+
+      - name: Fetch exact upstream revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/qdrant
+          git -C /tmp/qdrant remote add origin https://github.com/qdrant/qdrant.git
+          git -C /tmp/qdrant fetch --depth 1 origin 23065a0bf6857c3e5da45f6c8939cc746cc0580e
+          git -C /tmp/qdrant checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/qdrant rev-parse HEAD)" = "23065a0bf6857c3e5da45f6c8939cc746cc0580e"
+
+      - name: Copy upstream source and notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf vendor/qdrant
+          mkdir -p vendor/qdrant
+          cp -a /tmp/qdrant/. vendor/qdrant/
+          rm -rf vendor/qdrant/.git
+          cat > vendor/qdrant/NEEL_UPSTREAM.md <<'EOF'
+          Upstream: https://github.com/qdrant/qdrant
+          Tag: v1.20.2
+          Commit: 23065a0bf6857c3e5da45f6c8939cc746cc0580e
+          License: Apache-2.0; see upstream LICENSE and NOTICE files.
+          Imported by NEEL GitHub Actions. Source was not built or executed.
+          EOF
+          test -s vendor/qdrant/Cargo.toml
+          test -s vendor/qdrant/LICENSE
+          test -s vendor/qdrant/README.md
+
+      - name: Verify pinned source and license presence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C /tmp/qdrant rev-parse HEAD)" = "23065a0bf6857c3e5da45f6c8939cc746cc0580e"
+          test -s vendor/qdrant/Cargo.toml
+          test -s vendor/qdrant/LICENSE
+          find vendor/qdrant -type f | wc -l
+          echo "No cargo build, server startup, database migration, or code execution was performed."
+
+      - name: Commit vendored source to the same feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/qdrant
+          if git diff --cached --quiet; then
+            echo "Pinned source is already present; no commit required."
+            exit 0
+          fi
+          git commit -m "vendor(qdrant): import pinned v1.20.2 source"
+          git push origin HEAD:feature/neel-independent-developer-runtime-v0.1
