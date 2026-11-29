@@ -1,0 +1,269 @@
+import './domStub';
+import { isDeepStrictEqual } from 'node:util';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { normalizeTaskDates } from '@/state/migrations/minuteModel';
+import { readIFC } from '@/services/ifc/ifcReader';
+import { createAppStoreContext } from '@/state/appStoreFactory';
+import { computeResourceLoad, computeHistogramReport, type DailyLoad } from '@/engine/scheduler/ResourceLoad';
+import { levelResources, type LevelingOptions } from '@/engine/scheduler/ResourceLeveler';
+import { solveProject } from '@/engine/scheduler/solveProject';
+import { effectiveSchedulingOptions } from '@/engine/scheduler/conventions/registry';
+import { writeLevelingResult } from '@/utils/taskDefaults';
+import { makeBands } from '@/utils/effectiveWorkTime';
+import { legacyCpmOptions, opsSolveInput } from './legacySolveOptions';
+import type { WorkCalendar } from '@/types/calendar';
+import type { EffectiveSchedulingOptions } from '@/types/project';
+import type { Task } from '@/types/task';
+import type { Sequence } from '@/types/sequence';
+import type { Resource, ResourceAssignment } from '@/types/resource';
+
+const calendar: WorkCalendar = {
+  id: 'cal', name: 'cal', description: '', workDays: [1, 2, 3, 4, 5],
+  workStartHour: 8, workEndHour: 16, hoursPerDay: 8, holidays: [],
+  workTime: makeBands([1, 2, 3, 4, 5], [{ start: 480, end: 960 }]),
+};
+const shortFriday: WorkCalendar = { ...calendar, workStartHour: 7, workEndHour: 15, workTime: {
+  byWeekday: { ...makeBands([1, 2, 3, 4, 5], [{ start: 420, end: 900 }]).byWeekday, 5: [{ start: 420, end: 780 }] },
+} };
+const OPS = effectiveSchedulingOptions({});
+const P6 = effectiveSchedulingOptions({ schedulingProfile: { baseId: 'p6', id: 'p6', name: '', overrides: {} } });
+const resource = { id: 'r', name: 'r', type: 'LABOR' as const, description: '', maxUnits: 1 };
+let checks = 0;
+const failures: string[] = [];
+function eq(label: string, actual: unknown, expected: unknown): void {
+  checks++;
+  if (!isDeepStrictEqual(actual, expected)) failures.push(`${label}: kreeg ${JSON.stringify(actual)}, verwacht ${JSON.stringify(expected)}`);
+}
+function task(id: string, start: string, finish: string, duration = 1,
+  extra: Partial<Omit<Task, 'time'>> & { time?: Partial<Task['time']> } = {}): Task {
+  return {
+    id, name: id, description: '', wbsCode: '1', taskType: 'CONSTRUCTION', status: 'NOT_STARTED',
+    isMilestone: false, priority: 500, parentId: null, childIds: [], resourceIds: ['r'], ...extra,
+    time: { durationType: 'WORKTIME', durationUnit: 'hours', scheduleDuration: duration,
+      durationMinutes: duration * 480, scheduleStart: start, scheduleFinish: finish,
+      earlyStart: start, earlyFinish: finish, lateStart: start, lateFinish: finish,
+      freeFloat: 0, totalFloat: 0, isCritical: false, completion: 0, ...extra.time },
+  };
+}
+function assignment(taskId: string): ResourceAssignment {
+  return { id: `a-${taskId}`, taskId, resourceId: 'r', unitsPerDay: 1 };
+}
+function reportLoad(tasks: Task[], assignments: ResourceAssignment[], cal: WorkCalendar, resources: Resource[] = [resource],
+  window: { from?: string; to?: string } = {}, schedulingOptions: EffectiveSchedulingOptions = OPS): DailyLoad {
+  const report = computeHistogramReport({ tasks, assignments, resources, calendar: cal, calendars: [],
+    sequences: [], cpmResult: null, bucket: 'dag', schedulingOptions, ...window });
+  return Object.fromEntries(report.resources.flatMap(r => r.buckets.filter(b => b.load > 0).map(b => [b.start, b.load])));
+}
+function levelFixture(label: string, source: Task[], cal: WorkCalendar, expected: {
+  delays: Record<string, number>; delayMinutes: Record<string, number>; load: DailyLoad; final: [string, string, string][];
+}, options: Partial<LevelingOptions> = {}, profile: EffectiveSchedulingOptions = OPS, sequences: Sequence[] = []): void {
+  const tasks = structuredClone(source);
+  const assignments = tasks.map(t => assignment(t.id));
+  const input = { tasks, sequences, calendar: cal, calendars: [], schedulingOptions: profile };
+  const baseline = solveProject(input);
+  eq(`${label}: oorspronkelijke doorrekening`, baseline.error, undefined);
+  const booked: DailyLoad = {};
+  const leveled = levelResources(tasks, sequences, [resource], assignments, cal, [], baseline, {
+    constrainToFloat: false, ...options, poolLedger: {
+      horizonIso: null, poolItemOf: () => 'r', residualOn: () => 100,
+      book: (_id, iso, units) => { booked[iso] = (booked[iso] ?? 0) + units; },
+    },
+  }, { schedulingOptions: profile });
+  const working = structuredClone(tasks);
+  writeLevelingResult(working, leveled, options.scopeTaskIds);
+  const applied = solveProject({ ...input, tasks: working });
+  eq(`${label}: doorrekening na toepassen`, applied.error, undefined);
+  eq(`${label}: vertragingen`, leveled.delays, expected.delays);
+  eq(`${label}: vertraging in werkminuten`, leveled.delayMinutes, expected.delayMinutes);
+  eq(`${label}: geschreven minuten`, Object.fromEntries(working.filter(t => t.levelingDelayMinutes !== undefined)
+    .map(t => [t.id, t.levelingDelayMinutes])), expected.delayMinutes);
+  eq(`${label}: onopgelost`, leveled.unresolved, {});
+  eq(`${label}: geen nieuwe splits`, leveled.gaps, {});
+  eq(`${label}: boeking`, booked, expected.load);
+  eq(`${label}: belasting na solvertoepassing`,
+    computeResourceLoad([resource], assignments, working, cal, [], profile).load.r, expected.load);
+  eq(`${label}: histogramrapport`, reportLoad(working, assignments, cal, [resource], {}, profile), expected.load);
+  eq(`${label}: toegepaste momenten`, working.map(t => [t.id, t.time.earlyStart, t.time.earlyFinish]), expected.final);
+}
+
+levelFixture('korte vrijdag: kandidaat en solvertoepassing', [
+  task('fixed', '2026-06-03T14:00', '2026-06-04T15:00', 1.125, { priority: 1000 }),
+  task('t', '2026-06-03T14:00', '2026-06-04T14:00', 1, { priority: 600 }),
+  task('later', '2026-06-09T07:00', '2026-06-09T15:00'),
+], shortFriday, {
+  delays: { t: 2, later: 1 }, delayMinutes: { t: 960, later: 480 },
+  load: { '2026-06-03': 0.125, '2026-06-04': 1, '2026-06-08': 0.875, '2026-06-09': 0.125, '2026-06-10': 1 },
+  final: [['fixed', '2026-06-03T14:00', '2026-06-04T15:00'],
+    ['t', '2026-06-08T08:00', '2026-06-09T08:00'], ['later', '2026-06-10T07:00', '2026-06-10T15:00']],
+});
+levelFixture('korte vrijdag: opvolger leest de vertraging in minuten', [
+  task('fixed', '2026-06-03T14:00', '2026-06-04T15:00', 1.125, { priority: 1000 }),
+  task('t', '2026-06-03T14:00', '2026-06-04T14:00', 1, { priority: 600 }),
+  task('s', '2026-06-04T14:00', '2026-06-08T08:00'),
+], shortFriday, {
+  delays: { t: 2 }, delayMinutes: { t: 960 },
+  load: { '2026-06-03': 0.125, '2026-06-04': 1, '2026-06-08': 0.875, '2026-06-09': 1, '2026-06-10': 0.125 },
+  final: [['fixed', '2026-06-03T14:00', '2026-06-04T15:00'],
+    ['t', '2026-06-08T08:00', '2026-06-09T08:00'], ['s', '2026-06-09T08:00', '2026-06-10T08:00']],
+}, {}, OPS, [{ id: 'ts', predecessorId: 't', successorId: 's', type: 'FINISH_START', lagDays: 0 }]);
+levelFixture('dagtaak met tijdstippen', [
+  task('fixed', '2026-06-01T07:00', '2026-06-04T15:00', 4, { priority: 1000 }),
+  task('t', '2026-06-01T07:00', '2026-06-01T15:00', 1, { time: { durationUnit: 'days', durationMinutes: undefined } }),
+], shortFriday, {
+  delays: { t: 4 }, delayMinutes: { t: 1920 },
+  load: { '2026-06-01': 1, '2026-06-02': 1, '2026-06-03': 1, '2026-06-04': 1, '2026-06-05': 1 },
+  final: [['fixed', '2026-06-01T07:00', '2026-06-04T15:00'], ['t', '2026-06-05T07:00', '2026-06-05T13:00']],
+});
+levelFixture('dagtaak onder de urenmaat (P6)', [
+  task('fixed', '2026-06-01T07:00', '2026-06-04T15:00', 4, { priority: 1000 }),
+  task('t', '2026-06-01T07:00', '2026-06-01T15:00', 1, { time: { durationUnit: 'days', durationMinutes: undefined } }),
+], shortFriday, {
+  delays: { t: 4 }, delayMinutes: { t: 1920 },
+  load: { '2026-06-01': 1, '2026-06-02': 1, '2026-06-03': 1, '2026-06-04': 1, '2026-06-05': 0.75, '2026-06-08': 0.25 },
+  final: [['fixed', '2026-06-01T07:00', '2026-06-04T15:00'], ['t', '2026-06-05T07:00', '2026-06-08T09:00']],
+}, {}, P6);
+levelFixture('blokgrens zonder capaciteitsdruk', [task('t', '2026-06-01T16:00', '2026-06-02T16:00')], calendar, {
+  delays: {}, delayMinutes: {}, load: { '2026-06-02': 1 }, final: [['t', '2026-06-01T16:00', '2026-06-01T16:00']],
+});
+levelFixture('voltooide actualspanne met bewaarde split', [
+  task('t', '2026-06-01T08:00', '2026-06-02T16:00', 2, { splitGaps: [{ afterMinutes: 480, gapMinutes: 480 }],
+    time: { actualStart: '2026-06-01T08:00', actualFinish: '2026-06-02T16:00', completion: 1 } }),
+], calendar, { delays: {}, delayMinutes: {}, load: { '2026-06-01': 1, '2026-06-02': 1 },
+  final: [['t', '2026-06-01T08:00', '2026-06-02T16:00']] });
+levelFixture('lopende taak met berekende spanne', [
+  task('fixed', '2026-06-01T08:00', '2026-06-01T16:00', 2, {
+    time: { actualStart: '2026-06-01T08:00', completion: 0.5, remainingMinutes: 480 } }),
+  task('t', '2026-06-02T08:00', '2026-06-02T16:00'),
+], calendar, { delays: {}, delayMinutes: {}, load: { '2026-06-01': 1, '2026-06-02': 1 },
+  final: [['fixed', '2026-06-01T08:00', '2026-06-01T16:00'], ['t', '2026-06-02T08:00', '2026-06-02T16:00']] },
+{ scopeTaskIds: ['t'] });
+
+levelFixture('vraag per kandidaat: ma 07:00 geweigerd', [
+  task('blok', '2026-06-05T07:00', '2026-06-05T13:00', 0.75, { priority: 1000 }),
+  task('last', '2026-06-08T07:00', '2026-06-08T09:00', 0.25, { priority: 1000 }),
+  task('t', '2026-06-05T07:00', '2026-06-08T09:00', 1, { priority: 500 }),
+], shortFriday, {
+  delays: { t: 2 }, delayMinutes: { t: 840 },
+  load: { '2026-06-05': 0.75, '2026-06-08': 0.25, '2026-06-09': 1 },
+  final: [['blok', '2026-06-05T07:00', '2026-06-05T13:00'], ['last', '2026-06-08T07:00', '2026-06-08T09:00'],
+    ['t', '2026-06-09T07:00', '2026-06-09T15:00']],
+});
+
+{
+  const r1 = { ...resource, id: 'r1', name: 'r1' };
+  const r2 = { ...resource, id: 'r2', name: 'r2' };
+  const tasks = [task('k', '2026-06-01T08:00', '2026-06-01T16:00', 1, { resourceIds: ['r1', 'r2'],
+    timephasedContours: [{ resourceUid: null, periods: [{ afterMinutes: 0, minutes: 480, workMinutes: 960, kind: 'remaining' }] }] })];
+  const assignments: ResourceAssignment[] = [
+    { id: 'a-k1', taskId: 'k', resourceId: 'r1', unitsPerDay: 1 },
+    { id: 'a-k2', taskId: 'k', resourceId: 'r2', unitsPerDay: 1 },
+  ];
+  const input = { tasks, sequences: [], calendar, calendars: [], schedulingOptions: OPS };
+  const baseline = solveProject(input);
+  const booked: Record<string, DailyLoad> = {};
+  const leveled = levelResources(tasks, [], [r1, r2], assignments, calendar, [], baseline, {
+    constrainToFloat: false, resourceIds: ['r1'], poolLedger: {
+      horizonIso: null, poolItemOf: id => id, residualOn: () => 100,
+      book: (id, iso, units) => { (booked[id] ??= {})[iso] = ((booked[id] ??= {})[iso] ?? 0) + units; },
+    },
+  }, { schedulingOptions: OPS });
+  eq('resourcefilter + oude contour: geen vertraging', leveled.delays, {});
+  eq('resourcefilter + oude contour: geen conflict', leveled.unresolved, {});
+  eq('resourcefilter + oude contour: boeking r1 zonder contour', booked, { r1: { '2026-06-01': 1 } });
+  eq('resourcefilter + oude contour: histogram gelijk aan de boeking',
+    computeResourceLoad([r1, r2], assignments, tasks, calendar, [], OPS).load, { r1: { '2026-06-01': 1 }, r2: { '2026-06-01': 1 } });
+}
+
+{
+  const lunch: WorkCalendar = { ...calendar, workStartHour: 7, workEndHour: 16,
+    workTime: makeBands([1, 2, 3, 4, 5], [{ start: 420, end: 720 }, { start: 780, end: 960 }]) };
+  const t = task('t', '2026-06-03T11:00', '2026-06-08T11:00', 3);
+  const want = { '2026-06-03': 0.5, '2026-06-04': 1, '2026-06-05': 1, '2026-06-08': 0.5 };
+  eq('knownbugs 143: belasting', computeResourceLoad([resource], [assignment('t')], [t], lunch, [], OPS).load.r, want);
+  eq('knownbugs 143: histogramrapport', reportLoad([t], [assignment('t')], lunch), want);
+}
+
+const context = createAppStoreContext();
+const store = context.store;
+store.getState().newProject();
+store.setState(s => { s.calendar = calendar; s.project.startDate = '2026-06-01'; });
+const resourceId = store.getState().addResource({ name: 'r', type: 'LABOR', description: '', maxUnits: 1 });
+const taskId = store.getState().addTask(task('t', '2026-06-01T08:00', '2026-06-01T16:00'));
+store.getState().assignResource(taskId, resourceId, 1);
+store.getState().runCPM();
+eq('duurwijziging: vooraf berekend', store.getState().cpmResult?.error, undefined);
+eq('duurwijziging: vooraf één dag belasting', store.getState().resourceLoadResult?.load[resourceId], { '2026-06-01': 1 });
+const time = store.getState().tasks.find(t => t.id === taskId)!.time;
+store.getState().updateTask(taskId, { time: { ...time, durationMinutes: 960, scheduleDuration: 2 } });
+const storedAssignment = store.getState().assignments.find(a => a.taskId === taskId)!;
+store.getState().updateAssignment(storedAssignment.id, { unitsPerDay: 0.5 });
+const state = store.getState();
+const changed = state.tasks.find(t => t.id === taskId)!;
+eq('duurwijziging: planning verouderd', state.scheduleStale, true);
+eq('duurwijziging: berekend einde nog maandag', changed.time.earlyFinish, '2026-06-01T16:00');
+eq('duurwijziging: actuele duur 16 uur', changed.time.durationMinutes, 960);
+eq('duurwijziging: belasting volgt actuele duur', state.resourceLoadResult?.load[resourceId], { '2026-06-01': 0.5, '2026-06-02': 0.5 });
+eq('duurwijziging: standaard rapportvenster toont ook dinsdag', reportLoad(state.tasks, state.assignments, state.calendar, state.resources),
+  { '2026-06-01': 0.5, '2026-06-02': 0.5 });
+eq('duurwijziging: histogram volgt actuele duur binnen volledig venster',
+  reportLoad(state.tasks, state.assignments, state.calendar, state.resources, { from: '2026-06-01', to: '2026-06-02' }),
+  { '2026-06-01': 0.5, '2026-06-02': 0.5 });
+const staleBooked: DailyLoad = {};
+const staleLevel = levelResources(structuredClone(state.tasks), [], state.resources, state.assignments,
+  state.calendar, [], state.cpmResult!, { constrainToFloat: false, poolLedger: {
+    horizonIso: null, poolItemOf: () => 'r', residualOn: () => 100,
+    book: (_id, iso, units) => { staleBooked[iso] = (staleBooked[iso] ?? 0) + units; },
+  } }, legacyCpmOptions());
+eq('duurwijziging: boeking volgt actuele duur', staleBooked, { '2026-06-01': 0.5, '2026-06-02': 0.5 });
+eq('duurwijziging: geen vertraging', staleLevel.delays, {});
+eq('duurwijziging: geen onopgelost conflict', staleLevel.unresolved, {});
+
+levelFixture('kalendertijd met bewaarde split', [task('t', '2026-06-01T08:00', '2026-06-02T08:00', 3, {
+  time: { durationType: 'ELAPSEDTIME', durationMinutes: 1440 }, splitGaps: [{ afterMinutes: 120, gapMinutes: 240 }],
+})], calendar, { delays: {}, delayMinutes: {}, load: { '2026-06-01': 1 },
+  final: [['t', '2026-06-01T08:00', '2026-06-02T08:00']] });
+
+levelFixture('handmatig gepland volgt de eigen spanne', [task('t', '2026-06-01T08:00', '2026-06-03T16:00', 1, {
+  manuallyScheduled: true,
+})], calendar, { delays: {}, delayMinutes: {}, load: { '2026-06-01': 1, '2026-06-02': 1, '2026-06-03': 1 },
+  final: [['t', '2026-06-01T08:00', '2026-06-03T16:00']] });
+
+const exampleLoads: Record<string, readonly [string, string]> = {
+  '03-kantoorgebouw-zuidas.ifc': ['d33fbb996b53968f478f57ac84c09605c7fea856feb76f89d6bf072be2743fb1', 'd33fbb996b53968f478f57ac84c09605c7fea856feb76f89d6bf072be2743fb1'],
+  '05-brugvervanging-n279.ifc': ['b2883cfc921ebd7adf8fb33aee775c39e746a685d7620a7429631bbf0c393e97', 'a13080654c136279405562c1c7a849bef9a3f987404d6544f6d738de5ca0056e'],
+  '08-zorgcentrum-de-linde.ifc': ['6f83e0166ef11f87211345896af693f606075ac41a1dc9fba05325d4766cd932', 'c5000aadab58bb778dfd22391e0226497ca3968814d804373e985d25fa1ae990'],
+  '10-villa-wassenaar.ifc': ['449147be5e5c43624639830eaa2f049e299db7eb9f49ae1732563b1128f9920f', '11d12f1c11c7987fd96868c29c37f351fb28fe6af023802d7e35ec01987fc577'],
+  '15-datacentrum-agriport.ifc': ['298620a7dad7ba9abeda28a0624a49916cfc77ac6329e927a8782b0acc3fe571', '298620a7dad7ba9abeda28a0624a49916cfc77ac6329e927a8782b0acc3fe571'],
+  'showcase-appartementencomplex.ifc': ['ee92327743eca8637c8070529f732acc77b57f8f8f2ae15880168cf21d88519c', 'ee92327743eca8637c8070529f732acc77b57f8f8f2ae15880168cf21d88519c'],
+  'showcase-rijwoningen-de-akkers.ifc': ['2ed597066a34b234b509ddb1435e9a655685dc46a17488312b4ac3ff8b59753a', 'f541c279e83e7d2892976f212bbd99737847af3bedc6d32c1e44e9058b6c7871'],
+  'showcase-verbouwing-eengezinswoning.ifc': ['371824e48d67593eb34f8fc533c5de2921e6ae2e8f4c34abe5da5b6abb2f518f', '371824e48d67593eb34f8fc533c5de2921e6ae2e8f4c34abe5da5b6abb2f518f'],
+};
+function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, canonical(v)]));
+  return value;
+}
+function fingerprint(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
+}
+const examples = fileURLToPath(new URL('../../public/examples/', import.meta.url));
+const frozen = fileURLToPath(new URL('./fixtures/minute-model-examples-f0/', import.meta.url));
+const files = readdirSync(examples).filter(f => f.endsWith('.ifc')).sort();
+eq('voorbeelden: dezelfde acht bestanden', files, Object.keys(exampleLoads).sort());
+for (const file of files) {
+  const parsed = readIFC(readFileSync(`${frozen}/${file}`, 'utf8'));
+  const { tasks, assignments, resources, calendar: cal, resourceCalendars: calendars } = parsed;
+  const before = computeResourceLoad(resources, assignments, tasks, cal, calendars ?? [], OPS);
+  eq(`voorbeeld ${file}: vóór Bereken`, fingerprint(before), exampleLoads[file]?.[0]);
+  const normalized = tasks.map(t => normalizeTaskDates(t, { calendar: cal, calendars: calendars ?? [] }));
+  const solved = solveProject(opsSolveInput({ tasks: normalized, sequences: parsed.sequences, calendar: cal, calendars: calendars ?? [] }));
+  eq(`voorbeeld ${file}: doorrekening`, solved.error, undefined);
+  const after = computeResourceLoad(resources, assignments, normalized, cal, calendars ?? [], OPS);
+  eq(`voorbeeld ${file}: na Bereken`, fingerprint(after), exampleLoads[file]?.[1]);
+}
+
+for (const failure of failures) console.error(`XX ${failure}`);
+console.log(`F3c productieroute belasting: ${checks} controles, ${failures.length} afwijkingen`);
+process.exit(failures.length ? 1 : 0);

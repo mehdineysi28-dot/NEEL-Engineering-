@@ -1,0 +1,71 @@
+node_modules
+node_modules/
+dist/
+# Headless kern (`npm run build:core`) en het lokaal geïnstalleerde consumeervoorbeeld
+dist-core/
+dist-mcp-server/
+# Claude Desktop-bundel (`npm run build:mcpb`)
+dist-mcpb/
+headless/**/node_modules/
+headless/**/package-lock.json
+.vite/
+*.local
+.DS_Store
+.claude/*
+# Deel alleen de project-specifieke skills en rules mee; de rest van .claude/ blijft lokaal
+!.claude/skills/
+!.claude/rules/
+.claude/skills/*
+!.claude/skills/release/
+!.claude/skills/browsertests-repareren/
+!.claude/skills/wiki/
+!.claude/skills/update-ui-lang/
+!.claude/skills/nachtvertalingen/
+!.claude/skills/update-docs-lang/
+!.claude/skills/goed-plannen/
+!.claude/skills/progress-update/
+temp/
+
+# Build-uitvoer van `npm run gen:tutorial-project` (de extensie-build haalt hem hier op)
+/build/tutorial-project/
+
+# Vertaalstraat: werkpakketten en lokale cache (Microsoft-terminologie, nooit committen; ontwerp §13)
+/build/translate/
+/build/translate-seal/
+/build/cache/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Playwright MCP self-test artifacts
+.playwright-mcp/
+
+# Playwright browser-test artifacts
+playwright-report/
+test-results/
+
+# Visual brainstorm companion mockups
+.superpowers/
+
+# Lokale QA-screenshots (niet committen). Gecommit schermbewijs bij een PR hoort juist in
+# artifacts/<onderwerp>/ — klein houden (PNG, ≤ ~150 KB, een handvol per PR); zie CLAUDE.md.
+qa/
+
+# Gegenereerde wiki (build-artefact van scripts/publish-wiki.mjs)
+tests/planning/.*.mjs
+.wiki-build/
+.wiki-repo/
+
+# Lokale promptnotities (PR #62)
+PROMPTS.md
+output/
+
+# Platformbouw (`npm run build:platform`, issue #307)
+dist-platform/
+
+/.ifcx-bron/
+/scripts/ifcx/ifcx-project-controle/target/
+/scripts/ifcx/ifcx-project-controle/Cargo.lock
+/ifcx-uitvoer/
+/ifcx-kapot/

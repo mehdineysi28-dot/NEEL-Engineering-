@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "description": "ContextView prompt-rendering scenarios. Expected output is exported by Python's prompting.render_context_snapshot and matched byte for byte by the Node port.",
+  "scenarios": [
+    {
+      "id": "empty-view",
+      "covers": "No in-flight work, no channels, no affordances: every '（无）' fallback fires.",
+      "view": {
+        "now": 0,
+        "floor": "idle",
+        "trigger_kind": null,
+        "in_flight": [],
+        "channels": [],
+        "affordances": []
+      }
+    },
+    {
+      "id": "populated-view",
+      "covers": "In-flight delegate, a channel with summary and items, and every structured field set.",
+      "view": {
+        "now": 12.5,
+        "floor": "agent_speaking",
+        "trigger_kind": "user_input",
+        "in_flight": [
+          {
+            "delegate_id": "d-1",
+            "what": "slow_sim.set_light({\"brightness\":30})",
+            "origin_ref": "conversation:1",
+            "dispatched_at": 1.0,
+            "eta": 6.0,
+            "deadline": 11.0,
+            "routing_class": "user_awaited"
+          }
+        ],
+        "channels": [
+          {
+            "name": "conversation",
+            "summary": "更早说过要安静",
+            "omitted": 2,
+            "recent": [
+              {
+                "channel": "conversation",
+                "seq": 1,
+                "ts": 1.0,
+                "trust": "trusted_user",
+                "priority": 100,
+                "content": {
+                  "text": "把灯调暗"
+                },
+                "outcome": null,
+                "refs": []
+              },
+              {
+                "channel": "conversation",
+                "seq": 2,
+                "ts": 2.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "text": "好的",
+                  "utterance_id": "u-1"
+                },
+                "outcome": "ok",
+                "refs": []
+              }
+            ]
+          }
+        ],
+        "affordances": [
+          {
+            "source": "suggestion",
+            "ref": "s-1",
+            "conclusive": null,
+            "content": {
+              "kind": "notify",
+              "suggestion": {
+                "text": "灯已调暗"
+              },
+              "selected": true
+            }
+          },
+          {
+            "source": "probe",
+            "ref": "slow_sim:3",
+            "conclusive": true,
+            "content": {
+              "executor": "slow_sim",
+              "op": "set_light",
+              "unknown": {
+                "error": "deadline_exceeded"
+              }
+            }
+          },
+          {
+            "source": "channel_update",
+            "ref": "codex:4",
+            "conclusive": null,
+            "content": {
+              "channel": "codex",
+              "ts": 9.0,
+              "observation": {
+                "op": "run",
+                "phase": "working",
+                "summary": "编译中"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "integer-like-content-keys",
+      "covers": "Content whose keys are integer-like strings. Python renders dict insertion order; JavaScript hoists integer-like keys ahead of string keys, so this is the case a naive port gets wrong.",
+      "view": {
+        "now": 3,
+        "floor": "idle",
+        "trigger_kind": null,
+        "in_flight": [],
+        "channels": [
+          {
+            "name": "conversation",
+            "summary": null,
+            "omitted": 0,
+            "recent": [
+              {
+                "channel": "conversation",
+                "seq": 1,
+                "ts": 1.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "10": "ten",
+                  "2": "two",
+                  "b": 1,
+                  "a": 2
+                },
+                "outcome": null,
+                "refs": []
+              }
+            ]
+          }
+        ],
+        "affordances": []
+      }
+    },
+    {
+      "id": "live-progress-projection",
+      "covers": "include_trigger rewrites run/status progress content into spoken-form status, both in channel items and in a channel_update affordance.",
+      "view": {
+        "now": 20,
+        "floor": "idle",
+        "trigger_kind": "progress",
+        "in_flight": [],
+        "channels": [
+          {
+            "name": "codex",
+            "summary": null,
+            "omitted": 0,
+            "recent": [
+              {
+                "channel": "conversation",
+                "seq": 1,
+                "ts": 5.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "op": "run",
+                  "phase": "started"
+                },
+                "outcome": null,
+                "refs": []
+              },
+              {
+                "channel": "conversation",
+                "seq": 2,
+                "ts": 6.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "op": "run",
+                  "phase": "working",
+                  "summary": "跑测试"
+                },
+                "outcome": null,
+                "refs": []
+              },
+              {
+                "channel": "conversation",
+                "seq": 3,
+                "ts": 7.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "op": "status",
+                  "state": "running"
+                },
+                "outcome": null,
+                "refs": []
+              },
+              {
+                "channel": "conversation",
+                "seq": 4,
+                "ts": 8.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "op": "status",
+                  "state": "weird"
+                },
+                "outcome": null,
+                "refs": []
+              }
+            ]
+          }
+        ],
+        "affordances": [
+          {
+            "source": "channel_update",
+            "ref": "codex:2",
+            "conclusive": null,
+            "content": {
+              "channel": "codex",
+              "ts": 6.0,
+              "observation": {
+                "op": "run",
+                "phase": "working",
+                "summary": "跑测试"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "unicode-and-escapes",
+      "covers": "Non-ASCII stays literal under ensure_ascii=False; quotes, backslashes, and newlines escape.",
+      "view": {
+        "now": 1,
+        "floor": "user_speaking",
+        "trigger_kind": null,
+        "in_flight": [],
+        "channels": [
+          {
+            "name": "conversation",
+            "summary": null,
+            "omitted": 0,
+            "recent": [
+              {
+                "channel": "conversation",
+                "seq": 1,
+                "ts": 0.5,
+                "trust": "trusted_user",
+                "priority": 100,
+                "content": {
+                  "text": "他说\"客厅\"\\路径\n换行",
+                  "emoji": "😀"
+                },
+                "outcome": null,
+                "refs": []
+              }
+            ]
+          }
+        ],
+        "affordances": []
+      }
+    },
+    {
+      "id": "content-number-spellings",
+      "covers": "Numbers inside content that json.dumps would spell differently from JavaScript: an integral float, negative zero, and both exponent thresholds.",
+      "view": {
+        "now": 5.0,
+        "floor": "idle",
+        "trigger_kind": null,
+        "in_flight": [],
+        "channels": [
+          {
+            "name": "conversation",
+            "summary": null,
+            "omitted": 0,
+            "recent": [
+              {
+                "channel": "conversation",
+                "seq": 1,
+                "ts": 1.0,
+                "trust": "trusted_system",
+                "priority": 100,
+                "content": {
+                  "score": 1.0,
+                  "neg": -0.0,
+                  "big": 1e+16,
+                  "small": 1e-05,
+                  "exact": 2.5,
+                  "huge": 1e+21,
+                  "tiny": 1e-07
+                },
+                "outcome": null,
+                "refs": []
+              }
+            ]
+          }
+        ],
+        "affordances": []
+      }
+    },
+    {
+      "id": "list-fields-with-control-characters",
+      "covers": "Structured list fields render through Python str(), which uses repr on each element: newlines, tabs, and both quote characters must be escaped, not emitted raw, or the prompt's line structure breaks.",
+      "view": {
+        "now": 2.0,
+        "floor": "idle",
+        "trigger_kind": null,
+        "in_flight": [],
+        "channels": [],
+        "affordances": []
+      }
+    }
+  ],
+  "float_vectors": [
+    0.0,
+    1e-07,
+    1.5e-07,
+    1e-05,
+    0.0001,
+    0.05,
+    0.1,
+    0.25,
+    0.3333333333333333,
+    1.0,
+    1.15,
+    2.25,
+    2.35,
+    12.5,
+    123456789.5,
+    1000000000000000.0,
+    9007199254740992.0,
+    1e+16,
+    1e+21,
+    1e+100
+  ],
+  "fixed_one_vectors": [
+    0.0,
+    0.05,
+    1.15,
+    2.2,
+    2.25,
+    2.249999,
+    2.35,
+    9.95,
+    10.0,
+    0.04,
+    0.049
+  ]
+}

@@ -1,0 +1,454 @@
+/* ============================================================
+   زال — هویت بصری بر پایهٔ لوگو
+   تم تیرهٔ سرمه‌ای + گرادیان آبی-فیروزه‌ای + موج صوتی
+   ============================================================ */
+
+:root {
+    --z-bg: #0a1526;            /* پس‌زمینهٔ سرمه‌ای عمیق */
+    --z-bg2: #0f1f38;
+    --z-navy: #14243f;          /* سرمه‌ای لوگو */
+    --z-surface: rgba(255, 255, 255, 0.045);
+    --z-surface-2: rgba(255, 255, 255, 0.08);
+    --z-border: rgba(120, 170, 255, 0.14);
+    --z-blue: #3b82f6;          /* آبی میکروفون */
+    --z-blue-2: #60a5fa;
+    --z-cyan: #22d3ee;
+    --z-teal: #5eead4;          /* فیروزه‌ای موج */
+    --z-text: #dbe7f7;
+    --z-text-dim: #8fa3c0;
+    --z-grad: linear-gradient(120deg, #3b82f6, #22d3ee 60%, #5eead4);
+    --z-radius: 1.1rem;
+}
+
+/* ---------------- پایه ---------------- */
+html { scrollbar-color: #2b4368 var(--z-bg); }
+
+body {
+    font-family: "Vazirmatn", Tahoma, sans-serif;
+    color: var(--z-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(1100px 500px at 85% -100px, rgba(59, 130, 246, .16), transparent 60%),
+        radial-gradient(900px 450px at 10% 110%, rgba(94, 234, 212, .07), transparent 60%),
+        linear-gradient(180deg, var(--z-bg2), var(--z-bg) 45%);
+    background-attachment: fixed;
+    background-color: var(--z-bg);
+}
+
+main { flex: 1; }
+
+::selection { background: rgba(34, 211, 238, .35); }
+
+h1, h2, h3, h4 { color: #f1f6ff; }
+
+a { color: var(--z-cyan); text-decoration: none; }
+a:hover { color: var(--z-teal); }
+
+/* متن گرادیانی برند */
+.text-grad {
+    background: var(--z-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ---------------- نوار بالا ---------------- */
+.navbar-zaal {
+    background: rgba(13, 25, 46, 0.75);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--z-border);
+}
+
+.navbar-zaal .navbar-brand {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    font-weight: 700;
+}
+
+.navbar-zaal .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(59, 130, 246, .45);
+}
+
+.navbar-zaal .nav-link {
+    color: var(--z-text-dim);
+    font-weight: 500;
+    border-radius: .6rem;
+    padding: .45rem 1rem;
+    transition: color .15s, background-color .15s;
+}
+
+.navbar-zaal .nav-link:hover,
+.navbar-zaal .nav-link.active { color: #fff; background: var(--z-surface-2); }
+
+.navbar-toggler { border-color: var(--z-border); }
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(219,231,247,.85)' stroke-width='2' stroke-linecap='round' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+/* ---------------- هدر قهرمان (Hero) ---------------- */
+.hero { text-align: center; padding: 2.2rem 0 1.4rem; }
+
+.hero .hero-logo {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    margin-bottom: 1rem;
+    box-shadow:
+        0 0 0 1px var(--z-border),
+        0 18px 50px rgba(34, 211, 238, .22);
+    animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-7px); }
+}
+
+.hero h1 { font-weight: 800; letter-spacing: -.5px; }
+
+.hero .lead-dim { color: var(--z-text-dim); max-width: 620px; margin: 0 auto; }
+
+/* موج صوتی متحرک زیر عنوان */
+.sound-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    margin: 1rem auto .4rem;
+}
+
+.sound-wave i {
+    display: block;
+    width: 5px;
+    border-radius: 4px;
+    background: var(--z-grad);
+    animation: wave 1.15s ease-in-out infinite;
+    opacity: .9;
+}
+
+@keyframes wave {
+    0%, 100% { height: 22%; }
+    50%      { height: 100%; }
+}
+
+/* ---------------- ناحیهٔ آپلود ---------------- */
+.dropzone {
+    position: relative;
+    border: 2px dashed rgba(96, 165, 250, .38);
+    border-radius: var(--z-radius);
+    padding: 2.6rem 1.5rem;
+    text-align: center;
+    background: var(--z-surface);
+    cursor: pointer;
+    transition: border-color .2s, background-color .2s, transform .2s, box-shadow .25s;
+}
+
+.dropzone:hover, .dropzone.dragover {
+    border-color: var(--z-teal);
+    background: rgba(94, 234, 212, .05);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 45px rgba(34, 211, 238, .12);
+}
+
+.dropzone .dz-icon {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 1rem;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--z-grad);
+    box-shadow: 0 10px 30px rgba(59, 130, 246, .4);
+    animation: pulse-ring 2.6s ease-out infinite;
+}
+
+.dropzone .dz-icon svg { width: 36px; height: 36px; }
+
+@keyframes pulse-ring {
+    0%   { box-shadow: 0 10px 30px rgba(59,130,246,.4), 0 0 0 0 rgba(34,211,238,.35); }
+    70%  { box-shadow: 0 10px 30px rgba(59,130,246,.4), 0 0 0 22px rgba(34,211,238,0); }
+    100% { box-shadow: 0 10px 30px rgba(59,130,246,.4), 0 0 0 0 rgba(34,211,238,0); }
+}
+
+.dropzone .formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    justify-content: center;
+    margin-top: .9rem;
+}
+
+.badge-format {
+    font-size: .72rem;
+    padding: .28rem .6rem;
+    border-radius: 2rem;
+    background: var(--z-surface-2);
+    color: var(--z-text-dim);
+    border: 1px solid var(--z-border);
+}
+
+/* ---------------- کارت‌های انتخاب موتور ---------------- */
+.engine-card {
+    display: block;
+    position: relative;
+    height: 100%;
+    border: 1px solid var(--z-border);
+    border-radius: var(--z-radius);
+    background: var(--z-surface);
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: transform .18s, border-color .18s, background-color .18s, box-shadow .2s;
+}
+
+.engine-card:hover { transform: translateY(-3px); border-color: rgba(96, 165, 250, .5); }
+
+.engine-card .eng-title { font-weight: 700; color: #eaf2ff; display: block; }
+.engine-card .eng-desc  { color: var(--z-text-dim); font-size: .8rem; display: block; margin-top: .2rem; }
+
+.btn-check:checked + .engine-card {
+    border-color: transparent;
+    background:
+        linear-gradient(var(--z-navy), var(--z-navy)) padding-box,
+        var(--z-grad) border-box;
+    border: 2px solid transparent;
+    box-shadow: 0 10px 32px rgba(34, 211, 238, .18);
+}
+
+.btn-check:checked + .engine-card::after {
+    content: "✓";
+    position: absolute;
+    top: .6rem;
+    left: .7rem;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--z-grad);
+    color: #06121f;
+    font-weight: 800;
+    font-size: .8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-check:disabled + .engine-card { opacity: .45; cursor: not-allowed; filter: grayscale(.4); }
+
+/* ---------------- کارت‌ها و سطح‌ها ---------------- */
+.card-z {
+    background: var(--z-surface);
+    border: 1px solid var(--z-border);
+    border-radius: var(--z-radius);
+    backdrop-filter: blur(8px);
+}
+
+.card-z .card-body { color: var(--z-text); }
+
+/* ---------------- پیشرفت ---------------- */
+.progress-z {
+    height: 1.5rem;
+    background: rgba(255, 255, 255, .07);
+    border-radius: 2rem;
+    overflow: hidden;
+}
+
+.progress-z .progress-bar {
+    background: var(--z-grad);
+    color: #06121f;
+    font-weight: 700;
+    font-size: .82rem;
+    border-radius: 2rem;
+    transition: width .5s ease;
+}
+
+/* اکولایزر کوچک کنار وضعیت در حال پردازش */
+.mini-eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 16px; }
+.mini-eq i {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--z-teal);
+    animation: wave 1s ease-in-out infinite;
+}
+.mini-eq i:nth-child(2) { animation-delay: .15s; }
+.mini-eq i:nth-child(3) { animation-delay: .3s; }
+.mini-eq i:nth-child(4) { animation-delay: .45s; }
+
+/* ---------------- جعبهٔ متن نتیجه ---------------- */
+.transcript-box {
+    background: rgba(8, 17, 32, .55);
+    border: 1px solid var(--z-border);
+    border-radius: var(--z-radius);
+    padding: 1.5rem 1.7rem;
+    line-height: 2.3;
+    font-size: 1.06rem;
+    white-space: pre-wrap;
+    text-align: justify;
+    color: #e8f0fc;
+    min-height: 3.5rem;
+}
+
+.transcript-box:empty::before {
+    content: "متن اینجا به‌صورت زنده ظاهر می‌شود…";
+    color: var(--z-text-dim);
+    font-size: .9rem;
+}
+
+/* ---------------- آمارها ---------------- */
+.stat-tile { text-align: center; padding: .4rem 0; }
+.stat-tile .stat-label { color: var(--z-text-dim); font-size: .78rem; }
+.stat-tile .stat-value { font-weight: 800; font-size: 1.05rem; color: #fff; margin-top: .15rem; }
+
+/* ---------------- نشان وضعیت ---------------- */
+.badge-status-pending    { background: #3a4a63; color: #dbe7f7; }
+.badge-status-processing { background: linear-gradient(120deg, #f59e0b, #fbbf24); color: #221600; }
+.badge-status-done       { background: linear-gradient(120deg, #10b981, #5eead4); color: #032018; }
+.badge-status-failed     { background: linear-gradient(120deg, #ef4444, #f87171); color: #2a0505; }
+
+.badge-status-pending, .badge-status-processing,
+.badge-status-done, .badge-status-failed {
+    padding: .42em .85em;
+    border-radius: 2rem;
+    font-weight: 700;
+}
+
+/* ---------------- دکمه‌ها ---------------- */
+.btn-z-primary {
+    background: var(--z-grad);
+    color: #06121f;
+    font-weight: 700;
+    border: 0;
+    border-radius: .8rem;
+    padding: .55rem 1.4rem;
+    transition: transform .15s, box-shadow .2s;
+}
+
+.btn-z-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(34, 211, 238, .3); color: #06121f; }
+
+.btn-z-ghost {
+    background: var(--z-surface-2);
+    color: var(--z-text);
+    border: 1px solid var(--z-border);
+    border-radius: .8rem;
+    padding: .5rem 1.2rem;
+    transition: border-color .15s, background-color .15s;
+}
+
+.btn-z-ghost:hover { border-color: var(--z-cyan); color: #fff; background: rgba(34, 211, 238, .1); }
+
+.btn-z-danger {
+    background: transparent;
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, .4);
+    border-radius: .8rem;
+    padding: .45rem 1.1rem;
+}
+
+.btn-z-danger:hover { background: rgba(239, 68, 68, .12); color: #fca5a5; }
+
+/* ---------------- لیست و جدول ---------------- */
+.list-z .list-group-item {
+    background: var(--z-surface);
+    border-color: var(--z-border);
+    color: var(--z-text);
+    transition: background-color .15s;
+}
+
+.list-z .list-group-item:hover { background: var(--z-surface-2); color: #fff; }
+
+.table-z { color: var(--z-text); border-color: var(--z-border); margin-bottom: 0; }
+.table-z thead th {
+    color: var(--z-text-dim);
+    font-weight: 600;
+    font-size: .82rem;
+    border-bottom: 1px solid var(--z-border);
+    background: transparent;
+}
+.table-z tbody td { border-color: rgba(120, 170, 255, .08); background: transparent; color: var(--z-text); }
+.table-z tbody tr:hover td { background: var(--z-surface-2); }
+
+/* ---------------- جدول قطعات ---------------- */
+details.segments summary {
+    cursor: pointer;
+    color: var(--z-cyan);
+    font-weight: 600;
+    list-style: none;
+}
+details.segments summary::before { content: "▾ "; }
+details.segments[open] summary::before { content: "▴ "; }
+
+.seg-time {
+    font-size: .78rem;
+    color: var(--z-teal);
+    background: rgba(94, 234, 212, .08);
+    border-radius: .5rem;
+    padding: .1rem .5rem;
+    white-space: nowrap;
+}
+
+/* ---------------- breadcrumb و alert ---------------- */
+.breadcrumb { --bs-breadcrumb-divider-color: var(--z-text-dim); }
+.breadcrumb-item, .breadcrumb-item.active { color: var(--z-text-dim); }
+
+.alert-z-danger {
+    background: rgba(239, 68, 68, .12);
+    border: 1px solid rgba(239, 68, 68, .35);
+    color: #fecaca;
+    border-radius: var(--z-radius);
+}
+
+.alert-z-info {
+    background: rgba(59, 130, 246, .1);
+    border: 1px solid rgba(59, 130, 246, .3);
+    color: #bfdbfe;
+    border-radius: var(--z-radius);
+}
+
+.alert-z-warning {
+    background: rgba(245, 158, 11, .1);
+    border: 1px solid rgba(245, 158, 11, .35);
+    color: #fde68a;
+    border-radius: var(--z-radius);
+}
+
+/* ---------------- پانویس ---------------- */
+footer.footer-z {
+    margin-top: 3rem;
+    border-top: 1px solid var(--z-border);
+    background: rgba(10, 20, 38, .6);
+    color: var(--z-text-dim);
+    font-size: .84rem;
+    padding: 1.4rem 0 1.1rem;
+}
+
+footer.footer-z .footer-brand { color: #fff; font-weight: 700; }
+footer.footer-z a { color: var(--z-cyan); }
+footer.footer-z .footer-links { display: flex; flex-wrap: wrap; gap: 1.1rem; justify-content: center; }
+
+/* ---------------- ریزتنظیم‌ها ---------------- */
+.text-dim { color: var(--z-text-dim) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    .hero .hero-logo, .sound-wave i, .dropzone .dz-icon, .mini-eq i { animation: none; }
+}
+
+/* ---------------- متن به گفتار ---------------- */
+textarea.transcript-box { resize: vertical; min-height: 160px; color: var(--z-text, #e6edf6); }
+textarea.transcript-box:focus { outline: none; box-shadow: 0 0 0 2px rgba(34, 211, 238, .35); }
+.card-z .form-select, .card-z .form-control {
+    background-color: rgba(255, 255, 255, .04);
+    color: var(--z-text, #e6edf6);
+    border-color: rgba(255, 255, 255, .14);
+}
+.card-z .form-select option { color: #0a1526; }
+.card-z .form-range::-webkit-slider-thumb { background: var(--z-cyan, #22d3ee); }
+.card-z .form-range::-moz-range-thumb { background: var(--z-cyan, #22d3ee); }
+audio { border-radius: 12px; }

@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src data:; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>设置 · Nova Personal Agent</title>
+    <link rel="stylesheet" href="./controls.css">
+    <link rel="stylesheet" href="./settings.css">
+    <link rel="stylesheet" href="./welcome.css">
+    <link rel="stylesheet" href="./feishu-guide.css">
+    <link rel="stylesheet" href="./skills.css">
+</head>
+  <body>
+    <header>
+      <div class="title-lockup">
+        <span class="eyebrow">NOVA</span>
+        <h1>设置</h1>
+      </div>
+      <div><p id="startup-status" role="status"></p><button id="startup-retry" type="button" hidden>重试</button></div>
+      <span id="status" aria-live="polite"></span>
+    </header>
+    <nav class="settings-nav" id="settings-nav" aria-label="设置分类">
+      <button type="button" class="nav-item" id="category-general" data-category="general" aria-current="true">通用</button>
+      <button type="button" class="nav-item" id="category-diary" data-category="diary" aria-current="false" tabindex="-1">简报</button>
+      <button type="button" class="nav-item" id="category-themes" data-category="themes" aria-current="false" tabindex="-1">主题</button>
+      <button type="button" class="nav-item" id="category-usage" data-category="usage" aria-current="false" tabindex="-1">用量</button>
+      <button type="button" class="nav-item" id="category-secrets" data-category="secrets" aria-current="false" tabindex="-1">API 密钥</button>
+      <button type="button" class="nav-item" id="category-models" data-category="models" aria-current="false" tabindex="-1">模型</button>
+      <button type="button" class="nav-item" id="category-skills" data-category="skills" aria-current="false" tabindex="-1">技能</button>
+      <button type="button" class="nav-item" id="category-capabilities" data-category="capabilities" aria-current="false" tabindex="-1">执行器</button>
+      <button type="button" class="nav-item" id="category-mcp" data-category="mcp" aria-current="false" tabindex="-1">MCP</button>
+      <button type="button" class="nav-item" id="category-connectors" data-category="connectors" aria-current="false" tabindex="-1">连接器</button>
+      <button type="button" class="nav-item" id="category-permissions" data-category="permissions" aria-current="false" tabindex="-1">权限</button>
+      <button type="button" class="nav-item" id="category-privacy" data-category="privacy" aria-current="false" tabindex="-1">隐私与数据</button>
+      <button type="button" class="nav-item" id="category-knowledge" data-category="knowledge" aria-current="false" tabindex="-1">知识库</button>
+    </nav>
+    <main>
+      <section class="setting-section" id="desktop-permissions-section"><h2>电脑操作与系统权限</h2><div id="desktop-permissions-panel"></div><details class="computer-configuration"><summary>高级配置</summary><p>Build 的电脑操作默认使用主屏幕和当前对话模型，无需另配 GUI 模型或密钥。当前对话模型需支持视觉，系统权限和操作审批仍然有效。</p><p>整屏模式目前仅支持一个显示器。仅在需要指定屏幕或调整执行限制时覆盖启动配置；修改后重启 Nova。</p></details></section>
+      <section class="setting-section" id="visor-section">
+        <h2>Nova Visor · 桌面驾驶舱</h2>
+        <p class="hint">在桌面上叠加一层半透明的 Nova 状态面板。</p>
+        <label class="toggle-row"><input type="checkbox" role="switch" id="visor-enabled">启用桌面 HUD</label>
+        <div class="field"><label for="visor-mode">显示模式</label><select id="visor-mode"><option value="focus">专注 · 低动态</option><option value="showcase">展示 · 完整动画</option></select></div>
+        <div class="field"><label for="visor-opacity">界面亮度 / 不透明度</label><input id="visor-opacity" type="range" min="0.3" max="1" step="0.05" value="0.8"></div>
+        <label class="toggle-row"><input type="checkbox" role="switch" id="visor-motion">动态效果（跟随系统的减弱动态设置）</label>
+        <label class="toggle-row"><input type="checkbox" role="switch" id="visor-hardware">显示电脑硬件数据</label>
+        <label class="toggle-row"><input type="checkbox" role="switch" id="visor-ai">显示 Nova 状态与用量</label>
+        <p class="hint">修改即时生效。⌘ / Ctrl + Shift + J 展开或收起。</p>
+        <p id="visor-settings-status" role="status"></p>
+      </section>
+      <section class="setting-section" id="orb-skin-section">
+        <h2>悬浮球皮肤</h2>
+        <div class="skin-layout">
+          <canvas id="orb-skin-preview" width="116" height="116" role="img" aria-label="所选皮肤静态预览"></canvas>
+          <div class="skin-controls">
+            <label for="orb-skin">当前皮肤</label>
+            <select id="orb-skin"><option value="nova">Nova</option></select>
+            <label for="orb-skin-file">导入皮肤</label>
+            <input id="orb-skin-file" type="file" accept=".json,application/json">
+            <button type="button" id="orb-skin-remove" disabled>移除所选皮肤</button>
+            <button type="button" id="orb-skin-discard">放弃皮肤修改</button>
+          </div>
+        </div>
+        <p class="hint">选择或导入皮肤后点击保存即可应用。</p>
+        <p id="orb-skin-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="setting-section" id="language-section">
+        <h2>语言 / Language</h2>
+        <div class="field">
+          <label for="language">界面语言</label>
+          <select id="language"><option value="zh-CN">简体中文</option><option value="en">English</option></select>
+          <small id="language-restart-hint" role="status" hidden>保存并重启后生效。</small>
+        </div>
+      </section>
+      <section class="setting-section" id="startup-view-section">
+        <h2>启动时打开</h2>
+        <div class="field">
+          <label for="startup-view">默认界面</label>
+          <select id="startup-view"><option value="orb">Orb（悬浮球）</option><option value="workbench">Workbench（工作台）</option><option value="last">上次使用</option></select>
+          <small>下次启动时生效；上次使用会记住最后打开的悬浮球或工作台。</small>
+        </div>
+      </section>
+      <section class="setting-section" id="frontend-usage-section">
+        <h2>用量与费用</h2>
+        <div class="usage-overview" aria-label="用量统计范围">
+          <button type="button" class="usage-scope" id="usage-history" aria-pressed="false"><span>历史累计</span><strong id="usage-history-cost">—</strong><span id="usage-history-count">0 次调用</span></button>
+          <button type="button" class="usage-scope" id="usage-session" aria-pressed="true"><span>本次运行</span><strong id="usage-session-cost">—</strong><span id="usage-session-count">0 次调用</span></button>
+        </div>
+        <p id="frontend-usage" role="status" aria-live="polite">模型调用后显示用量</p>
+        <p class="usage-note">包含对话与后台任务，费用为估算值。</p><p class="usage-note">部分外部工具的用量可能未计入。</p><div class="field"><label for="usage-group">统计维度</label><select id="usage-group"><option value="features">按功能</option><option value="models">按模型</option><option value="runs">按任务运行（最近 100 组）</option></select></div>
+        <details id="usage-breakdown" open hidden><summary>用量明细</summary><div id="frontend-usage-details"></div></details>
+      </section>
+      <section class="setting-section" id="skills-section"><h2>技能</h2><div id="skills-panel"></div></section>
+      <section class="setting-section" id="capabilities-section">
+        <h2>能力</h2>
+        <p id="capabilities-problems" class="warning" aria-live="polite"></p>
+        <div class="capability-group" id="executors-section">
+          <h3>执行器</h3>
+          <div class="executor-card">
+            <div id="coding-executor-toggle"></div>
+            <div class="field"><label for="coding-provider">新会话默认执行器</label><select id="coding-provider"><option value="codex">Codex</option><option value="opencode">OpenCode</option><option value="codebuddy">CodeBuddy</option><option value="pi">Pi</option><option value="deepseek">DeepSeek Harness</option></select><button type="button" id="coding-executor-configure">配置…</button></div>
+            <p class="hint">保存后用于新会话，进行中的任务不受影响。</p>
+          </div>
+        </div>
+      </section>
+      <section class="setting-section" id="mcp-section">
+        <h2>MCP</h2>
+        <div id="capabilities-editor"></div>
+      </section>
+      <section class="setting-section" id="im-section" hidden><h2>IM 渠道</h2><p class="hint">连接聊天工具，选择同步范围与提醒方式。</p><div id="im-connection"></div><p id="im-error" role="status" aria-live="polite"></p></section>
+      <section class="setting-section" id="connections-section" hidden><h2>应用与资料</h2><p class="hint">只读取你授权的内容，不会代你修改或发送；内容会交给你选择的模型服务处理。</p><div id="connections-panel"></div><div id="space-host-panel"></div><p id="connections-error" role="status" aria-live="polite"></p></section>
+      <section class="setting-section" id="privacy-section">
+        <h2>隐私与数据</h2>
+        <p class="hint">决定哪些内容会交给模型服务处理。默认只读取你发的消息，以及 @ 你的消息。</p>
+        <label class="toggle-row"><input type="checkbox" role="switch" id="profileParticipantMessages"> 让 Profile 读取会话里他人的发言</label>
+        <p class="hint">打开后，已授权会话里其他人的发言也会交给模型服务处理，用来了解你的协作方式。关闭后，相关画像内容会被清除。保存并重启后生效。</p>
+      </section>
+      <section class="setting-section" id="knowledge-section">
+        <h2>知识库配置</h2>
+        <label class="toggle-row">文字回答前查找相关记忆<input id="memory-prerecall-enabled" type="checkbox" role="switch" aria-describedby="memory-prerecall-hint"></label>
+        <p class="hint" id="memory-prerecall-hint">默认关闭，需要时仍可回忆。保存并重启后生效。</p>
+        <p class="hint">先在「MCP」中启用知识库。文档保存在本机，检索与回答会使用所选模型服务。</p>
+        <div class="field"><label for="embeddingProvider">向量服务</label><select id="embeddingProvider"><option value="dashscope">DashScope</option></select></div>
+        <div class="field field-stacked"><label for="embeddingModel">向量模型</label><input id="embeddingModel" type="text"></div>
+        <div class="field field-stacked"><label for="knowledgePath">存储位置</label><input id="knowledgePath" type="text" placeholder="留空使用默认位置"></div>
+        <div class="field field-stacked"><label for="capabilitiesConfigPath">能力配置文件</label><input id="capabilitiesConfigPath" type="text" placeholder="留空使用默认配置"></div>
+        <div id="knowledge-panel" hidden>
+          <p class="hint">支持文本、Markdown、代码、PDF、DOCX，单文件最多 10 MB。更换模型后需重建来源。</p>
+          <div class="knowledge-actions"><button type="button" id="knowledge-files">添加文件</button> <button type="button" id="knowledge-folder">添加文件夹</button> <button type="button" id="knowledge-refresh">刷新</button></div>
+          <div class="field field-stacked"><label for="knowledge-url">公开网页 URL</label><input id="knowledge-url" type="url" maxlength="2048"><button type="button" id="knowledge-add-url">导入网页</button></div>
+          <p id="knowledge-status" role="status" aria-live="polite"></p>
+          <ul id="knowledge-sources"></ul>
+        </div>
+      </section>
+      <section class="setting-section" id="wake-word-section">
+        <h2>语音唤醒</h2>
+        <fieldset>
+          <legend>本地语音唤醒</legend>
+          <label class="toggle-row" title="空闲后悬浮球缩成小气泡，在本机监听“你好星核 / Hi Nova”；闭麦时停止唤醒检测。"><input id="wake-word-enabled" type="checkbox" role="switch">启用“你好星核 / Hi Nova”唤醒</label>
+          <small>空闲后悬浮球缩成小气泡，仅在本机监听唤醒词。首次开启需下载模型。</small>
+          <div class="field field-stacked">
+            <label for="auto-hide-seconds" title="空闲多久后休眠；0 表示不自动休眠。">空闲休眠秒数</label>
+            <input id="auto-hide-seconds" type="number" min="0" max="3600" step="1" value="60">
+            <small>0 为关闭，或设置为 30–3600 秒。</small>
+          </div>
+          <p id="wake-word-status" role="status"></p>
+          <button id="wake-word-retry" type="button" hidden>重试唤醒模型</button>
+        </fieldset>
+      </section>
+      <section class="setting-section" id="codex-approval-section">
+        <h2>编程执行器审批</h2>
+        <p id="coding-permission-note" class="hint"></p>
+        <fieldset id="codex-approval-mode" class="segmented segmented-approval">
+          <legend>Coding 执行器审批模式</legend>
+          <label class="choice">
+            <input type="radio" name="codexApprovalMode" value="ask">
+            <span class="option">
+              <span class="option-name">询问</span>
+              <span class="option-note">沙箱外操作、网络和权限升级需要审批</span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="codexApprovalMode" value="yolo">
+            <span class="option">
+              <span class="option-name">YOLO</span>
+              <span class="option-note">关闭沙箱与审批</span>
+            </span>
+          </label>
+        </fieldset>
+        <p id="codex-yolo-warning" class="warning" hidden>
+          YOLO 已选中：保存并重启后将关闭沙箱和审批，Coding 执行器可访问主机文件与网络。
+        </p>
+      </section>
+      <section class="setting-section" id="intent-section">
+        <h2>意图理解</h2>
+        <div class="field">
+          <label for="clarificationDepth">澄清深度</label>
+          <select id="clarificationDepth">
+            <option value="minimal" title="澄清时最多提出 1 个问题。">最少（最多 1 个问题）</option>
+            <option value="balanced" title="澄清时最多提出 3 个问题。">均衡（最多 3 个问题）</option>
+            <option value="thorough" title="澄清时最多提出 5 个问题。">充分（最多 5 个问题）</option>
+          </select>
+        </div>
+        <label class="toggle-row"><input type="checkbox" role="switch" id="generatePlan"> 执行前生成计划</label>
+        <p class="hint">关闭后直接开始，必要时仍会向你确认。</p>
+        <fieldset id="plan-readback" class="segmented compact-segmented segmented-readback">
+          <legend>规划回读</legend>
+          <label class="choice" title="执行前简要回读计划。">
+            <input type="radio" name="planReadback" value="summary">
+            <span class="option"><span class="option-name">摘要</span><span class="option-note">简要回读计划</span></span>
+          </label>
+          <label class="choice" title="执行前回读计划，并等待你确认。">
+            <input type="radio" name="planReadback" value="confirm">
+            <span class="option"><span class="option-name">确认</span><span class="option-note">回读后等待确认</span></span>
+          </label>
+          <label class="choice" title="不朗读计划；仍保留必要的操作审批。">
+            <input type="radio" name="planReadback" value="silent">
+            <span class="option"><span class="option-name">静默</span><span class="option-note">不朗读计划</span></span>
+          </label>
+        </fieldset>
+      </section>
+      <section class="setting-section" id="notifications-section">
+        <h2>气泡通知</h2>
+        <fieldset id="progress-bubbles" class="segmented segmented-progress">
+          <legend>进度气泡</legend>
+          <label class="choice" title="关闭普通回复与编程进度气泡；必要的审批仍会显示。">
+            <input type="radio" name="progressBubbles" value="off">
+            <span class="option"><span class="option-name">关闭</span><span class="option-note">不显示普通气泡</span></span>
+          </label>
+          <label class="choice" title="只显示编程任务的重要节点、完成结果和异常。">
+            <input type="radio" name="progressBubbles" value="milestones">
+            <span class="option"><span class="option-name">里程碑</span><span class="option-note">完成、异常与关键节点</span></span>
+          </label>
+          <label class="choice" title="显示编程进度，以及正常对话的最终回复。">
+            <input type="radio" name="progressBubbles" value="all">
+            <span class="option"><span class="option-name">全部</span><span class="option-note">对话回复与编程进展</span></span>
+          </label>
+        </fieldset>
+      </section>
+
+      <section class="setting-section" id="proactivity-section">
+        <h2>主动性</h2>
+        <fieldset id="proactivity" class="segmented segmented-proactivity">
+          <legend>推拉节奏</legend>
+          <label class="choice" title="优先等待你询问，很少主动播报进展。">
+            <input type="radio" name="proactivity" value="conservative">
+            <span class="option">
+              <span class="option-name">保守</span>
+              <span class="option-note">优先等待你询问</span>
+            </span>
+          </label>
+          <label class="choice" title="以询问为主，重要进展和提醒会主动播报。">
+            <input type="radio" name="proactivity" value="balanced">
+            <span class="option">
+              <span class="option-name">均衡</span>
+              <span class="option-note">仅播报重要进展</span>
+            </span>
+          </label>
+          <label class="choice" title="更积极地主动播报进展和提醒。">
+            <input type="radio" name="proactivity" value="eager">
+            <span class="option">
+              <span class="option-name">积极</span>
+              <span class="option-note">主动播报进展与提醒</span>
+            </span>
+          </label>
+        </fieldset>
+        <div class="field">
+          <label for="coding-progress-narration">编程进度播报</label>
+          <select id="coding-progress-narration" title="智能播报：按主动性和当前对话时机选择进展；连续转述：持续转述新进展，等待你说完后播报。">
+            <option value="smart" title="按主动性和当前对话时机选择值得播报的进展。">智能播报</option>
+            <option value="continuous" title="持续转述新的编程进展，等待你说完后播报；会增加语音用量。">连续转述</option>
+          </select>
+        </div>
+        <div id="proactivity-panel"></div>
+        <p id="proactivity-error" role="status" aria-live="polite"></p>
+        <details id="proactivity-advanced">
+          <summary>高级</summary>
+          <div class="field interval-field">
+            <label for="heartbeat" title="后台编程进度播报的最小间隔，避免频繁打断对话。">编程执行器播报间隔</label>
+            <input type="range" id="heartbeat" min="15" max="120" step="1" value="30">
+            <output id="heartbeat-value" for="heartbeat">30 秒</output>
+          </div>
+        </details>
+      </section>
+      <section class="setting-section" id="display-section">
+        <h2>显示</h2>
+        <div class="field">
+          <label for="display-steps">工作步骤展示</label>
+          <select id="display-steps">
+            <option value="compact">简洁</option>
+            <option value="standard" selected>标准</option>
+            <option value="detailed">详细</option>
+          </select>
+          <small>控制 Build 中工作步骤的详细程度，修改立即生效。</small>
+        </div>
+        <div class="field">
+          <label for="display-collapse">工作步骤收起时机</label>
+          <select id="display-collapse">
+            <option value="after_reply" selected>回答结束后</option>
+            <option value="manual">手动</option>
+          </select>
+          <small>回答结束后自动收起，或保留展开直到你手动收起。</small>
+        </div>
+        <label class="toggle-row">
+          <span class="toggle-copy">
+            <span class="toggle-title">模型思考（Build）</span>
+            <span class="toggle-hint" id="build-reasoning-hint">开启后会保存模型的思考过程，可能增加等待时间和模型用量；保存并重启后生效。</span>
+          </span>
+          <input type="checkbox" role="switch" id="buildReasoning" aria-describedby="build-reasoning-hint">
+        </label>
+      </section>
+      <section class="setting-section" id="diary-section">
+        <h2>简报</h2>
+        <div id="diary-panel"></div>
+        <p id="diary-error" role="status" aria-live="polite"></p>
+      </section>
+      <section id="models-section" class="setting-section">
+        <h2>模型</h2>
+        <div class="model-subnav" role="tablist" aria-label="模型设置">
+          <button type="button" id="model-tab-routes" data-model-pane="routes" role="tab" aria-selected="true">模型路由</button>
+          <button type="button" id="model-tab-pipeline" data-model-pane="pipeline" role="tab" aria-selected="false" tabindex="-1">语音管线</button>
+        </div>
+        <p class="hint">选择每类能力实际使用的模型；下拉框只列出已配置密钥的服务商。保存后点击重启生效。</p>
+        <div id="model-routes" data-model-pane="routes"></div>
+      </section>
+      <section id="pipeline" class="setting-section" data-model-pane="pipeline" hidden>
+        <h2>语音管线</h2>
+        <fieldset id="pipeline-mode" class="segmented segmented-pipeline">
+          <legend>处理方式</legend>
+          <label class="choice">
+            <input type="radio" name="pipelineMode" value="integrated">
+            <span class="option">
+              <span class="option-name">集成式</span>
+              <span class="option-note">一套实时模型完成语音理解与回复</span>
+            </span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="pipelineMode" value="cascaded">
+            <span class="option">
+              <span class="option-name">级联式</span>
+              <span class="option-note">按端点检测、识别、思考、合成分阶段配置</span>
+            </span>
+          </label>
+        </fieldset>
+        <section id="integrated-pipeline">
+          <div id="native-minicpm-o" hidden>
+            <p class="hint">实验性纯语音对话：不支持工具调用、文字输入或历史恢复；其他文字会话仍可使用工具 agent。</p>
+            <label for="minicpmRealtimeUrl">MiniCPM-o 服务地址</label><input id="minicpmRealtimeUrl" type="url" maxlength="2048" autocomplete="off" spellcheck="false">
+            <div class="secret" data-key="minicpmRealtimeApiKey"><label for="minicpmRealtimeApiKey">服务密钥（可选）</label><span class="badge" id="badge-minicpmRealtimeApiKey">未设置</span><span class="key-usage" id="usage-minicpmRealtimeApiKey"></span><input type="password" id="minicpmRealtimeApiKey" autocomplete="off" spellcheck="false"><button type="button" class="clear" data-key="minicpmRealtimeApiKey">清除</button></div>
+            <button type="button" id="probe-minicpm-o">检查已保存的服务配置</button><span id="probe-status-minicpm-o" role="status"></span>
+          </div>
+          <div id="native-personaplex" hidden>
+            <p class="hint">实验性纯语音对话：不支持工具调用、文字输入或历史恢复；其他文字会话仍可使用工具 agent。</p>
+            <label for="personaplexRealtimeUrl">PersonaPlex 服务地址</label><input id="personaplexRealtimeUrl" type="url" maxlength="2048" autocomplete="off" spellcheck="false">
+            <div class="secret" data-key="personaplexRealtimeApiKey"><label for="personaplexRealtimeApiKey">服务密钥（可选）</label><span class="badge" id="badge-personaplexRealtimeApiKey">未设置</span><span class="key-usage" id="usage-personaplexRealtimeApiKey"></span><input type="password" id="personaplexRealtimeApiKey" autocomplete="off" spellcheck="false"><button type="button" class="clear" data-key="personaplexRealtimeApiKey">清除</button></div>
+            <button type="button" id="probe-personaplex">检查已保存的服务配置</button><span id="probe-status-personaplex" role="status"></span>
+          </div>
+          <div class="pipeline-card">
+            <h3>集成式实时语音</h3>
+            <p id="gemini-live-limit" class="hint" hidden>Gemini Live 当前用于语音对话；语音执行任务请选择级联管线。</p>
+            <div class="field">
+              <label for="integratedProvider">服务商</label>
+              <select id="integratedProvider">
+                <option value="minicpm-o">MiniCPM-o · 实验性原生语音</option>
+                <option value="personaplex">PersonaPlex · 实验性原生语音</option>
+                <option value="openai">OpenAI</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="qwen">Qwen（通义）</option>
+                <option value="stepfun">StepFun（阶跃星辰）· 预览</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="integratedModel">实时模型</label>
+              <select id="integratedModel">
+                <option value="qwen-audio-3.1-realtime-plus">Qwen Audio 3.1 Plus</option>
+                <option value="qwen-audio-3.0-realtime-plus">Qwen Audio 3.0 Plus</option>
+                <option value="qwen-audio-3.0-realtime-flash">Qwen Audio 3.0 Flash</option>
+                <option value="qwen3.5-omni-flash-realtime">Qwen3.5 Omni Flash Realtime</option>
+                <option value="qwen3.5-omni-plus-realtime">Qwen3.5 Omni Plus Realtime</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="integratedVoicePreset">语音音色</label>
+              <div class="voice-picker">
+                <select id="integratedVoicePreset"></select>
+                <input type="text" id="integratedVoiceCustom" maxlength="64" aria-label="Qwen 自定义音色 ID" hidden autocomplete="off" spellcheck="false" placeholder="输入复刻或自定义音色 ID">
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="actions"><button id="voice-preset-import" type="button">导入语音预设</button><button id="voice-preset-export" type="button">导出语音预设</button></div>
+        <p class="hint">预设不含密钥。导入后请保存；更换服务来源会清除旧密钥，请重新填写。</p>
+        <p id="voice-preset-status" class="hint" role="status" aria-live="polite"></p>
+        <section id="cascaded-pipeline" hidden>
+          <p class="hint">相对集成式管线，多轮对话成本预计可节省约 <strong class="cost-saving">70%</strong>。实际取决于模型及语音用量。</p>
+          <div class="pipeline-card">
+            <h3>1. 语音识别</h3>
+            <div class="field">
+              <label for="cascadedAsrProvider">服务</label>
+              <select id="cascadedAsrProvider">
+                <option value="openai-compatible">OpenAI 兼容 API</option>
+                <option value="self-hosted">自托管</option>
+                <option value="volcengine">火山引擎 ASR</option>
+                <option value="gemini">Gemini ASR</option>
+              </select>
+            </div>
+            <div id="compatible-asr-settings" hidden>
+              <div class="field"><label for="compatible-asr-preset">服务预设</label><select id="compatible-asr-preset"><option value="">自定义</option></select></div>
+              <p class="hint">预设只填写接口参数，请确认账号可用的模型。更改地址会清除本阶段密钥。</p>
+              <div class="field field-stacked"><label for="compatibleAsrBaseUrl">API Base URL</label><input id="compatibleAsrBaseUrl" type="url" maxlength="2048" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1"></div>
+              <div class="field field-stacked"><label for="compatibleAsrModel">模型 ID</label><input id="compatibleAsrModel" type="text" maxlength="256" autocomplete="off" spellcheck="false"></div>
+              <p class="hint">说完一句后才显示识别结果。</p>
+              <label class="toggle-row"><input type="checkbox" role="switch" id="compatibleAsrOmitResponseFormat">省略 ASR response_format 参数（Mistral、智谱）</label>
+              <details class="advanced-keys custom-endpoint" data-endpoint="compatibleAsrApiKey"><summary>自定义端点密钥</summary>
+              <div class="secret" data-key="compatibleAsrApiKey">
+                <label for="compatibleAsrApiKey">本阶段 API 密钥</label>
+                <span class="badge" id="badge-compatibleAsrApiKey">未设置</span><span class="key-usage" id="usage-compatibleAsrApiKey"></span>
+                <input type="password" id="compatibleAsrApiKey" autocomplete="off" spellcheck="false" placeholder="输入新密钥">
+                <button type="button" class="clear" data-key="compatibleAsrApiKey">清除</button>
+              </div>
+              </details>
+            </div>
+            <div id="self-hosted-asr-settings" hidden>
+              <div class="field field-stacked"><label for="selfHostedAsrUrl">自托管 ASR 地址</label><input id="selfHostedAsrUrl" type="url" placeholder="wss://host/asr" maxlength="2048" autocomplete="off" spellcheck="false"></div>
+              <details class="advanced-keys custom-endpoint" data-endpoint="selfHostedAsrApiKey"><summary>自定义端点密钥</summary>
+              <div class="secret" data-key="selfHostedAsrApiKey">
+                <label for="selfHostedAsrApiKey">自托管 ASR 密钥（可选）</label>
+                <span class="badge" id="badge-selfHostedAsrApiKey">未设置</span><span class="key-usage" id="usage-selfHostedAsrApiKey"></span>
+                <input type="password" id="selfHostedAsrApiKey" autocomplete="off" spellcheck="false" placeholder="输入新密钥">
+                <button type="button" class="clear" data-key="selfHostedAsrApiKey">清除</button>
+              </div>
+              </details>
+            </div>
+            <div id="gemini-asr-settings" hidden><label for="geminiAsrModel">Gemini ASR 模型</label><input id="geminiAsrModel" type="text" maxlength="64" autocomplete="off"><p class="hint">说完一句后才显示识别结果。</p></div>
+            <section aria-label="声纹验证">
+              <h4>声纹验证</h4>
+              <p class="hint">声纹功能仅支持火山引擎 ASR。</p>
+              <div class="field field-stacked"><label for="voiceprint-upload-url">声纹上传服务地址</label><input id="voiceprint-upload-url" type="url" placeholder="HTTPS" autocomplete="off"></div>
+              <p id="voiceprint-health" class="hint" role="status"></p>
+              <div id="voiceprint-controls" hidden>
+                <p class="hint">请在安静环境下独自朗读 12 秒。录音将上传至配置的服务和火山引擎用于注册；注册后清理临时录音，声纹保留在您的火山应用中。</p>
+                <p class="hint">录音期间会暂停对话。声纹服务不可用时，自动停用声纹验证。</p>
+                <p id="voiceprint-reading-label">请自然朗读下面这段话：</p>
+                <blockquote id="voiceprint-reading" aria-labelledby="voiceprint-reading-label">今天的天气很晴朗，窗外的树叶随风轻轻摇动。我准备好开始新的工作，也愿意慢慢讲清楚自己的想法。</blockquote>
+                <p class="hint">保持平时的语速和音量。读完后如仍在录音，可从头再读一遍。</p>
+                <p id="voiceprint-identity" class="hint"></p>
+                <label class="toggle-row"><input id="voiceprint-enabled" type="checkbox" role="switch">只接收已注册说话人的语音</label>
+                <div class="actions"><button id="voiceprint-register" type="button">录制 12 秒并注册</button><button id="voiceprint-cancel" type="button" hidden>取消录音</button></div>
+              </div>
+              <p id="voiceprint-status" class="hint" role="status" aria-live="polite"></p>
+            </section>
+          </div>
+          <div class="pipeline-card">
+            <h3>2. 对话模型</h3>
+            <div class="field">
+              <label for="cascadedLlmProvider">服务商</label>
+              <select id="cascadedLlmProvider">
+                <option value="openai-compatible">OpenAI 兼容 API</option>
+                <option value="self-hosted">自托管</option>
+                <option value="openai">OpenAI</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="qwen">Qwen（通义）</option>
+                <option value="ark">Ark（火山方舟）</option>
+                <option value="deepseek">DeepSeek（官方）</option>
+              </select>
+            </div>
+            <div id="compatible-llm-settings" hidden>
+              <div class="field"><label for="compatible-llm-preset">服务预设</label><select id="compatible-llm-preset"><option value="">自定义</option></select></div>
+              <p class="hint">预设只填写接口参数，请确认账号可用的模型。更改地址会清除本阶段密钥。</p>
+              <div class="field field-stacked"><label for="openaiCompatibleBaseUrl">API Base URL</label><input id="openaiCompatibleBaseUrl" type="url" maxlength="2048" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1"></div>
+              <div class="field"><label for="openaiCompatibleProtocol">协议</label><select id="openaiCompatibleProtocol"><option value="chat-completions">Chat Completions</option><option value="responses">Responses</option></select></div>
+              <p class="hint">请在下方填写模型 ID，部分能力取决于所选模型。</p>
+              <details class="advanced-keys custom-endpoint" data-endpoint="openaiCompatibleApiKey"><summary>自定义端点密钥</summary>
+              <div class="secret" data-key="openaiCompatibleApiKey">
+                <label for="openaiCompatibleApiKey">本阶段 API 密钥</label>
+                <span class="badge" id="badge-openaiCompatibleApiKey">未设置</span><span class="key-usage" id="usage-openaiCompatibleApiKey"></span>
+                <input type="password" id="openaiCompatibleApiKey" autocomplete="off" spellcheck="false" placeholder="输入新密钥">
+                <button type="button" class="clear" data-key="openaiCompatibleApiKey">清除</button>
+              </div>
+              </details>
+            </div>
+            <div id="self-hosted-llm-settings" hidden>
+              <div class="field field-stacked"><label for="selfHostedLlmBaseUrl">自托管 LLM 地址</label><input id="selfHostedLlmBaseUrl" type="url" placeholder="https://host/v1" maxlength="2048" autocomplete="off" spellcheck="false"></div>
+              <details class="advanced-keys custom-endpoint" data-endpoint="selfHostedLlmApiKey"><summary>自定义端点密钥</summary>
+              <div class="secret" data-key="selfHostedLlmApiKey">
+                <label for="selfHostedLlmApiKey">自托管 LLM 密钥（可选）</label>
+                <span class="badge" id="badge-selfHostedLlmApiKey">未设置</span><span class="key-usage" id="usage-selfHostedLlmApiKey"></span>
+                <input type="password" id="selfHostedLlmApiKey" autocomplete="off" spellcheck="false" placeholder="输入新密钥">
+                <button type="button" class="clear" data-key="selfHostedLlmApiKey">清除</button>
+              </div>
+              </details>
+            </div>
+            <div class="field">
+              <label for="cascadedLlmModelPreset">当前模型</label>
+              <select id="cascadedLlmModelPreset"></select>
+              <input type="text" id="cascadedLlmModel" aria-label="自定义对话模型 ID" placeholder="输入模型 ID" maxlength="64" autocomplete="off" spellcheck="false" hidden>
+            </div>
+          </div>
+          <div class="pipeline-card">
+            <h3>3. 语音合成</h3>
+            <div class="field">
+              <label for="cascadedTtsProvider">服务</label>
+              <select id="cascadedTtsProvider">
+                <option value="openai-compatible">OpenAI 兼容 API</option>
+                <option value="self-hosted">自托管</option>
+                <option value="volcengine">火山引擎 TTS</option>
+                <option value="gemini">Gemini TTS</option>
+              </select>
+            </div>
+            <div id="compatible-tts-settings" hidden>
+              <div class="field"><label for="compatible-tts-preset">服务预设</label><select id="compatible-tts-preset"><option value="">自定义</option></select></div>
+              <p class="hint">预设只填写接口参数，请确认账号可用的模型。更改地址会清除本阶段密钥。</p>
+              <div class="field field-stacked"><label for="compatibleTtsBaseUrl">API Base URL</label><input id="compatibleTtsBaseUrl" type="url" maxlength="2048" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1"></div>
+              <div class="field field-stacked"><label for="compatibleTtsModel">模型 ID</label><input id="compatibleTtsModel" type="text" maxlength="256" autocomplete="off" spellcheck="false"></div>
+              <div class="field field-stacked"><label for="compatibleTtsVoice">音色 ID</label><input id="compatibleTtsVoice" type="text" maxlength="256" autocomplete="off" spellcheck="false"></div>
+              <label class="toggle-row"><input type="checkbox" role="switch" id="compatibleTtsSendSampleRate">发送 24000 Hz 采样率参数</label>
+              <p class="hint">仅在服务支持时开启。</p>
+              <details class="advanced-keys custom-endpoint" data-endpoint="compatibleTtsApiKey"><summary>自定义端点密钥</summary>
+              <div class="secret" data-key="compatibleTtsApiKey">
+                <label for="compatibleTtsApiKey">本阶段 API 密钥</label>
+                <span class="badge" id="badge-compatibleTtsApiKey">未设置</span><span class="key-usage" id="usage-compatibleTtsApiKey"></span>
+                <input type="password" id="compatibleTtsApiKey" autocomplete="off" spellcheck="false" placeholder="输入新密钥">
+                <button type="button" class="clear" data-key="compatibleTtsApiKey">清除</button>
+              </div>
+              </details>
+            </div>
+            <div id="self-hosted-tts-settings" hidden>
+              <div class="field field-stacked"><label for="selfHostedTtsUrl">自托管 TTS 地址</label><input id="selfHostedTtsUrl" type="url" placeholder="https://host/tts" maxlength="2048" autocomplete="off" spellcheck="false"></div>
+              <details class="advanced-keys custom-endpoint" data-endpoint="selfHostedTtsApiKey"><summary>自定义端点密钥</summary>
+              <div class="secret" data-key="selfHostedTtsApiKey">
+                <label for="selfHostedTtsApiKey">自托管 TTS 密钥（可选）</label>
+                <span class="badge" id="badge-selfHostedTtsApiKey">未设置</span><span class="key-usage" id="usage-selfHostedTtsApiKey"></span>
+                <input type="password" id="selfHostedTtsApiKey" autocomplete="off" spellcheck="false" placeholder="输入新密钥">
+                <button type="button" class="clear" data-key="selfHostedTtsApiKey">清除</button>
+              </div>
+              </details>
+            </div>
+            <div class="field field-stacked" id="cascaded-tts-voice-settings">
+              <div id="gemini-tts-settings" hidden><label for="geminiTtsModel">Gemini TTS 模型</label><input id="geminiTtsModel" type="text" maxlength="64" autocomplete="off"><p class="hint">分段合成并播放，每段会有短暂等待。</p></div>
+              <label for="cascadedTtsVoicePreset">音色</label>
+              <div class="voice-picker">
+                <select id="cascadedTtsVoicePreset"></select>
+                <input type="text" id="cascadedTtsVoiceCustom" maxlength="64" aria-label="TTS 自定义音色 ID" hidden autocomplete="off" spellcheck="false" placeholder="输入自定义音色 ID">
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+            <details id="chatgpt-settings">
+              <summary>ChatGPT 账号（官方登录）</summary>
+              <p>主对话可使用 ChatGPT 套餐；语音识别和合成仍使用各自的服务。</p>
+              <div class="field"><label for="chatgpt-account">账号</label><select id="chatgpt-account"><option value="">添加账号</option></select></div>
+              <button type="button" id="chatgpt-login">Continue with ChatGPT</button>
+              <button type="button" id="chatgpt-cancel">取消登录</button>
+              <button type="button" id="chatgpt-refresh">刷新账号状态</button>
+              <button type="button" id="chatgpt-logout">退出当前账号</button>
+              <div class="field"><label for="chatgpt-model">ChatGPT 模型</label><select id="chatgpt-model"></select><button type="button" id="chatgpt-models">获取可用模型</button></div>
+              <label class="toggle-row"><input type="checkbox" role="switch" id="chatgpt-use-models">主对话与辅助推理使用 ChatGPT</label>
+              <label class="toggle-row"><input type="checkbox" role="switch" id="chatgpt-use-codex">Codex 执行器使用 ChatGPT</label>
+              <button type="button" id="chatgpt-apply">应用并重启服务</button>
+              <button type="button" id="chatgpt-usage">ChatGPT 用量与授权</button>
+              <p id="chatgpt-status" role="status" aria-live="polite"></p>
+            </details>
+      <details id="secrets" class="secret-disclosure">
+        <summary>
+          <span class="summary-copy">
+            <span class="summary-title">API 密钥</span>
+            <span class="summary-note">留空保留已保存的密钥</span>
+          </span>
+          <span class="summary-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="secret-content">
+          <p id="keyring-warning" class="warning" hidden>密钥将以明文保存(系统未提供钥匙串)</p>
+          <div class="connections-tabs secret-tabs" role="tablist" aria-label="密钥分类">
+            <button type="button" id="secret-tab-models" role="tab" aria-selected="true" aria-controls="secret-panel-models">模型与语音</button>
+            <button type="button" id="secret-tab-connections" role="tab" aria-selected="false" aria-controls="secret-panel-connections" tabindex="-1">搜索与应用连接</button>
+          </div>
+          <div id="secret-panel-models" role="tabpanel" aria-labelledby="secret-tab-models">
+          <div id="secrets-models">
+<div class="secret" data-key="dashscopeApiKey">
+            <label for="dashscopeApiKey">DashScope</label>
+            <span class="badge" id="badge-dashscopeApiKey">未设置</span>
+            <span class="key-usage" id="usage-dashscopeApiKey">当前未使用</span>
+            <input type="password" id="dashscopeApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="dashscopeApiKey">清除</button>
+            <button type="button" class="test" data-key="dashscopeApiKey">测试</button>
+            <span class="key-test-result" id="test-result-dashscopeApiKey" role="status" aria-live="polite"></span>
+            <a class="key-link" href="https://bailian.console.aliyun.com/?apiKey=1&amp;tab=model" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+          <div class="secret" data-key="stepfunApiKey">
+            <label for="stepfunApiKey">StepFun</label>
+            <span class="badge" id="badge-stepfunApiKey">未设置</span>
+            <span class="key-usage" id="usage-stepfunApiKey">当前未使用</span>
+            <input type="password" id="stepfunApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="stepfunApiKey">清除</button>
+            <button type="button" class="test" data-key="stepfunApiKey">测试</button>
+            <span class="key-test-result" id="test-result-stepfunApiKey" role="status" aria-live="polite"></span>
+            <a class="key-link" href="https://platform.stepfun.com/interface-key" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+          <div class="secret" data-key="openrouterApiKey">
+            <label for="openrouterApiKey">OpenRouter · Jev</label>
+            <span class="badge" id="badge-openrouterApiKey">未设置</span>
+            <span class="key-usage" id="usage-openrouterApiKey">当前未使用</span>
+            <input type="password" id="openrouterApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="openrouterApiKey">清除</button>
+            <a class="key-link" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+          <div class="secret" data-key="geminiApiKey">
+            <label for="geminiApiKey">Google Gemini</label>
+            <span class="badge" id="badge-geminiApiKey">未设置</span>
+            <span class="key-usage" id="usage-geminiApiKey">当前未使用</span>
+            <input type="password" id="geminiApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="geminiApiKey">清除</button>
+          </div>
+          <div class="secret" data-key="openaiApiKey">
+            <label for="openaiApiKey">OpenAI</label>
+            <span class="badge" id="badge-openaiApiKey">未设置</span>
+            <span class="key-usage" id="usage-openaiApiKey">当前未使用</span>
+            <input type="password" id="openaiApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="openaiApiKey">清除</button>
+            <button type="button" class="test" data-key="openaiApiKey">测试</button>
+            <span class="key-test-result" id="test-result-openaiApiKey" role="status" aria-live="polite"></span>
+          </div>
+          <div class="secret" data-key="deepseekApiKey">
+            <label for="deepseekApiKey">DeepSeek（官方）</label>
+            <span class="badge" id="badge-deepseekApiKey">未设置</span>
+            <span class="key-usage" id="usage-deepseekApiKey">当前未使用</span>
+            <input type="password" id="deepseekApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="deepseekApiKey">清除</button>
+            <button type="button" class="test" data-key="deepseekApiKey">测试</button>
+            <span class="key-test-result" id="test-result-deepseekApiKey" role="status" aria-live="polite"></span>
+            <a class="key-link" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+          <div class="secret" data-key="arkApiKey">
+            <label for="arkApiKey">Ark</label>
+            <span class="badge" id="badge-arkApiKey">未设置</span>
+            <span class="key-usage" id="usage-arkApiKey">当前未使用</span>
+            <input type="password" id="arkApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="arkApiKey">清除</button>
+            <button type="button" class="test" data-key="arkApiKey">测试</button>
+            <span class="key-test-result" id="test-result-arkApiKey" role="status" aria-live="polite"></span>
+            <a class="key-link" href="https://console.volcengine.com/ark/apiKey" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+          <div class="secret" data-key="doubaoBigmodelApiKey">
+            <label for="doubaoBigmodelApiKey">火山语音</label>
+            <span class="badge" id="badge-doubaoBigmodelApiKey">未设置</span>
+            <span class="key-usage" id="usage-doubaoBigmodelApiKey">当前未使用</span>
+            <input type="password" id="doubaoBigmodelApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="doubaoBigmodelApiKey">清除</button>
+            <a class="key-link" href="https://console.volcengine.com/speech/new/setting/apikeys" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+          </div>
+          <div id="secret-panel-connections" role="tabpanel" aria-labelledby="secret-tab-connections" hidden>
+          <details class="advanced-keys"><summary>高级：联网搜索与应用连接</summary>
+<div class="secret" data-key="composioApiKey">
+            <label for="composioApiKey">Composio</label>
+            <span class="badge" id="badge-composioApiKey">未设置</span>
+            <span class="key-usage" id="usage-composioApiKey">应用连接；修改后需重启</span>
+            <input type="password" id="composioApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="composioApiKey">清除并停用</button>
+          </div>
+          <div class="secret" data-key="tavilyApiKey">
+            <label for="tavilyApiKey">Tavily</label>
+            <span class="badge" id="badge-tavilyApiKey">未设置</span>
+            <span class="key-usage" id="usage-tavilyApiKey">当前未使用</span>
+            <input type="password" id="tavilyApiKey" placeholder="输入新密钥；留空保持不变" autocomplete="off" spellcheck="false">
+            <button type="button" class="clear" data-key="tavilyApiKey">清除</button>
+            <a class="key-link" href="https://app.tavily.com/" target="_blank" rel="noopener noreferrer">获取密钥 ↗</a>
+          </div>
+</details>
+          </div>
+        </div>
+      </details>
+      <details id="codex-projects" class="secret-disclosure codex-disclosure">
+        <summary>
+          <span class="summary-copy">
+            <span class="summary-title">编程</span>
+            <span class="summary-note">命令行与工作区管理</span>
+          </span>
+          <span class="summary-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="codex-content">
+          <div id="coding-acp-settings" hidden>
+            <h3 id="coding-backend-title"></h3>
+            <p id="coding-backend-status" class="connection-status" role="status"></p>
+            <p id="coding-backend-guidance" class="hint"></p>
+            <div class="field field-stacked"><label for="coding-binary-path">可执行文件路径</label><input id="coding-binary-path" type="text" maxlength="32768" autocomplete="off" spellcheck="false" placeholder="留空自动查找，或填写完整路径"></div>
+            <div id="coding-config-field" class="field"><label id="coding-config-label" for="coding-config-path"></label><input id="coding-config-path" type="text" maxlength="32768" autocomplete="off" spellcheck="false" placeholder="留空使用默认位置"></div>
+            <p class="hint">修改在保存并重启后用于新会话。登录与密钥由各工具自行管理。</p>
+          </div>
+          <p id="codex-status" class="connection-status" aria-live="polite">正在检查 Codex…</p>
+          <div id="codex-discovery" class="codex-discovery"><fieldset class="segmented compact-segmented">
+            <legend>Codex CLI</legend>
+            <label class="choice">
+              <input type="radio" name="codexBinaryMode" value="auto">
+              <span class="option"><span class="option-name">自动发现</span></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="codexBinaryMode" value="manual">
+              <span class="option"><span class="option-name">手动路径</span></span>
+            </label>
+          </fieldset>
+          <button type="button" id="codex-rescan" class="icon-button" aria-label="重新检测 Codex" title="重新检测 Codex"></button>
+          </div>
+          <div id="codex-manual-settings" hidden>
+            <div class="field field-stacked">
+              <label for="codexBinaryPath">Codex 可执行文件</label>
+              <input type="text" id="codexBinaryPath" maxlength="32768" autocomplete="off" spellcheck="false" placeholder="输入完整路径">
+            </div>
+            <div class="field field-stacked">
+              <label for="codexWorkspace">当前工作区</label>
+              <input type="text" id="codexWorkspace" maxlength="32768" autocomplete="off" spellcheck="false" placeholder="默认 ~/.nova-personal-agent/workspaces/default">
+              <small>当前有效值：<code id="effective-workspace"></code></small>
+            </div>
+            <div class="field field-stacked">
+              <label for="codexManagedRoot">工作区根目录</label>
+              <input type="text" id="codexManagedRoot" maxlength="32768" autocomplete="off" spellcheck="false" placeholder="默认 ~/.nova-personal-agent/workspaces">
+              <small>当前有效值：<code id="effective-managed-root"></code></small>
+            </div>
+            <small class="hint" id="data-root-notice"></small>
+            <button type="button" id="projects-repair">修复目录权限</button>
+            <small>仅修复当前设置对应的目录。</small>
+          </div>
+          <div class="workspace-actions"><h3>工作区管理</h3>
+            <button type="button" id="workspace-open-current">打开当前工作区</button>
+            <button type="button" id="workspace-clear-current" class="destructive">清空当前工作区</button>
+            <button type="button" id="workspace-clear-all" class="destructive">清空全部工作区</button>
+            <button type="button" id="workspace-retry-recovery" hidden>重试恢复</button>
+          </div>
+          <p id="workspace-action-status" class="workspace-action-status" aria-live="polite"></p>
+        </div>
+      </details>
+    </main>
+    <footer>
+      <div class="footer-copy"><p class="note">服务配置保存后，点击重启生效。</p><p id="restart-notice" class="warning" hidden></p></div>
+      <button type="button" id="settings-restore" hidden>恢复上次可用设置</button>
+      <button type="button" id="settings-save" disabled>保存</button>
+      <button type="button" id="settings-restart" title="使用已保存的配置重启后台服务">重启</button>
+    </footer>
+    <script type="module" src="./settings.mjs"></script>
+    <script type="module" src="./visor-settings.mjs"></script>
+  </body>
+</html>

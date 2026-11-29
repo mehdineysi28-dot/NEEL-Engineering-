@@ -1,0 +1,17 @@
+{% extends "admin/change_list.html" %}
+{% block extrahead %}{{ block.super }}
+{% for o in cl.result_list %}{% if o.status == "downloading" or o.status == "queued" %}<meta http-equiv="refresh" content="5">{% endif %}{% endfor %}
+{% endblock %}
+{% block object-tools-items %}
+<li><a href="{% url 'admin:core_recommended' %}" class="addlink" style="background-color:#1f9d55">دانلود مدل‌های پیشنهادی این سیستم</a></li>
+<li><a href="{% url 'admin:core_hardware' %}">سخت‌افزار این سیستم</a></li>
+<li><a href="{% url 'admin:core_import' %}">نصب از فایل zip (آفلاین)</a></li>
+{% endblock %}
+{% block result_list %}
+<p style="margin:8px 0 14px;line-height:2">
+برای دانلود: مدل‌ها را تیک بزنید، از فهرست «عملیات» گزینهٔ <b>دانلود</b> را انتخاب و «اجرا» را بزنید.
+اگر دانلود قطع شد، دوباره همین کار را بکنید تا از همان نقطه ادامه پیدا کند.
+منبع دانلود را در <a href="{% url 'admin:core_siteconfig_changelist' %}">تنظیمات زال</a> عوض کنید.
+</p>
+{{ block.super }}
+{% endblock %}

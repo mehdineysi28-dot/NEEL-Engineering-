@@ -1,0 +1,150 @@
+/* ===========================================================================
+   Multi-document chrome — tabstrip (A) / projectbalk (B) / wisselaar-pil (C)
+   + gedeeld projectoverzicht. Gebruikt de bestaande --theme-* tokens zodat
+   alles meteen in dark/light/high-contrast klopt. Per-document identiteits-
+   kleur komt binnen via de inline custom property --doc-color.
+   ========================================================================= */
+
+@keyframes ops-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ops-flyin { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: translateX(0); } }
+
+/* Gedeelde icoonknop (hamburger, +, raster) */
+.ops-iconbtn {
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer;
+  color: var(--theme-text-dim); border-radius: var(--radius-sm);
+}
+.ops-iconbtn:hover { background: var(--theme-hover); color: var(--theme-text); }
+
+/* ---------- A: Tabstrip ---------- */
+.ops-tabstrip {
+  flex: none; display: flex; align-items: stretch; height: 36px;
+  /* De documentbalk heeft een eigen tint (Blueprint: `docbar`), los van de linttabs. */
+  background: var(--theme-docbar-bg); border-bottom: 1px solid var(--theme-border);
+  padding: 0 6px; gap: 3px;
+}
+/* flex: none: de menuknop mag niet meekrimpen, anders klopt de meting van de vrije ruimte niet. */
+.ops-tabstrip-menu { align-self: center; width: 30px; height: 26px; margin-inline-end: 2px; flex: none; }
+.ops-tabstrip-viewport {
+  /* Krimpt tot de inhoud: de "+" volgt direct na het laatste tabblad (zoals een browser). Bij overloop
+     krimpt de viewport tot min-width 0 en blijft de "+" aan de eindrand zichtbaar; RTL spiegelt via flex.
+     Geen zichtbare scrollbalk (ook geen hoogte): bij overloop schuif je met de pijlknoppen, het
+     scrollwiel of het touchpad. overflow-x blijft auto, zodat scrollIntoView en het touchpad werken.
+     scrollbar-width dekt Chromium (ook WebView2) en Firefox; ::-webkit-scrollbar dekt WebKit
+     (Tauri op Linux en macOS, Safari). Het schuiftempo kiest de code per actie, niet de CSS. */
+  align-self: stretch; flex: 0 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;
+}
+.ops-tabstrip-viewport::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* Pijlknoppen < > tussen de tabbladen en de "+"; alleen bij overloop in de DOM. */
+.ops-tabstrip-scroll { display: flex; align-items: center; gap: 1px; flex: none; }
+.ops-tabstrip-scroll-button { width: 24px; height: 26px; flex: none; }
+.ops-tabstrip-scroll-button:disabled { opacity: 0.35; cursor: default; }
+.ops-tabstrip-scroll-button:disabled:hover { background: transparent; color: var(--theme-text-dim); }
+.ops-tabstrip-tabs { display: flex; align-items: stretch; gap: 3px; min-width: max-content; height: 100%; }
+.ops-tab-group {
+  /* Eén bron voor de tabhoogte: het sluitkruisje rekent zijn verticale midden hierop. */
+  --ops-tab-height: 31px;
+  position: relative; align-self: flex-end; flex: none; min-width: 158px; max-width: 230px; height: 100%;
+}
+.ops-tab {
+  position: relative; display: flex; align-items: center; gap: 8px; flex: none;
+  /* Logische padding en inset: in RTL staat het sluitkruisje aan de linkerkant van zijn eigen
+     tabblad, niet naast de naam van het buurtabblad. */
+  width: 100%; padding-block: 0; padding-inline: 11px 32px; min-width: 0; max-width: none; align-self: flex-end;
+  height: var(--ops-tab-height); border-radius: 7px 7px 0 0; border: 1px solid transparent;
+  border-bottom: none; background: transparent; cursor: pointer; overflow: hidden; outline: none;
+  font-family: var(--font-body);
+}
+.ops-tab:hover { background: var(--theme-hover); }
+.ops-tab.active { background: var(--theme-ribbon-content-bg); border-color: var(--theme-border); }
+.ops-tab:focus-visible { box-shadow: inset 0 0 0 2px var(--theme-accent); }
+.ops-tab.active::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--theme-accent);
+}
+.ops-dot { width: 9px; height: 9px; border-radius: 9999px; flex: none; background: var(--doc-color); }
+.ops-tab-name {
+  flex: 1; font-size: var(--text-large); font-weight: 500; color: var(--theme-text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ops-tab.active .ops-tab-name { font-weight: 600; color: var(--theme-text); }
+.ops-dirty-dot { width: 7px; height: 7px; border-radius: 9999px; flex: none; background: var(--theme-warning-text); }
+.ops-tab-close {
+  /* Verticaal in het midden van het zichtbare tabblad (incl. rand en accentlijn), niet van de groep:
+     de groep is even hoog als de strook, het tabblad staat bovenin. bottom: 6px stond 4,5 px te laag. */
+  position: absolute; inset-inline-end: 7px; top: calc((var(--ops-tab-height) - 18px) / 2); z-index: 1;
+  width: 18px; height: 18px; flex: none; display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: 5px; cursor: pointer; color: var(--theme-text-muted);
+}
+.ops-tab-close:hover { background: var(--theme-hover); color: var(--theme-text); }
+.ops-tabstrip-add { align-self: flex-end; width: 30px; height: 31px; border-radius: 7px 7px 0 0; flex: none; }
+
+/* ---------- B: Projectbalk (rail) ---------- */
+.ops-rail {
+  flex: none; width: 56px; background: var(--theme-surface-alt);
+  border-right: 1px solid var(--theme-border); display: flex; flex-direction: column;
+  align-items: center; padding: 8px 0; gap: 6px; z-index: 25;
+}
+.ops-rail-grid { width: 38px; height: 38px; border-radius: 9px; }
+.ops-rail-sep { width: 28px; height: 1px; background: var(--theme-border); flex: none; }
+.ops-rail-item {
+  position: relative; width: 38px; height: 38px; flex: none; display: flex;
+  align-items: center; justify-content: center; border-radius: 10px; cursor: pointer;
+  font-family: var(--font-heading); font-weight: 700; font-size: var(--text-large);
+  background: var(--theme-surface); color: var(--theme-text-dim); border: 1px solid var(--theme-border);
+}
+.ops-rail-item:hover { color: var(--theme-text); }
+.ops-rail-item.active { background: var(--doc-color); color: #fff; border-color: var(--doc-color); }
+.ops-rail-item.active::before {
+  content: ''; position: absolute; left: -8px; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 9999px; background: var(--theme-accent);
+}
+.ops-rail-dirty {
+  position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 9999px;
+  background: var(--theme-warning-text); border: 2px solid var(--theme-surface-alt);
+}
+.ops-rail-add {
+  width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center;
+  border-radius: 10px; background: transparent; border: 1.5px dashed var(--theme-control-border);
+  cursor: pointer; color: var(--theme-text-dim); margin-top: 2px;
+}
+.ops-rail-add:hover { border-color: var(--theme-accent); color: var(--theme-text); }
+
+/* Rail flyout (hover) */
+.ops-flyout {
+  position: fixed; z-index: 60; width: 248px; background: var(--theme-surface-elevated);
+  border: 1px solid var(--theme-border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-pop); padding: 12px 13px; animation: ops-flyin 0.1s ease-out;
+  pointer-events: none;
+}
+.ops-flyout-name { font-size: var(--text-large); font-weight: 700; color: var(--theme-text); font-family: var(--font-heading); }
+
+/* ---------- C: Wisselaar-pil ---------- */
+.ops-pill {
+  display: flex; align-items: center; gap: 9px; background: var(--theme-surface-elevated);
+  border: 1px solid var(--theme-border); border-radius: 9999px; padding: 3px 5px 3px 12px;
+  cursor: pointer; color: var(--theme-text); box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  font-family: var(--font-body);
+  /* De titelbalk-center heeft pointer-events:none (sleepzone) + -webkit-app-region:drag;
+     de pil moet die expliciet terugzetten, anders vangt de titelbalk de klik. */
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+  /* De center is precies zo breed als de ruimte tussen de zijclusters (zie TitleBar.css);
+     de pil past zich daaraan aan door de projectnaam in te korten, niet door over te lopen. */
+  max-width: 100%;
+  min-width: 0;
+}
+.ops-pill:hover { border-color: var(--theme-control-border); }
+.ops-pill-name { font-size: var(--text-large); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ops-pill-badge {
+  font-size: var(--text-small); font-weight: 600; color: var(--theme-accent-on); background: var(--theme-accent);
+  border-radius: 9999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0;
+}
+
+/* ---------- Gedeeld overzicht ---------- */
+.ops-card-close { flex: none; }
+.ops-card-close:hover {
+  background: rgba(220, 38, 38, 0.16) !important;
+  border-color: #DC2626 !important;
+  color: var(--theme-critical-text) !important;
+}

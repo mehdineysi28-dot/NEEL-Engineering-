@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Środki zaangażowane nie są przypisane do żadnej pozycji kosztowej.",
+      "suggestion": "Powiąż pozycje umowy lub zamówienia z pozycjami kosztowymi, aby środki wyświetlały się we właściwym miejscu."
+    },
+    "certified_over_committed": {
+      "fail": "Roboty potwierdzone przekraczają wartość zlecenia wraz z zatwierdzonymi zmianami.",
+      "suggestion": "Zatwierdź zmianę obejmującą dodatkowe roboty lub sprawdź wniosek o płatność."
+    },
+    "forecast_over_plan": {
+      "fail": "Prognoza jest wyższa niż kwota planowana.",
+      "suggestion": "Sprawdź źródło prognozy; jeśli spodziewasz się oszczędności, wprowadź prognozę ręczną z uzasadnieniem."
+    },
+    "forecast_over_target": {
+      "fail": "Prognoza przekracza koszt docelowy pozycji tej linii kosztowej.",
+      "suggestion": "Porównaj zamówienia i podwykonawstwa z cenami docelowymi; wprowadź ręczną prognozę z uzasadnieniem, jeśli cel jest już nieosiągalny."
+    },
+    "partly_awarded": {
+      "fail": "Zlecono tylko część kwoty planowanej; w prognozie mogą brakować robót, które jeszcze trzeba zlecić.",
+      "suggestion": "Jeśli na tej pozycji kosztowej są jeszcze roboty do zlecenia, wprowadź prognozę ręczną."
+    },
+    "pending_changes": {
+      "fail": "Zmiany zamówień czekają na decyzję.",
+      "suggestion": "Rozstrzygnij oczekujące zmiany zamówień; prognoza jeszcze ich nie uwzględnia."
+    },
+    "snapshot_stale": {
+      "fail": "Od ponad miesiąca nie zapisano żadnej prognozy.",
+      "suggestion": "Zapisz migawkę prognozy, aby historia kosztów pozostała czytelna."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Kod konta {code} występuje w strukturze kosztów więcej niż raz.",
+      "suggestion": "Zostaw jedno konto na kod i przenieś na nie jego pozycje kosztowe."
+    },
+    "mixed_standard": {
+      "fail": "Struktura kosztów miesza klasyfikacje: {standards}.",
+      "suggestion": "Zbuduj strukturę z jednej klasyfikacji; pozostałe kody przypisz do niej."
+    },
+    "account_parent_cycle": {
+      "fail": "Konto {code} jest własnym przodkiem przez {count} kont.",
+      "suggestion": "Nadaj jednemu z tych kont konto nadrzędne spoza pętli."
+    },
+    "account_too_deep": {
+      "fail": "Konto {code} leży na poziomie {level}, głębiej niż {max} poziomów jego klasyfikacji.",
+      "suggestion": "Przypisz konto do konta nadrzędnego w granicach głębokości klasyfikacji."
+    },
+    "no_account": {
+      "fail": "{count} pozycji kosztowych o wartości {amount} nie ma przypisanego konta (pierwsza: {code}).",
+      "suggestion": "Nadaj tym pozycjom kosztorysu kod z klasyfikacji struktury lub przypisz pozycje kosztowe do konta."
+    },
+    "invalid_account": {
+      "fail": "{count} pozycji kosztowych o wartości {amount} jest na koncie zamkniętym lub niedopuszczającym księgowań (pierwsza: {code}).",
+      "suggestion": "Przenieś pozycje kosztowe na otwarte konto dopuszczające księgowania."
+    },
+    "own_amount_on_parent": {
+      "fail": "Konto {code} ma podkonta, a także własną kwotę {amount}.",
+      "suggestion": "Przenieś własną kwotę na podkonto lub zachowaj ją jako świadomą rezerwę."
+    },
+    "rollup_mismatch": {
+      "fail": "Suma struktury {reported} różni się od sumy jej części {expected} o {difference}.",
+      "suggestion": "Wczytaj strukturę ponownie; jeśli różnica pozostaje, sprawdź konta bez konta nadrzędnego."
+    },
+    "allocation_incomplete": {
+      "fail": "Udziały pozycji {ordinal} sumują się do {total}{unit} zamiast {expected}{unit}.",
+      "suggestion": "Dostosuj udziały tak, aby cała pozycja była rozdzielona, nie więcej i nie mniej."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Pozycja {ordinal} jest podzielona częściowo procentowo, a częściowo ilościowo.",
+      "suggestion": "Dziel pozycję tylko w jeden sposób."
+    },
+    "vector_not_inherited": {
+      "fail": "Pozycja umowy {code} jest na pozycji kosztowej, do której nie przypisano jej pozycji kosztorysu.",
+      "suggestion": "Przywróć pozycję na pozycje kosztowe tej pozycji kosztorysu lub zapisz odstępstwo z uzasadnieniem."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Rezerwa na ryzyko „{markup}” jest naliczana od podstawy zawierającej już pozycję zysku „{profit}”, więc marża obejmuje środki przeznaczone na ryzyko",
+      "suggestion": "Nalicz tę pozycję od kosztów bezpośrednich, chyba że przyjęta na rynku metoda celowo umieszcza ryzyko po kosztach ogólnych i zysku"
+    },
+    "order_is_declared": {
+      "fail": "Miejsce {order} w kolejności przypisano więcej niż jednej pozycji narzutów: {markups}",
+      "suggestion": "Przypisz każdemu narzutowi osobne miejsce, aby jednoznacznie określić kolejność ich naliczania"
+    },
+    "percentage_within_band": {
+      "fail": "„{markup}” wynosi {percentage}% w kategorii {category}, poza wiarygodnym zakresem od 0 do {ceiling}%",
+      "suggestion": "Sprawdź separator dziesiętny. W każdym przypadku cena jest obliczana dokładnie według wprowadzonej wartości"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "„{markup}” dotyczy „{apply_to}”, ale nie poprzedza go żadna pozycja, więc jest naliczany wyłącznie od kosztów bezpośrednich",
+      "suggestion": "Przenieś go za pozycje, które mają wejść do jego podstawy, lub nalicz go od kosztów bezpośrednich"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" składa ofertę {percentage}% w stosunku do cennika, poza wiarygodnym przedziałem plus/minus {band}%",
+      "duplicate": "\"{markup}\" to drugi narzut lub upust przetargowy na ten sam zakres co \"{other}\", więc oba się sumują",
+      "suggestion": "Zostaw jeden narzut lub upust na kosztorys lub dział i sprawdź znak oraz separator dziesiętny. Pozycja i tak zostanie wyceniona dokładnie tak, jak wpisano"
+    }
+  },
+  "common": {
+    "ok": "OK"
+  },
+  "export": {
+    "generated": "Wygenerowano",
+    "content_digest": "Skrót kryptograficzny treści"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Pracownik {worker} ma w tym dniu zapisane {hours} godz., powyżej limitu {max} godz.",
+      "suggestion": "Przypisz godziny do właściwego dnia lub pracownika przed wysłaniem"
+    },
+    "line_complete": {
+      "fail": "Wiersz {line} jest niekompletny: {reason}",
+      "labour_xor_plant": "należy wykazać robociznę albo sprzęt, ale nie oba rodzaje jednocześnie ani nie pozostawić obu pustych",
+      "hours_positive": "liczba godzin musi być większa od zera",
+      "cost_code_required": "wymagany jest kod kosztu",
+      "suggestion": "Uzupełnij wiersz przed wysłaniem karty czasu pracy"
+    },
+    "cost_code_resolves": {
+      "fail": "Kod „{code}” w wierszu {line} nie odpowiada żadnej pozycji przedmiaru ani elementowi WBS w tym projekcie",
+      "suggestion": "Wybierz kod kosztu lub element WBS istniejący w przedmiarze projektu"
+    },
+    "daywork_needs_variation": {
+      "fail": "Wiersz robót rozliczanych według rzeczywistych nakładów {line} nie jest powiązany z otwartą zmianą",
+      "suggestion": "Powiąż te roboty ze zmianą, na podstawie której zlecono ich wykonanie"
+    },
+    "plant_needs_equipment": {
+      "fail": "Wiersz pracy sprzętu {line} nie wskazuje żadnego urządzenia",
+      "suggestion": "Przypisz maszynę, aby można było wycenić godziny pracy sprzętu"
+    },
+    "approved_immutable": {
+      "fail": "Ta karta czasu pracy ma status {status} i nie może być edytowana",
+      "suggestion": "Zaksięguj kartę korygującą ze storniem, aby poprawić zatwierdzone godziny"
+    },
+    "offline_clock_plausible": {
+      "fail": "Urządzenie rejestrujące ten dzień wyprzedzało zegar serwera o {minutes} minut",
+      "suggestion": "Ustaw zegar urządzenia, aby zachować prawidłową kolejność zapisanych godzin"
+    },
+    "offline_sync_delay": {
+      "fail": "Pracę wykonano dnia {date}, a dane dotarły do biura dopiero po {days} dniach",
+      "suggestion": "Przed zatwierdzeniem zweryfikuj godziny z tego dnia; rozliczenie robót może być już zamknięte"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Wiersz {line} rejestruje pracę od {start} do {end} w dniu {date}, w czasie południowego zakazu pracy na zewnątrz od {ban_from} do {ban_to}",
+      "suggestion": "Jeśli praca odbywała się na zewnątrz w pełnym słońcu, przesuń ją poza godziny zakazu; prace wewnątrz budynków i wyłączone sektory nie podlegają ograniczeniu"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} zarejestrował(a) wejście o {time} w odległości {distance} m poza ogrodzeniem placu budowy i żaden przełożony tego nie zatwierdził",
+      "suggestion": "Poproś przełożonego o zatwierdzenie lub odrzucenie wpisu z podaniem przyczyny"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} ma nakładające się zmiany rozpoczynające się o {first} i {second}",
+      "suggestion": "Popraw godziny wejścia lub wyjścia tak, aby zmiany się nie nakładały"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} zarejestrował(a) wejście o {time} i nigdy nie zarejestrował(a) wyjścia",
+      "suggestion": "Wpisz godzinę wyjścia lub ręcznie dodaj zmianę do karty czasu pracy"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} propozycji obmiaru nadal czeka na weryfikację i nie jest tutaj wycenionych",
+      "suggestion": "Zweryfikuj oczekujące propozycje, aby potwierdzone ilości odpowiadały rysunkowi"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Pozycja {ordinal} nie może mieć zerowej ani brakującej ilości",
+      "suggestion": "Wprowadź ilość większą od 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Pozycja {ordinal} powinna mieć przypisaną cenę jednostkową",
+      "suggestion": "Przypisz cenę z bazy kosztów"
+    },
+    "position_has_description": {
+      "fail": "Opis pozycji {ordinal} nie może być pusty"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Numer „{ordinal}” powtarza się w {count} pozycjach"
+    },
+    "unit_rate_in_range": {
+      "fail": "Pozycja {ordinal}: cena {rate} przekracza {threshold} (5-krotność mediany)",
+      "suggestion": "Sprawdź tę cenę jednostkową — jest nietypowo wysoka"
+    },
+    "negative_values": {
+      "fail": "Pozycja {ordinal} zawiera ujemne wartości: {details}",
+      "suggestion": "Popraw wartości ujemne, używając liczb dodatnich"
+    },
+    "unrealistic_rate": {
+      "fail": "Pozycja {ordinal}: {details}",
+      "suggestion": "Sprawdź tę wartość — wydaje się nierealistycznie wysoka",
+      "not_assessed_no_currency": "Nie oceniono {count} pozycji: kosztorys nie określa waluty, więc nie można było przeliczyć progów kwotowych wyrażonych w {reference}",
+      "not_assessed_no_currency_suggestion": "Ustaw walutę projektu lub zapisz walutę w pozycjach",
+      "not_assessed_no_rate": "Nie oceniono {count} pozycji w {currency}: nie zapisano kursu z {reference} na {currency}, więc nie można było przeliczyć progów kwotowych dla tego kosztorysu",
+      "not_assessed_no_rate_suggestion": "Dodaj kurs z {reference} na {currency} do rejestru kursów walut lub do kursów projektu"
+    },
+    "total_mismatch": {
+      "fail": "Pozycja {ordinal}: obliczono {computed} != zapisano {stored} (różnica={diff})",
+      "suggestion": "Przelicz wartość = ilość × cena jednostkowa"
+    },
+    "resource_split_mismatch": {
+      "fail": "Pozycja {ordinal}: suma częściowa zasobów {subtotal} różni się od ceny jednostkowej {rate} o {diff}",
+      "suggestion": "Sprawdź ilości i ceny zasobów — ich suma w przeliczeniu na jednostkę powinna odpowiadać cenie jednostkowej pozycji"
+    },
+    "empty_unit": {
+      "fail": "Pozycja {ordinal} ma pustą jednostkę lub nie ma jej wcale",
+      "suggestion": "Przypisz jednostkę miary (m, m2, m3, kg, pcs, lsum itd.)"
+    },
+    "section_without_items": {
+      "fail": "Dział {ordinal} ({title}) nie zawiera pozycji podrzędnych",
+      "suggestion": "Dodaj pozycje do tego działu lub usuń pusty dział"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Pozycja {ordinal}: cena jednostkowa {rate}/{unit} przekracza próg referencyjny {threshold}/{unit} i może być nierealistyczna",
+      "suggestion": "Sprawdź tę cenę — typowe ceny za {unit} powinny być niższe niż {threshold}. Sprawdź jednostkę i separator dziesiętny.",
+      "not_assessed_no_currency": "Nie oceniono {count} pozycji: kosztorys nie określa waluty, więc nie można było przeliczyć progów referencyjnych wyrażonych w {reference}",
+      "not_assessed_no_currency_suggestion": "Ustaw walutę projektu lub zapisz walutę w pozycjach",
+      "not_assessed_no_rate": "Nie oceniono {count} pozycji w {currency}: nie zapisano kursu z {reference} na {currency}, więc nie można było przeliczyć progów referencyjnych dla tego kosztorysu",
+      "not_assessed_no_rate_suggestion": "Dodaj kurs z {reference} na {currency} do rejestru kursów walut lub do kursów projektu"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} z {total_count} pozycji ({percent}) ma cenę ryczałtową, co przekracza próg {threshold}",
+      "suggestion": "Rozbij pozycje ryczałtowe na mierzalne ilości (m, m2, m3, kg, pcs), aby zwiększyć dokładność kosztorysu"
+    },
+    "cost_concentration": {
+      "fail": "Pozycja {ordinal} stanowi {share} całkowitej wartości kosztorysu ({value} z {grand_total}), co przekracza próg {threshold}",
+      "suggestion": "Podziel tę pozycję na mniejsze lub sprawdź koszt — jedna pozycja nie powinna dominować w kosztorysie"
+    },
+    "currency_consistency": {
+      "fail": "Wykryto różne waluty: {currencies}",
+      "suggestion": "Używaj jednej waluty w całym kosztorysie"
+    },
+    "measurement_consistency": {
+      "fail": "Przedmiar miesza jednostki metryczne i imperialne — stosuj jeden system konsekwentnie",
+      "suggestion": "Przelicz wszystkie ilości na jednostki metryczne albo wszystkie na imperialne"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Wpływ rewizji na koszt w wysokości {amount} nie został jeszcze ujęty jako zmiana",
+      "suggestion": "Utwórz projekt wniosku o zmianę z tego porównania rewizji, aby śledzić zmianę kosztu"
+    },
+    "base_date_readable": {
+      "fail": "Data bazowa „{base_date}” nie jest prawidłową datą, więc kosztorys stosuje dzisiejszą stawkę podatku zamiast stawki ze swojej daty bazowej",
+      "suggestion": "Podaj datę bazową cen jako dzień, miesiąc, kwartał lub rok ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Data podatkowa „{tax_date}” nie jest prawidłową datą, więc kosztorys stosuje dzisiejszą stawkę podatku zamiast stawki ze swojej daty podatkowej",
+      "suggestion": "Podaj datę podatkową jako dzień, miesiąc, kwartał lub rok ({shapes}) albo usuń ją, aby zastosować opodatkowanie według daty bazowej kosztorysu"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Import z {format}: pozycja {ordinal}, pole {field} nie dotarło w całości (plik: {original}, przedmiar: {written})",
+      "fail_export": "Eksport do {format}: pozycja {ordinal}, pole {field} nie wyszło w całości (przedmiar: {original}, plik: {written})",
+      "suggestion": "Otwórz raport wymiany tego pliku, popraw wiersz lub źródło i powtórz wymianę"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Pozycja {ordinal} nie ma grupy kosztów DIN 276 (KG)",
+      "suggestion": "Przypisz 3-cyfrową grupę kosztów DIN 276 (np. 330 dla ścian)"
+    },
+    "valid_cost_group": {
+      "fail": "Nieprawidłowy kod DIN 276 „{code}” w pozycji {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Pozycja {ordinal}: KG {child} nie należy do nadrzędnej KG {parent} (oczekiwany prefiks „{prefix}”)",
+      "suggestion": "Przenieś pozycję pod właściwy element nadrzędny lub dopasuj kod KG do jego hierarchii ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "W kosztorysie brakuje grupy KG {group} — {group_name}",
+      "suggestion": "Dodaj pozycje dla KG {group} ({group_name}), aby zapewnić pełny zakres"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Numer „{ordinal}” nie odpowiada masce GAEB OZ-Maske tego pliku",
+      "suggestion": "Użyj maski OZ-Maske z pliku, np. 001.001.0010 lub 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Pozycja {ordinal}: pozycja końcowa nie ma działu nadrzędnego — hierarchia GAEB LV wymaga nadrzędnej Leistungsgruppe",
+      "suggestion": "Przypisz tę pozycję do działu nadrzędnego (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Pozycja {ordinal}: cena jednostkowa Einheitspreis {rate} jest ujemna (jednostka='{unit}') — ceny ujemnej nie można przenieść w formacie GAEB",
+      "zero": "Pozycja {ordinal}: cena jednostkowa Einheitspreis wynosi 0,00 (jednostka='{unit}') — potwierdź, że jest to oferowana cena zerowa, a nie brak ceny",
+      "suggestion": "Podaj dodatnią cenę Einheitspreis albo oznacz pozycję jako Bedarfsposition (zakres opcjonalny) lub ryczałt (jednostka='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Dział najwyższego poziomu „{ordinal}” nie ma kodu GAEB Leistungsbereich (oczekiwany 3-cyfrowy kod branży, np. „012”)",
+      "suggestion": "Dodaj do działu 3-cyfrowy kod branży (Leistungsbereich), np. „012” dla robót ziemnych lub „013” dla robót murowych"
+    },
+    "quantity_decimals": {
+      "fail": "Pozycja {ordinal}: ilość {quantity} ma {decimals} miejsc po przecinku — konwencja GAEB X83 dopuszcza najwyżej 3",
+      "suggestion": "Zaokrąglij ilość do najwyżej 3 miejsc po przecinku zgodnie z GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Pozycja {ordinal} to pozycja warunkowa bez sumy: kwota {total} jest pokazana, ale nie wchodzi do żadnej sumy",
+      "suggestion": "Zlecaj ją osobno po wywołaniu; według GAEB pozostaje poza sumą oferty"
+    },
+    "ordinal_changed": {
+      "fail": "Pozycja {ordinal}: OZ zmieniony względem pliku źródłowego ({source}); zamawiający dopasowuje ofertę po OZ",
+      "suggestion": "Przywróć pierwotny OZ, aby oferta i odwołania zamawiającego się zgadzały"
+    },
+    "unit_exportable": {
+      "fail": "Pozycja {ordinal}: jednostka '{unit}' nie mieści się w 4-znakowym polu GAEB QU i zostanie obcięta przy eksporcie",
+      "suggestion": "Użyj kodu jednostki GAEB o długości najwyżej 4 znaków (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Pozycja {ordinal}: tekst krótki ma {length} znaków; eksport GAEB obcina go do 70",
+      "suggestion": "Skróć tekst krótki do 70 znaków, a szczegóły pozostaw w tekście długim"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu elementu NRM",
+      "suggestion": "Przypisz kod elementu NRM 1/2 (np. 2.6.1 dla ścian zewnętrznych)"
+    },
+    "valid_element": {
+      "fail": "Nieprawidłowy kod NRM „{code}” w pozycji {ordinal}"
+    },
+    "completeness": {
+      "fail": "W kosztorysie brakuje grupy NRM {group} — {group_name}",
+      "suggestion": "Dodaj pozycje dla grupy NRM {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Plan kosztów nie określa daty bazowej swoich cen",
+      "suggestion": "Zapisz datę bazową w kosztorysie. Bez niej nie wiadomo, czy cena jest nieaktualna ani jaką inflację trzeba jeszcze uwzględnić"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Plan kosztów nie wskazuje etapu projektowania, dla którego został opracowany",
+      "suggestion": "Zapisz etap. Oczekiwana dokładność planu kosztów zależy od etapu jego opracowania; ukrycie etapu prowadzi do błędnych oczekiwań"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Plan kosztów nie uwzględnia kosztów przygotowawczych i zaplecza generalnego wykonawcy ani w grupie {group}, ani w pozycji narzutów",
+      "overheads_and_profit": "Plan kosztów nie uwzględnia kosztów ogólnych i zysku generalnego wykonawcy ani w grupie {group}, ani w pozycji narzutów",
+      "suggestion": "Dodaj je jako element grupy NRM lub narzut na roboty objęte przedmiarem. Obie metody są poprawne; pominięcie tych kosztów zaniża koszt robót"
+    },
+    "risk_allowance_present": {
+      "fail": "Plan kosztów nie uwzględnia rezerwy na ryzyko",
+      "suggestion": "Dodaj rezerwę na ryzyko w grupie NRM 13 lub jako pozycję rezerwy. Plan bez rezerwy na ryzyko przedstawia pojedynczy szacunek tak, jakby był pewny"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu MasterFormat",
+      "suggestion": "Przypisz kod MasterFormat (np. 03 30 00 dla betonu monolitycznego)"
+    },
+    "valid_division": {
+      "fail": "Nieprawidłowy kod MasterFormat „{code}” w pozycji {ordinal}",
+      "suggestion": "Użyj 6-cyfrowego formatu MasterFormat: XX XX XX (np. 03 30 00)"
+    },
+    "completeness": {
+      "fail": "W kosztorysie brakuje działu {division} — {division_name}",
+      "suggestion": "Dodaj pozycje dla działu {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu SINAPI",
+      "suggestion": "Przypisz kod kompozycji SINAPI (np. 87878 dla betonu C30)"
+    },
+    "valid_code": {
+      "fail": "Nieprawidłowy kod SINAPI „{code}” w pozycji {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Pozycja {ordinal} nie ma sekcji NBR 12721",
+      "suggestion": "Przypisz pozycji sekcję NBR 12721 (S1 = preliminares, S2 = infra-estrutura, ..., S11 = serviços complementares)"
+    },
+    "valid_section": {
+      "fail": "Sekcja NBR 12721 „{code}” w pozycji {ordinal} nie należy do zakresu S1..S11",
+      "suggestion": "Użyj kodów od S1 do S11 (np. S3 dla supra-estrutura)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu ГЭСН/ФЕР",
+      "suggestion": "Przypisz kod ГЭСН (np. 06-01-001-01 dla betonu)"
+    },
+    "valid_code": {
+      "fail": "Kod ГЭСН „{code}” nie odpowiada formatowi XX-XX-XXX-XX",
+      "suggestion": "Użyj formatu NN-NN-NNN-NN (np. 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Pozycja {ordinal} wskazuje normę {code}, ale nie zawiera zestawienia nakładów rzeczowych",
+      "suggestion": "Zaimportuj normowe nakłady robocizny, sprzętu i materiałów albo uzasadnij odstępstwa w tej pozycji"
+    },
+    "labour_hours_present": {
+      "fail": "Pozycja {ordinal} ({code}) ma zestawienie nakładów bez roboczogodzin",
+      "suggestion": "Dodaj normowe roboczogodziny; koszty ogólne i zysk kosztorysowy są naliczane od kosztów robocizny i nie można ich obliczyć bez tych danych"
+    },
+    "price_level_declared": {
+      "fail": "Kosztorys nie określa poziomu cen swoich wartości",
+      "suggestion": "Podaj poziom cen (datę) oraz zastosowany wskaźnik przeliczeniowy, aby weryfikujący mógł uzyskać tę samą sumę"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Pozycja {ordinal} nie jest przypisana do żadnego pakietu branżowego (Lot technique)",
+      "suggestion": "Przypisz pakiet branżowy (np. Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Wyceniono tylko {priced}/{total} pozycji ({percent}), poniżej progu 80%",
+      "suggestion": "Uzupełnij ceny wszystkich pozycji przed złożeniem DPGF"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Numer „{ordinal}” nie odpowiada formatowi ÖNORM XX.XX.XXXXA",
+      "suggestion": "Użyj formatu ÖNORM B 2063 (np. 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Pozycja {ordinal}: opis jest zbyt krótki ({length} znaków, minimum 20)",
+      "suggestion": "Uzupełnij opis pozycji zgodnie z ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu GB/T 50500",
+      "suggestion": "Przypisz 9-cyfrowy kod GB/T 50500 (np. 010101001)"
+    },
+    "valid_code": {
+      "fail": "Nieprawidłowy kod GB/T 50500 „{code}” — oczekiwano 9 lub 12 cyfr albo kodu uzupełniającego, np. 01B001"
+    },
+    "code_unique": {
+      "fail": "Kod pozycji „{code}” użyto więcej niż raz w tym samym podprojekcie"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu CPWD/DSR",
+      "suggestion": "Przypisz oznaczenie pozycji CPWD DSR (np. 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Jednostka „{unit}” w pozycji {ordinal} nie jest zgodna z IS 1200",
+      "suggestion": "Używaj jednostek zgodnych z IS 1200: m, m2, m3, kg, nos, rm itd."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Pozycja {ordinal} nie ma węgierskiego kodu pozycji",
+      "invalid": "Kod „{code}” w pozycji {ordinal} nie odpowiada żadnej z dwóch klasyfikacji pozycji",
+      "suggestion": "Roboty budowlane stosują format MA-CC-SS-II (rozdziały 01–17), a roboty infrastrukturalne — sześcio- lub siedmiocyfrowy numer pozycji ze słownika kodów projektu"
+    },
+    "chapter_recognised": {
+      "fail": "Rozdział {chapter} w pozycji {ordinal} nie jest jednym z siedemnastu rozdziałów klasyfikacji"
+    },
+    "material_fee_split": {
+      "fail": "Pozycja {ordinal}: suma materiałów {material} i wynagrodzenia {fee} nie odpowiada cenie {rate}",
+      "suggestion": "Popraw ceny jednostkowe materiałów i wynagrodzenia albo cenę pozycji, aby uzgodnić jej składniki"
+    },
+    "item_number_unique": {
+      "fail": "Numer {number} występuje w {count} pozycjach, a powinien identyfikować tylko jedną",
+      "suggestion": "Nadaj każdej pozycji własny numer w projekcie przed przekazaniem kosztorysu klientowi"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Kod „{code}” w pozycji {ordinal} nie wskazuje cennika, z którego pochodzi",
+      "suggestion": "Oficjalny kod voce zaczyna się od regionu i roku wydania cennika, np. TOS25_01.A03.001.001 (Toscana 2025). Przepisz kod dokładnie z cennika regionalnego, zaimportuj z niego pozycję lub oznacz nową cenę jako NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Pozycja {ordinal} nie wskazuje voce z prezzario",
+      "suggestion": "Wybierz pozycję z zaimportowanego cennika regionalnego lub oznacz ją jako nuovo prezzo (NP) poparte kalkulacją ceny"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Kosztorys nie zawiera osobnej pozycji kosztów bezpieczeństwa niepodlegających rabatowi ofertowemu",
+      "suggestion": "Dodaj oneri della sicurezza jako osobny dział lub narzut, wyceniony na podstawie rozdziału bezpieczeństwa w cenniku albo planu bezpieczeństwa"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Pozycja {ordinal} ({code}) nie określa udziału robocizny",
+      "suggestion": "Przyjmij incidenza della manodopera z cennika lub dodaj zasób robocizny, aby jej koszt można było wykazać osobno w ofercie"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Ceny w cennikach regionalnych zawierają już koszty ogólne (13–17%) i zysk (10%). Ponowne ich naliczenie zwiększa sumę o około {percent}%.",
+      "suggestion": "Usuń narzuty kosztów ogólnych i zysku z tego kosztorysu lub pozostaw je tylko przy pozycjach wycenionych kalkulacją własną (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Pozycja {ordinal} nie wskazuje rozdziału deviz general",
+      "suggestion": "Przypisz pozycję do właściwego rozdziału i podrozdziału HG 907/2016, np. 4.1 dla robót budowlanych i instalacyjnych lub 5.1 dla organizacji budowy"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Kod deviz „{code}” w pozycji {ordinal} nie jest rozdziałem ani podrozdziałem deviz general",
+      "suggestion": "Użyj kodu z rozdziałów 1–6 deviz general HG 907/2016, np. 1.2, 2, 3.5, 4.1, 5.1 lub 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Pozycja {ordinal} nie wskazuje artykułu ujednoliconego cennika (ΝΕΤ)",
+      "suggestion": "Podaj artykuł ΝΕΤ stanowiący podstawę wyceny, np. ΟΙΚ 32.01.06, lub ΝΑΟΙΚ dla nowego artykułu"
+    },
+    "net_article_valid": {
+      "invalid": "Artykuł „{code}” w pozycji {ordinal} nie ma formatu artykułu ΝΕΤ",
+      "chapter": "Artykuł „{code}” w pozycji {ordinal} wskazuje rozdział {chapter}, którego nie ma w cenniku robót budowlanych",
+      "suggestion": "Podaj prefiks cennika i numer artykułu, np. ΟΙΚ 38.20.02, ΟΔΟ Α-2 lub ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Pozycja {ordinal} nie wskazuje rozdziału zbiorczego zestawienia kosztów",
+      "suggestion": "Przypisz pozycję do rozdziału зведений кошторисний розрахунок od 1 do 12; roboty budowlane głównego obiektu należą do rozdziału 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Rozdział {chapter} w pozycji {ordinal} nie jest jednym z dwunastu rozdziałów zbiorczego zestawienia kosztów",
+      "suggestion": "Użyj numeru rozdziału od 1 do 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma numeru birim fiyat poz",
+      "suggestion": "Przypisz numer pozycji Bayındırlık (np. 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Numer poz „{code}” nie odpowiada ani aktualnemu formatowi katalogu cen jednostkowych (XX.XXX.XXXX), ani starszemu (XX.XXX/X)",
+      "suggestion": "Użyj numeru z katalogu, np. 15.140.1002, lub 04.013/1 w starszej umowie; pozycje z kalkulacją własną numeruj jako ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' w pozycji {ordinal} zaczyna się od {chapter}, co nie jest działem żadnego cennika cen jednostkowych znanego tej kontroli",
+      "suggestion": "Księga Ministerstwa numeruje roboty budowlane 15, instalacje mechaniczne 25 i instalacje elektryczne 35, ceny zasobów poniżej 10 i analizy sprzętu poniżej 19. Sprawdź numer z cennikiem, z którego został wzięty, lub ponumeruj własną pozycję ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Jednostka '{unit}' w pozycji {ordinal} nie jest jednostką, w której mierzą cenniki cen jednostkowych",
+      "suggestion": "Użyj jednostki, którą cennik podaje dla pozycji, na przykład m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' jest mierzony w {count} różnych jednostkach w tym kosztorysie ({units})",
+      "suggestion": "Numer poz jest zdefiniowany w jednej jednostce. Sprowadź wiersze do jednostki z cennika albo nadaj odmiennej robocie własny numer"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' ma w tym kosztorysie {count} różnych cen jednostkowych ({rates})",
+      "suggestion": "Jeden numer poz ma w kosztorysie jedną cenę jednostkową. Użyj jednej ceny albo ponumeruj odmienną pozycję osobno jako pozycję własną"
+    },
+    "own_item_analysed": {
+      "fail": "Pozycja własna '{code}' w pozycji {ordinal} nie ma analizy cenowej",
+      "suggestion": "Pozycję, której cennik nie ma, wycenia się własną analizą. Dodaj pod wierszem zasoby robocizny, materiałów i sprzętu albo wpisz analizę w uwagę"
+    },
+    "profit_overhead_once": {
+      "fail": "Zysk i koszty ogólne wykonawcy naliczono w {count} wierszach, łącznie {total} procent, ponad jednorazowe {limit} procent",
+      "suggestion": "Te 25 procent dolicza się raz. Zostaw jeden wiersz i usuń go całkiem, gdy stawki są opublikowanymi cenami jednostkowymi, które już go zawierają"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Kosztorys wyceniono na podstawie opublikowanych cen jednostkowych, które już zawierają zysk wykonawcy i koszty ogólne, a mimo to są dodawane ponownie ({percent} procent)",
+      "suggestion": "Usuń z kosztorysu pozycję zysku i kosztów ogólnych albo wyłącz ustawienie „Ceny to opublikowane ceny jednostkowe”, jeśli stawki są podane bez nich"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Numer poz '{code}' w pozycji {ordinal} jest obmierzony w '{unit}', ale zainstalowany katalog cen jednostkowych definiuje go w '{book_unit}'",
+      "suggestion": "Numer poz jest zdefiniowany w jednej jednostce. Obmierz wiersz w jednostce katalogu albo ponumeruj odmienną robotę jako własną pozycję (ÖZEL-1)",
+      "not_installed": "Krajowa baza cen jednostkowych ({region}) nie jest zainstalowana, więc jednostki i ceny {count} numerów poz nie zostały porównane z opublikowanym katalogiem. Wczytaj ją ze strony importu bazy kosztów",
+      "unavailable": "Nie udało się odczytać krajowej bazy cen jednostkowych ({region}), więc jednostki i ceny {count} numerów poz nie zostały porównane z opublikowanym katalogiem"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Numer poz '{code}' w pozycji {ordinal}: cena {rate} jest o {percent} procent niższa od opublikowanej ceny {published} w zainstalowanym katalogu cen jednostkowych",
+      "above": "Numer poz '{code}' w pozycji {ordinal}: cena {rate} jest o {percent} procent wyższa od opublikowanej ceny {published} w zainstalowanym katalogu cen jednostkowych",
+      "fail": "To więcej niż {limit} procent ustawione dla tej kontroli",
+      "suggestion": "Porównanie korzysta z zainstalowanej tutaj bazy cen jednostkowych, która nie zapisuje roku swojego katalogu. Opublikowane ceny rozdziałów budowlanych, mechanicznych i elektrycznych zawierają już {markup} procent zysku wykonawcy i kosztów ogólnych. Cena niższa od opublikowanej jest zwykła po rabacie przetargowym; sprawdź, czy różnica jest zamierzona",
+      "repriced": "Krajowa baza cen jednostkowych ({region}) została przełączona na inny rynek lub walutę, więc ceny nie zostały porównane z opublikowanymi. Przywróć bazę na jej rodzimy rynek, aby uruchomić tę kontrolę",
+      "currency_differs": "Ceny w {count} wierszach są w {currency}, a katalog cen jednostkowych jest w {book_currency}, więc nie zostały porównane z opublikowanymi cenami",
+      "currency_unknown": "Waluta {count} wierszy nie jest zapisana, więc ich ceny nie zostały porównane z opublikowanymi cenami w {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Wiersz podatku '{line}' nalicza KDV według stawki {rate} procent, która nie jest stawką ustaloną w prawie tureckim; KDV wynosi 20, 10 lub 1 procent",
+      "fail_superseded": "Wiersz podatku '{line}' nalicza KDV według stawki {rate} procent, którą zastąpiono 10 lipca 2023 r.; KDV wynosi teraz 20, 10 lub 1 procent",
+      "suggestion": "Ustaw wiersz KDV na 20 procent, na 10 lub 1 procent, gdy dostawa się kwalifikuje, albo na 0 dla dostawy zwolnionej"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu 積算",
+      "suggestion": "Przypisz kod pozycji 積算基準"
+    },
+    "metric_units": {
+      "fail": "Jednostka „{unit}” w pozycji {ordinal} nie jest standardowa",
+      "suggestion": "Używaj standardowych jednostek metrycznych: m, m2, m3, kg, t, 式 itd."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Pozycja {ordinal} nie ma kodu elementu FIEBDC-3",
+      "suggestion": "Przypisz kod FIEBDC-3 (np. E04CM040 lub 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Nieprawidłowy kod FIEBDC-3 „{code}” w pozycji {ordinal}",
+      "suggestion": "Użyj formatu alfanumerycznego FIEBDC-3 (np. E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Pozycja {ordinal} ma niekompletną analizę ceny jednostkowej APU; brakujące składniki kosztu: {missing}",
+      "suggestion": "Dodaj brakujące składniki kosztów bezpośrednich (robociznę, materiały i sprzęt) do analizy ceny jednostkowej"
+    },
+    "iva_rate_valid": {
+      "fail": "Pozycja {ordinal} ma nieprawidłową stawkę IVA {rate}; meksykański IVA wynosi 16, 8 (strefa przygraniczna) lub 0 procent",
+      "suggestion": "Ustaw stawkę IVA na 16 procent (podstawowa), 8 procent (strefa przygraniczna) lub 0 procent"
+    },
+    "subcontract_retencion": {
+      "fail": "Pozycja podwykonawcza {ordinal} nie określa, czy mają zastosowanie potrącenia IVA/ISR",
+      "suggestion": "Zapisz potrącenia IVA i ISR dla pozycji podwykonawczej lub zaznacz, że żadne nie obowiązują"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Dane wystawcy CFDI są niekompletne do eksportu oferty; brakuje: {missing}",
+      "invalid_rfc": "RFC „{rfc}” nie jest prawidłowym RFC dla CFDI (12 znaków dla firmy, 13 dla osoby fizycznej)",
+      "suggestion": "Ustaw RFC wystawcy, regimen fiscal i uso CFDI w profilu projektu na potrzeby fakturowania CFDI 4.0"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Węzły wywołujące skutki zewnętrzne bez bramki kontrolnej: {nodes}",
+      "suggestion": "Przed publikacją dodaj bramkę walidacji lub zatwierdzenia przez człowieka na każdej ścieżce od wyzwalacza lub węzła AI do każdego węzła zapisu."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Inwestycja wymaga aktywnego rachunku powierniczego dla organu nadzoru „{regulator}”",
+      "suggestion": "Otwórz rachunek powierniczy w banku uprawnionym przez organ nadzoru w sekcji Zgodność → Rachunki powiernicze"
+    },
+    "escrow_iban_valid": {
+      "fail": "Rachunek powierniczy {account}: IBAN „{iban}” nie przechodzi kontroli struktury według ISO 13616",
+      "suggestion": "Popraw IBAN: kod kraju, długość i suma kontrolna muszą być zgodne z ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Rachunek powierniczy {account}: saldo księgowe {ledger} różni się o {drift} od sumy transakcji {transactions}",
+      "suggestion": "Uzgodnij rachunek powierniczy — sprawdź niezarejestrowane wpływy lub brakujące obciążenia"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Umowa {contract}: udziały własności sumują się do {total}% (muszą wynosić dokładnie 100%)",
+      "suggestion": "Skoryguj udziały procentowe stron, aby łącznie wynosiły 100,00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Umowa {contract}: suma rat {instalments} różni się od wartości umowy {contract_value} (różnica {drift})",
+      "suggestion": "Uzgodnij harmonogram płatności, aby suma rat odpowiadała całkowitej wartości umowy"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Rezerwacja {reservation}: termin expires_at {expires} nie jest datą przyszłą",
+      "suggestion": "Przedłuż rezerwację lub zmień jej status na wygasłą albo anulowaną"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Umowa prowizyjna {agreement}: {issue}",
+      "suggestion": "Użyj stawki od 0,1% do 15%, kwoty stałej lub niepustej tabeli progów"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Macierz cen {matrix}: mnożnik {multiplier} reguły „{factor}” jest poza zakresem [-0,50; 2,00]",
+      "suggestion": "Ogranicz modyfikatory do przedziału od -50% do +200%, aby uniknąć nierealistycznych cen działek"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Rachunek powierniczy {account}: uwolnione {released} przekracza limit {cap} (zatwierdzony postęp {progress}% zebranych środków)",
+      "suggestion": "Wstrzymaj dalsze uwolnienia do kolejnego certyfikatu postępu lub zarejestruj certyfikat podnoszący postęp"
+    },
+    "broker_licence_default_label": "licencja pośrednika w obrocie nieruchomościami",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Pośrednik {broker} nie miał ważnej {label} w dniu {date} dla transakcji {deal}",
+      "suggestion": "Zarejestruj licencję obejmującą datę transakcji albo przekaż transakcję pośrednikowi z licencją"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{label} pośrednika {broker} kończy się {date}, za {days} dni",
+      "suggestion": "Odnów licencję przed wygaśnięciem i zaktualizuj rejestr licencji"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Pozycja {ordinal} „{description}” ({amount}) jest wyceniona w kosztorysie, ale żadna czynność jej nie niesie, więc jej koszt nie jest ujęty w harmonogramie",
+      "suggestion": "Podaj ilość pozycji lub powiąż ją z czynnością, a następnie wygeneruj harmonogram ponownie."
+    },
+    "cost_reconciliation": {
+      "fail": "Harmonogram obejmuje {planned} z {bill} kosztorysu: {difference} wycenionych robót nie przypisano do żadnej czynności",
+      "suggestion": "Sprawdź pozycje wymienione przez kontrolę pokrycia, a następnie wygeneruj harmonogram ponownie."
+    },
+    "duration_vs_norm": {
+      "fail": "Czynność „{activity}” trwa {duration} dni roboczych, a normy robocizny i sprzętu dają {norm}",
+      "suggestion": "Sprawdź ilość, brygadę i nakłady (r-g, m-g) pozycji albo czas trwania zmieniony ręcznie."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Czynność „{activity}” nie ma powiązania logicznego typu {ends} (otwarty koniec / niepowiązana czynność)",
+      "both": "poprzednik lub następnik",
+      "predecessor": "poprzednik",
+      "successor": "następnik",
+      "suggestion": "Połącz czynność z siecią zależności przez poprzednika i następnika albo oznacz ją jako kamień milowy początku lub końca"
+    },
+    "negative_lag": {
+      "fail": "Relacja {predecessor} -> {successor} ma ujemne opóźnienie ({lag} dni), czyli wyprzedzenie zniekształcające ścieżkę krytyczną",
+      "suggestion": "Zastąp wyprzedzenie osobną czynnością lub relacją start–start / koniec–koniec, aby kolejność była uzasadniona"
+    },
+    "excessive_lag": {
+      "fail": "Relacja {predecessor} -> {successor} ma opóźnienie {lag} dni, powyżej progu {threshold} dni",
+      "suggestion": "Przedstaw czas oczekiwania jako osobną czynność (zakup, dojrzewanie betonu, zatwierdzenie), aby można było śledzić jej status i bilansować zasoby"
+    },
+    "hard_constraints": {
+      "fail": "Czynność „{activity}” ma sztywne ograniczenie daty ({constraint}), które zastępuje logikę sieci zależności",
+      "suggestion": "Użyj miękkiego ograniczenia (rozpoczęcie nie wcześniej niż) lub wyznacz datę przez zależności, aby czynność mogła przesunąć się wraz z opóźnieniem poprzedników"
+    },
+    "negative_float": {
+      "fail": "Czynność „{activity}” ma ujemny całkowity zapas czasu ({float} dni), więc harmonogram z obecnymi zależnościami jest niewykonalny",
+      "suggestion": "Zmień kolejność robót, poluzuj sztywne ograniczenie lub dodaj udokumentowany plan nadrobienia opóźnień, aby zapas czasu wynosił co najmniej zero"
+    },
+    "high_float": {
+      "fail": "Czynność „{activity}” ma bardzo duży całkowity zapas czasu ({float} dni), powyżej progu {threshold} dni",
+      "suggestion": "Sprawdź, czy nie brakuje powiązania z następnikiem — duży zapas zwykle oznacza słabe powiązanie czynności z siecią"
+    },
+    "missing_duration": {
+      "fail": "Czynność „{activity}” ma nieprawidłowy czas trwania ({duration} dni) dla zadania niebędącego kamieniem milowym",
+      "suggestion": "Ustaw dodatni czas trwania w dniach roboczych lub oznacz wiersz jako kamień milowy, jeśli rzeczywiście jest zdarzeniem o zerowym czasie trwania"
+    },
+    "duration_on_project_week": {
+      "fail": "Czynność „{activity}” ma zapisane {stored} dni roboczych, liczonych od poniedziałku do piątku między {start} a {end}; według tygodnia pracy projektu, {calendar}, ten przedział obejmuje {expected}",
+      "suggestion": "Zapisz ponownie daty czynności, aby przeliczyć czas trwania według tygodnia pracy projektu, lub świadomie wprowadź czas trwania"
+    },
+    "dates_match_source": {
+      "fail": "Czynność {activity} kończy się {days} dni od zakończenia w zaimportowanym pliku ({source}).",
+      "suggestion": "Porównaj przeliczone daty z plikiem źródłowym, a następnie zatwierdź je lub przywróć daty ze źródła."
+    },
+    "constraint_date_missing": {
+      "fail": "Czynność '{activity}' ma ograniczenie {constraint}, ale brak daty ograniczenia, więc ograniczenie jest ignorowane.",
+      "suggestion": "Wprowadź datę ograniczenia lub usuń ograniczenie."
+    },
+    "constraint_conflict": {
+      "fail": "Czynność '{activity}' jest ograniczona przez {constraint} do {date}, ale jej poprzedniki pozwalają na to dopiero {days} dni później.",
+      "suggestion": "Przesuń datę ograniczenia, skróć łańcuch poprzedników lub zaakceptuj ujemny zapas."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} zaplanowano dla ilości {planned}, przedmiar zawiera teraz {current}.",
+      "suggestion": "Zapisz pozycję ponownie, aby przeliczyć czas trwania, lub wpisz czas trwania, aby go zablokować."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Arkusz {sheet} jest wymieniony w spisie rysunków, ale brakuje go w przesłanym zestawie",
+      "suggestion": "Prześlij brakujący arkusz lub potwierdź, że został wycofany z tego wydania"
+    },
+    "extra": {
+      "fail": "Arkusz {sheet} znajduje się w przesłanym zestawie, ale nie jest wymieniony w spisie rysunków",
+      "suggestion": "Dodaj go do spisu lub rejestru wydań albo usuń nadmiarowy arkusz"
+    },
+    "revision_mismatch": {
+      "fail": "Arkusz {sheet} ma rewizję {actual_rev}, ale spis wymaga {expected_rev}",
+      "suggestion": "Wydaj oczekiwaną rewizję lub zaktualizuj spis do rewizji bieżącej"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "To zamówienie zakupu nie zawiera pozycji, więc jego wartość zobowiązania nie jest uwzględniana",
+      "suggestion": "Dodaj zamawiane pozycje przed zatwierdzeniem zamówienia zakupu"
+    },
+    "po_line_amount": {
+      "fail": "Wiersz {line} ma wartość {actual}, ale iloczyn ilości i ceny jednostkowej wynosi {expected}",
+      "suggestion": "Popraw ilość, cenę jednostkową lub wartość wiersza, aby wszystkie trzy wartości były zgodne"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Suma częściowa wynosi {actual}, ale wiersze sumują się do {expected}",
+      "suggestion": "Przelicz sumę częściową na podstawie bieżących wierszy"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Suma wynosi {actual}, ale suma częściowa powiększona o podatek wynosi {expected}",
+      "suggestion": "Przelicz sumę, aby odpowiadała sumie częściowej powiększonej o podatek"
+    },
+    "po_no_negative_line": {
+      "fail": "Wiersz {line} ma niedodatnią ilość lub ujemną cenę jednostkową",
+      "suggestion": "Wystaw korektę uznaniową dla storna zamiast używać ujemnego wiersza"
+    },
+    "po_currency_set": {
+      "fail": "To zamówienie zakupu nie określa waluty, więc jego kwoty nie można zsumować ani zapłacić",
+      "suggestion": "Ustaw walutę, zwykle tę samą co waluta projektu"
+    },
+    "po_vendor_assigned": {
+      "fail": "To zamówienie zakupu nie wskazuje dostawcy",
+      "suggestion": "Wybierz dostawcę przed zatwierdzeniem zobowiązania"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Zatrzymanie {percent}% jest poza wiarygodnym zakresem od 0 do {max}%",
+      "suggestion": "Wprowadź zatrzymanie jako procent, na przykład 5 dla pięciu procent"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Dostawa jest zaplanowana na {delivery}, przed datą wystawienia {issue}",
+      "suggestion": "Przesuń datę dostawy na datę wystawienia lub późniejszą"
+    },
+    "po_line_cost_coded": {
+      "fail": "Wiersz {line} nie ma WBS, kategorii kosztu ani pozycji kosztowej, więc nie pojawi się w zestawieniu kosztów",
+      "suggestion": "Przypisz kod kosztu, aby zobowiązanie było wykazywane względem budżetu"
+    },
+    "invoice_within_order": {
+      "fail": "Faktura {invoice} przekracza o {excess} pozostałe saldo {remaining} zamówienia {po}",
+      "suggestion": "Porównaj fakturę z zamówieniem; jeśli uzgodniono dodatkowy zakres, zapisz go jako zmianę zamówienia przed zatwierdzeniem"
+    },
+    "invoice_quantity_received": {
+      "fail": "Wiersz {line} miałby łącznie zafakturowaną ilość {invoiced}, ale odebrano tylko {received}",
+      "suggestion": "Poczekaj na dokument dostawy lub potwierdź odbiór towaru przed zatwierdzeniem tej ilości"
+    },
+    "invoice_value_received": {
+      "fail": "Dla zamówienia {po} faktury wyniosłyby łącznie {invoiced}, ale odebrane towary są warte tylko {received} według cen zamówienia",
+      "suggestion": "Poczekaj na dokument dostawy lub potwierdź odbiór towaru przed zatwierdzeniem tej kwoty"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Pozycja {line} żąda {quantity}, ale pozycja zapotrzebowania musi mieć ilość większą od zera",
+      "suggestion": "Wpisz potrzebną ilość lub usuń pozycję"
+    },
+    "requisition_source_unit": {
+      "fail": "Pozycja {line} jest w {unit}, ale jedno z jej źródeł BOQ jest w {source_unit}",
+      "suggestion": "Użyj jednostki zasobu BOQ albo podziel pozycję, by każda jednostka miała osobny wiersz"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Termin potrzeby {date} już minął (dziś jest {today})",
+      "suggestion": "Ustaw datę, kiedy materiał jest faktycznie potrzebny na budowie"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Dostawca {vendor} nie znajduje się w rejestrze dostawców",
+      "suggestion": "Wybierz dostawcę z rejestru dostawców"
+    },
+    "requisition_vendor_active": {
+      "fail": "Dostawca {vendor} nie jest aktywny w rejestrze dostawców, więc nic u niego nie można zamówić",
+      "suggestion": "Wybierz aktywnego dostawcę albo najpierw ponownie aktywuj tego w rejestrze dostawców"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Zapotrzebowanie {req} nie wskazuje dostawcy, a zamówienie zakupu go wymaga",
+      "suggestion": "Przed konwersją wybierz dostawcę z rejestru dostawców"
+    },
+    "requisition_single_currency": {
+      "fail": "Zapotrzebowanie {req} ma pozycje wycenione w {currencies}, a jedno zamówienie zakupu ma jedną walutę",
+      "suggestion": "Wyceń wszystkie pozycje w jednej walucie albo podziel pozycje na osobne zapotrzebowania"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Pozycja {line} nie jest powiązana z pozycją kosztową, więc jej zamówienie nie pokaże się jako zobowiązanie wobec budżetu",
+      "suggestion": "Utwórz pozycję z BOQ albo przed zamówieniem powiąż ją z pozycją kosztową"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Pozycja {line} jest wyceniona w {currency}, ale progi wartości zatwierdzania są ustawione w {band_currency}, więc jej wartość nie może wskazać zatwierdzających",
+      "suggestion": "Wyceń pozycję w walucie progów albo przenieś ją do osobnego zapotrzebowania"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Pozycja {line} nie ma ceny, więc liczy się jako zero w wartości, która decyduje o zatwierdzających to zapotrzebowanie",
+      "suggestion": "Wpisz cenę jednostkową pozycji przed wysłaniem"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Pozycja {line} sugeruje dostawcę {vendor}, którego nie ma w rejestrze dostawców",
+      "suggestion": "Wybierz sugerowanego dostawcę z rejestru dostawców lub usuń sugestię"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Pozycja {line} sugeruje dostawcę {vendor}, który nie jest aktywny w rejestrze dostawców",
+      "suggestion": "Zasugeruj aktywnego dostawcę lub zostaw wybór zaopatrzeniowcowi"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "Źródła BOQ pozycji {line} sugerują różnych dostawców: {count}",
+      "suggestion": "Wybierz jednego dostawcę dla pozycji albo podziel ją tak, aby każdy dostawca miał własną pozycję"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Pozycja {line} sugeruje dostawcę {vendor}, ale zapotrzebowanie ma być zamówione u innego dostawcy",
+      "suggestion": "Sprawdź, czy wybrany dostawca może dostarczyć tę pozycję, lub zamów ją osobno"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Pozycja {line} jest potrzebna do {date}, a ten termin już minął (dziś jest {today})",
+      "suggestion": "Podaj datę, kiedy materiał jest faktycznie potrzebny na budowie"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Pozycja {line} była zaplanowana pod czynność zaczynającą się {anchor}, ale czynność zaczyna się teraz {start}",
+      "suggestion": "Porównaj termin potrzeby pozycji z aktualnym harmonogramem i w razie potrzeby zmień go"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Osoba, która utworzyła zapotrzebowanie {req}, jest jednocześnie jego wyznaczonym zatwierdzającym nr {step}",
+      "suggestion": "Wskaż dla tego kroku innego zatwierdzającego, aby decydował ktoś inny niż zgłaszający"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Pozycja {line} ma w zamówieniach {ordered} {unit}, więcej niż zgłoszone {requested} {unit}",
+      "suggestion": "Sprawdź, czy dodatkowa ilość jest zamierzona, lub zmniejsz pozycję zamówienia"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Zamówienie {order} zawiera pozycję {line} w {unit}, której nie można przeliczyć na jednostkę pozycji {line_unit}",
+      "suggestion": "Popraw jednostkę w pozycji zamówienia, aby jej ilość liczyła się jako zamówiona"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Pozycja {line} żąda {quantity} {unit}, ale jej źródła BOQ sumują się do {sources} {unit}",
+      "suggestion": "Ustaw ilość równą sumie jej źródeł albo usuń źródła, których pozycja nie obejmuje"
+    },
+    "requisition_over_allocated": {
+      "fail": "Pozycja {line} zgłasza o {excess} {unit} więcej, niż wynosi zapotrzebowanie BOQ ({demand} {unit} łącznie, z czego {covered} {unit} jest już zarezerwowane w innych zapotrzebowaniach)",
+      "suggestion": "Zmniejsz ilość albo podaj w pozycji powód, jeśli nadwyżka jest zamierzona"
+    },
+    "receipt_certificate_present": {
+      "fail": "Pozycja {line} zamówiona z {required}, ale dostawa zawiera {delivered}",
+      "suggestion": "Dołącz certyfikat wymagany w zamówieniu lub wstrzymaj pozycję, dopóki dostawca go nie prześle"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Certyfikat {certificate} do pozycji {line} dotyczy partii {certificate_batch}, a dostarczono partię {batch}",
+      "suggestion": "Sprawdź numer partii lub wytopu na materiale i zażądaj od dostawcy certyfikatu dla partii, która dotarła"
+    },
+    "receipt_route_approved": {
+      "fail": "Przyjęcie magazynowe {receipt} do zamówienia {po} jest w obiegu zatwierdzania i nie zostało jeszcze zatwierdzone",
+      "suggestion": "Poczekaj, aż obieg zatwierdzania przyjęcia magazynowego się zakończy, zanim zwolnisz płatność"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Kontrola przyjęciowa dostawy {receipt} do zamówienia {po} nie została jeszcze zaliczona",
+      "suggestion": "Zakończ kontrolę albo zapisz, dlaczego materiał może zostać opłacony przed jej zakończeniem"
+    },
+    "po_line_budget_line": {
+      "fail": "Pozycja {line} nie jest przypisana do linii budżetu (kod i rodzaj kosztu)",
+      "suggestion": "Wybierz linię budżetu, którą obciąża ta pozycja"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Pozycja {line} jest przypisana do linii budżetu z kategorią \"{category}\", która nie jest rodzajem kosztu",
+      "suggestion": "Przypisz pozycję do linii budżetu typu robocizna, materiały, sprzęt, podwykonawstwo lub inne"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Ta umowa nie zawiera pakietów robót, więc wniosek o płatność nie ma zakresu, do którego mógłby się odnosić",
+      "suggestion": "Podziel zakres umowy na pakiety robót przed jej aktywacją"
+    },
+    "package_scope_described": {
+      "fail": "Pakiet robót {package} ma nazwę, ale nie opisuje objętych nim prac",
+      "suggestion": "Opisz zakres pakietu, aby zapewnić punkt odniesienia w razie późniejszego sporu o zmianę"
+    },
+    "agreement_value_positive": {
+      "fail": "Wartość umowy wynosi {value}, więc zatrzymanie i zestawienie wartości nie mają podstawy obliczeń",
+      "suggestion": "Wprowadź uzgodnioną wartość umowy przed jej aktywacją"
+    },
+    "packages_within_value": {
+      "fail": "Pakiety robót są warte {planned}, ale wartość umowy wynosi {total}",
+      "suggestion": "Przelicz ceny pakietów lub zwiększ wartość umowy, aby obejmowała własny zakres"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Umowa kończy się dnia {end}, przed rozpoczęciem dnia {start}",
+      "suggestion": "Popraw datę rozpoczęcia lub zakończenia, aby okres umowy zachował kolejność chronologiczną"
+    },
+    "agreement_currency_set": {
+      "fail": "Ta umowa nie określa waluty, więc płatności w jej ramach nie można zsumować ani zrealizować",
+      "suggestion": "Ustaw walutę, zwykle tę samą co waluta projektu"
+    },
+    "retention_within_bounds": {
+      "fail": "Zatrzymanie {percent}% jest poza wiarygodnym zakresem od 0 do {max}%",
+      "suggestion": "Wprowadź zatrzymanie jako procent każdej płatności, a nie jako kwotę"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Ubezpieczenie podwykonawcy wygasło dnia {expiry}, przed rozpoczęciem robót dnia {reference}",
+      "suggestion": "Uzyskaj aktualne potwierdzenie ubezpieczenia przed dopuszczeniem podwykonawcy na budowę"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Umowa podwykonawcza {agreement} i kontrakt {contract} wyglądają na tę samą umowę, więc jej wartości mogą zostać policzone dwukrotnie",
+      "suggestion": "Powiąż je, jeśli dotyczą tej samej umowy podwykonawczej, lub oznacz jako różne"
+    },
+    "contact_linked": {
+      "fail": "Osoba kontaktowa {contact} nie jest powiązana z katalogiem kontaktów, więc ta sama osoba może zostać zapisana dwukrotnie",
+      "suggestion": "Dodaj osobie kontaktowej adres e-mail, aby można ją było dopasować do katalogu"
+    },
+    "change_owner_linked": {
+      "fail": "Zmiana podwykonawcza {code} jest typu back-to-back, ale nie wskazuje żadnej zmiany ani zlecenia zmiany inwestora",
+      "suggestion": "Powiąż zmianę inwestora, którą przekazuje, albo usuń znacznik back-to-back"
+    },
+    "change_amount_set": {
+      "fail": "Zmiana podwykonawcza {code} nie ma kwoty",
+      "suggestion": "Wpisz uzgodnioną cenę zmiany, ujemną dla robót zaniechanych"
+    },
+    "change_within_owner_value": {
+      "fail": "Zmiany podwykonawcze dla {code} wynoszą razem {sub_total}, więcej niż wartość zmiany inwestora {owner_value}",
+      "suggestion": "Sprawdź ceny podwykonawcy lub odzyskaj różnicę od inwestora przed zatwierdzeniem"
+    },
+    "change_owner_approved": {
+      "fail": "Zmiana podwykonawcy {code} jest typu back-to-back, ale zmiana inwestora nie została jeszcze zatwierdzona (status: {status})",
+      "suggestion": "Poczekaj na zatwierdzenie zmiany przez inwestora, zanim zatwierdzisz zmianę podwykonawcy"
+    },
+    "change_time_within_owner": {
+      "fail": "Wpływ podwykonawców na termin dla {code} wynosi łącznie {sub_days} dni, więcej niż {owner_days} dni przyznanych przez inwestora",
+      "suggestion": "Sprawdź roszczenia podwykonawców dotyczące czasu lub poproś inwestora o odpowiednie przedłużenie"
+    },
+    "pay_app_over_complete": {
+      "fail": "Pozycja {line} osiąga po tym okresie {percent}% wartości planowanej ({completed} z {scheduled})",
+      "suggestion": "Zmniejsz kwotę tego okresu lub zapisz powód fakturowania powyżej wartości planowanej"
+    },
+    "pay_app_line_negative": {
+      "fail": "Pozycja {line} wyniosłaby dotąd {completed}, czyli mniej niż zero"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Wnioski o płatność łącznie wynoszą {billed}, powyżej wartości umowy powiększonej o zatwierdzone zmiany w wysokości {limit}"
+    },
+    "pay_app_correct": {
+      "suggestion": "Popraw kwoty tego wniosku o płatność lub zwiększ wartość umowy zatwierdzoną zmianą"
+    },
+    "required_documents": {
+      "fail": "Wymagany dokument: {document} ({state})",
+      "suggestion": "Dołącz dokument, podpisany i aktualny, do umowy podwykonawczej",
+      "states": {
+        "missing": "brak",
+        "unsigned": "niepodpisany",
+        "expired": "wygasł"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Warunki umowy",
+      "safety_agreement": "Umowa o bezpieczeństwie",
+      "safety_plan": "Plan bezpieczeństwa",
+      "insurance": "Ubezpieczenie",
+      "method_statement": "Opis metody wykonania",
+      "other": "Inny dokument"
+    },
+    "levies_reconcile": {
+      "fail": "Wartość robót minus opłaty i zatrzymanie daje {expected}, ale kwota do zapłaty wynosi {payable}",
+      "suggestion": "Przelicz zestawienie z warunków umowy podwykonawczej zamiast zmieniać kwoty ręcznie."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Skonto wynosi {discount}, ale uzgodniona stawka od kwoty do zapłaty daje {expected}",
+      "suggestion": "Przelicz skonto z uzgodnionej stawki i kwoty do zapłaty."
+    },
+    "agreement_budget_line": {
+      "fail": "Umowa nie jest przypisana do linii budżetu o znanym rodzaju kosztu",
+      "suggestion": "Wybierz linię budżetu, którą obciąża to podwykonawstwo"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "To przedłożenie techniczne nie wskazuje weryfikującego, więc nikt nie odpowiada za jego rozpatrzenie",
+      "suggestion": "Przed wysłaniem przypisz osobę odpowiedzialną za weryfikację i odpowiedź"
+    },
+    "required_date_present": {
+      "fail": "To przedłożenie techniczne nie ma wymaganego terminu, więc nigdy nie będzie wykazane jako opóźnione",
+      "suggestion": "Ustal termin wymaganej weryfikacji na podstawie robót, które to przedłożenie umożliwia"
+    },
+    "required_date_after_submitted": {
+      "fail": "Weryfikacja jest wymagana dnia {required}, przed złożeniem przedłożenia dnia {submitted}",
+      "suggestion": "Przesuń wymagany termin na dzień roboczy po złożeniu"
+    },
+    "review_window_sufficient": {
+      "fail": "Weryfikujący ma {days} dni, mniej niż zwykle wymagane {minimum} dni",
+      "suggestion": "Zapewnij zwyczajowy okres weryfikacji lub wcześniej uzgodnij krótszy termin z weryfikującym"
+    },
+    "spec_section_present": {
+      "fail": "To przedłożenie techniczne nie wskazuje działu specyfikacji, więc rejestr nie może go sklasyfikować",
+      "suggestion": "Podaj dział specyfikacji, którego dotyczy przedłożenie"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Ta sama osoba ({person}) weryfikuje i zatwierdza, więc nie ma drugiej, niezależnej kontroli",
+      "suggestion": "Przypisz zatwierdzającego innego niż weryfikujący"
+    },
+    "linked_scope_present": {
+      "fail": "To przedłożenie techniczne nie jest powiązane z żadną pozycją zakresu, więc nie jest uwzględniane w zestawieniu pakietu",
+      "suggestion": "Powiąż pozycje przedmiaru objęte tym przedłożeniem"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "To zapytanie nie ma zakresu robót ani opisu, więc dostawca nie ma czego wycenić",
+      "suggestion": "Opisz zakres przed publikacją, aby otrzymane oferty były porównywalne"
+    },
+    "deadline_present": {
+      "fail": "To zapytanie nie określa terminu składania ofert, więc postępowanie nigdy się nie zamyka",
+      "suggestion": "Ustal datę i godzinę, do których oferty muszą wpłynąć"
+    },
+    "deadline_parseable": {
+      "fail": "Termin składania ofert {value} nie jest datą rozpoznawaną przez system i każda oferta zostanie odrzucona",
+      "suggestion": "Wprowadź termin jako datę, na przykład 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Termin składania ofert {deadline} już minął na dzień {today}, więc zapytanie trafia do odbiorców jako zamknięte",
+      "suggestion": "Przesuń termin na przyszłą datę przed publikacją"
+    },
+    "has_recipients": {
+      "fail": "To zapytanie nie jest skierowane do żadnego dostawcy, więc publikacja nikogo nie powiadomi",
+      "suggestion": "Dodaj dostawców, do których ma trafić zapytanie"
+    },
+    "currency_set": {
+      "fail": "To zapytanie nie określa waluty, więc ofert nie można porównać i uszeregować",
+      "suggestion": "Ustaw walutę, w której należy podawać ceny ofertowe"
+    },
+    "bid_currency_matches": {
+      "fail": "Oferta {bid} jest wyceniona w {bid_currency}, ale zapytanie jest w {rfq_currency}",
+      "suggestion": "Poproś oferenta o ponowną wycenę w walucie zapytania lub zapisz uzgodnione przeliczenie"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Oferta {bid} ma kwotę {value}, która nie jest liczbą umożliwiającą porównanie",
+      "suggestion": "Popraw kwotę oferty przed udzieleniem zamówienia"
+    },
+    "bids_still_valid": {
+      "fail": "Oferta {bid} wygasła dnia {expired}, a dziś jest {today}, więc jej cena nie jest już wiążąca",
+      "suggestion": "Poproś oferenta o potwierdzenie ceny przed udzieleniem zamówienia"
+    },
+    "award_has_competition": {
+      "fail": "Udzielenie zamówienia opiera się na {count} ofertach, mniej niż {minimum} wymagane do konkurencyjnego porównania",
+      "suggestion": "Zapisz uzasadnienie zamówienia z jednego źródła lub zaproś więcej oferentów"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Nie znaleziono zasobu",
+    "project_not_found": "Nie znaleziono projektu",
+    "vendor_not_found": "Nie znaleziono dostawcy",
+    "template_not_found": "Nie znaleziono szablonu",
+    "position_not_found": "Nie znaleziono pozycji",
+    "boq_not_found": "Nie znaleziono przedmiaru",
+    "session_not_found": "Nie znaleziono sesji",
+    "document_not_found": "Nie znaleziono dokumentu",
+    "documents_batch_delete_referenced": "Inne rekordy nadal odwołują się do dokumentów w tej partii. Sprawdź, jakie powiązania zostaną zerwane, i potwierdź przez acknowledge_references.",
+    "invitation_not_found": "Nie znaleziono zaproszenia",
+    "agreement_not_found": "Nie znaleziono umowy",
+    "rejection_not_found": "Nie znaleziono odrzucenia",
+    "claim_not_found": "Nie znaleziono wniosku o płatność za postęp robót",
+    "gaeb_x89_final_account_unsupported": "Rozliczenia końcowego ani częściowego rozliczenia końcowego nie można jeszcze eksportować jako GAEB X89. Musi ono rozliczać roboty narastająco, pomniejszone o wcześniejsze płatności, natomiast z wniosku o płatność powstaje tylko faktura przejściowa za jeden okres. Wyeksportuj wniosek jako fakturę przejściową.",
+    "xpwe_native_file_refused": "To natywny plik projektu programu kosztorysowego, który może otworzyć tylko ten program. Wyeksportuj kosztorys jako XPWE z programu źródłowego i prześlij plik .xpwe.",
+    "xpwe_unreadable": "Tego pliku nie można odczytać jako XPWE. Może być uszkodzony lub mieć inny format. Wyeksportuj kosztorys ponownie do XPWE i prześlij plik .xpwe.",
+    "plot_not_found": "Nie znaleziono działki",
+    "survey_not_found": "Nie znaleziono pomiaru z drona",
+    "diary_video_not_found": "Nie znaleziono nagrania dziennika",
+    "diary_photo_not_found": "Nie znaleziono zdjęcia dziennika",
+    "bidder_not_found": "Nie znaleziono oferenta",
+    "webhook_not_found": "Nie znaleziono webhooka",
+    "submission_not_found": "Nie znaleziono przedłożenia",
+    "measurement_not_found": "Nie znaleziono obmiaru robót",
+    "salescontract_not_found": "Nie znaleziono umowy sprzedaży",
+    "prompt_not_found": "Nie znaleziono szablonu polecenia",
+    "prequalification_not_found": "Nie znaleziono kwalifikacji wstępnej",
+    "purchase_requisition_not_found": "Nie znaleziono zapotrzebowania zakupowego",
+    "purchase_order_not_found": "Nie znaleziono zamówienia zakupu",
+    "group_not_found": "Nie znaleziono grupy",
+    "final_account_not_found": "Nie znaleziono rozliczenia końcowego",
+    "estimate_job_not_found": "Nie znaleziono zadania kosztorysowego",
+    "escrow_not_found": "Nie znaleziono transakcji rachunku powierniczego",
+    "commission_accrual_not_found": "Nie znaleziono naliczenia prowizji",
+    "baseline_not_found": "Nie znaleziono planu bazowego",
+    "fx_rate_set_locked": "Kursy EBC z dnia {date} są zablokowane, więc to odświeżenie ich nie nadpisało. Najpierw odblokuj ten zestaw kursów, jeśli ma przyjąć nową publikację.",
+    "boq_locked": "Przedmiar jest zablokowany i nie można go zmieniać. Utwórz rewizję, aby wprowadzić zmiany.",
+    "boq_link_owner_locked": "Kod „{code}” jest zdefiniowany przez pozycję w zablokowanym przedmiarze „{bill}”, a utworzenie powiązania z nim zmieniłoby ten przedmiar. Najpierw go odblokuj lub wprowadź pozycję pod nowym kodem.",
+    "boq_budget_nothing_budgetable": "Nie znaleziono pozycji nadających się do budżetowania w przedmiarze.",
+    "boq_fix_position_id_required": "position_id jest wymagane dla tej poprawki",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' musi być niepustą listą",
+    "boq_budget_requires_lock": "Przedmiar musi być zablokowany przed utworzeniem budżetu. Najpierw zablokuj kosztorys.",
+    "boq_not_locked": "Przedmiar nie jest zablokowany.",
+    "boq_fix_unit_required": "Wymagany jest niepusty parametr 'unit'",
+    "project_access_denied": "Nie masz dostępu do tego projektu",
+    "boq_costmodel_budget_failed": "Nie udało się utworzyć linii budżetu modelu kosztów. Moduł modelu kosztów może być niedostępny.",
+    "boq_unlock_role": "Tylko administrator lub kierownik może odblokować przedmiar.",
+    "boq_bulk_all_failed": "Wszystkie {count} elementy nie przeszły walidacji. Pierwszy błąd: {error}",
+    "boq_position_not_in_boq": "Nie znaleziono pozycji {position_id} w przedmiarze {boq_id}",
+    "boq_already_locked": "Przedmiar jest już zablokowany.",
+    "boq_budget_failed": "Nie udało się utworzyć linii budżetu. Moduł finansów może być niedostępny.",
+    "boq_bulk_items_required": "Lista 'items' jest wymagana i nie może być pusta",
+    "boq_classification_unavailable": "Usługa klasyfikacji niedostępna",
+    "boq_budget_no_positions": "Przedmiar nie ma pozycji: nie ma czego budżetować.",
+    "boq_fix_unit_rate_required": "Wymagany jest nieujemny parametr 'unit_rate'",
+    "levy_code_taken": "Opłata z tym kodem jest już w katalogu.",
+    "role_required": "Ta czynność wymaga roli {role} lub wyższej"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Wiersz {line} przedmiaru tej zmiany nie ma wskazanego źródła — ani pozycji zestawienia wartości, ani pozycji kosztorysu",
+      "suggestion": "Wskaż pozycję umowy, której dotyczy zmiana, lub pozycję kosztorysu, z której pochodzi zakres, aby uzasadnić kwotę"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Główna wartość szacunkowa we wniosku wynosi {estimate}, ale wyceniony przedmiar sumuje się do {priced}",
+      "suggestion": "Przenieś wycenioną sumę do wniosku lub popraw przedmiar, aby otrzymać jedną spójną kwotę"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Wiersz {line} oznaczono jako zakres usunięty, ale ma dodatnią ilość {quantity} — usunięcie z umowy wymaga ilości ujemnej",
+      "added_negative": "Wiersz {line} oznaczono jako zakres dodany, ale ma ujemną ilość {quantity} — zakres odjęty od umowy jest usuwany, a nie dodawany",
+      "removed_needs_contract_line": "Wiersz {line} oznaczono jako zakres usunięty, ale nie powiązano go z pozycją zestawienia wartości, więc nie ma pozycji umowy do usunięcia",
+      "modified_needs_contract_line": "Wiersz {line} oznaczono jako zakres zmieniony, ale nie powiązano go z pozycją zestawienia wartości, więc nie ma pozycji umowy do zmiany",
+      "suggestion": "Popraw rodzaj zmiany lub ilość w powiązaniu źródłowym wiersza albo wskaż pozycję umowy, której dotyczy zmiana"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Ten przypadek nie ma jeszcze kroków, więc czytelnik nie ma czego wykonać.",
+      "suggestion": "Dodaj co najmniej jeden krok wskazujący ekran do otwarcia i czynność do wykonania."
+    },
+    "step_titled": {
+      "fail": "W {count} krokach brakuje tytułu lub ekranu do otwarcia.",
+      "suggestion": "Nadaj każdemu krokowi krótki tytuł i wybierz otwierany ekran."
+    },
+    "step_purpose": {
+      "fail": "{count} z {total} kroków nie wyjaśnia swojego znaczenia, więc przypadek wygląda jak lista kliknięć zamiast objaśnienia.",
+      "suggestion": "Dodaj po jednym zdaniu wyjaśniającym cel każdego kroku — tego potrzebuje nowy użytkownik."
+    },
+    "distinct_screens": {
+      "fail": "{count} kroków otwiera ten sam ekran co krok poprzedni, więc czytelnik nie widzi zmiany i nie potrafi ich odróżnić.",
+      "suggestion": "Połącz je w jeden krok lub skieruj drugi na ekran, na którym praca rzeczywiście jest kontynuowana."
+    },
+    "duration_plausible": {
+      "fail": "Ten przypadek przewiduje {minutes} minut na {steps} kroków. Czytelnik, który nie nadąża, przestaje ufać pozostałym szacunkom czasu.",
+      "suggestion": "Zwiększ szacowany czas do co najmniej {minimum} minut lub usuń część kroków."
+    },
+    "described": {
+      "fail": "Ten przypadek nie ma podsumowania, więc lista pokazuje wyłącznie tytuł.",
+      "suggestion": "Dodaj jedno zdanie wyjaśniające, co czytelnik osiągnie po zakończeniu."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Kosztorys nie wskazuje formy umowy, na której opiera się wycena",
+      "suggestion": "Zapisz formę umowy. Koszty przygotowawcze, ryzyko i warunki płatności są wyceniane inaczej w zależności od formy, więc bez niej kwota niewiele mówi"
+    },
+    "payment_regime_declared": {
+      "fail": "Mechanizm płatności jest niekompletny: nie zapisano {missing}",
+      "suggestion": "Zapisz obie daty. Umowa budowlana, która nie określa żadnej z nich, nie jest z nich zwolniona; Scheme for Construction Contracts określa obie, a strony znajdują warunki płatności w akcie normatywnym zamiast w podpisanej umowie"
+    },
+    "retention_declared": {
+      "fail": "Kosztorys nie określa obowiązującego zatrzymania",
+      "suggestion": "Zapisz procent zatrzymania i warunki jego zwolnienia albo zaznacz, że zatrzymanie nie obowiązuje. Są to środki należne wykonawcy, lecz niedostępne do wypłaty; ich pominięcie ukrywa zapotrzebowanie na kapitał obrotowy"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Nie zapisano osób odpowiedzialnych według CDM 2015: brakuje {missing}",
+      "suggestion": "Zapisz powołania. Gdy w projekcie pracuje więcej niż jeden wykonawca, zamawiający musi pisemnie wyznaczyć principal designer i principal contractor; jeśli tego nie zrobi, sam przejmuje te obowiązki"
+    },
+    "hrb_regime_declared": {
+      "fail": "Kwestia budynku podwyższonego ryzyka pozostaje nierozstrzygnięta: {reason}",
+      "unanswered": "kosztorys nie określa, czy jest to budynek podwyższonego ryzyka",
+      "disagrees": "kosztorys deklaruje podwyższone ryzyko jako {declared}, ale z jego wymiarów wynika {derived}",
+      "suggestion": "Budynek jest budynkiem podwyższonego ryzyka, gdy ma co najmniej 18 m wysokości lub co najmniej 7 kondygnacji ORAZ zawiera co najmniej dwa lokale mieszkalne. Oba warunki są istotne: wysoki budynek bez mieszkań nie jest budynkiem podwyższonego ryzyka, a takie zakwalifikowanie narzuca niepotrzebny harmonogram procedur gateway"
+    },
+    "vat_treatment_declared": {
+      "fail": "Kosztorys nie określa sposobu rozliczenia VAT",
+      "suggestion": "Zapisz sposób rozliczenia: stawka podstawowa, obniżona lub zerowa, jeśli roboty spełniają warunki, albo krajowe odwrotne obciążenie, jeśli obejmuje daną dostawę. Odwrotne obciążenie przenosi VAT na klienta i zmienia kwotę, którą wykonawca może zafakturować"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Projekt nie wskazuje kraju, więc nie można określić jego bazy cenowej, stawki podatku ani kalendarza pracy",
+      "suggestion": "Ustaw kraj w ustawieniach projektu. Kraj określa pakiet regionalny, podatki i kalendarz, według których interpretowane są wartości"
+    },
+    "currency_set": {
+      "fail": "Projekt nie określa waluty, więc nie można sumować jego kosztorysów, narzutów i umów",
+      "suggestion": "Wybierz walutę w ustawieniach projektu. Każdy kosztorys, umowa i suma są w niej wyrażone"
+    },
+    "currency_matches_bill": {
+      "fail": "Projekt jest wyceniony w {project_currency}, ale wiersze tego kosztorysu są wycenione w {bill_currencies}",
+      "suggestion": "Przelicz wiersze na walutę projektu według podanego kursu lub zapisz kurs wymiany w projekcie, aby uzyskać jedną sumę kosztorysu"
+    },
+    "priced_bill_present": {
+      "fail": "Projekt nie ma przedmiaru z pozycjami, więc brakuje podstawy do wyceny",
+      "suggestion": "Utwórz przedmiar i dodaj pozycje albo zaimportuj go z modelu CAD, arkusza kalkulacyjnego lub pliku wymiany"
+    },
+    "bill_base_date_set": {
+      "fail": "Kosztorys „{bill}” nie określa daty bazowej swoich cen",
+      "suggestion": "Zapisz datę bazową w kosztorysie. Bez niej nie można indeksować cen, stosować podatku według ich daty ani porównywać ich z innym kosztorysem"
+    },
+    "classification_standard_set": {
+      "fail": "Projekt nie ma standardu klasyfikacji, więc kodów jego pozycji nie można zweryfikować",
+      "suggestion": "Wybierz standard klasyfikacji stosowany w projekcie. Określa on również, które krajowe zestawy reguł uruchamia walidacja"
+    },
+    "planned_dates_set": {
+      "both_missing": "Projekt nie ma planowanej daty rozpoczęcia ani zakończenia",
+      "start_missing": "Projekt ma planowaną datę zakończenia, ale nie ma planowanej daty rozpoczęcia",
+      "end_missing": "Projekt ma planowaną datę rozpoczęcia, ale nie ma planowanej daty zakończenia",
+      "unreadable": "Nie można odczytać planowanej daty „{value}” jako daty",
+      "suggestion": "Wprowadź planowane daty rozpoczęcia i zakończenia projektu jako daty. Wyznaczają one okres naliczania kosztów zależnych od czasu, waloryzacji i harmonogramu"
+    },
+    "planned_dates_ordered": {
+      "fail": "Projekt ma się rozpocząć dnia {start} i zakończyć dnia {end}, czyli przed rozpoczęciem",
+      "suggestion": "Zamień lub popraw planowane daty, aby rozpoczęcie poprzedzało zakończenie"
+    },
+    "client_recorded": {
+      "fail": "Projekt nie wskazuje klienta, a żadna umowa nie wskazuje zamawiającego",
+      "suggestion": "Zapisz klienta w projekcie lub dodaj zamawiającego jako stronę umowy, aby kosztorys miał adresata"
+    },
+    "procurement_started": {
+      "fail": "Projekt jest w fazie {phase}, lecz nie ma umowy ani pakietu przetargowego",
+      "suggestion": "Utwórz pakiet przetargowy z przedmiaru, zapisz umowę lub przywróć fazę odpowiadającą rzeczywistemu etapowi kosztorysowania"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Pozycja {ordinal}: wiersze zasobów nie pozwalają wycenić pozycji, więc nie przeliczono na ich podstawie ceny jednostkowej",
+      "fallback_allowance": "Pozycja {ordinal}: wiersze zasobów stanowią szacunkowy podział rezerwy i zawierają ilość całej pozycji, więc nie przeliczono na ich podstawie ceny jednostkowej",
+      "assumed_norm": "Pozycja {ordinal}: wiersze zasobów zawierają normy nakładów, których nie podano w katalogu, więc nie przeliczono na ich podstawie ceny jednostkowej",
+      "norm_collapsed": "Pozycja {ordinal}: wiersze zasobów utraciły normę katalogową i zamiast niej zawierają ilość pozycji, więc nie przeliczono na ich podstawie ceny jednostkowej",
+      "whole_position_quantities": "Pozycja {ordinal}: wiersze zasobów zawierają ilości dla całej pozycji zamiast jednostkowych norm nakładów, więc nie przeliczono na ich podstawie ceny jednostkowej",
+      "suggestion": "Sprawdź kalkulację — przelicz pozycję z jej podstawy katalogowej przez przegląd norm nakładów zasobów lub popraw wiersze ręcznie"
+    },
+    "aligned_rate_kept": {
+      "fail": "Pozycja {ordinal}: ceny zasobów zostały wyrównane z cennikiem, ale cena jednostkowa pozostała bez zmian, ponieważ wiersze zasobów nie pozwalają jej przeliczyć",
+      "suggestion": "Sprawdź wiersze zasobów pozycji i ustaw cenę jednostkową ręcznie lub popraw kalkulację i przelicz ceny."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Pozycja {ordinal} nie wskazuje tablicy katalogu KNR",
+      "suggestion": "Podaj w podstawie tablicę katalogową, z której pochodzą normy, na przykład KNR 2-02 0201-01, lub wpisz „kalkulacja indywidualna” dla pozycji wycenionej według własnych obliczeń"
+    },
+    "knr_reference_recognised": {
+      "fail": "Podstawa „{code}” w pozycji {ordinal} nie wskazuje rodziny katalogów KNR",
+      "suggestion": "Rozpocznij podstawę od rodziny katalogu, np. KNR, KNNR, KNR-W lub KSNR, albo oznacz pozycję jako „kalkulacja indywidualna”"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Warunki dla właściwości muszą podawać każdą właściwość wraz z wymaganą wartością.",
+    "unknown_operator": "Warunek dla \"{prop}\" używa porównania, którego ta wersja nie zna. Wybierz jedno z listy.",
+    "value_not_allowed": "Warunek dla \"{prop}\" sprawdza, czy właściwość jest pusta, i nie przyjmuje wartości.",
+    "value_required": "Warunek dla \"{prop}\" wymaga wartości.",
+    "value_too_long": "Wartość warunku dla \"{prop}\" jest zbyt długa, maksymalnie 500 znaków.",
+    "value_not_number": "Warunek dla \"{prop}\" porównuje liczby, a \"{value}\" nie jest liczbą. Wpisz liczbę, w razie potrzeby z jednostką, np. mm, m, m2, m3 lub kg.",
+    "group_not_found": "Zapisanej grupy lub Smart View, z której ta reguła bierze elementy, nie ma w tym projekcie. Wybierz inną albo wyczyść pole."
+  },
+  "bim_versions": {
+    "parent_not_found": "Model, którego nową wersją ma być to wgranie, nie należy do tego projektu. Wybierz inny albo wgraj plik jako osobny model.",
+    "parent_not_ready": "Import modelu \"{name}\" jeszcze się nie zakończył, więc nie może on na razie przyjąć nowej wersji. Poczekaj, aż będzie gotowy, albo wgraj ten plik jako osobny model.",
+    "parent_superseded": "Model \"{name}\" ma już nowszą wersję, {version}. Wgraj ten plik zamiast tego jako nową wersję najnowszego."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Umowa {code} jest warta {amount}, ale nie ma pozycji harmonogramu, więc jej kwota nie leży na żadnej pozycji kosztowej.",
+      "suggestion": "Przypisz umowie konto w kontroli kosztów albo dodaj jej pozycje."
+    },
+    "contract_sum_differs": {
+      "fail": "Umowa {code} jest warta {total}, ale jej pozycje sumują się do {lines} (różnica {difference}).",
+      "suggestion": "Popraw wartość umowy lub pozycje, aby się zgadzały."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Zmiana {code} jest zatwierdzona bez uzgodnionej kwoty.",
+      "suggestion": "Wpisz kwotę uzgodnioną z wykonawcą, zanim zmiana zostanie zatwierdzona."
+    },
+    "change_without_approval_date": {
+      "fail": "Zmiana {code} jest zatwierdzona bez daty zatwierdzenia.",
+      "suggestion": "Wpisz, kiedy zmianę zatwierdzono."
+    },
+    "billed_before_approval": {
+      "fail": "Na umowę {contract} zafakturowano {amount} za zmianę {code}, która ma status {status} i nie jest zatwierdzona.",
+      "suggestion": "Najpierw zatwierdź zmianę albo zdejmij fakturowanie z wniosku o płatność."
+    },
+    "contract_over_target": {
+      "fail": "Umowa {code} zobowiązuje {committed}, czyli o {difference} więcej niż {target} z przedmiaru, z którego ją zlecono (ponad {tolerance} %).",
+      "suggestion": "Porównaj zlecenie i jego zmiany z przedmiarem i zapisz, dlaczego robota kosztuje więcej."
+    },
+    "account_over_plan": {
+      "fail": "Konto {code} niesie zobowiązania {committed}, o {difference} powyżej planu {planned} (ponad {tolerance} %).",
+      "suggestion": "Sprawdź zobowiązania na tym koncie albo zaktualizuj plan z uzasadnieniem."
+    },
+    "quantity_overrun": {
+      "fail": "Pozycja {code} umowy {contract} jest obmierzona na {measured} {unit} wobec {contracted} {unit} w umowie, czyli {over} % więcej (dozwolone {tolerance} %).",
+      "suggestion": "Sprawdź obmiar albo uzgodnij dodatkową ilość jako zmianę."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Umowa {code} jest obmierzona na {measured}, o {difference} więcej niż jej wartość ze zmianami zatwierdzonymi ({committed}).",
+      "suggestion": "Zatwierdź zmianę obejmującą dodatkowe roboty albo sprawdź obmiar."
+    },
+    "invoice_without_contract": {
+      "fail": "Faktura dostawcy {number} na {amount} nie należy do żadnej umowy ani zamówienia.",
+      "suggestion": "Powiąż jej pozycje z umową albo zapisz ją jako koszt bezpośredni na jednym koncie."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Faktura {number} do umowy {contract} wykazuje {net} narastająco, czyli mniej niż {previous} z poprzedniej faktury {previous_number}, mimo że umowa jest fakturowana narastająco.",
+      "suggestion": "Jeśli faktura obejmuje tylko nowe roboty, umowa jest fakturowana przyrostowo; jeśli zmniejsza sumę, wprowadź ją jako fakturę korygującą."
+    },
+    "invoice_after_final": {
+      "fail": "Faktura {number} do umowy {contract} jest wystawiona po fakturze końcowej {final}.",
+      "suggestion": "Wprowadź późniejsze roboty jako roboty dodatkowe w regie lub fakturę korygującą, albo oznacz właściwą fakturę jako końcową."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Faktura {number} do umowy {contract} powstała z roszczenia i obejmuje jeden okres, ale umowa jest fakturowana narastająco.",
+      "suggestion": "Stosuj jeden sposób fakturowania na umowę: przełącz umowę na fakturowanie przyrostowe albo wprowadź narastające faktury wykonawcy."
+    },
+    "release_differs": {
+      "fail": "Zatwierdzona do wypłaty kwota dla faktury {number} do umowy {contract} wynosi {stored}, ale warunki umowy dają dziś {computed}.",
+      "suggestion": "Sprawdź, co zmieniło się od zatwierdzenia (warunki, kwoty faktury, potrącenia), a następnie otwórz zatwierdzenie ponownie i potwierdź je jeszcze raz."
+    },
+    "rounding_out_of_range": {
+      "fail": "Faktura {number} jest zaokrąglona o {rounding}, poza uzgodnionym krokiem zaokrąglenia {step}.",
+      "suggestion": "Zaokrąglenie zmniejsza kwotę do wypłaty o mniej niż jeden krok; włącz zaokrąglanie w warunkach płatności albo otwórz zatwierdzenie ponownie."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Faktura końcowa {number} do umowy {contract} zatrzymuje {amount} kaucji, ale nie uzgodniono kaucji gwarancyjnej.",
+      "suggestion": "Uzgodnij kaucję gwarancyjną w warunkach płatności albo otwórz zatwierdzenie ponownie, aby całą kaucję wypłacić z fakturą końcową."
+    },
+    "posting_exceeds_held": {
+      "fail": "W umowie {contract} zwrócono więcej kaucji, niż jest zatrzymane: o {amount} za dużo.",
+      "suggestion": "Anuluj zbyt wysoki zapis zwrotu kaucji i zaksięguj kwotę faktycznie zatrzymaną."
+    },
+    "posting_before_event": {
+      "fail": "Kaucję {amount} w umowie {contract} zwrócono {posted}, przed zdarzeniem zwalniającym, którego termin przypadał na {due}.",
+      "suggestion": "Sprawdź datę zdarzenia zwalniającego albo zaksięguj zwolnienie dopiero po tym zdarzeniu."
+    },
+    "posting_without_event_date": {
+      "fail": "Kaucję {amount} w umowie {contract} zwrócono, ale nie zapisano daty zdarzenia zwalniającego.",
+      "suggestion": "Zapisz datę nastąpienia zdarzenia zwalniającego, aby można było sprawdzić zwrot względem niej."
+    },
+    "retention_still_held": {
+      "fail": "Umowa {contract} jest zakończona i nadal zatrzymuje {amount} kaucji.",
+      "suggestion": "Zwolnij kaucję przy jej zdarzeniu w rejestrze kaucji albo zatrzymaj ją na okres gwarancji."
+    },
+    "discount_not_agreed": {
+      "fail": "Zatwierdzenie faktury {number} do umowy {contract} uwzględnia rabat za wcześniejszą płatność {amount}, ale umowa go nie przewiduje.",
+      "suggestion": "Włącz rabat za wcześniejszą płatność w warunkach płatności albo otwórz zatwierdzenie ponownie bez niego."
+    },
+    "discount_after_deadline": {
+      "fail": "Z faktury {number} zatrzymano rabat {amount}, ale płatność z dnia {paid_on} nastąpiła po terminie rabatu {until}.",
+      "suggestion": "Zapłać także kwotę rabatu albo zapisz, dlaczego wykonawca zaakceptował spóźniony rabat."
+    },
+    "invoiced_over_measured": {
+      "fail": "Umowa {contract} jest zafakturowana na {invoiced}, czyli o {difference} powyżej obmierzonych {measured} (ilość razy cena).",
+      "suggestion": "Sprawdź obmiar przed wypłatą kolejnych środków albo zatrzymaj różnicę przy następnym zatwierdzeniu."
+    },
+    "invoiced_over_contract": {
+      "fail": "Umowa {contract} jest zafakturowana na {invoiced}, czyli o {difference} powyżej jej wartości {value}, a nic nie jest obmierzone.",
+      "suggestion": "Zapisz obmiar lub zmianę, która pokrywa dodatkową kwotę, zanim wypłacisz więcej."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Faktura {number} podlega odwrotnemu obciążeniu, ale zawiera VAT {vat}.",
+      "suggestion": "Faktura z odwrotnym obciążeniem nie zawiera VAT; popraw kwotę VAT albo kategorię VAT jej pozycji."
+    },
+    "line_without_vat_rate": {
+      "fail": "Faktura {number} zawiera VAT, ale {count} jej pozycji nie ma stawki VAT.",
+      "suggestion": "Wpisz stawkę VAT w każdej pozycji, aby potrącenia i eksporty stosowały właściwy podatek."
+    },
+    "duplicate_number": {
+      "fail": "Numer faktury {number} tego samego wykonawcy wprowadzono {count} razy.",
+      "suggestion": "Anuluj kopię albo popraw numer faktury, jeśli to różne faktury."
+    },
+    "possible_duplicate": {
+      "fail": "Faktura {number} ma tego samego wykonawcę, kwotę ({amount}) i datę ({on}) co faktura {other}.",
+      "suggestion": "Sprawdź, czy to nie ta sama faktura wprowadzona dwa razy pod innym numerem."
+    },
+    "certificate_missing": {
+      "fail": "Faktura {number} do umowy {contract}: odbiorca płatności nie posiada na dzień {on} ważnego dokumentu ({certificate}), którego {reference} wymaga przed zwolnieniem płatności.",
+      "suggestion": "Zapisz dokument w rekordzie podwykonawcy odbiorcy płatności albo wstrzymaj płatność do czasu jego okazania."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Faktura {number} obejmuje roboty budowlane lub inne towary objęte mechanizmem podzielonej płatności i przekracza {threshold}, ale nie zawiera adnotacji „{annotation}”.",
+      "suggestion": "Poproś dostawcę o fakturę korygującą z adnotacją i zapłać ją w mechanizmie podzielonej płatności w każdym przypadku: obowiązek nie zależy od adnotacji."
+    },
+    "split_payment_not_used": {
+      "fail": "Faktura {number} podlega mechanizmowi podzielonej płatności, ale jej płatność zapisano inną metodą. Nabywcy grozi dodatkowe zobowiązanie {sanction}, czyli 30 procent podatku VAT z faktury.",
+      "suggestion": "Płać takie faktury w mechanizmie podzielonej płatności i zapisz metodę płatności jako split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Faktura {number} przekracza {threshold}, a nie zapisano, czy obejmuje towary lub usługi z załącznika nr 15.",
+      "suggestion": "Zapisz na fakturze, czy obejmuje towary lub usługi z załącznika (annex_15), albo ich kody PKWiU (pkwiu_codes), aby można było sprawdzić sposób zapłaty."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Faktura {number} stosuje stawkę {rate} procent do całej ceny, ale lokal ma {area_m2} m2 powierzchni użytkowej, a stawka obniżona obowiązuje do {limit_m2} m2 ({reference}).",
+      "suggestion": "Zastosuj stawkę obniżoną do {reduced_share_percent} procent ceny, a stawkę podstawową do reszty."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Faktura {number} stosuje obniżoną stawkę {rate} procent dla budownictwa mieszkaniowego, ale w projekcie nie zapisano rodzaju obiektu ani jego powierzchni użytkowej ({reference}).",
+      "suggestion": "Zapisz w projekcie rodzaj obiektu i powierzchnię użytkową (vat_housing), aby można było sprawdzić stawkę i limit powierzchni."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Faktura {number} stosuje obniżoną stawkę {rate} procent do obiektu {object}, który nie jest objęty tą stawką ({reference}).",
+      "suggestion": "Zastosuj stawkę podstawową albo popraw obiekt zapisany w projekcie."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Faktura {number} rozlicza w odwrotnym obciążeniu {count} pozycji, ale krajowe odwrotne obciążenie usług budowlanych zostało zniesione.",
+      "suggestion": "Jeśli dostawca nie ma siedziby za granicą, poproś o fakturę z VAT; takie faktury płaci się w mechanizmie podzielonej płatności."
+    },
+    "payment_term_over_cap": {
+      "fail": "Umowa {contract} przewiduje termin zapłaty {days} dni, dłuższy niż {cap} dni dopuszczalne między przedsiębiorcami w ustawie o przeciwdziałaniu nadmiernym opóźnieniom.",
+      "suggestion": "Skróć termin do {cap} dni albo zapisz, dlaczego dłuższy termin został wyraźnie uzgodniony i nie jest rażąco nieuczciwy wobec podwykonawcy."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: prognoza {forecast} jest niższa niż {owed} już zakontraktowane lub zgłoszone w zmianach oczekujących (o {difference}) i nic tego nie wyjaśnia.",
+      "suggestion": "Dołącz dokument uzasadniający niższą kwotę (fakturę korygującą, ugodę, protokół) albo napisz przy pozycji, dlaczego jej metoda daje mniej."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: prognoza zmieniła się z {previous} na {current} ({delta}) od ostatniego zamrożonego zapisu stanu, powyżej progu projektu, i nie ma jeszcze komentarza ani dokumentu potwierdzającego.",
+      "suggestion": "Opisz, dlaczego kwota się zmieniła, i powiąż dokument lub protokół, który to potwierdza, zanim zapis stanu zostanie zamrożony."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} jest prognozowany metodą {method} zamiast metodą projektu ({project_method}), a żaden komentarz nie mówi dlaczego.",
+      "suggestion": "Dodaj krótki komentarz do metody pozycji albo przywróć dla pozycji metodę projektu."
+    },
+    "method": {
+      "best_available": "najlepsze dostępne źródło",
+      "maximum": "wartość maksymalna",
+      "evm_cpi": "wskaźnik wydajności kosztowej (CPI)",
+      "manual": "kwota ręczna"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "zaświadczenie o niezaleganiu w ubezpieczeniu społecznym",
+    "construction_tax_exemption": "zaświadczenie o zwolnieniu z podatku budowlanego",
+    "employers_liability_clearance": "zaświadczenie o rozliczeniu odpowiedzialności pracodawców",
+    "insurance": "zaświadczenie ubezpieczeniowe",
+    "license": "licencja wykonawcy"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Eksport z cenami sprzedaży różni się od sumy w edytorze o {gap}, więcej niż tolerancja {tolerance}",
+      "suggestion": "Sprawdź zaokrąglenia w podglądzie eksportu lub zwiększ tolerancję dla tego kosztorysu"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Pozycja {ordinal} nie ma kodu klasyfikacyjnego, więc nie można jej przypisać do klasy robót, do której należy",
+      "suggestion": "Przypisz pozycji kod klasyfikacyjny (dla Pakistanu domyślnie MasterFormat), aby ilości sumowały się według klasy robót"
+    },
+    "sales_tax_line_present": {
+      "fail": "Rachunek nie zawiera pozycji podatku od sprzedaży",
+      "suggestion": "Dodaj podatek od sprzedaży jako osobną pozycję po sumie częściowej: prowincjonalny podatek od usług przy umowie budowlanej albo federalny podatek od sprzedaży towarów przy dostawie"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Pozycja podatku od sprzedaży nalicza {percent} procent, co nie jest stawką obowiązującą w budownictwie w Pakistanie",
+      "suggestion": "Sprawdź stawkę według prowincji i płatnika, na przykład 16 procent w Pendżabie lub 15 procent w Sindhu, obniżoną stawkę dla rządowych robót budowlanych albo 18 procent federalnego podatku od sprzedaży towarów"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Nie znaleziono cennika",
+    "catalog_item_not_found": "Nie znaleziono pozycji katalogowej",
+    "entry_not_found": "Wybrana cena dostawcy nie istnieje",
+    "entry_other_vendor": "Wybrana cena należy do cennika innego dostawcy",
+    "price_list_expired": "Cennik \"{name}\" wygasł {valid_to}. Zaimportuj aktualny cennik lub wpisz uzgodnioną cenę ręcznie.",
+    "import_unreadable": "Nie można odczytać pliku jako cennika ({reason})",
+    "import_needs_price_column": "Wybierz kolumnę z ceną",
+    "duplicate_vendor_sku": "Te indeksy dostawcy występują w pliku więcej niż raz: {skus}",
+    "valid_to_before_valid_from": "Data zakończenia jest wcześniejsza niż data rozpoczęcia",
+    "category_not_found": "Nie znaleziono kategorii pozycji",
+    "net_above_gross": "Cena netto {net} jest wyższa niż cena katalogowa {gross}",
+    "discount_not_found": "Nie znaleziono umowy rabatowej",
+    "discount_basis": "Podaj procent rabatu albo stałą cenę netto (stała cena netto wymaga wskazania pozycji)",
+    "attachment_not_found": "Nie znaleziono załącznika",
+    "price_missing": "Brak aktualnej ceny dla pozycji \"{line}\": wpisz cenę jednostkową lub zaimportuj cennik dostawcy"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Pozycja {ordinal}: {count} pomiar(ów) obmiarowych podaje ilość, ale nie zapisuje rewizji rysunku",
+      "suggestion": "Ustaw rewizję rysunku w Plikach projektu, a następnie powtórz lub przenieś pomiar, aby zapisał arkusz i rewizję"
+    },
+    "superseded_revision": {
+      "fail": "Pozycja {ordinal}: ilość pobrano z rysunku {drawing} rew. {revision}, ale obowiązuje już rew. {current}",
+      "suggestion": "Porównaj obie rewizje i zaktualizuj ilość albo zgłoś zlecenie zmiany na różnicę"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Pozycja {ordinal}: rysunek {drawing} wpisano bez rewizji",
+      "suggestion": "Dodaj rewizję rysunku, na podstawie którego wyceniono ilość"
+    },
+    "carried_unconfirmed": {
+      "fail": "Pozycja {ordinal}: {count} pomiarów przeniesiono z wcześniejszej rewizji rysunku i nie są jeszcze potwierdzone",
+      "suggestion": "Sprawdź każdy przeniesiony pomiar na nowej rewizji i potwierdź go lub zmierz ponownie"
+    },
+    "low_confidence_pending": {
+      "fail": "Pozycja {ordinal}: {count} przeniesionych obmiarów umieszczono na nowej rewizji z niską pewnością i oczekują one na przegląd",
+      "suggestion": "Otwórz przegląd przeniesień, sprawdź każdy obmiar o niskiej pewności na nowym rysunku, a następnie potwierdź go lub zmierz ponownie"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Ten wpis ma {days} dni, więcej niż limit {limit} dni synchronizacji z urządzenia",
+      "suggestion": "Wprowadź go ponownie w aplikacji online, aby miał dzisiejszą datę"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Pole '{field}' zmieniono zarówno na urządzeniu, jak i na serwerze i nie wybrano rozwiązania",
+      "suggestion": "Wybierz dla tego pola własną wartość, wartość z serwera lub wartość ręczną i wyślij scalenie ponownie"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Wiersz {row}: żadna czynność tego harmonogramu nie ma ID {ref}.",
+      "duplicate": "Wiersz {row}: czynność {ref} występuje w arkuszu więcej niż raz.",
+      "suggestion": "Wyeksportuj nowy arkusz i nie dodawaj, nie kopiuj ani nie zmieniaj kolejności wierszy."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Wiersz {row}: % ukończenia nie jest liczbą.",
+      "actual_start_not_a_date": "Wiersz {row}: rzeczywiste rozpoczęcie nie jest datą.",
+      "actual_finish_not_a_date": "Wiersz {row}: rzeczywiste zakończenie nie jest datą.",
+      "remaining_not_a_whole_number": "Wiersz {row}: czas pozostały nie jest całkowitą liczbą dni.",
+      "percent_out_of_range": "Wiersz {row}: % ukończenia wynosi {value}, a musi mieścić się w zakresie od 0 do 100.",
+      "remaining_negative": "Wiersz {row}: czas pozostały wynosi {value}, nie może być ujemny.",
+      "suggestion": "Wpisz % ukończenia od 0 do 100, daty jako daty, a czas pozostały w pełnych dniach roboczych."
+    },
+    "date_logic": {
+      "finish_before_start": "Wiersz {row}: rzeczywiste zakończenie {finish} jest przed rzeczywistym rozpoczęciem {start}.",
+      "finish_without_start": "Wiersz {row}: podano rzeczywiste zakończenie {finish} bez rzeczywistego rozpoczęcia.",
+      "after_status_date": "Wiersz {row}: data rzeczywista {value} jest po dacie statusu {status_date}.",
+      "finish_needs_complete": "Wiersz {row}: podano rzeczywiste zakończenie, ale czynność jest ukończona tylko w {percent}%.",
+      "suggestion": "Daty rzeczywiste muszą być w kolejności, nie późniejsze niż data statusu, a rzeczywiste zakończenie oznacza 100% ukończenia."
+    },
+    "unchanged_since_export": {
+      "fail": "Wiersz {row}: czynność {activity} zmieniono w aplikacji po wyeksportowaniu arkusza.",
+      "suggestion": "Sprawdź bieżące wartości przed zastosowaniem tego wiersza lub wyeksportuj nowy arkusz."
+    },
+    "plausibility": {
+      "progress_decreased": "Wiersz {row}: postęp spada z {old}% do {new}%.",
+      "complete_without_finish": "Wiersz {row}: 100% ukończenia bez rzeczywistego zakończenia; jako zakończenie zostanie użyta data statusu.",
+      "started_without_start": "Wiersz {row}: podano postęp bez rzeczywistego rozpoczęcia.",
+      "suggestion": "Sprawdź wiersz z budową przed jego zastosowaniem."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Gałąź jest otwarta od {days} dni, a kosztorys główny zmienił się od jej utworzenia w {changes} pozycjach",
+      "suggestion": "Przenieś zmiany kosztorysu głównego do gałęzi, scal gałąź albo ją zarchiwizuj"
+    },
+    "unresolved_conflicts": {
+      "fail": "Pozycja {ordinal} „{description}” została zmieniona zarówno w tej gałęzi, jak i w kosztorysie głównym",
+      "suggestion": "Otwórz okno scalania i zdecyduj, którą wersję pozycji zachować"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Pozycja gotówkowa spada w {period} do minus {amount}, poniżej progu finansowania {threshold}.",
+      "suggestion": "Zapewnij finansowanie przed {period}, przesuń wpływy wcześniej lub odrocz płatności."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: kwota {amount} była wymagalna {due} i nadal jest nieopłacona (zaległość {days} dni).",
+      "suggestion": "Upomnij klienta o płatność lub zmień oczekiwaną datę w prognozie."
+    },
+    "forecast_missing": {
+      "fail": "{project} jest aktywny, ale nie ma umowy, faktury, zamówienia, umowy podwykonawczej ani planu, na podstawie których można prognozować przepływy.",
+      "suggestion": "Wprowadź umowę z klientem wraz z harmonogramem płatności lub planowany przepływ pieniężny w modelu kosztów."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Budżet nie zawiera pozycji IGV",
+      "suggestion": "Dodaj IGV jako osobną pozycję po podsumowaniu, według stawki 18 procent (16 procent IGV plus 2 procent podatek na promocję gmin)"
+    },
+    "igv_rate_18": {
+      "fail": "Pozycja IGV wynosi {percent} procent, a nie ustawowe 18 procent",
+      "suggestion": "Ustaw stawkę IGV na 18 procent albo potwierdź w umowie, że roboty są zwolnione lub opodatkowane inaczej"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Budżet nie zawiera osobno tych pozycji: {missing}",
+      "suggestion": "Dodaj gastos generales i utilidad jako odrębne pozycje między kosztem bezpośrednim a IGV, tak jak podaje je przetarg publiczny"
+    },
+    "partida_numbering": {
+      "fail": "Pozycja {ordinal} nie jest numerowana jako partida (po dwie cyfry na każdym poziomie, np. 03.02 lub 03.02.01)",
+      "suggestion": "Numeruj każdą wycenioną pozycję według działu i podpozycji, tak jak peruwiański presupuesto wykazuje partidas, np. 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: uzupełniony zakres to {plug_total} z wyrównanej sumy {leveled_total} ({share}%, próg {threshold}%)",
+      "suggestion": "Poproś oferenta o wycenę brakujących pozycji, zanim zaufasz wyrównanej sumie"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} brakujących lub wyłączonych pozycji nie ma wartości uzupełniającej (plug)",
+      "suggestion": "Ustaw plug na podstawie stawki z kosztorysu, pozostałych ofert lub wartości ręcznej dla każdej luki"
+    },
+    "award_leveled": {
+      "fail": "Pakiet {package} jest udzielany bez obliczonego wyrównania ofert",
+      "suggestion": "Oblicz wyrównanie, aby brakujący zakres był wyceniony przed udzieleniem zamówienia"
+    },
+    "linked_tender_awarded": {
+      "fail": "Pakiet {package} jest powiązany z przetargiem na kontrakt główny {tender} i nie został jeszcze udzielony, więc ten przetarg nie ma kontraktu",
+      "suggestion": "Udziel pakietu (powstanie kontrakt) lub odłącz przetarg, aby przygotował własny"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Przegrana oferta {bid} nie ma ceny zwycięskiej",
+      "suggestion": "Wpisz cenę zwycięską, aby zmierzyć różnicę"
+    },
+    "won_matches_price": {
+      "fail": "Wygrana oferta {bid}: cena zwycięska {winning} różni się od naszej ceny {ours}",
+      "suggestion": "Przy wygranej ofercie cena zwycięska jest naszą ceną; popraw jedną z nich"
+    },
+    "second_above_winner": {
+      "fail": "Oferta {bid}: druga cena {second} jest niższa od ceny zwycięskiej {winning}",
+      "suggestion": "Druga cena nie może być niższa niż cena zwycięzcy; sprawdź obie"
+    },
+    "competitors_recorded": {
+      "fail": "Rozstrzygnięta oferta {bid} nie ma liczby konkurentów",
+      "suggestion": "Wpisz, ilu innych oferentów wzięło udział"
+    },
+    "lost_reason_recorded": {
+      "fail": "Przegrana oferta {bid} nie ma powodu",
+      "suggestion": "Wybierz główny powód, aby kolejna oferta mogła się z niego uczyć"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Wagi sumują się do {total}, a nie do 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Kryterium {criterion} nie zostało ocenione."
+    },
+    "override_has_reason": {
+      "fail": "Decyzja różni się od rekomendacji; podaj powód."
+    },
+    "low_rating_has_note": {
+      "fail": "Kryterium {criterion} ma ocenę 1 bez uwagi."
+    },
+    "criteria": {
+      "capacity": "Zdolności",
+      "client": "Klient",
+      "competition": "Konkurencja",
+      "margin": "Marża",
+      "risk": "Ryzyko"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Strona {page} nie ma czytelnego numeru arkusza",
+      "suggestion": "Wpisz numer arkusza z tabliczki rysunkowej; bez niego arkusza nie można nałożyć na wcześniejsze rewizje"
+    },
+    "number_unique_in_set": {
+      "fail": "Arkusz {sheet} rewizja {revision} występuje na stronach {first_page} i {page} tego samego przesłania",
+      "suggestion": "Sprawdź tabliczki obu stron i popraw numer lub rewizję jednej z nich"
+    },
+    "revision_not_lower": {
+      "fail": "Arkusz {sheet} ma rewizję {revision}, ale bieżący arkusz ma już {current_revision}",
+      "suggestion": "Potwierdź odczyt tylko wtedy, gdy to naprawdę późniejsze wydanie; w przeciwnym razie popraw rewizję lub odrzuć arkusz"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Arkusz {sheet} odczytano z pewnością {confidence} i nie został potwierdzony",
+      "suggestion": "Porównaj pola z tabliczką rysunkową i potwierdź je lub popraw"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Wiersz {row}: komórka ID pozycji zaczyna się od znaku formuły i nie została zaimportowana",
+      "suggestion": "Pozostaw kolumnę ID pozycji bez zmian lub wyczyść komórkę, aby dodać nową pozycję"
+    },
+    "unknown_id": {
+      "fail": "Wiersz {row}: ID pozycji nie należy do tego przedmiaru, więc wiersz potraktowano jako nową pozycję",
+      "suggestion": "Wyeksportuj przedmiar ponownie przed edycją lub wyczyść komórkę ID pozycji, jeśli wiersz ma być nowy"
+    },
+    "duplicate_id": {
+      "fail": "Wiersz {row}: ID pozycji jest używane przez wcześniejszy wiersz, więc ten wiersz potraktowano jako nową pozycję",
+      "suggestion": "Wyczyść ID pozycji skopiowanych wierszy lub usuń kopie"
+    },
+    "stale_row": {
+      "fail": "Wiersz {row}: pozycja {ordinal} została zmieniona w aplikacji po wyeksportowaniu tego arkusza",
+      "suggestion": "Zachowaj wartość z aplikacji lub wybierz wartość z Excela dla tego wiersza, aby ją nadpisać"
+    },
+    "locked_boq": {
+      "fail": "Ten przedmiar jest zablokowany, więc zmian z Excela nie można zastosować",
+      "suggestion": "Najpierw odblokuj przedmiar lub zapisz arkusz na później"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Uruchom ponownie analizę ryzyka kosztów i zastosuj rezerwę ponownie albo zachowaj linię i zapisz powód",
+      "fail": "Linia rezerwy \"{markup}\" została zastosowana na P{percentile} dnia {applied_at}, ale jej źródło ({source}) zmieniło się od tego czasu"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Uruchom ponownie analizę ryzyka kosztów i zastosuj rezerwę ponownie albo zachowaj linię i zapisz powód",
+      "fail": "Rezerwa na ryzyko \"{markup}\" wynosi {amount}, mniej niż bieżące oszacowanie P50 równe {p50}"
+    },
+    "source": {
+      "positions": "sumy linii przedmiaru",
+      "register": "rejestr ryzyk"
+    },
+    "contingency_double_count": {
+      "suggestion": "Wyłącz jedną z dwóch linii lub zapisz, dlaczego potrzebne są obie",
+      "fail": "Linia rezerwy \"{markup}\" jest aktywna obok rezerwy na ryzyko \"{risk_markup}\"; ta sama niepewność może być zarezerwowana dwukrotnie"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Pozycja {ref} ma {hours} h zaksięgowanych między {date_from} a {date_to}, ale brak zmierzonego postępu",
+      "suggestion": "Zapisz pomiar lub postęp dla pozycji albo przenieś godziny na pozycję, przy której faktycznie pracowano"
+    },
+    "factor_implausible": {
+      "fail": "Współczynnik wydajności {factor} pozycji {ref} jest poza wiarygodnym zakresem od {low} do {high}",
+      "suggestion": "Sprawdź zaksięgowane godziny, zamontowaną ilość i jednostkę normy kosztorysowej"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Czynność {activity} ({project}) obciąża robociznę, ale nie podaje zawodu, więc jej zapotrzebowania nie można do nikogo przypisać",
+      "suggestion": "Ustaw zawód w zasobie robocizny czynności"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Zapisana odpowiedź nie cytuje żadnego dokumentu projektu, więc nic jej nie potwierdza.",
+      "suggestion": "Zapytaj ponownie, aż odpowiedź zacytuje dokument, lub oznacz tekst jako własną notatkę."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Wersja robocza agenta '{title}' czeka na przegląd od {days} dni (limit {limit}).",
+      "suggestion": "Zaakceptuj lub odrzuć wersję roboczą albo wyłącz agenta, jeśli jego wersje robocze nie są używane."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Wpisz dzień, w którym wykonano nalot na plac budowy.",
+      "fail": "Data wykonania {captured_on} jest w przyszłości."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Wybierz czynność z harmonogramu tego projektu.",
+      "fail": "Czynność nie należy do tego projektu."
+    },
+    "georeferenced": {
+      "suggestion": "Wyeksportuj ortofotomapę jako GeoTIFF z jej układem współrzędnych.",
+      "fail": "Ortofotomapa nie ma układu współrzędnych ani granic, więc nie można jej umieścić na globie."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Leć niżej lub wyeksportuj w pełnej rozdzielczości, aby sprawdzić ilości.",
+      "fail": "Rozdzielczość terenowa wynosi {gsd_cm} cm na piksel, zbyt gruba do sprawdzania ilości."
+    },
+    "observed_pct_range": {
+      "suggestion": "Wpisz wartość procentową od 0 do 100.",
+      "fail": "Zaobserwowany postęp {observed_pct} jest poza zakresem od 0 do 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Sprawdź datę nalotu lub daty rozpoczęcia i zakończenia projektu.",
+      "fail": "Data wykonania {captured_on} wypada ponad 30 dni poza datami projektu."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Sprawdź układ współrzędnych eksportu lub punkt zakotwiczenia projektu.",
+      "fail": "Ortofotomapa leży {distance_km} km od punktu zakotwiczenia projektu."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Strony tego przesunięcia muszą sumować się do zera na co najmniej dwóch różnych pozycjach kosztów (różnica: {difference}).",
+      "suggestion": "Zdejmij tę samą kwotę z jednej pozycji kosztów i dodaj do drugiej."
+    },
+    "below_committed": {
+      "fail": "Pozycji {line} zostałby budżet {budget}, mniejszy niż zaangażowane już na niej {committed}.",
+      "suggestion": "Przesuń mniejszą kwotę albo najpierw zwolnij zobowiązania na pozycji kosztów."
+    },
+    "approved_immutable": {
+      "fail": "Dla {code} zapadła decyzja i nie można jej już zmieniać ani usuwać.",
+      "suggestion": "Wprowadź nowe przesunięcie lub zmianę budżetu, która ją skoryguje."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Tylko {coverage}% budżetu znajduje się na elementach powiązanych z zadaniami (limit {limit}%); reszty nie można pokazać obok modelu.",
+        "suggestion": "Powiąż więcej elementów z zadaniami z przypisanymi kosztami lub sprawdź reguły powiązań EAC."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Suma {label} {stated} nie zgadza się z sumą jej pozycji {expected}.",
+      "suggestion": "Przelicz sumę z pozycji ponownie lub popraw błędną pozycję."
+    },
+    "value_in_range": {
+      "fail": "Wartość {value} pola {field} jest poza dozwolonym zakresem od {low} do {high}.",
+      "suggestion": "Sprawdź liczbę i jednostkę; zwykle przyczyną jest przesunięty przecinek."
+    },
+    "currency_present": {
+      "fail": "Nie podano waluty.",
+      "suggestion": "Ustaw walutę rekordu, zanim zaufasz jego kwotom."
+    },
+    "currency_consistent": {
+      "fail": "Rekord miesza waluty ({currencies}).",
+      "suggestion": "Używaj jednej waluty w całym rekordzie lub najpierw przelicz kwoty."
+    },
+    "reference_present": {
+      "fail": "Brakuje wymaganego odniesienia {field}.",
+      "suggestion": "Powiąż rekord z projektem, umową lub stroną."
+    },
+    "status_transition": {
+      "fail": "Status nie może zmienić się z {from_status} na {to_status}.",
+      "suggestion": "Zachowaj kolejność procesu; jeśli trzeba się cofnąć, najpierw otwórz rekord ponownie."
+    },
+    "dates_ordered": {
+      "fail": "Daty {earlier} i {later} są w złej kolejności lub poza okresem.",
+      "suggestion": "Popraw daty tak, aby wcześniejsza była pierwsza, a każdy wpis mieścił się w okresie."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Status to {state}, ale brakuje pola {field}.",
+      "suggestion": "Uzupełnij brakujące pole lub cofnij rekord do wcześniejszego statusu."
+    },
+    "overdue": {
+      "fail": "Nadal {status}, choć termin minął {date}.",
+      "suggestion": "Zakończ lub zmień termin albo zamknij z podaniem powodu."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Wynik to {result}, ale niezaliczonych pozycji listy kontrolnej: {count}.",
+      "suggestion": "Popraw wynik lub sprawdź niezaliczone pozycje."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "Pozycja {label} występuje więcej niż raz i jest liczona podwójnie.",
+      "suggestion": "Zostaw jeden wiersz, sumując ilości, albo usuń duplikat."
+    },
+    "burden_high": {
+      "fail": "Narzuty procentowe sumują się do {percent} % stawki podstawowej, powyżej zwykłych {limit} %.",
+      "suggestion": "Sprawdź wiersze składek, ubezpieczenia i urlopów pod kątem przesuniętego przecinka lub narzutu policzonego dwa razy."
+    },
+    "empty_assembly": {
+      "fail": "Zestawienie {code} nie ma składników lub ma cenę zero, więc pozycja zostałaby wyceniona na zero.",
+      "suggestion": "Dodaj wycenione składniki, zanim zastosujesz zestawienie w kosztorysie."
+    },
+    "unit_mismatch": {
+      "fail": "Jednostka {unit} nie pasuje do tego pomiaru: odległość w jednostkach długości, powierzchnia w jednostkach powierzchni, liczba w sztukach.",
+      "suggestion": "Popraw jednostkę lub typ znacznika, zanim ilość trafi do kosztorysu."
+    },
+    "link_without_measurement": {
+      "fail": "Ten znacznik nie ma zmierzonej wartości, więc nie ma ilości do powiązania z pozycją.",
+      "suggestion": "Zmierz element znacznikiem odległości, powierzchni lub liczby, a potem go powiąż."
+    },
+    "scale_unit_not_length": {
+      "fail": "Skala jest skalibrowana w {unit}, a to nie jest jednostka długości.",
+      "suggestion": "Skalibruj na znanej odległości, na przykład w metrach."
+    },
+    "measurement_without_scale": {
+      "fail": "Ta strona nie ma skalibrowanej skali, więc zmierzona wartość jest niepewna.",
+      "suggestion": "Skalibruj skalę strony na znanej odległości."
+    },
+    "unallocated_share": {
+      "fail": "{share} % kosztów bezpośrednich ({count} pozycji) nie ma użytecznego elementu NRM 1.",
+      "suggestion": "Przypisz te pozycje do elementu NRM 1, aby podział na elementy był kompletny."
+    },
+    "gifa_missing": {
+      "fail": "Nie podano powierzchni całkowitej, więc nie można pokazać kosztu za m2.",
+      "suggestion": "Wpisz powierzchnię w projekcie lub dla tego odczytu."
+    },
+    "markup_load": {
+      "fail": "Narzuty sumują się do {percent} % kosztów bezpośrednich.",
+      "suggestion": "Sprawdź wiersze kosztów ogólnych, zysku, ryzyka i waloryzacji pod kątem procentu wpisanego jako kwota lub policzonego dwa razy."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Daty {value} w polu {field} nie ma w kalendarzu.",
+      "suggestion": "Wpisz istniejącą datę kalendarzową."
+    },
+    "checklist_open": {
+      "fail": "Otwartych pozycji listy kontrolnej: {count} z {total}.",
+      "suggestion": "Odhacz lub usuń otwarte pozycje przed zakończeniem zadania."
+    },
+    "decision_unrecorded": {
+      "fail": "Zadanie decyzyjne jest zakończone, ale nie zapisano decyzji.",
+      "suggestion": "Wpisz decyzję w wyniku, aby zespół na budowie mógł według niej działać."
+    },
+    "owner_missing": {
+      "fail": "Nie wskazano osoby odpowiedzialnej.",
+      "suggestion": "Wskaż osobę odpowiedzialną lub kontakt przed rozpoczęciem prac."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Zmiany o poziomie ryzyka {risk_level} nie można zaakceptować bez środka ograniczającego ryzyko.",
+      "suggestion": "Zapisz środek ograniczający w wierszu wpływu, a potem zaakceptuj zmianę."
+    },
+    "decline_reason_missing": {
+      "fail": "Zmiana została odrzucona bez podania powodu.",
+      "suggestion": "Zapisz powód odrzucenia, aby wnioskodawca i ścieżka audytu mogły go prześledzić."
+    },
+    "mitigation_missing": {
+      "fail": "Ryzyko ma status {status}, ale nie zapisano strategii ani działania ograniczającego.",
+      "suggestion": "Opisz ograniczenie ryzyka, zanim przeniesiesz je do tego statusu."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Koszt reakcji {response} jest wyższy niż pełny wpływ {impact}.",
+      "suggestion": "Sprawdź obie kwoty albo zaakceptuj ryzyko zamiast wydawać na jego obsługę więcej, niż może kosztować."
+    },
+    "closed_unaddressed": {
+      "fail": "Ryzyko o wadze {level} zamknięto, choć nie zostało ograniczone ani nie wystąpiło.",
+      "suggestion": "Najpierw je ogranicz albo zapisz, dlaczego już nie obowiązuje."
+    },
+    "progress_regression": {
+      "fail": "Odczyt {new}% jest niższy od poprzedniego odczytu {previous}%.",
+      "suggestion": "Jeśli to korekta, podaj powód; w przeciwnym razie sprawdź wpis."
+    },
+    "completion_unevidenced": {
+      "fail": "Zgłoszono 100% bez zdjęcia ani notatki jako potwierdzenia.",
+      "suggestion": "Dołącz zdjęcie lub dodaj notatkę, aby można było zweryfikować ukończenie."
+    },
+    "geo_incomplete": {
+      "fail": "Podano tylko szerokość lub tylko długość geograficzną.",
+      "suggestion": "Podaj obie współrzędne albo zostaw lokalizację pustą."
+    },
+    "plan_order": {
+      "fail": "Planowane {pct}% na {period} jest sprzeczne z {other_pct}% zaplanowanymi na {other}; plan narastający nigdy nie maleje.",
+      "suggestion": "Popraw planowane procenty tak, aby rosły z okresu na okres."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Numery pozycji {numbers} powtarzają się w tym przekazaniu dokumentów."
+    },
+    "item_identifies_document": {
+      "fail": "Pozycja {numbers} nie wskazuje dokumentu, rewizji ani opisu."
+    },
+    "recipient_identified": {
+      "fail": "{count} odbiorców bez organizacji, użytkownika, nazwy lub adresu e-mail."
+    },
+    "action_needs_deadline": {
+      "fail": "Od {count} odbiorców wymagane jest działanie, ale nie ustalono terminu odpowiedzi."
+    },
+    "suggestion": "Przenumeruj pozycje, wskaż każdy wysyłany dokument i każdego odbiorcę oraz ustal termin odpowiedzi przed wydaniem."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Pismo zapisano jako otrzymane {received}, przed wysłaniem {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Odpowiedź jest należna {due}, przed datą pisma {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Zawiadomienie nie powołuje żadnego postanowienia umowy i może nie być skuteczne na gruncie umowy."
+    },
+    "suggestion": "Popraw daty i wskaż postanowienie umowy, na podstawie którego składane jest zawiadomienie."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Projekt kategorii {category} wymaga wskazanego niezależnego weryfikatora, zanim zostanie oznaczony jako sprawdzony."
+    },
+    "checker_is_designer": {
+      "fail": "Weryfikator {name} jest też projektantem; projekt kategorii 2 lub 3 wymaga niezależnej weryfikacji."
+    },
+    "coordinator_assigned": {
+      "fail": "Nie wskazano koordynatora robót tymczasowych, choć element jest dopuszczony do obciążenia lub w użyciu."
+    },
+    "strike_before_load": {
+      "fail": "Data rozszalowania/demontażu {strike} jest wcześniejsza niż data obciążenia {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Projekt jest należny {due}, po wymaganej dacie obciążenia {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Pozwolenie wygasa {end}, przed rozpoczęciem {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Pozwolenie zamknięto {closed}, przed jego wydaniem {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Obowiązujące pozwolenie na obciążenie wymaga odnotowanej, zaakceptowanej weryfikacji projektu."
+    },
+    "inspection_not_passed": {
+      "fail": "Obowiązujące pozwolenie na obciążenie wymaga odnotowanej, pozytywnej inspekcji."
+    },
+    "suggestion": "Wskaż niezależnego weryfikatora i koordynatora, popraw daty i odnotuj weryfikację projektu oraz inspekcję przed dopuszczeniem do obciążenia."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Zgłoszenie zamknięto bez zapisanego rozwiązania."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Prób nie można uznać za zakończone, dopóki próby funkcjonalne są otwarte lub krytyczne zgłoszenie jest nierozwiązane."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} kontroli wstępnych tego systemu zakończyło się niepowodzeniem."
+    },
+    "prefunctional_open": {
+      "fail": "{count} kontroli wstępnych tego systemu jest nadal otwartych."
+    },
+    "failed_test_needs_note": {
+      "fail": "Nieudana próba nie ma notatki opisującej stwierdzony stan."
+    },
+    "suggestion": "Zapisz rozwiązanie lub obserwację oraz zakończ kontrole wstępne i próby funkcjonalne przed zamknięciem."
+  },
+  "site": {
+    "future_date": "Data {field} ({value}) leży w przyszłości.",
+    "contradiction": "{field} ({value}) jest sprzeczne z {other_field} ({other_value}).",
+    "required_when": "Pole {field} należy wypełnić, gdy {other_field} ma wartość {other_value}.",
+    "limit_exceeded": "{field} ({value}) przekracza limit {limit} wynikający z {limit_field}.",
+    "suggestion": "Sprawdź zapis i przed zapisaniem popraw błędną wartość lub datę."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Koniec {end} nie następuje po początku {start}.",
+      "suggestion": "Popraw daty tak, aby koniec następował po początku."
+    },
+    "period_outside_stay": {
+      "fail": "Okres rozliczenia od {start} do {end} wykracza poza pobyt od {stay_start} do {stay_end}.",
+      "suggestion": "Porównaj okres rozliczeniowy z datami rezerwacji."
+    },
+    "currency_missing": {
+      "fail": "Kwota {amount} jest podana bez waluty.",
+      "suggestion": "Ustaw walutę w rekordzie, stawce pokoju lub projekcie."
+    },
+    "capacity_exceeded": {
+      "fail": "Pokoje dają łącznie {total} miejsc, więcej niż pojemność nominalna {capacity}.",
+      "suggestion": "Zwiększ pojemność nominalną lub sprawdź pojemności pokoi."
+    },
+    "camp_room_charged": {
+      "fail": "Pokój {label} w obozie dla pracowników ma stawkę {rate}.",
+      "suggestion": "Zakwaterowanie w obozie zwykle jest dla brygady bezpłatne; potwierdź, że stawka jest zamierzona."
+    },
+    "nothing_recorded": {
+      "fail": "Status to {state}, ale raport nie zawiera robót, opóźnień, notatek ani obsady.",
+      "suggestion": "Opisz dzień przed zgłoszeniem lub zostaw raport jako szkic."
+    },
+    "delay_unexplained": {
+      "fail": "Zapisano {hours} godz. opóźnienia bez podanej przyczyny.",
+      "suggestion": "Opisz przyczynę opóźnienia, np. pogoda, spóźniona dostawa, dostęp."
+    },
+    "date_in_future": {
+      "fail": "Rekord ma datę {date}, która jeszcze nie nadeszła.",
+      "suggestion": "Popraw datę lub wprowadź rekord po zakończeniu dnia."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} godz. na osobę lub maszynę w ciągu doby, więcej niż 24 godziny doby.",
+      "suggestion": "Sprawdź, czy suma brygady nie została wpisana jako godziny na osobę, lub czy nie ma błędu jednostek."
+    },
+    "hours_without_crew": {
+      "fail": "Zapisano {hours} godz. pracy, ale liczebność załogi wynosi zero.",
+      "suggestion": "Wpisz, ile osób było na budowie."
+    },
+    "incident_undescribed": {
+      "fail": "Zdarzenie zapisano bez opisu.",
+      "suggestion": "Opisz, co się stało, kto brał udział i co zrobiono."
+    },
+    "delay_undescribed": {
+      "fail": "Opóźnienie {hours} godz. zapisano bez powodu.",
+      "suggestion": "Dodaj przyczynę opóźnienia."
+    },
+    "hours_exceed_window": {
+      "fail": "Zapisano {hours} godz. w przedziale zaledwie {span} godz.",
+      "suggestion": "Popraw godziny lub czas rozpoczęcia i zakończenia."
+    },
+    "crew_without_record": {
+      "fail": "Na budowie była brygada {headcount} osób, ale nie zapisano ani robót, ani kontroli, ani opóźnienia.",
+      "suggestion": "Dodaj, co robiła brygada, lub opóźnienie, które wstrzymało roboty."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Pozycja {code} nie jest aktywną pozycją umowy {agreement}; zgłoś ją jako roboty dodatkowe.",
+      "suggestion": "Usuń pozycję z zamówienia i zgłoś pracę jako roboty dodatkowe do zamówienia."
+    },
+    "rate_deviates": {
+      "fail": "Stawka {rate} pozycji {code} różni się od stawki z umowy {expected}.",
+      "suggestion": "Stawki zamówienia pochodzą z umowy ramowej; przelicz pozycję według cennika."
+    },
+    "order_outside_validity": {
+      "fail": "Data zamówienia {date} jest poza okresem obowiązywania umowy: {from} – {to}.",
+      "suggestion": "Datuj zamówienie w ramach obowiązywania lub najpierw przedłuż umowę."
+    },
+    "rate_period_gap": {
+      "fail": "Żaden okres cenowy nie obejmuje daty {date}.",
+      "suggestion": "Dodaj okres cenowy obejmujący tę datę w zakładce Stawki i waloryzacja."
+    },
+    "escalation_unresolved": {
+      "fail": "Wskaźnik {series} nie ma wartości dla okresu {period}; stawki nie można zwaloryzować.",
+      "suggestion": "Wpisz wartość wskaźnika za ten miesiąc we Wskaźniku cen i przelicz zamówienie."
+    },
+    "cap_exceeded": {
+      "fail": "To zamówienie podnosi wykorzystanie umowy do {total} przy limicie {cap}; pozostało {headroom}.",
+      "suggestion": "Zmniejsz zamówienie do pozostałej kwoty albo wystaw je z uzasadnionym wyjątkiem."
+    },
+    "cap_threshold": {
+      "fail": "Wykorzystanie umowy osiągnęło {pct} % limitu.",
+      "suggestion": "Poinformuj zamawiającego z wyprzedzeniem, aby przygotować umowę następczą."
+    },
+    "item_max_qty": {
+      "fail": "Pozycja {code}: zamówiono dotąd {qty}, co przekracza podany maksimum {max}.",
+      "suggestion": "Uzgodnij dodatkową ilość z zamawiającym przed kolejnym zamówieniem."
+    },
+    "min_at_risk": {
+      "fail": "Pozostało {days} dni, a zamówiono {pct} % gwarantowanego minimum.",
+      "suggestion": "Zgłoś zamawiającemu niedobór, dopóki jest jeszcze czas na zamówienie."
+    },
+    "currency_mismatch": {
+      "fail": "Waluta zamówienia {cur} różni się od waluty umowy {agr}.",
+      "suggestion": "Zamówienia wycenia się w walucie umowy."
+    },
+    "adjustment_unknown": {
+      "fail": "Warunek {tag} nie ma w tej umowie żadnej korekty.",
+      "suggestion": "Dodaj korektę w zakładce Warunki albo usuń warunek z zamówienia."
+    },
+    "direct_claim": {
+      "fail": "Roszczenia zgłasza się w zamówieniach wykonawczych, a nie w umowie ramowej.",
+      "suggestion": "Otwórz zamówienie, w ramach którego wykonano pracę, i zgłoś roszczenie tam."
+    },
+    "duplicate_item": {
+      "fail": "Kod pozycji {code} występuje dwukrotnie w okresie cenowym {period}.",
+      "suggestion": "Przed zapisaniem cennika zostaw jeden wiersz dla każdego kodu pozycji."
+    },
+    "measured_over_ordered": {
+      "fail": "Zmierzone {m} przekracza zamówione {o} w wierszu {code}; rozważ roboty dodatkowe.",
+      "suggestion": "Zgłoś dodatkową ilość jako zmianę zamówienia."
+    },
+    "term_over_legal_max": {
+      "fail": "Okres {years} lat przekracza limit {max} lat wg {source} (pakiet).",
+      "suggestion": "Sprawdź okres z zamawiającym; limit podaje pakiet, ale nie jest on egzekwowany."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Odcisk się nie zgadza: zapis daje {actual}, pieczęć mówi {sealed}. Traktuj zapis jako zmieniony."
+    },
+    "arc_total_mismatch": {
+      "fail": "Opieczętowana suma {seal} różni się od wartości umowy {award} o {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} pozycji nie ma rozbicia na zasoby; ich cen nie da się później odtworzyć."
+    },
+    "arc_no_markups": {
+      "fail": "Kosztorys nie ma narzutów do opieczętowania."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Opieczętowano {days} dni po podpisaniu umowy."
+    },
+    "arc_no_receipt": {
+      "fail": "Druga strona nie potwierdziła jeszcze odcisku."
+    },
+    "arc_open_not_closed": {
+      "fail": "Otwarcie {id} trwa od {days} dni bez protokołu."
+    },
+    "arc_open_no_reason": {
+      "fail": "Otwarcie wymaga powodu i odniesienia."
+    },
+    "arc_open_one_party": {
+      "fail": "Podano tylko jedną stronę; zapisz, dlaczego brak drugiej."
+    },
+    "var_basis_no_seal": {
+      "fail": "Pozycja {code} jest wyceniona według pierwotnej podstawy, ale brak opieczętowanego kosztorysu."
+    },
+    "var_basis_deviation": {
+      "fail": "Pozycja {code}: {field} zmieniono z {old} na {new} bez uwagi."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Nowy zasób {res} nie ma daty ceny ani odniesienia do oferty."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Pozycja {code} stosuje narzut {m}, którego nie ma w pieczęci."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Przyjęty koszt {c} odbiega o {pct} % od wartości odniesienia."
+    },
+    "arc_mutation_refused": {
+      "fail": "Opieczętowanego kosztorysu nie można zmienić ani usunąć. Opieczętuj nową wersję, która go zastąpi."
+    },
+    "contents_locked": "Treść pozostaje opieczętowana do rozpoczęcia formalnego otwarcia.",
+    "market_off": "Zapieczętowane kosztorysy nie należą do profilu rynkowego tego projektu.",
+    "contract_required": "Aby zapieczętować kosztorys jako podstawę umowy, potrzebna jest umowa z klientem."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Rewizja {label} nadal jest edytowalna, choć później utworzono {later}; zmiany wprowadzone tutaj nie zostaną przeniesione",
+      "suggestion": "Zablokuj {label}, aby ją zamrozić, lub kontynuuj pracę w najnowszej rewizji"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Ten harmonogram ma więcej niż jeden zatwierdzony plan bazowy ({baselines}).",
+      "suggestion": "Zatwierdź plan bazowy, który ma obowiązywać; zatwierdzenie jednego cofa zatwierdzenie pozostałych."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Stawka {code} nie ma jednostki.",
+      "suggestion": "Podaj jednostkę, do której odnosi się cena, na przykład m2, m3 lub h."
+    },
+    "duplicate_code": {
+      "fail": "Kod {code} jest używany przez więcej niż jedną stawkę w tym projekcie.",
+      "suggestion": "Zostaw jedną stawkę na kod albo nadaj wariantowi własny kod."
+    },
+    "currency_differs": {
+      "fail": "Stawka {code} jest w {currency}, a projekt jest wyceniany w {project_currency}.",
+      "suggestion": "Przelicz stawkę na walutę projektu albo potwierdź, że obca waluta jest zamierzona."
+    },
+    "override_far": {
+      "fail": "Lokalna stawka {code} odbiega o {percent} % od stawki źródłowej {source_rate}.",
+      "suggestion": "Sprawdź, czy nie przesunął się przecinek, albo zapisz, dlaczego ten projekt potrzebuje innej ceny."
+    },
+    "source_changed": {
+      "fail": "Stawka źródłowa {code} zmieniła się z {old} na {new} od skopiowania do projektu.",
+      "suggestion": "Przyjmij nową stawkę źródłową albo świadomie zachowaj stawkę lokalną."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Zadanie {ref} „{name}” nie ma daty rozpoczęcia ani zakończenia.",
+      "finish_before_start": "Zadanie {ref} „{name}” kończy się ({finish}) przed rozpoczęciem ({start}).",
+      "suggestion": "Popraw daty w harmonogramie źródłowym i wyeksportuj go ponownie. Daty nigdy nie są zgadywane przy imporcie."
+    },
+    "unique_ids": {
+      "duplicate_uid": "Identyfikator zadania {ref} występuje więcej niż raz; zachowywane jest tylko pierwsze zadanie.",
+      "suggestion": "Nadaj każdemu zadaniu unikalny identyfikator w harmonogramie źródłowym."
+    },
+    "links_resolve": {
+      "dangling_link": "Zadanie {ref} „{name}”: poprzednika {predecessor} nie ma w pliku, powiązanie jest pomijane.",
+      "duplicate_link": "Zadanie {ref} \"{name}\": drugie powiązanie z poprzednikiem {predecessor} pominięto, dla pary zostaje jedno powiązanie.",
+      "self_link": "Zadanie {ref} „{name}” jest powiązane samo ze sobą, powiązanie jest pomijane.",
+      "unknown_link_type": "Zadanie {ref} „{name}”: typ powiązania {type} jest nieznany i jest odczytywany jako zakończenie-rozpoczęcie.",
+      "suggestion": "Sprawdź powiązania logiczne w harmonogramie źródłowym."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Zadanie {ref} „{name}”: {value}% wykonania jest poza zakresem 0-100 i zostaje ograniczone.",
+      "outline_gap": "Zadanie {ref} „{name}” pomija poziom konspektu ({level}); zostaje umieszczone pod najbliższym zadaniem sumarycznym powyżej.",
+      "suggestion": "Sprawdź % wykonania i wcięcia w harmonogramie źródłowym."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Kalendarz {calendar} nie ma żadnego dnia roboczego.",
+      "suggestion": "Zaznacz dni robocze tego kalendarza w harmonogramie źródłowym."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF nie ma warstwy tekstowej, tabeli nie można odczytać.",
+      "suggestion": "Wyeksportuj harmonogram jako XML MS Project, XER lub Excel i zaimportuj ten plik."
+    },
+    "dates_parsed": {
+      "fail": "Wiersz {row}: początek lub koniec nie jest datą.",
+      "suggestion": "Sprawdź kolumny dat i kolejność dzień/miesiąc albo popraw datę w źródle."
+    },
+    "finish_before_start": {
+      "fail": "Wiersz {row}: koniec jest przed początkiem.",
+      "suggestion": "Popraw daty w harmonogramie źródłowym."
+    },
+    "duration_mismatch": {
+      "fail": "Wiersz {row}: wydrukowany czas trwania różni się od dni roboczych między początkiem a końcem.",
+      "suggestion": "Daty zostają zachowane; sprawdź kolumnę czasu trwania i kalendarz projektu."
+    },
+    "unique_ids": {
+      "fail": "Wiersz {row}: ID czynności jest używane w innym wierszu.",
+      "suggestion": "Nadaj każdej czynności unikalne ID w harmonogramie źródłowym."
+    },
+    "links_resolve": {
+      "fail": "Wiersz {row}: poprzednik nie jest czynnością z tabeli.",
+      "suggestion": "Sprawdź kolumnę poprzedników; nierozpoznane powiązania są pomijane."
+    }
+  },
+  "commercial_control": {
+    "ok": "Sprawdzono, brak uwag",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} z {total} wycenionych pozycji nie ma stawki docelowej i jest budżetowanych po cenie sprzedaży (np. {sample})",
+        "suggestion": "Wpisz docelową stawkę kosztową w tych pozycjach, aby budżet był kosztem, z którego rozliczana jest budowa"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} nie ma WBS ani kodu kosztu: zaangażowane {committed}, rzeczywiste {actual}",
+        "suggestion": "Przypisz pozycję zamówienia, podwykonawstwo lub fakturę do elementu WBS, aby CVR mógł ją ująć"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} wynosi {total}, a własne pozycje i elementy podrzędne sumują się do {parts}",
+        "suggestion": "Odśwież raport ze struktury kosztów lub sprawdź pozycje przypisane do elementu WBS spoza projektu"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Pozycja {ordinal} jest nadmiernie zaangażowana: zamówiono {committed_qty} z {budget_qty}, {committed_value} przy budżecie {budget_value}",
+        "suggestion": "Sprawdź podwójne zamówienie albo wprowadź zmianę lub przesunięcie budżetu, zanim zaangażujesz więcej"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Kwoty od {low} do {high} nie trafiają do żadnego zatwierdzającego (krok {step})",
+          "suggestion": "Poszerz sąsiedni przedział lub dodaj krok, aby każda kwota miała zatwierdzającego"
+        },
+        "overlap": {
+          "fail": "Krok {step} nakłada się na niższy przedział od {low} do {high}; te kwoty podpisują obaj zatwierdzający",
+          "suggestion": "Niech każdy przedział zaczyna się tam, gdzie kończy poprzedni, chyba że podpisać mają obaj"
+        },
+        "empty": {
+          "fail": "Krok {step} ma przedział od {low} do {high}, który nie obejmuje żadnej kwoty",
+          "suggestion": "Ustaw minimum poniżej maksimum albo zostaw maksimum puste, jeśli nie ma limitu"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Pozycja {line}: ilość oceniona {assessed} przekracza zgłoszoną {submitted}",
+        "suggestion": "Oceniaj najwyżej to, co zgłoszono, a dodatkowe roboty ujmuj jako zmianę"
+      },
+      "certified_within_assessed": {
+        "fail": "Pozycja {line}: ilość poświadczona {certified} przekracza ocenioną {assessed}",
+        "suggestion": "Poświadczaj najwyżej to, co oceniono, albo najpierw oceń pozycję ponownie"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Pozycja {line}: narastająco {cumulative} jest poniżej poprzedniego {prior} bez uwagi",
+        "suggestion": "Dodaj uwagę wyjaśniającą ponowny obmiar lub korektę"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Pozycja {ordinal} nie podaje kodu normy {base}. Kosztorys oparty na normach podaje normę w każdej pozycji.",
+      "suggestion": "Wpisz kod normy w klasyfikacji {classification} tej pozycji."
+    },
+    "code_shape": {
+      "fail": "„{code}” w pozycji {ordinal} nie jest kodem {base}. Oczekiwany kod w rodzaju {example}."
+    },
+    "legacy_prefix": {
+      "fail": "„{code}” w pozycji {ordinal} ma wycofany prefiks {old}. Obowiązujący kod to {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Pozycja normy {code} nie ma roboczogodzin lub średniej kategorii robót.",
+      "suggestion": "Dodaj zasób robocizny z roboczogodzinami na jednostkę i średnią kategorią robót z normy."
+    },
+    "grade_range": {
+      "fail": "Kategoria {grade} w pozycji {ordinal} jest poza zakresem {min}–{max} lub nie jest wielokrotnością {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} wynosi {percent} %, limit to {cap} % kosztów bezpośrednich ({source}).",
+      "suggestion": "Obniż narzut do limitu albo ustaw finansowanie prywatne, jeśli roboty nie są opłacane ze środków publicznych."
+    },
+    "investor_exact": {
+      "fail": "Kosztorys inwestorski ze środków {funding}: {markup} powinien wynosić dokładnie {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: materiał {material} w pozycji {ordinal} ma {count} z {required} ofert cenowych i brak analizy cen.",
+      "suggestion": "Zapisz oferty dostawców dla materiału albo dołącz raport z analizy cen."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} wynosi {percent} %; podstawowa stawka VAT w {country} to {rate} %.",
+      "suggestion": "Ustaw w pozycji podatku stawkę podstawową albo zapisz w kosztorysie, dlaczego obowiązuje inna stawka lub zwolnienie."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Zbiór punktów {name} nie ma układu współrzędnych: podaj EPSG lub układ lokalny przed obliczeniem objętości lub działek.",
+      "suggestion": "Ustaw układ współrzędnych projektu, a następnie wskaż, w jakim układzie pomierzono plik."
+    },
+    "crs_unconfirmed": {
+      "fail": "Układ współrzędnych wykryty automatycznie (pewność {confidence}); potwierdź przed użyciem.",
+      "suggestion": "Otwórz Ustaw układ projektu i potwierdź wykryty układ lub wybierz inny."
+    },
+    "duplicate_point": {
+      "fail": "Powtórzony numer punktu {point_id} z różnymi współrzędnymi.",
+      "suggestion": "Zostaw jeden pomiar: usuń zbiór z błędnym i zaimportuj go ponownie."
+    },
+    "traverse_misclosure": {
+      "fail": "Ciąg {name} zamyka się z odchyłką 1:{r}, poniżej minimum profilu 1:{min}.",
+      "suggestion": "Sprawdź boki pod kątem błędu grubego, pomierz ponownie najsłabszy bok lub potwierdź wartość profilu."
+    },
+    "level_misclosure": {
+      "fail": "Odchyłka niwelacji {f} mm przekracza k·√km przy k = {k} mm.",
+      "suggestion": "Powtórz niwelację lub sprawdź wysokości użytych reperów."
+    },
+    "cogo_parallel": {
+      "fail": "Linie są równoległe: brak przecięcia.",
+      "suggestion": "Sprawdź azymuty lub wybierz dwie przecinające się linie."
+    },
+    "cogo_two_solutions": {
+      "fail": "Wcięcie liniowe ma dwa rozwiązania; wybierz jedno.",
+      "suggestion": "Zachowaj punkt po właściwej stronie bazy."
+    },
+    "angular_misclosure": {
+      "fail": "Odchyłka kątowa {a}\" przekracza {k}\" × √{n}.",
+      "suggestion": "Sprawdź kąty pod kątem błędów grubych, pomierz je ponownie lub potwierdź klasę dokładności."
+    },
+    "level_arithmetic": {
+      "fail": "Dziennik niwelacji {name}: kontrola rachunkowa nie zgadza się, ΣW − ΣP = {d}, a ostatnia wysokość − pierwsza = {r}.",
+      "suggestion": "Sprawdź odczyty i obliczenia w każdym wierszu."
+    },
+    "geoid_missing": {
+      "fail": "Układ wysokości {v} wymaga siatki geoidy {g}, która nie jest zainstalowana; wysokości pozostają jak pomierzone.",
+      "suggestion": "Poproś administratora o instalację siatki w folderze danych PROJ lub zachowaj wysokości pomierzone."
+    },
+    "legacy_grid": {
+      "fail": "Układ {epsg} jest układem dawnym w kraju {country}; układ podstawowy to {p}.",
+      "suggestion": "Zachowaj go, jeśli rysunki go używają; nowe prace zwykle w układzie podstawowym."
+    },
+    "local_grid_points": {
+      "fail": "Układ lokalny wymaga co najmniej 2 punktów dostosowania.",
+      "suggestion": "Dodaj punkty znane w układzie budowy i w układzie państwowym."
+    },
+    "local_grid_residual": {
+      "fail": "Odchyłka {r} mm na {id} przekracza {t} mm.",
+      "suggestion": "Sprawdź punkt w obu wykazach lub użyj go tylko jako punktu kontrolnego."
+    },
+    "local_grid_scale": {
+      "fail": "Skala {s} ppm różni się od 1 o więcej niż {t} ppm; sprawdź jednostki (stopy czy metry).",
+      "suggestion": "Upewnij się, że oba wykazy współrzędnych mają tę samą jednostkę."
+    },
+    "ground_grid": {
+      "fail": "Odległości w szkicu tyczenia są w układzie; różnica teren/układ na {d} m wynosi {mm} mm.",
+      "suggestion": "Odległości mierzone w terenie są terenowe: podziel odległości w układzie przez łączny współczynnik skali."
+    },
+    "gsi_unit": {
+      "fail": "Słowo GSI {wi} ma nieznany kod jednostki {u}.",
+      "suggestion": "Wyeksportuj plik ponownie w metrach lub stopach."
+    },
+    "foot_definition": {
+      "fail": "Plik jest w stopach, a projekt w metrach; wybierz definicję stopy.",
+      "suggestion": "Wybierz stopę międzynarodową (0,3048 m) lub stopę geodezyjną USA (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "Pominięto {n} surowych obserwacji bez zredukowanych współrzędnych.",
+      "suggestion": "Zredukuj obserwacje w rejestratorze i wyeksportuj współrzędne."
+    },
+    "export_crs": {
+      "fail": "Układ eksportu {a} różni się od układu projektu {b}; współrzędne przeliczono.",
+      "suggestion": "Upewnij się, że program docelowy oczekuje układu eksportu."
+    },
+    "control_check": {
+      "fail": "Punkt osnowy {id}: pomiar kontrolny odbiega o {r} mm, więcej niż tolerancja {t} mm.",
+      "suggestion": "Pomierz punkt ponownie; jeśli się przesunął, nie tyczy od niego, dopóki nie zostanie odtworzony."
+    },
+    "lsq_global_test": {
+      "fail": "Test globalny wyrównania niezaliczony: sigma0 {s}, ważona suma kwadratów poprawek {v} poza [{lo}, {hi}].",
+      "suggestion": "Porównaj odchylenia standardowe a priori z użytym instrumentem, a potem szukaj błędu grubego w oznaczonej obserwacji."
+    },
+    "lsq_outlier": {
+      "fail": "Obserwacja na {obs} ma poprawkę standaryzowaną {w}, powyżej wartości krytycznej 3,29.",
+      "suggestion": "Sprawdź zapis obserwacji lub powtórz ją przed przyjęciem wyrównania."
+    },
+    "code_unknown": {
+      "fail": "Kodu {code} nie ma w bibliotece kodów ({count} punktów).",
+      "suggestion": "Dodaj kod do biblioteki lub popraw kody punktów."
+    },
+    "string_short": {
+      "fail": "Linia {name} ma tylko jeden punkt, linia nie powstaje.",
+      "suggestion": "Zakoduj drugi punkt linii lub popraw jej numer."
+    },
+    "string_short_closed": {
+      "fail": "Linia {name} jest zamknięta, ale ma tylko {count} punkty.",
+      "suggestion": "Linia zamknięta wymaga co najmniej trzech punktów."
+    },
+    "ring_open": {
+      "fail": "Narysowany wielokąt ma mniej niż trzy różne wierzchołki.",
+      "suggestion": "Dodaj wierzchołki lub usuń wielokąt."
+    },
+    "ring_crosses": {
+      "fail": "Narysowany wielokąt przecina sam siebie w pobliżu E {e}, N {n}.",
+      "suggestion": "Przesuń lub usuń wierzchołek, aby krawędzie się nie przecinały."
+    },
+    "code_duplicate": {
+      "fail": "Biblioteka kodów zawiera kod {code} więcej niż raz.",
+      "suggestion": "Zostaw jeden wpis na kod."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Obie powierzchnie pokrywają się tylko na {p} % obszaru: objętość nie ma sensu.",
+      "suggestion": "Sprawdź, czy obie powierzchnie są w tym samym układzie współrzędnych i obejmują ten sam teren."
+    },
+    "low_coverage": {
+      "fail": "Tylko {c} % obszaru ma dane w obu powierzchniach (minimum {min} %).",
+      "suggestion": "Dodaj punkty tam, gdzie brakuje powierzchni, lub zawęź granicę do pokrytego obszaru."
+    },
+    "coarse_scan": {
+      "fail": "Ta objętość pochodzi z grubego skanu (LOA10) bez podanego powodu.",
+      "suggestion": "Użyj skanu o dokładności geodezyjnej lub napisz, dlaczego ten skan wystarcza."
+    },
+    "bank_volume": {
+      "fail": "Ilość to objętość w stanie rodzimym (w gruncie); współczynnik spulchnienia nie jest zastosowany.",
+      "suggestion": "Wyślij urobek spulchniony, jeśli pozycja przedmiaru jest mierzona w stanie luźnym."
+    },
+    "no_ground_class": {
+      "fail": "Chmura punktów nie ma punktów terenu (klasa 2); dla powierzchni {code} użyto wszystkich punktów.",
+      "suggestion": "Sklasyfikuj chmurę w programie do skanowania lub sprawdź, czy roślinność i maszyny nie weszły do powierzchni."
+    },
+    "breakline_missed": {
+      "fail": "{n} odcinków linii nieciągłości powierzchni {code} nie udało się zachować jako krawędzi trójkątów.",
+      "suggestion": "Sprawdź, czy linie nieciągłości nie przecinają się i leżą wewnątrz powierzchni."
+    },
+    "no_factors": {
+      "fail": "Brak współczynników spulchnienia i zagęszczenia dla {material}: pokazano tylko objętości w stanie rodzimym.",
+      "suggestion": "Wpisz współczynniki dla tego materiału z opinii geotechnicznej."
+    },
+    "pad_ring_open": {
+      "fail": "Obrys platformy {name} nie jest zamkniętym pierścieniem z powierzchnią.",
+      "suggestion": "Narysuj co najmniej trzy narożniki i zamknij pierścień."
+    },
+    "pad_self_intersects": {
+      "fail": "Obrys platformy {name} przecina sam siebie {n} razy.",
+      "suggestion": "Przesuń narożniki tak, aby boki się nie przecinały."
+    },
+    "pad_no_level": {
+      "fail": "Platforma {name} nie ma rzędnej.",
+      "suggestion": "Wpisz rzędną projektową platformy w metrach."
+    },
+    "pad_batter_open": {
+      "fail": "{n} narożników skarpy platformy {name} nie dosięgło terenu.",
+      "suggestion": "Rozszerz powierzchnię terenu wokół platformy lub zmniejsz skarpę."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Punkt {id} odchylony o {d} mm, tolerancja {t} mm",
+      "suggestion": "Wytycz punkt ponownie i zapisz pomiar albo utwórz szkic NCR."
+    },
+    "record_untraceable": {
+      "fail": "Zapis tyczenia {id} nie ma instrumentu ani punktów osnowy.",
+      "suggestion": "Wpisz instrument i punkty osnowy, na których stało stanowisko."
+    },
+    "sheet": {
+      "title": "Arkusz tyczenia",
+      "project": "Projekt",
+      "crs": "Układ współrzędnych",
+      "request": "Zlecenie",
+      "tolerance": "Tolerancja",
+      "element": "Element konstrukcyjny",
+      "generated": "Wygenerowano",
+      "point": "Punkt",
+      "design_e": "Projekt E",
+      "design_n": "Projekt N",
+      "design_z": "Projekt Z",
+      "measured_e": "Pomiar E",
+      "measured_n": "Pomiar N",
+      "verdict": "Wynik",
+      "by": "Zmierzył",
+      "verdict_pass": "W tolerancji",
+      "verdict_fail": "Poza tolerancją",
+      "verdict_open": "Otwarte",
+      "verdict_no_tolerance": "Brak profilu",
+      "counts": "W tolerancji: {passed} · Poza tolerancją: {failed} · Otwarte: {open}",
+      "findings": "Ustalenia",
+      "no_profile": "Brak profilu, ustaw go",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Układ / teren",
+      "scale_line": "ŁWS {csf} (k {k}, h {h} m): {grid} m w układzie = {ground} m w terenie"
+    },
+    "profile_uncovered": {
+      "fail": "Profil podłużny nie obejmuje kilometrażu {c}.",
+      "suggestion": "Wydłuż profil lub ogranicz listę tyczenia do jego zakresu."
+    },
+    "spiral_skipped": {
+      "fail": "Brak parametru klotoidy; element {n} pominięty.",
+      "suggestion": "Wyeksportuj oś ponownie z długością klotoidy i oboma promieniami."
+    },
+    "stake_unresolved": {
+      "fail": "Punkt tyczenia {id} jest poza tolerancją i nie ma ani NCR, ani zaakceptowanej odchyłki.",
+      "suggestion": "Utwórz szkic NCR albo zaakceptuj odchyłkę z podaniem przyczyny."
+    },
+    "radius_below_min": {
+      "fail": "Promień {r} m w {ip} jest mniejszy od minimum {rmin} m dla {v} km/h.",
+      "suggestion": "Zwiększ promień lub obniż prędkość projektową i zapisz powód."
+    },
+    "curves_overlap": {
+      "fail": "Łuki {a} i {b} nachodzą na siebie: potrzebują {need} m prostej o długości {have} m.",
+      "suggestion": "Zmniejsz jeden z promieni lub przesuń wierzchołek."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Działka {id}: obliczona powierzchnia {a} m2 różni się od ewidencyjnej {l} m2 o więcej niż tolerancja ({t}).",
+      "suggestion": "Sprawdź punkty graniczne z wypisem z rejestru lub zanotuj, dlaczego powierzchnie się różnią."
+    },
+    "ring_invalid": {
+      "fail": "Działka {id}: obwód niezamknięty lub samoprzecinający się.",
+      "suggestion": "Popraw punkty graniczne tak, aby obiegały działkę raz bez przecięć."
+    },
+    "zone_not_acquired": {
+      "fail": "Strefa robót nachodzi na jeszcze nienabytą działkę {id} ({area} m2).",
+      "suggestion": "Nabądź działkę lub uzgodnij dostęp przed rozpoczęciem robót albo przesuń strefę robót."
+    },
+    "overlap": {
+      "fail": "Działki {a} i {b} nakładają się na {area} m2.",
+      "suggestion": "Popraw wspólną granicę, aby obie działki używały tych samych punktów."
+    },
+    "gap": {
+      "fail": "Szczelina {gap} m między działkami {a} i {b}.",
+      "suggestion": "Niech obie działki używają tych samych punktów granicznych albo potwierdź, że pas należy do innej działki."
+    },
+    "id_format": {
+      "fail": "Numer {id} nie pasuje do formatu {label} (na przykład {example}).",
+      "suggestion": "Skopiuj numer dokładnie tak, jak zapisuje go rejestr."
+    },
+    "pdf": {
+      "title": "Wykaz działek",
+      "project": "Projekt",
+      "crs": "Układ współrzędnych",
+      "method": "Metoda",
+      "method_value": "Powierzchnia ze współrzędnych granicy (wzór Gaussa), zaokrąglona do {decimals} miejsc, m2",
+      "printed": "Wydrukował",
+      "legal": "Powierzchnia ewidencyjna (m2)",
+      "computed": "Obliczona (m2)",
+      "diff": "Różnica (m2)",
+      "status": "Status działki",
+      "rights": "Prawa",
+      "cost": "Koszt",
+      "findings": "Uwagi",
+      "total": "Razem, działki: {count}",
+      "acquired_of": "Nabyte {acquired} z {total}",
+      "findings_title": "Uwagi",
+      "no_findings": "Brak uwag.",
+      "disclaimer": "Właściciele i prawa są pokazane tak, jak zapisano je w tym projekcie. Wykaz nie jest opinią prawną ani wypisem z rejestru.",
+      "status_needed": "Potrzebna",
+      "status_negotiating": "Negocjacje",
+      "status_acquired": "Nabyta",
+      "status_expropriation": "Wywłaszczenie"
+    },
+    "subdivision_area": {
+      "fail": "Powierzchnie działek {a} + {b} różnią się od działki pierwotnej {p} (różnica {d} m²).",
+      "suggestion": "Sprawdź linię podziału: części muszą dawać działkę pierwotną."
+    },
+    "corner_rpp": {
+      "fail": "Dokładność punktu granicznego {id} {r} m przekracza {limit} m.",
+      "suggestion": "Pomierz punkt ponownie lub sprawdź przypisaną mu klasę dokładności."
+    },
+    "setback": {
+      "fail": "Obrys {f} jest {d} m od granicy {b}; wymagana odległość {s} m.",
+      "suggestion": "Sprawdź położenie obrysu względem wymaganej odległości od granicy."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Punkt {id}: przemieszczenie {d} mm lub prędkość {r} mm/day przekroczyło próg: {level}",
+      "suggestion": "Sprawdź punkt i konstrukcję, a następnie potwierdź alarm notatką."
+    },
+    "level": {
+      "ok": "W normie",
+      "alert": "Ostrzeżenie",
+      "action": "Interwencja",
+      "alarm": "Poziom alarmowy"
+    },
+    "risk": {
+      "title": "Punkt pomiarowy {id}: {level}",
+      "description": "Przemieszczenie {d} mm, prędkość {r} mm/day względem {profile}. Szkic otworzył monitoring: sprawdź go i wskaż osobę odpowiedzialną."
+    },
+    "report": {
+      "title": "Raport alarmów monitoringu",
+      "project": "Projekt",
+      "crs": "Układ współrzędnych",
+      "profile": "Profil progów",
+      "generated": "Wygenerowano",
+      "point": "Punkt",
+      "baseline": "Wartość wyjściowa (m)",
+      "latest": "Ostatnia (m)",
+      "displacement": "Przemieszczenie (mm)",
+      "rate": "Prędkość (mm/day)",
+      "level": "Poziom",
+      "acknowledged": "Potwierdzono",
+      "counts": "Poziom alarmowy: {alarm} · Interwencja: {action} · Ostrzeżenie: {alert} · W normie: {ok}",
+      "findings": "Ustalenia",
+      "no_profile": "Brak profilu, ustaw go",
+      "ack_yes": "Tak",
+      "ack_no": "Nie"
+    },
+    "forecast": {
+      "fail": "Prognoza: punkt {id} osiągnie poziom {level} za {d} dni.",
+      "suggestion": "Zaplanuj dodatkowy pomiar i przeanalizuj trend przed osiągnięciem progu."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Gęstość jest założona, nie zmierzona: tony są tak wiarygodne jak to założenie.",
+      "suggestion": "Zważ próbkę lub weź gęstość z dokumentów dostawy."
+    },
+    "variance_high": {
+      "fail": "Pomiar różni się od stanu księgowego o {v} %, powyżej tolerancji {t} %.",
+      "suggestion": "Sprawdź gęstość i powierzchnię bazową, potem zaproponuj korektę i potwierdź ją, jeśli różnica jest realna."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Realizacja okresu {c} % jest poza pasmem {lo}-{hi} %.",
+      "suggestion": "Sprawdź plan i pomiar, a przed rozliczeniem wyjaśnij różnicę w notatce do okresu."
+    },
+    "truck_differs": {
+      "fail": "Tony według liczenia kursów różnią się o {v} % od zmierzonych, powyżej kontroli {t} %.",
+      "suggestion": "Sprawdź ładunek na kurs i gęstość, a następnie ponownie porównaj obie powierzchnie."
+    },
+    "material_unassigned": {
+      "fail": "Poligony materiału pokrywają tylko {p} % jednostki; reszta nie ma gęstości ani ton."
+    },
+    "overbreak": {
+      "fail": "Nadwyłom wyrobiska {o} % ({n} profili poniżej projektu) przekracza kontrolę {t} %."
+    },
+    "profile_outside": {
+      "fail": "Profil w kilometrażu {c} m leży poza projektowym kilometrażem wyrobiska."
+    },
+    "hole_collar": {
+      "fail": "Otwór {id}: wylot jest {v} m od projektu, ponad tolerancję {t} m."
+    },
+    "hole_depth": {
+      "fail": "Otwór {id}: głębokość różni się o {v} m od projektu, ponad tolerancję {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Cap. 652 (Security of Payment) obejmuje tę umowę: odpowiedź w ciągu 30 dni, zapłata w ciągu 60 dni od roszczenia"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Umowa prywatna podlega Cap. 652 tylko przy nowym budynku lub robotach wymagających zgody Building Authority: potwierdź zakres"
+    },
+    "sopo_response_late": {
+      "fail": "Do {date} nie doręczono odpowiedzi na roszczenie: kwota jest sporna i może trafić do adjudykacji"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Termin zapłaty {n} dni przekracza 60 dni dozwolone przez Cap. 652"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Termin odpowiedzi {n} dni przekracza 30 dni dozwolone przez Cap. 652"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Powstał spór o zapłatę: doręcz zawiadomienie o adjudykacji do {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Klauzula pay-when-paid: Cap. 652 czyni warunkową zapłatę nieskuteczną"
+    },
+    "levy_missing": {
+      "fail": "Roboty przekraczają HK$3,000,000, ale w kosztorysie brak opłaty CIC (0,5%) lub opłaty CWR (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "Roboty nie przekraczają HK$3,000,000: opłaty CIC i CWR nie są należne"
+    },
+    "tax_nonzero": {
+      "fail": "Naliczono pozycję VAT lub GST, ale w Hongkongu nie ma takiego podatku: ustaw zero"
+    },
+    "retention_over_limit": {
+      "fail": "Zatrzymanie {x} przekracza umowny limit {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Suma prime cost nie ma pozycji zysku i obsługi"
+    },
+    "index_attribution": {
+      "fail": "Indeks cen ArchSD nie podaje źródła: wskaż Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Firma jest {distance} km od budowy, poza promieniem wyszukiwania {radius} km",
+      "suggestion": "Zostaw firmę, jeśli obsługuje ten rejon, lub zwiększ promień."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Skonto {discount} zastosowane, ale nieuzgodnione w umowie (VOB/B 16 (5) 2)",
+      "suggestion": "Wpisz stawkę i termin skonta do umowy podwykonawczej albo zapłać bez skonta."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Zatrzymanie {rate}% z płatności przekracza {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Obniż zatrzymanie z płatności do maksimum VOB/B."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Pozycja {code} nie ma udziału projektu {project}; kosztu nie można podzielić.",
+      "suggestion": "Wpisz ilość projektu albo 0, jeśli nie bierze tej pozycji."
+    },
+    "share_sum_mismatch": {
+      "fail": "Udziały pozycji {code} sumują się do {sum}, ilość pozycji to {qty}.",
+      "suggestion": "Popraw udziały lub ilość, aż będą dokładnie zgodne."
+    },
+    "share_cost_line_missing": {
+      "fail": "Udział {project} w pozycji {code} nie ma pozycji kosztowej; nie pojawi się w raporcie kosztów.",
+      "suggestion": "Wybierz pozycję kosztową projektu dla tego udziału."
+    },
+    "entity_missing": {
+      "fail": "Projekt {project} nie ma podmiotu prawnego; umowa nie może wskazać kupującego.",
+      "suggestion": "Przypisz projekt do spółki grupy w ustawieniach projektu."
+    },
+    "project_over_budget": {
+      "fail": "{project}: udzielenie {net} przekracza budżet {budget} o {delta}.",
+      "suggestion": "Sprawdź budżet projektu lub uzgodnij przekroczenie przed udzieleniem."
+    },
+    "award_split_unreconciled": {
+      "fail": "Udziały projektów sumują się do {sum}, zamówienie wynosi {total}.",
+      "suggestion": "Przelicz podział; grosz z zaokrąglenia trafia do największego projektu."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Projekt {project} nie należy do tego zakupu zbiorczego.",
+      "suggestion": "Składaj zamówienia tylko dla projektów zakupu zbiorczego."
+    },
+    "calloff_over_share": {
+      "fail": "{project} zamówił {used} z {share} {unit} w pozycji {code}.",
+      "suggestion": "Zwiększ udział projektu lub najpierw uzgodnij dodatkową ilość."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} jest zablokowany w rejestrze podwykonawców i nie może otrzymać zamówienia.",
+      "suggestion": "Zdejmij blokadę w rejestrze lub udziel zamówienia innej firmie."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Pozycja {ordinal} nie ma opisu",
+      "suggestion": "Nadaj pozycji krótki opis; odbiorca czyta według niego kosztorys"
+    },
+    "unit_specified_per_item": {
+      "fail": "Pozycja {ordinal} nie ma jednostki miary",
+      "suggestion": "Podaj jednostkę miary pozycji (m, m2, m3, szt., ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Pozycja {ordinal} nie ma ilości",
+      "suggestion": "Wpisz ilość, którą wykonawcy mają wycenić"
+    },
+    "unit_price_present_x84": {
+      "fail": "Pozycja {ordinal} nie ma ceny jednostkowej",
+      "suggestion": "Wyceń wszystkie pozycje przed wysłaniem pliku"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Pozycja {ordinal}: wartość {total} nie jest równa ilości x cenie jednostkowej ({expected})",
+      "suggestion": "Przelicz wartość pozycji"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Numer pozycji {ordinal} występuje więcej niż raz",
+      "suggestion": "Nadaj każdej pozycji własny numer"
+    },
+    "oz_format_valid": {
+      "fail": "Numer pozycji '{ordinal}' nie odpowiada formatowi GAEB",
+      "suggestion": "Użyj najwyżej pięciu poziomów, każdy do 14 liter lub cyfr, np. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Wymiana nie podaje waluty",
+      "suggestion": "Ustaw walutę projektu, aby plik ją zawierał"
+    },
+    "xml_schema_valid": {
+      "fail": "Plik nie jest poprawnym GAEB DA XML 3.3 ({reason})",
+      "suggestion": "Ponownie wyeksportuj plik z programu nadawcy jako GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "Plik {phase} nie ma struktury właściwej dla swojej fazy: {problems}",
+      "suggestion": "Sprawdź, czy plik dotyczy właściwej fazy i jest kompletny"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Plik nie podaje wykonawcy",
+      "suggestion": "Wpisz nazwę firmy w danych wykonawcy w pliku"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % punktów skanu nad {surface} leży poza tolerancją ±{tol} mm; limit to {limit} %.",
+      "suggestion": "Otwórz mapę cieplną, sprawdź na budowie strefy czerwone i niebieskie i popraw je lub zmierz ponownie, zanim ilość zostanie użyta."
+    },
+    "low_coverage": {
+      "fail": "Skan pokrywa {share} % powierzchni projektowej {surface}; oczekiwane jest co najmniej {floor} %.",
+      "suggestion": "Zeskanuj brakujące strefy albo traktuj statystyki jako dotyczące tylko zeskanowanej części."
+    },
+    "no_overlap": {
+      "fail": "Żaden punkt skanu nie leży nad powierzchnią projektową {surface}.",
+      "suggestion": "Sprawdź, czy skan i projekt są w tym samym układzie współrzędnych i czy wybrano właściwą powierzchnię."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Skan a projekt",
+    "scan": "Skan",
+    "design": "Powierzchnia projektowa",
+    "tolerance": "Tolerancja",
+    "points": "Punkty porównane / odczytane",
+    "mean": "Średnie odchylenie",
+    "rms": "Średnia kwadratowa",
+    "p95": "P95 odchylenia bezwzględnego",
+    "within": "W tolerancji",
+    "high": "Powyżej projektu",
+    "low": "Poniżej projektu",
+    "coverage": "Pokryta powierzchnia projektu",
+    "findings": "Ustalenia",
+    "map": "Mapa odchyleń (najgorsza komórka w bloku)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Pozycja '{position}' nie ma ceny jednostkowej, dlatego kosztorys projektu ją pomija.",
+      "suggestion": "Wpisz cenę jednostkową lub wybierz pozycję kosztową dla tej pozycji."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Rewizja modelu {number} czeka na akceptację od {days} dni.",
+      "suggestion": "Zaakceptuj lub odrzuć rewizję, aby kosztorys odpowiadał bieżącemu modelowi."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Pozycja '{position}' nie ma ilości z modelu lub część jej elementów nie ma zmierzonej ilości.",
+      "suggestion": "Sprawdź, czy wybrane elementy mają zmierzoną ilość, lub wpisz ilość ręcznie."
+    },
+    "brief_plausible": {
+      "unknown_type": "Typ budynku '{value}' jest nieznany.",
+      "gfa_invalid": "Powierzchnia całkowita musi być liczbą dodatnią.",
+      "storeys_invalid": "Liczba kondygnacji musi być liczbą całkowitą co najmniej 1.",
+      "storeys_over_type_max": "Ten typ budynku projektuje się z najwyżej {max} kondygnacjami.",
+      "quality_invalid": "Jakość musi być ekonomiczna, standardowa lub wysoka.",
+      "height_over_limit": "Kondygnacje sięgają {height} m, powyżej limitu wysokości {limit} m.",
+      "clear_height_below_minimum": "Wysokość w świetle {clear} m jest poniżej minimum kraju {minimum} m.",
+      "storey_too_small": "Każda kondygnacja miałaby {footprint} m2, poniżej minimum {minimum} m2.",
+      "footprint_over_plot": "Powierzchnia zabudowy {footprint} m2 jest większa niż działka {plot} m2.",
+      "fx_invalid": "Kurs wymiany musi być liczbą dodatnią.",
+      "source_missing": "Żadne źródło nie podaje '{field}' dla tego typu budynku; wpisz to w założeniach.",
+      "wwr_invalid": "Udział okien musi wynosić od 0 do 1.",
+      "value_invalid": "'{field}' musi być liczbą dodatnią w rozsądnym zakresie."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {count} elementów typu {element_type} nie jest powiązanych z żadną pozycją kosztorysu.",
+      "suggestion": "Powiąż elementy w przeglądarce BIM albo nadaj pozycji jednostkę, którą mierzy model (m, m2, m3, kg, szt.)."
+    },
+    "position_no_elements": {
+      "fail": "Pozycja {ordinal} jest przypisana do modelu {model}, ale żaden element tego modelu nie jest z nią powiązany.",
+      "suggestion": "Powiąż elementy w przeglądarce BIM albo nadaj pozycji jednostkę, którą mierzy model (m, m2, m3, kg, szt.)."
+    },
+    "unit_no_quantity": {
+      "fail": "Pozycja {ordinal} w {unit} nie otrzymuje ilości z {count} powiązanych elementów: model nie ma dla nich wartości w tym wymiarze.",
+      "suggestion": "Powiąż elementy w przeglądarce BIM albo nadaj pozycji jednostkę, którą mierzy model (m, m2, m3, kg, szt.)."
+    },
+    "suggestion": "Powiąż elementy w przeglądarce BIM albo nadaj pozycji jednostkę, którą mierzy model (m, m2, m3, kg, szt.)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} nie ma zasobów, więc cały budżet trafił do Inne",
+      "suggestion": "Dodaj zasoby pozycji lub przenieś kwotę na właściwy rodzaj kosztu"
+    },
+    "resources_unpriced": {
+      "fail": "{line} ma zasoby wycenione w walucie bez kursu wymiany do waluty projektu, więc nie wzięły udziału w podziale: {resources}",
+      "suggestion": "Dodaj kurs wymiany w ustawieniach waluty projektu, a następnie wygeneruj budżet ponownie"
+    },
+    "unknown_type": {
+      "fail": "{line} ma kategorię \"{category}\", która nie jest rodzajem kosztu",
+      "suggestion": "Ustaw dla linii robociznę, materiały, sprzęt, podwykonawstwo lub inne"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Faktura {invoice} przekracza o {excess} kwotę {remaining} pozostałą na {commitment}",
+      "suggestion": "Zatwierdź zmianę zwiększającą zobowiązanie lub popraw kwotę faktury"
+    },
+    "commitment_currency": {
+      "fail": "Faktura {invoice} jest w {invoice_currency}, a {commitment} w {commitment_currency}",
+      "suggestion": "Wprowadź fakturę w walucie jej zamówienia lub umowy podwykonawczej"
+    },
+    "commitment_retention": {
+      "fail": "Faktura {invoice} zatrzymuje {retention}, mniej niż uzgodnione na {commitment} zatrzymanie {expected} ({percent}%)",
+      "suggestion": "Zatrzymaj uzgodnioną kwotę lub zanotuj, dlaczego nie ma zastosowania"
+    },
+    "duplicate_number": {
+      "fail": "Numer faktury {invoice} od tego dostawcy został już wprowadzony",
+      "fail_other_project": "Numer faktury {invoice} od tego dostawcy został już wprowadzony w innym projekcie",
+      "suggestion": "Otwórz wcześniejszą fakturę; anuluj tę, jeśli to ten sam dokument"
+    },
+    "possible_duplicate": {
+      "fail": "Faktura {invoice} ma tego samego dostawcę, kwotę ({amount}) i datę ({on}) co faktura {other}",
+      "suggestion": "Sprawdź, czy ta sama faktura nie została wprowadzona dwa razy pod innym numerem"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Płatność zaplanowano na {scheduled}, przed datą faktury {invoice_date}",
+      "suggestion": "Zaplanuj płatność w dniu faktury lub później"
+    },
+    "unallocated_change_order": {
+      "fail": "Zmiany nieliczone w {commitment} do czasu rozdzielenia: {count}",
+      "suggestion": "Rozdziel tę zmianę: podaj udział każdego dotkniętego zamówienia lub podwykonawstwa"
+    },
+    "po_line_within_balance": {
+      "fail": "Pozycja {line} faktury {invoice} przekracza o {excess} pozostałe saldo {balance}",
+      "suggestion": "Zatwierdź zmianę pokrywającą przekroczenie lub popraw kwotę pozycji"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Faktura {invoice} była płatna {scheduled} i nie została przekazana do księgowości",
+      "suggestion": "Uwzględnij ją w eksporcie księgowań lub przesuń planowaną datę płatności"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Podział zmiany {code} daje {allocated}, a nie jej kwotę {amount}",
+      "suggestion": "Popraw podział, aby dawał kwotę zmiany"
+    },
+    "missing": {
+      "fail": "Zmiana {code} dotyczy zobowiązań: {count} i nie jest rozdzielona",
+      "suggestion": "Rozdziel tę zmianę: podaj kwotę dla każdego zamówienia lub podwykonawstwa"
+    }
+  }
+}

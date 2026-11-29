@@ -1,0 +1,61 @@
+import { useTranslation } from 'react-i18next';
+import { useAppStore } from '@/state/appStore';
+import { Task } from '@/types/task';
+import { SequenceType } from '@/types/sequence';
+import { isSummaryTask } from '@/utils/taskHierarchy';
+
+export function TaskHammockFields({ task, onChange }: {
+  task: Task;
+  onChange: (patch: Partial<Task>) => void;
+}) {
+  const { t } = useTranslation('task');
+  const sequences = useAppStore(s => s.sequences);
+  const tasks = useAppStore(s => s.tasks);
+  const cpmResult = useAppStore(s => s.cpmResult);
+
+  if (task.isMilestone || isSummaryTask(task)) return null;
+
+  const incoming = sequences.filter(s => s.successorId === task.id);
+  const startDrivers = incoming.filter(s => s.type === 'FINISH_START' || s.type === 'START_START');
+  const finishDrivers = incoming.filter(s => s.type === 'FINISH_FINISH' || s.type === 'START_FINISH');
+  const SEQ_SHORT: Record<SequenceType, string> = {
+    FINISH_START: 'FS', FINISH_FINISH: 'FF', START_START: 'SS', START_FINISH: 'SF',
+  };
+  const predName = (id: string) => tasks.find(t => t.id === id)?.name || '?';
+  const hammockNoFinishDriver = !!cpmResult && !cpmResult.error
+    && cpmResult.hammockNoFinishDriverTaskIds?.includes(task.id);
+
+  return (
+    <>
+      <label className="flex items-center gap-1.5">
+        <input
+          type="checkbox"
+          checked={!!task.isHammock}
+          onChange={e => onChange({ isHammock: e.target.checked || undefined })}
+          className="accent-accent"
+          data-ops-hammock-toggle
+        />
+        {t('properties.hammock')}
+      </label>
+      {task.isHammock && (
+        <div className="flex flex-col gap-1 pl-5 !text-small" style={{ color: 'var(--theme-text-muted)' }}>
+          <div>
+            <span className="text-text-secondary">{t('properties.startDriver')}: </span>
+            {startDrivers.length > 0
+              ? startDrivers.map(s => `${predName(s.predecessorId)} (${SEQ_SHORT[s.type]})`).join(', ')
+              : t('properties.hammockNoDriver')}
+          </div>
+          <div>
+            <span className="text-text-secondary">{t('properties.finishDriver')}: </span>
+            {finishDrivers.length > 0
+              ? finishDrivers.map(s => `${predName(s.predecessorId)} (${SEQ_SHORT[s.type]})`).join(', ')
+              : t('properties.hammockNoDriver')}
+          </div>
+          {hammockNoFinishDriver && (
+            <div style={{ color: 'var(--error)' }}>{t('properties.hammockNoFinishDriver')}</div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

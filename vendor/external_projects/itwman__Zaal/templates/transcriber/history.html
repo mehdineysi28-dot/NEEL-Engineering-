@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load zaal_tags %}
+{% block title %}تاریخچه — زال{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+            <h1 class="h4 fw-bold mb-0">تاریخچهٔ <span class="text-grad">تبدیل‌ها</span></h1>
+            <a href="{% url 'transcriber:index' %}" class="btn btn-z-primary btn-sm">+ تبدیل جدید</a>
+        </div>
+
+        {% if items %}
+        <div class="card-z">
+            <div class="table-responsive">
+                <table class="table table-z align-middle">
+                    <thead>
+                        <tr>
+                            <th>فایل</th>
+                            <th>موتور</th>
+                            <th>وضعیت</th>
+                            <th>مدت</th>
+                            <th>کلمات</th>
+                            <th>تاریخ</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td class="text-truncate" style="max-width:260px">
+                                <a href="{% url 'transcriber:detail' item.pk %}">🎧 {{ item.original_name }}</a>
+                            </td>
+                            <td><span class="text-dim small">{{ item.engine }}</span></td>
+                            <td><span class="badge-status-{{ item.status }} small">{{ item.get_status_display }}</span></td>
+                            <td>{{ item.duration_display|fa_num }}</td>
+                            <td>{{ item.word_count|fa_num }}</td>
+                            <td class="text-nowrap text-dim small">{{ item.created_at|jdate }}</td>
+                            <td class="text-start">
+                                {% if item.status == "done" %}
+                                <a class="btn btn-z-ghost btn-sm" href="{% url 'transcriber:download_txt' item.pk %}">TXT</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-z-info">
+            هنوز هیچ تبدیلی ثبت نشده است. <a href="{% url 'transcriber:index' %}">اولین فایل را آپلود کنید.</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

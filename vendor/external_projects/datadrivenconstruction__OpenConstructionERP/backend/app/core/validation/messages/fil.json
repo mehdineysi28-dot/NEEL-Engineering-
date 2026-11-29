@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Ang committed na pera ay hindi naitalaga sa anumang cost line.",
+      "suggestion": "I-link ang mga linya ng kontrata o order sa mga cost line para lumabas ang pera sa tamang lugar."
+    },
+    "certified_over_committed": {
+      "fail": "Ang na-certify na gawa ay lampas sa award kasama ang mga aprubadong pagbabago.",
+      "suggestion": "Aprubahan ang pagbabagong sumasaklaw sa karagdagang gawa, o suriin ang claim."
+    },
+    "forecast_over_plan": {
+      "fail": "Mas mataas ang forecast kaysa sa nakaplanong halaga.",
+      "suggestion": "Suriin ang pinagmulan ng forecast; magtala ng manual na forecast na may dahilan kung inaasahan mong may matitipid."
+    },
+    "forecast_over_target": {
+      "fail": "Lampas ang forecast sa target na gastos ng mga item sa linyang ito ng gastos.",
+      "suggestion": "Ihambing ang mga order at subcontract sa mga target na rate; magtala ng manwal na forecast na may dahilan kung hindi na kaya ang target."
+    },
+    "partly_awarded": {
+      "fail": "Bahagi lamang ng nakaplanong halaga ang na-award; maaaring kulang ang forecast sa mga gawang ia-award pa lang.",
+      "suggestion": "Kung may gawa pang ia-award sa linyang ito, maglagay ng manual na forecast."
+    },
+    "pending_changes": {
+      "fail": "May mga change order na naghihintay ng desisyon.",
+      "suggestion": "Magdesisyon sa mga nakabinbing change order; hindi pa kasama ang mga ito sa forecast."
+    },
+    "snapshot_stale": {
+      "fail": "Wala pang naiimbak na forecast sa loob ng mahigit isang buwan.",
+      "suggestion": "Mag-save ng forecast snapshot para manatiling nababasa ang kasaysayan ng gastos."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Ang account code na {code} ay lumalabas nang higit sa isang beses sa cost structure.",
+      "suggestion": "Mag-iwan ng isang account bawat code at ilipat dito ang mga cost line nito."
+    },
+    "mixed_standard": {
+      "fail": "Pinaghahalo ng cost structure ang mga code list: {standards}.",
+      "suggestion": "Buuin ang structure mula sa isang code list; i-map ang iba pang code dito."
+    },
+    "account_parent_cycle": {
+      "fail": "Ang account na {code} ay sarili nitong ninuno sa pamamagitan ng {count} account.",
+      "suggestion": "Bigyan ang isa sa mga account na ito ng parent sa labas ng loop."
+    },
+    "account_too_deep": {
+      "fail": "Ang account na {code} ay nasa level {level}, mas malalim kaysa sa {max} level ng code list nito.",
+      "suggestion": "Ikabit ang account sa parent na nasa loob ng lalim ng code list."
+    },
+    "no_account": {
+      "fail": "{count} cost line na nagkakahalaga ng {amount} ang wala sa anumang account (una: {code}).",
+      "suggestion": "Bigyan ang mga item na ito ng code mula sa code list ng structure, o italaga ang mga cost line sa isang account."
+    },
+    "invalid_account": {
+      "fail": "{count} cost line na nagkakahalaga ng {amount} ang nasa saradong account o account na hindi tumatanggap ng posting (una: {code}).",
+      "suggestion": "Ilipat ang mga cost line sa bukas na account na tumatanggap ng posting."
+    },
+    "own_amount_on_parent": {
+      "fail": "Ang account na {code} ay may mga sub-account at may sarili ring halagang {amount}.",
+      "suggestion": "Ilipat ang sariling halaga sa isang sub-account, o panatilihin ito bilang sinadyang allowance."
+    },
+    "rollup_mismatch": {
+      "fail": "Ang kabuuan ng structure na {reported} ay iba ng {difference} sa kabuuan ng mga bahagi nito na {expected}.",
+      "suggestion": "I-reload ang structure; kung nananatili ang agwat, suriin ang mga account na walang parent."
+    },
+    "allocation_incomplete": {
+      "fail": "Ang mga share ng item {ordinal} ay umaabot sa {total}{unit} sa halip na {expected}{unit}.",
+      "suggestion": "Ayusin ang mga share para maipamahagi ang buong item, hindi sobra at hindi kulang."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Ang item {ordinal} ay hinati nang bahagya ayon sa porsiyento at bahagya ayon sa dami.",
+      "suggestion": "Hatiin ang item sa iisang paraan lamang."
+    },
+    "vector_not_inherited": {
+      "fail": "Ang linya ng kontrata na {code} ay nasa cost line na hindi pinaglaanan ng BOQ item nito.",
+      "suggestion": "Ibalik ang linya sa mga cost line ng item, o itala ang exception na may dahilan."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Ang contingency na \"{markup}\" ay kinukuwenta sa base na kasama na ang linya ng tubo na \"{profit}\", kaya pinapatungan ng tubo ang perang nakalaan para sa panganib",
+      "suggestion": "Ilapat ang linyang ito sa direktang gastos, maliban kung sadyang inilalagay ng pamantayang pamamaraan ng merkado ang panganib pagkatapos ng overhead at tubo"
+    },
+    "order_is_declared": {
+      "fail": "Higit sa isang markup line ang gumagamit ng puwestong {order} sa pagkakasunod-sunod: {markups}",
+      "suggestion": "Bigyan ng sariling puwesto ang bawat markup line upang malinaw kung alin ang kinukuwenta nang patong sa alin"
+    },
+    "percentage_within_band": {
+      "fail": "Ang \"{markup}\" ay {percentage}% bilang linyang {category}, labas sa makatwirang saklaw na 0 hanggang {ceiling}%",
+      "suggestion": "Suriin ang decimal point. Sa alinmang kaso, eksaktong ayon sa inilagay na halaga ang pagpepresyo sa linya"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "Inilalapat ang \"{markup}\" sa \"{apply_to}\" ngunit wala itong nauunang linya, kaya direktang gastos lamang ang base nito",
+      "suggestion": "Ilipat ito pagkatapos ng mga linyang dapat nitong patungan, o ilapat ito sa direktang gastos"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" ay nag-bid ng {percentage}% laban sa schedule of rates, labas sa makatwirang saklaw na ±{band}%",
+      "duplicate": "\"{markup}\" ay pangalawang premyo o rebate sa parehong saklaw ng \"{other}\", kaya nagdaragdag ang dalawa",
+      "suggestion": "Panatilihin ang isang premyo o rebate kada bill o seksyon, at suriin ang sign at decimal point. Ang linya ay ipepresyo nang eksakto ayon sa inilagay"
+    }
+  },
+  "common": {
+    "ok": "Wasto"
+  },
+  "export": {
+    "generated": "Nabuo",
+    "content_digest": "Hash ng nilalaman"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Nakatala ang manggagawang {worker} nang {hours} oras sa araw na ito, lampas sa limitasyong {max} oras",
+      "suggestion": "Ilipat ang mga oras sa tamang araw o manggagawa bago isumite"
+    },
+    "line_complete": {
+      "fail": "Hindi kumpleto ang linyang {line}: {reason}",
+      "labour_xor_plant": "dapat eksaktong isa lamang sa paggawa o makinarya ang itala; hindi maaaring pareho o wala sa dalawa",
+      "hours_positive": "dapat mas malaki sa zero ang bilang ng oras",
+      "cost_code_required": "kailangan ang cost code",
+      "suggestion": "Kumpletuhin ang linya bago isumite ang timesheet"
+    },
+    "cost_code_resolves": {
+      "fail": "Ang code na '{code}' sa linyang {line} ay walang katugmang BOQ position o WBS sa proyektong ito",
+      "suggestion": "Pumili ng cost code o WBS na nasa BOQ ng proyekto"
+    },
+    "daywork_needs_variation": {
+      "fail": "Ang daywork line na {line} ay hindi naka-link sa isang bukas na variation",
+      "suggestion": "I-link ang daywork sa variation na pinagmulan ng utos na gawin ito"
+    },
+    "plant_needs_equipment": {
+      "fail": "Walang tinukoy na kagamitan ang linyang pangmakinarya na {line}",
+      "suggestion": "Ikabit ang makina upang makuwenta ang gastos sa mga oras ng paggamit nito"
+    },
+    "approved_immutable": {
+      "fail": "Ang timesheet na ito ay {status} at hindi maaaring i-edit",
+      "suggestion": "Mag-post ng reversing timesheet upang itama ang mga oras na naaprubahan na"
+    },
+    "offline_clock_plausible": {
+      "fail": "Ang device na nagtala ng araw na ito ay {minutes} minuto na mas maaga kaysa sa oras ng server",
+      "suggestion": "Itakda nang tama ang orasan ng device upang mabasa ang mga naitalang oras sa tamang pagkakasunod-sunod"
+    },
+    "offline_sync_delay": {
+      "fail": "Ginawa ang trabahong ito noong {date} ngunit nakarating lamang sa opisina pagkalipas ng {days} araw",
+      "suggestion": "Ihambing ang mga oras sa mismong araw ng trabaho bago aprubahan; maaaring sarado na ang valuation period"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Ang linya {line} ay may naitalang trabaho mula {start} hanggang {end} noong {date}, na pasok sa pagbabawal sa trabaho sa labas tuwing tanghali mula {ban_from} hanggang {ban_to}",
+      "suggestion": "Kung ang trabahong ito ay isinagawa sa labas sa ilalim ng direktang araw, ilipat ito sa labas ng oras ng pagbabawal; hindi sakop ang trabaho sa loob ng gusali at ang mga sektor na exempted"
+    },
+    "clock_outside_unapproved": {
+      "fail": "Nag-clock in si {worker} nang {time} {distance} m sa labas ng bakod ng site at walang supervisor ang nag-apruba nito",
+      "suggestion": "Hilingin sa supervisor na aprubahan o tanggihan ang clock na may dahilan"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "May magkakapatong na shift si {worker} na nagsisimula sa {first} at {second}",
+      "suggestion": "Itama ang oras ng clock-in o clock-out upang hindi magkapatong ang mga shift"
+    },
+    "clock_missing_clock_out": {
+      "fail": "Nag-clock in si {worker} nang {time} at hindi kailanman nag-clock out",
+      "suggestion": "Itala ang oras ng clock-out o itala nang manu-mano ang shift sa timesheet"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "May {count} mungkahing quantity takeoff na naghihintay pa ng pagsusuri at hindi pa napresyuhan dito",
+      "suggestion": "Suriin ang mga nakapila upang tumugma ang mga nakumpirmang dami sa drawing"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Hindi dapat zero o walang dami ang posisyong {ordinal}",
+      "suggestion": "Magtakda ng daming mas malaki sa 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Dapat may nakatalagang unit rate ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng presyo mula sa cost database"
+    },
+    "position_has_description": {
+      "fail": "Hindi maaaring walang paglalarawan ang posisyong {ordinal}"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Nakita ang dobleng ordinal na '{ordinal}' sa {count} posisyon"
+    },
+    "unit_rate_in_range": {
+      "fail": "Posisyong {ordinal}: ang rate na {rate} ay >{threshold} (5 beses ng median)",
+      "suggestion": "Suriin ang unit rate na ito dahil hindi karaniwan ang taas nito"
+    },
+    "negative_values": {
+      "fail": "May negatibong {details} ang posisyong {ordinal}",
+      "suggestion": "Itama ang mga negatibong halaga; gumamit ng positibong numero"
+    },
+    "unrealistic_rate": {
+      "fail": "Posisyong {ordinal}: {details}",
+      "suggestion": "Suriin ang halagang ito dahil tila hindi makatotohanan ang taas nito",
+      "not_assessed_no_currency": "Hindi nasuri ang {count} posisyon: walang currency ang bill, kaya hindi ma-convert dito ang mga limitasyon sa pera na nakasaad sa {reference}",
+      "not_assessed_no_currency_suggestion": "Itakda ang currency ng proyekto o magtala ng currency sa mga posisyon",
+      "not_assessed_no_rate": "Hindi nasuri ang {count} posisyon sa {currency}: walang nakatalang rate mula {reference} tungong {currency}, kaya hindi ma-convert ang mga limitasyon sa pera para sa bill na ito",
+      "not_assessed_no_rate_suggestion": "Magdagdag ng rate mula {reference} tungong {currency} sa FX rate register o sa mga exchange rate ng proyekto"
+    },
+    "total_mismatch": {
+      "fail": "Posisyong {ordinal}: nakuwenta {computed} != nakatala {stored} (pagkakaiba={diff})",
+      "suggestion": "Kuwentahin muli ang kabuuan = dami × unit rate"
+    },
+    "resource_split_mismatch": {
+      "fail": "Posisyong {ordinal}: ang subtotal ng mga resource na {subtotal} ay may diperensiyang {diff} sa unit rate na {rate}",
+      "suggestion": "Suriin ang dami at presyo ng mga resource; dapat tumugma ang kabuuan nila bawat yunit sa unit rate ng posisyon"
+    },
+    "empty_unit": {
+      "fail": "Walang yunit o blangko ang yunit ng posisyong {ordinal}",
+      "suggestion": "Magtalaga ng yunit ng sukat (m, m2, m3, kg, piraso, lump sum, atbp.)"
+    },
+    "section_without_items": {
+      "fail": "Walang mga anak na item ang seksiyong {ordinal} ({title})",
+      "suggestion": "Magdagdag ng mga posisyon sa seksiyong ito o alisin ang blangkong seksiyon"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Posisyong {ordinal}: ang unit rate na {rate}/{unit} ay lampas sa benchmark na {threshold}/{unit} at maaaring hindi makatotohanan",
+      "suggestion": "Suriin ang rate na ito; dapat mas mababa sa {threshold} ang karaniwang rate para sa {unit}. Tingnan kung may mali sa yunit o decimal.",
+      "not_assessed_no_currency": "Hindi nasuri ang {count} posisyon: walang currency ang bill, kaya hindi ma-convert dito ang mga benchmark na nakasaad sa {reference}",
+      "not_assessed_no_currency_suggestion": "Itakda ang currency ng proyekto o magtala ng currency sa mga posisyon",
+      "not_assessed_no_rate": "Hindi nasuri ang {count} posisyon sa {currency}: walang nakatalang rate mula {reference} tungong {currency}, kaya hindi ma-convert ang mga benchmark para sa bill na ito",
+      "not_assessed_no_rate_suggestion": "Magdagdag ng rate mula {reference} tungong {currency} sa FX rate register o sa mga exchange rate ng proyekto"
+    },
+    "lump_sum_ratio": {
+      "fail": "Gumagamit ng lump sum ang {lsum_count} sa {total_count} posisyon ({percent}), lampas sa limitasyong {threshold}",
+      "suggestion": "Hatiin ang mga lump-sum position sa nasusukat na dami (m, m2, m3, kg, piraso) para sa mas tumpak na estimate"
+    },
+    "cost_concentration": {
+      "fail": "Ang posisyong {ordinal} ay {share} ng kabuuang BOQ cost ({value} sa {grand_total}), lampas sa limitasyong {threshold}",
+      "suggestion": "Hatiin ang posisyong ito sa mas maliliit na item o tiyakin ang gastos; hindi dapat mangibabaw ang isang posisyon sa estimate"
+    },
+    "currency_consistency": {
+      "fail": "May magkakaibang currency: {currencies}",
+      "suggestion": "Gumamit ng iisang currency sa buong BOQ"
+    },
+    "measurement_consistency": {
+      "fail": "Magkahalo ang metric at imperial na yunit sa BOQ; gumamit nang pare-pareho ng isang sistema",
+      "suggestion": "I-convert ang lahat ng dami sa metric o imperial na yunit"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Hindi pa naitala bilang variation ang epekto sa gastos na {amount} ng rebisyon",
+      "suggestion": "Gumawa ng draft variation request mula sa paghahambing na ito ng rebisyon upang masubaybayan ang pagbabago sa gastos"
+    },
+    "base_date_readable": {
+      "fail": "Hindi wastong petsa ang base date na '{base_date}', kaya ang rate ng buwis ngayong araw ang ginagamit sa bill sa halip na ang rate sa sarili nitong petsa",
+      "suggestion": "Ihayag ang price base bilang araw, buwan, quarter o taon ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Hindi wastong petsa ang tax date na '{tax_date}', kaya ang rate ng buwis ngayong araw ang ginagamit sa bill sa halip na ang rate sa sarili nitong petsa",
+      "suggestion": "Ihayag ang tax date bilang araw, buwan, quarter o taon ({shapes}), o burahin ito upang gamitin ang base date ng bill sa pagbubuwis"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Import mula sa {format}: item {ordinal}, ang {field} ay hindi dumating nang buo (file: {original}, bill: {written})",
+      "fail_export": "Export sa {format}: item {ordinal}, ang {field} ay hindi naisulat nang buo (bill: {original}, file: {written})",
+      "suggestion": "Buksan ang ulat ng palitan ng file na ito, ayusin ang hilera o ang pinagmulan, at ulitin ang palitan"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Walang DIN 276 KG ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng 3-digit DIN 276 Kostengruppe (halimbawa, 330 para sa mga pader)"
+    },
+    "valid_cost_group": {
+      "fail": "Hindi wasto ang DIN 276 code na '{code}' sa posisyong {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Posisyong {ordinal}: wala ang KG {child} sa ilalim ng parent KG {parent} (inaasahang prefix na '{prefix}')",
+      "suggestion": "Ilipat ang posisyon sa tamang parent o baguhin ang KG code upang tumugma sa hierarchy ng parent ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "Wala sa BOQ ang KG group {group} - {group_name}",
+      "suggestion": "Magdagdag ng mga posisyon para sa KG {group} ({group_name}) upang matiyak ang kumpletong saklaw"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Hindi tumutugma ang ordinal na '{ordinal}' sa GAEB OZ-Maske ng file na ito",
+      "suggestion": "Gamitin ang OZ-Maske ng file, halimbawa 001.001.0010 o 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Posisyong {ordinal}: walang parent section ang leaf position; kailangan ng GAEB LV hierarchy ang isang Leistungsgruppe na parent",
+      "suggestion": "Italaga ang posisyong ito sa parent section (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Posisyong {ordinal}: negatibo ang Einheitspreis na {rate} (yunit='{unit}'); hindi maaaring ilipat sa GAEB ang negatibong presyo",
+      "zero": "Posisyong {ordinal}: 0.00 ang Einheitspreis (yunit='{unit}'); tiyaking ito ay inialok na zero na presyo at hindi nawawalang rate",
+      "suggestion": "Magbigay ng positibong Einheitspreis o markahan ang posisyon bilang Bedarfsposition (opsiyonal na trabaho) o lump sum (yunit='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Walang GAEB Leistungsbereich code ang top-level section na '{ordinal}' (inaasahan ang 3-digit trade code, halimbawa '012')",
+      "suggestion": "Magdagdag ng 3-digit trade code (Leistungsbereich) sa seksiyon, halimbawa '012' para sa Erdarbeiten at '013' para sa Mauerarbeiten"
+    },
+    "quantity_decimals": {
+      "fail": "Posisyong {ordinal}: may {decimals} decimal place ang daming {quantity}; nililimitahan ng kombensiyong GAEB X83 sa 3",
+      "suggestion": "I-round ang dami sa hindi hihigit sa 3 decimal place ayon sa GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Ang item {ordinal} ay opsyonal na item na walang kabuuan: ipinapakita ang halagang {total} pero hindi ito binibilang sa anumang kabuuan",
+      "suggestion": "Igawad ito nang hiwalay kapag tinawag ng kliyente; ayon sa GAEB nasa labas ito ng halaga ng bid"
+    },
+    "ordinal_changed": {
+      "fail": "Item {ordinal}: nagbago ang OZ mula sa source file ({source}); itinutugma ng kliyente ang bid ayon sa OZ",
+      "suggestion": "Ibalik ang orihinal na OZ para magtugma ang bid at ang mga sanggunian ng kliyente"
+    },
+    "unit_exportable": {
+      "fail": "Item {ordinal}: hindi kasya ang unit na '{unit}' sa 4-character na GAEB QU field at mapuputol sa export",
+      "suggestion": "Gumamit ng GAEB unit code na hanggang 4 na character (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Posisyon {ordinal}: ang maikling teksto ay may {length} na karakter; pinuputol ito ng GAEB export sa 70",
+      "suggestion": "Paikliin ang maikling teksto sa 70 karakter at ilagay ang mga detalye sa mahabang teksto"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Walang NRM element code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng NRM 1/2 element code (halimbawa, 2.6.1 para sa panlabas na pader)"
+    },
+    "valid_element": {
+      "fail": "Hindi wasto ang NRM code na '{code}' sa posisyong {ordinal}"
+    },
+    "completeness": {
+      "fail": "Wala sa BOQ ang NRM group {group} - {group_name}",
+      "suggestion": "Magdagdag ng mga posisyon para sa NRM group {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Hindi nakasaad sa cost plan ang base date kung kailan umiiral ang mga rate nito",
+      "suggestion": "Itala ang base date sa bill. Kung wala ito, hindi malalaman kung luma na ang rate o gaano pang inflation ang kailangang idagdag"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Hindi sinasabi ng cost plan kung para saang yugto ng disenyo ito ginawa",
+      "suggestion": "Itala ang yugto. Nakabatay sa yugto ng paggawa ang katumpakang maaasahan sa cost plan; ang pagtatago nito ay humahantong sa maling inaasahan"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Walang preliminaries ng pangunahing kontratista ang cost plan, bilang group {group} man o markup line",
+      "overheads_and_profit": "Walang overhead at tubo ng pangunahing kontratista ang cost plan, bilang group {group} man o markup line",
+      "suggestion": "Idagdag ito bilang NRM group element o markup line sa nasukat na trabaho. Tama ang alinman; kapag iniwan, hindi kumpleto ang gastos ng mga trabaho"
+    },
+    "risk_allowance_present": {
+      "fail": "Walang risk allowance ang cost plan",
+      "suggestion": "Magdagdag ng risk allowance bilang NRM group 13 o contingency line. Ang cost plan na walang risk allowance ay nagpapakita ng iisang halaga na para bang tiyak ito"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Walang MasterFormat code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng MasterFormat code (halimbawa, 03 30 00 para sa cast-in-place concrete work)"
+    },
+    "valid_division": {
+      "fail": "Hindi wasto ang MasterFormat code na '{code}' sa posisyong {ordinal}",
+      "suggestion": "Gamitin ang 6-digit MasterFormat format: XX XX XX (halimbawa, 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Wala sa BOQ ang Division {division} - {division_name}",
+      "suggestion": "Magdagdag ng mga posisyon para sa Division {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Walang SINAPI code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng SINAPI composition code (halimbawa, 87878 para sa concrete C30)"
+    },
+    "valid_code": {
+      "fail": "Hindi wasto ang SINAPI code na '{code}' sa posisyong {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Walang NBR 12721 section ang posisyong {ordinal}",
+      "suggestion": "Lagyan ang posisyon ng NBR 12721 section (S1 = preliminares, S2 = infra-estrutura, ..., S11 = serviços complementares)"
+    },
+    "valid_section": {
+      "fail": "Ang NBR 12721 section na '{code}' sa posisyong {ordinal} ay wala sa S1..S11",
+      "suggestion": "Gumamit ng mga code mula S1 hanggang S11 (halimbawa, S3 para sa supra-estrutura)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Walang ГЭСН/ФЕР code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng ГЭСН code (halimbawa, 06-01-001-01 para sa kongkreto)"
+    },
+    "valid_code": {
+      "fail": "Hindi tumutugma ang ГЭСН code na '{code}' sa format na XX-XX-XXX-XX",
+      "suggestion": "Gamitin ang format na NN-NN-NNN-NN (halimbawa, 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Binabanggit ng posisyong {ordinal} ang norm na {code} ngunit walang resource breakdown",
+      "suggestion": "I-import ang dami ng paggawa, makinarya at materyales ng norm o ipaliwanag kung bakit naiiba ang linyang ito"
+    },
+    "labour_hours_present": {
+      "fail": "May resource breakdown ang posisyong {ordinal} ({code}) ngunit walang oras ng paggawa",
+      "suggestion": "Idagdag ang man-hours na kailangan ng norm; nakabatay sa payroll ang mga norm para sa overhead at tinatayang tubo at hindi makukuwenta kung wala ang mga ito"
+    },
+    "price_level_declared": {
+      "fail": "Hindi sinasabi ng estimate kung anong price level ang gamit sa mga halaga nito",
+      "suggestion": "Ihayag ang price level bilang petsa at ang conversion index na inilapat upang makuha rin ng tagasuri ang parehong kabuuan"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Hindi nakatalaga ang posisyong {ordinal} sa anumang Lot technique",
+      "suggestion": "Magtalaga ng Lot technique (halimbawa, Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "{priced}/{total} posisyon lamang ({percent}) ang may presyo, mas mababa sa 80% na limitasyon",
+      "suggestion": "Kumpletuhin ang presyo ng lahat ng posisyon bago isumite ang DPGF"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Hindi tumutugma ang ordinal na '{ordinal}' sa ÖNORM format na XX.XX.XXXXA",
+      "suggestion": "Gamitin ang ÖNORM B 2063 format (halimbawa, 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Posisyong {ordinal}: masyadong maikli ang paglalarawan ({length} character, hindi bababa sa 20)",
+      "suggestion": "Dagdagan ang detalye ng paglalarawan ng posisyon ayon sa ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Walang GB/T 50500 code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng 9-digit GB/T 50500 code (halimbawa, 010101001)"
+    },
+    "valid_code": {
+      "fail": "Hindi wasto ang GB/T 50500 code na '{code}'; inaasahan ang 9 o 12 digit o karagdagang code gaya ng 01B001"
+    },
+    "code_unique": {
+      "fail": "Ang item code na '{code}' ay ginamit nang higit sa isang beses sa iisang sub-project"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Walang CPWD/DSR code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng CPWD DSR item reference (halimbawa, 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Ang yunit na '{unit}' sa posisyong {ordinal} ay hindi ayon sa pamantayang IS 1200",
+      "suggestion": "Gamitin ang mga karaniwang yunit ng IS 1200: m, m2, m3, kg, nos, rm, atbp."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Walang Hungarian item code ang posisyong {ordinal}",
+      "invalid": "Ang item code na '{code}' sa posisyong {ordinal} ay hindi tumutugma sa alinman sa dalawang sistema ng pagnunumero ng item",
+      "suggestion": "Gumagamit ang mga gawaing panggusali ng MA-CC-SS-II (chapter 01 hanggang 17); ang imprastraktura ay gumagamit ng anim o pitong digit na item number mula sa code dictionary ng proyekto"
+    },
+    "chapter_recognised": {
+      "fail": "Ang chapter {chapter} sa posisyong {ordinal} ay wala sa labimpitong chapter ng sistema ng mga item"
+    },
+    "material_fee_split": {
+      "fail": "Posisyong {ordinal}: ang materyal na {material} at bayad sa paggawa na {fee} ay hindi katumbas ng rate na {rate}",
+      "suggestion": "Itama ang unit price ng materyal at bayad sa paggawa, o ang kabuuang rate, upang magtugma ang breakdown"
+    },
+    "item_number_unique": {
+      "fail": "Ginagamit ang item number na {number} sa {count} posisyon ngunit dapat iisang posisyon lamang ang tukuyin nito",
+      "suggestion": "Bigyan ang bawat posisyon ng sariling project item number bago ipadala ang bill sa kliyente"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Hindi ipinapakita ng code na '{code}' sa posisyong {ordinal} kung saang price list ito nagmula",
+      "suggestion": "Nagsisimula ang opisyal na voce code sa rehiyon at taon ng edisyon ng price list, halimbawa TOS25_01.A03.001.001 (Toscana 2025). Kopyahin nang eksakto ang code sa regional list, i-import ang linya mula rito, o bilangin ang bagong presyo bilang NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Walang binanggit na prezzario voce ang posisyong {ordinal}",
+      "suggestion": "Piliin ang linya mula sa na-import na regional price list o markahan ito bilang nuovo prezzo (NP) na may suportang price analysis"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Walang hiwalay na linya sa bill para sa safety costs na hindi sakop ng tender discount",
+      "suggestion": "Idagdag ang oneri della sicurezza bilang sariling seksiyon o markup line, gamit ang presyo mula sa safety chapter ng price list o sa safety plan"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Hindi nakasaad ang bahagi ng paggawa sa posisyong {ordinal} ({code})",
+      "suggestion": "Kunin ang incidenza della manodopera mula sa price list o magdagdag ng labor resource upang mailahad nang hiwalay ang gastos sa paggawa sa tender"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Kasama na sa regional price-list rates ang general expenses (13-17%) at tubo (10%). Kapag inilapat muli, tataas ang kabuuan nang humigit-kumulang {percent}%.",
+      "suggestion": "Alisin ang general expenses at profit markups sa bill na ito o panatilihin lamang ang mga ito sa mga linyang pinresyuhan gamit ang sariling analysis (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Walang tinukoy na deviz general chapter ang posisyong {ordinal}",
+      "suggestion": "Ilagay ang linya sa chapter at subchapter nito ayon sa HG 907/2016, halimbawa 4.1 para sa construction at installation works o 5.1 para sa site organisation"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Ang deviz code na '{code}' sa posisyong {ordinal} ay hindi chapter o subchapter ng deviz general",
+      "suggestion": "Gumamit ng code mula sa chapters 1 hanggang 6 ng HG 907/2016 deviz general, gaya ng 1.2, 2, 3.5, 4.1, 5.1 o 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Walang unified price list (ΝΕΤ) article ang posisyong {ordinal}",
+      "suggestion": "Tukuyin ang ΝΕΤ article na pinagmulan ng presyo ng linya, halimbawa ΟΙΚ 32.01.06, o ΝΑΟΙΚ para sa bagong article"
+    },
+    "net_article_valid": {
+      "invalid": "Ang article na '{code}' sa posisyong {ordinal} ay hindi nasa anyo ng ΝΕΤ article",
+      "chapter": "Ang article na '{code}' sa posisyong {ordinal} ay nagsisimula sa chapter {chapter}, na wala sa building-works price list",
+      "suggestion": "Isulat ang list prefix at article number, halimbawa ΟΙΚ 38.20.02, ΟΔΟ Α-2 o ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Walang tinukoy na chapter ng summary estimate ang posisyong {ordinal}",
+      "suggestion": "Ilagay ang linya sa chapter nito sa зведений кошторисний розрахунок, mula 1 hanggang 12; nasa chapter 2 ang building works ng pangunahing pasilidad"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Ang chapter {chapter} sa posisyong {ordinal} ay wala sa labindalawang chapter ng summary estimate",
+      "suggestion": "Gumamit ng chapter number mula 1 hanggang 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Walang birim fiyat poz number ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng Bayındırlık poz number (halimbawa, 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Ang poz na '{code}' ay hindi numero mula sa kasalukuyang unit-price book (XX.XXX.XXXX) o sa mas lumang bersiyon (XX.XXX/X)",
+      "suggestion": "Gamitin ang numero sa aklat, halimbawa 15.140.1002, o 04.013/1 sa lumang kontrata; bilangin ang sariling analysed item bilang ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Ang poz '{code}' sa posisyon {ordinal} ay nagsisimula sa {chapter}, na hindi kabanata ng anumang listahan ng presyo kada yunit na kilala ng pagsusuring ito",
+      "suggestion": "Binibilang ng aklat ng Ministri ang gawaing gusali bilang 15, mekanikal na instalasyon bilang 25 at elektrikal na instalasyon bilang 35, ang presyo ng resource sa ibaba ng 10 at ang pagsusuri ng makinarya sa ibaba ng 19. Suriin ang numero sa listahang pinagkunan nito, o bilangin ang sarili mong aytem bilang ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Ang yunit na '{unit}' sa posisyon {ordinal} ay hindi yunit na ginagamit ng mga listahan ng presyo kada yunit sa pagsukat",
+      "suggestion": "Gamitin ang yunit na ibinibigay ng listahan para sa aytem, halimbawa m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Ang poz '{code}' ay sinusukat sa {count} magkakaibang yunit sa BOQ na ito ({units})",
+      "suggestion": "Ang numero ng poz ay tinutukoy sa iisang yunit. Ibalik ang mga linya sa yunit ng listahan, o bigyan ng sariling numero ang naiibang gawain"
+    },
+    "poz_rate_consistent": {
+      "fail": "Ang poz '{code}' ay may presyong {count} magkakaibang rate kada yunit sa BOQ na ito ({rates})",
+      "suggestion": "Ang isang numero ng poz ay may isang presyo kada yunit sa BOQ. Gumamit ng isang rate, o bilangin nang hiwalay ang naiibang aytem bilang sariling aytem"
+    },
+    "own_item_analysed": {
+      "fail": "Ang sariling aytem na '{code}' sa posisyon {ordinal} ay walang pagsusuri ng presyo",
+      "suggestion": "Ang aytem na wala sa listahan ay pinepresyuhan ng sarili nitong pagsusuri. Idagdag ang resource ng paggawa, materyales at makinarya sa ilalim ng linya, o isulat ang pagsusuri sa tala"
+    },
+    "profit_overhead_once": {
+      "fail": "Ang tubo at pangkalahatang gastos ng kontratista ay inilapat sa {count} linya, {total} porsyento sa kabuuan, higit sa iisang {limit} porsyento",
+      "suggestion": "Ang 25 porsyento ay idinadagdag nang isang beses. Magtira ng isang linya, at alisin ito nang buo kapag ang mga rate ay nailathalang presyo kada yunit na naglalaman na nito"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Ang BOQ ay pinresyuhan gamit ang mga nai-publish na unit price na kasama na ang tubo ng kontratista at pangkalahatang gastos, pero muli pa rin itong idinagdag ({percent} porsyento)",
+      "suggestion": "Alisin ang linya ng tubo at pangkalahatang gastos sa BOQ na ito, o i-off ang setting na „Ang mga presyo ay nai-publish na unit price“ kung walang kasama ang iyong rate"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Ang poz '{code}' sa posisyong {ordinal} ay sinukat sa '{unit}', pero ang naka-install na unit-price book ay nagtatakda nito sa '{book_unit}'",
+      "suggestion": "Isang unit lang ang itinatakda sa isang poz number. Sukatin ang linya sa unit ng book, o bigyan ng sariling numero ang naiibang gawain bilang sarili mong item (ÖZEL-1)",
+      "not_installed": "Hindi naka-install ang pambansang unit-price base ({region}), kaya hindi naikumpara ang mga unit at rate ng {count} poz number sa nalathalang book. I-load ito mula sa import page ng cost database",
+      "unavailable": "Hindi mabasa ang pambansang unit-price base ({region}), kaya hindi naikumpara ang mga unit at rate ng {count} poz number sa nalathalang book"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' sa posisyong {ordinal}: ang rate na {rate} ay {percent} porsiyentong mas mababa sa nalathalang presyong {published} sa naka-install na unit-price book",
+      "above": "Poz '{code}' sa posisyong {ordinal}: ang rate na {rate} ay {percent} porsiyentong mas mataas sa nalathalang presyong {published} sa naka-install na unit-price book",
+      "fail": "Lampas ito sa {limit} porsiyentong itinakda para sa pagsusuring ito",
+      "suggestion": "Ginagamit sa paghahambing ang unit-price base na naka-install dito, na hindi nagtatala ng taon ng book nito. Kasama na sa mga nalathalang presyo ng mga kabanata ng gusali, mekanikal at elektrikal ang {markup} porsiyentong tubo ng kontratista at general expenses. Karaniwan ang rate na mas mababa sa nalathalang presyo pagkatapos ng tender discount; tiyaking sinadya ang pagkakaiba",
+      "repriced": "Ang pambansang unit-price base ({region}) ay inilipat sa ibang merkado o currency, kaya hindi naikumpara ang mga rate sa mga nalathalang presyo. Ibalik ang base sa orihinal nitong merkado para patakbuhin ang pagsusuring ito",
+      "currency_differs": "Ang mga rate ng {count} linya ay nasa {currency} habang ang unit-price book ay nasa {book_currency}, kaya hindi naikumpara ang mga ito sa mga nalathalang presyo",
+      "currency_unknown": "Hindi nakatala ang currency ng {count} linya, kaya hindi naikumpara ang mga rate nila sa mga nalathalang presyo sa {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Ang linya ng buwis na '{line}' ay naniningil ng KDV sa {rate} porsiyento, na hindi rate na itinakda ng batas ng Turkey; ang KDV ay 20, 10 o 1 porsiyento",
+      "fail_superseded": "Ang linya ng buwis na '{line}' ay naniningil ng KDV sa {rate} porsiyento, isang rate na pinalitan noong 10 Hulyo 2023; ang KDV ay 20, 10 o 1 porsiyento na ngayon",
+      "suggestion": "Itakda ang linya ng KDV sa 20 porsiyento, o sa 10 o 1 porsiyento kung kwalipikado ang suplay, o sa 0 para sa suplay na exempt"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Walang 積算 code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng 積算基準 item code"
+    },
+    "metric_units": {
+      "fail": "Hindi pamantayan ang yunit na '{unit}' sa posisyong {ordinal}",
+      "suggestion": "Gumamit ng mga pamantayang metric unit: m, m2, m3, kg, t, 式, atbp."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Walang FIEBDC-3 concept code ang posisyong {ordinal}",
+      "suggestion": "Magtalaga ng FIEBDC-3 code (halimbawa, E04CM040 o 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Hindi wasto ang FIEBDC-3 code na '{code}' sa posisyong {ordinal}",
+      "suggestion": "Gamitin ang alphanumeric format ng FIEBDC-3 (halimbawa, E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Hindi kumpleto ang APU ng posisyong {ordinal}; kulang ang mga sangkap ng gastos: {missing}",
+      "suggestion": "Idagdag ang nawawalang costo directo components (mano de obra, materiales, maquinaria) sa unit-price analysis"
+    },
+    "iva_rate_valid": {
+      "fail": "Hindi wasto ang IVA rate na {rate} sa posisyong {ordinal}; ang Mexican IVA ay 16, 8 (border region) o 0 porsiyento",
+      "suggestion": "Itakda ang IVA rate sa 16 porsiyento (standard), 8 porsiyento (border region) o 0 porsiyento"
+    },
+    "subcontract_retencion": {
+      "fail": "Hindi nakatala sa subcontract position na {ordinal} kung may naaangkop na IVA/ISR retenciones",
+      "suggestion": "Itala ang IVA at ISR retenciones para sa subcontract line o markahang walang naaangkop"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Hindi kumpleto ang datos ng CFDI issuer para sa tender export; kulang: {missing}",
+      "invalid_rfc": "Ang RFC na '{rfc}' ay hindi wastong CFDI RFC (12 character para sa kumpanya, 13 para sa indibidwal)",
+      "suggestion": "Itakda ang issuer RFC, regimen fiscal at uso CFDI sa project profile para sa CFDI 4.0 invoicing"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Mga node na nagbabago ng datos ngunit walang gate: {nodes}",
+      "suggestion": "Magdagdag ng Validation gate o Human-approval gate sa bawat landas mula sa trigger/AI node patungo sa bawat write node bago ilathala."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Kailangan ng development ang aktibong escrow account para sa regulator na '{regulator}'",
+      "suggestion": "Magbukas ng escrow account sa bangkong lisensiyado ng regulator sa Compliance → Escrow accounts"
+    },
+    "escrow_iban_valid": {
+      "fail": "Escrow account {account}: hindi pumasa ang IBAN na '{iban}' sa ISO 13616 structural check",
+      "suggestion": "Itama ang IBAN: dapat tumugma sa ISO 13616 ang country code, haba at checksum"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Escrow account {account}: may diperensiyang {drift} ang ledger balance na {ledger} sa kabuuang transaksiyong {transactions}",
+      "suggestion": "I-reconcile ang escrow account; imbestigahan ang hindi naitalang resibo o nawawalang debit"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Kontrata {contract}: {total}% ang kabuuang ownership share (dapat eksaktong 100%)",
+      "suggestion": "Ayusin ang mga porsiyento ng mga partido upang umabot sa 100.00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Kontrata {contract}: naiiba ang kabuuang hulog na {instalments} sa contract value na {contract_value} (diperensiya {drift})",
+      "suggestion": "Ayusin ang iskedyul ng bayad upang tumugma ang kabuuang hulog sa kabuuang halaga ng kontrata"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Reservation {reservation}: hindi nasa hinaharap ang oras ng pag-expire na {expires}",
+      "suggestion": "Palawigin ang reservation o ilipat ito sa expired/cancelled na estado"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Kasunduan sa komisyon {agreement}: {issue}",
+      "suggestion": "Gumamit ng porsiyentong rate na 0.1% hanggang 15%, nakapirming halaga, o hindi blangkong hanay ng mga tier"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Price matrix {matrix}: ang multiplier na {multiplier} ng rule na '{factor}' ay labas sa [-0.50, 2.00]",
+      "suggestion": "Limitahan ang mga adjustment sa -50% hanggang +200% upang maiwasan ang hindi makatotohanang presyo ng lote"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Escrow account {account}: ang inilabas na {released} ay lumampas sa limitasyong {cap} (sertipikadong progreso na {progress}% ng nakolektang pera)",
+      "suggestion": "Ipagpaliban ang karagdagang paglalabas hanggang sa susunod na sertipiko ng progreso, o itala ang sertipikong magpapataas ng progreso"
+    },
+    "broker_licence_default_label": "lisensya ng broker sa real estate",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Walang balidong {label} ang broker na si {broker} noong {date} para sa {deal}",
+      "suggestion": "Magtala ng lisensyang sumasaklaw sa petsa ng deal, o ilipat ang deal sa lisensyadong broker"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "Ang {label} ng broker na si {broker} ay magtatapos sa {date}, sa loob ng {days} araw",
+      "suggestion": "I-renew ang lisensya bago ito mag-expire at i-update ang rekord ng lisensya"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Ang item {ordinal} '{description}' ({amount}) ay may presyo sa bill of quantities, pero walang activity na may dala nito, kaya wala sa schedule ang gastos nito",
+      "suggestion": "Bigyan ng dami ang item o iugnay ito sa isang activity, saka buuin muli ang schedule."
+    },
+    "cost_reconciliation": {
+      "fail": "Ang schedule ay may {planned} mula sa {bill} ng bill: {difference} ng may presyong gawain ay wala sa anumang activity",
+      "suggestion": "Suriin ang mga item na inililista ng coverage check, saka buuin muli ang schedule."
+    },
+    "duration_vs_norm": {
+      "fail": "Ang activity na '{activity}' ay tumatagal ng {duration} araw ng trabaho, habang ang norm ng labor at makinarya ay nagbibigay ng {norm}",
+      "suggestion": "Suriin ang dami, ang crew at ang norm hours ng item, o ang tagal na binago nang mano-mano."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Walang logic link sa {ends} ang activity na '{activity}' (bukas na dulo / hindi kumpletong konektadong activity)",
+      "both": "predecessor o successor",
+      "predecessor": "naunang activity",
+      "successor": "kasunod na activity",
+      "suggestion": "Ikabit ang activity sa network gamit ang predecessor at successor link o itakda ito bilang start/finish milestone"
+    },
+    "negative_lag": {
+      "fail": "Gumagamit ang ugnayang {predecessor} -> {successor} ng negatibong lag ({lag} araw), na isang lead at nagpapalihis sa critical path",
+      "suggestion": "Palitan ang lead ng hiwalay na activity o SS/FF relationship upang manatiling may batayan ang pagkakasunod-sunod"
+    },
+    "excessive_lag": {
+      "fail": "May lag na {lag} araw ang ugnayang {predecessor} -> {successor}, lampas sa limitasyong {threshold} araw",
+      "suggestion": "Gawing sariling activity ang paghihintay (procurement, curing, approval) upang magkaroon ng status at ma-level ang mga resource"
+    },
+    "hard_constraints": {
+      "fail": "May hard date constraint ({constraint}) ang activity na '{activity}' na nangingibabaw sa network logic",
+      "suggestion": "Gumamit ng soft constraint (start-no-earlier-than) o itakda ang petsa sa pamamagitan ng logic upang makagalaw ang activity kapag nahuli ang mga predecessor"
+    },
+    "negative_float": {
+      "fail": "May negatibong total float ({float} araw) ang activity na '{activity}', kaya hindi maisasakatuparan ang iskedyul gamit ang kasalukuyang logic links",
+      "suggestion": "Baguhin ang pagkakasunod-sunod ng trabaho, luwagan ang hard constraint, o magdagdag ng dokumentadong recovery plan upang maging zero o positibo ang float"
+    },
+    "high_float": {
+      "fail": "Napakataas ng total float ng activity na '{activity}' ({float} araw), lampas sa limitasyong {threshold} araw",
+      "suggestion": "Tingnan kung may nawawalang successor link; karaniwang nangangahulugan ang mataas na float na maluwag lamang ang pagkakaugnay sa network"
+    },
+    "missing_duration": {
+      "fail": "May hindi wastong tagal ({duration} araw) ang activity na '{activity}' para sa gawaing hindi milestone",
+      "suggestion": "Magtakda ng positibong tagal sa working days o gawing milestone ang row kung talagang zero-duration event ito"
+    },
+    "duration_on_project_week": {
+      "fail": "Nakatala ang activity na '{activity}' bilang {stored} working days, bilang ng Lunes hanggang Biyernes mula {start} hanggang {end}; sa linggo ng proyekto na {calendar}, may {expected} araw sa mga petsang iyon",
+      "suggestion": "I-save muli ang mga petsa ng activity upang mabilang ang tagal ayon sa working week ng proyekto o sadyang ilagay ang tagal"
+    },
+    "dates_match_source": {
+      "fail": "Ang {activity} ay nagtatapos nang {days} araw ang layo sa pagtatapos sa inangkat na file ({source}).",
+      "suggestion": "Ihambing ang muling kinuwentang petsa sa source file, saka tanggapin ang mga ito o ibalik ang mga petsa ng pinagmulan."
+    },
+    "constraint_date_missing": {
+      "fail": "Ang aktibidad na '{activity}' ay may limitasyong {constraint} ngunit walang petsa ng limitasyon, kaya hindi ito pinapansin.",
+      "suggestion": "Ilagay ang petsa ng limitasyon o alisin ang limitasyon."
+    },
+    "constraint_conflict": {
+      "fail": "Ang aktibidad na '{activity}' ay nililimitahan ng {constraint} sa {date}, ngunit pinapayagan lamang ito ng mga nauna nang {days} araw na mas huli.",
+      "suggestion": "Ilipat ang petsa ng limitasyon, paikliin ang kadena ng mga nauna, o tanggapin ang negatibong float."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "Ang {activity} ay tinantiya para sa dami na {planned}, ang bill ay may {current} na ngayon.",
+      "suggestion": "I-save muli ang item para muling kalkulahin ang tagal, o i-type ang tagal para i-lock ito."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Nakalista ang sheet na {sheet} sa drawing index ngunit wala sa na-upload na set",
+      "suggestion": "I-upload ang nawawalang sheet o kumpirmahing inalis ito sa issuance"
+    },
+    "extra": {
+      "fail": "Nasa na-upload na set ang sheet na {sheet} ngunit wala sa drawing index",
+      "suggestion": "Idagdag ito sa index o issue register o alisin ang sobrang sheet"
+    },
+    "revision_mismatch": {
+      "fail": "Nasa revision {actual_rev} ang sheet na {sheet} ngunit {expected_rev} ang inaasahan sa index",
+      "suggestion": "I-issue ang inaasahang revision o i-update ang index sa kasalukuyang revision"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Walang mga linya ang purchase order na ito, kaya hindi naisasama sa accounting ang committed amount nito",
+      "suggestion": "Idagdag ang mga inorder na item bago aprubahan ang purchase order"
+    },
+    "po_line_amount": {
+      "fail": "{actual} ang kabuuan ng linyang {line} ngunit {expected} ang dami na pinarami sa unit rate",
+      "suggestion": "Itama ang dami, unit rate o halaga ng linya upang magtugma ang tatlo"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "{actual} ang subtotal ngunit {expected} ang kabuuan ng mga linya",
+      "suggestion": "Kuwentahin muli ang subtotal mula sa kasalukuyang mga linya"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "{actual} ang kabuuan ngunit {expected} ang subtotal kasama ang buwis",
+      "suggestion": "Kuwentahin muli ang kabuuan upang tumugma sa subtotal kasama ang buwis"
+    },
+    "po_no_negative_line": {
+      "fail": "Hindi positibo ang dami o negatibo ang unit rate sa linyang {line}",
+      "suggestion": "Gumawa ng credit note para sa reversal sa halip na negatibong linya"
+    },
+    "po_currency_set": {
+      "fail": "Walang currency ang purchase order na ito, kaya hindi mapagsasama o mababayaran ang halaga nito",
+      "suggestion": "Itakda ang currency, karaniwan ay ang ginagamit ng proyekto"
+    },
+    "po_vendor_assigned": {
+      "fail": "Walang nakatalagang vendor ang purchase order na ito",
+      "suggestion": "Piliin ang vendor bago aprubahan ang commitment"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Ang retention na {percent}% ay labas sa makatwirang saklaw na 0 hanggang {max}%",
+      "suggestion": "Ilagay ang retention bilang porsiyento, halimbawa 5 para sa limang porsiyento"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Nakatakda ang delivery sa {delivery}, bago ang issue date na {issue}",
+      "suggestion": "Ilipat ang delivery date sa issue date o pagkatapos nito"
+    },
+    "po_line_cost_coded": {
+      "fail": "Walang WBS, cost category o cost line ang linyang {line}, kaya hindi ito lilitaw sa cost breakdown",
+      "suggestion": "Magtalaga ng cost code upang maihambing ang commitment sa budget sa ulat"
+    },
+    "invoice_within_order": {
+      "fail": "Ang invoice na {invoice} ay lampas nang {excess} sa natitirang bukas na halaga na {remaining} sa order na {po}",
+      "suggestion": "Ihambing ang invoice sa order; kung napagkasunduan ang dagdag, itala ito bilang pagbabago sa order bago aprubahan"
+    },
+    "invoice_quantity_received": {
+      "fail": "Mai-invoice ang linyang {line} para sa kabuuang {invoiced}, ngunit {received} lamang ang natanggap",
+      "suggestion": "Hintayin ang delivery note o kumpirmahin ang pagtanggap ng mga kalakal bago aprubahan ang daming ito"
+    },
+    "invoice_value_received": {
+      "fail": "Sa order na {po}, aabot sa {invoiced} ang mga invoice, ngunit {received} lamang ang halaga ng mga natanggap na kalakal ayon sa presyo ng order",
+      "suggestion": "Hintayin ang delivery note o kumpirmahin ang pagtanggap ng mga kalakal bago aprubahan ang halagang ito"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Ang linya {line} ay humihingi ng {quantity}, pero ang linya ng requisition ng materyales ay dapat may dami na higit sa zero",
+      "suggestion": "Ilagay ang dami na kailangan mo, o alisin ang linya"
+    },
+    "requisition_source_unit": {
+      "fail": "Ang linya {line} ay nasa {unit} pero ang isa sa mga BOQ source nito ay nasa {source_unit}",
+      "suggestion": "Gamitin ang unit ng BOQ resource, o hatiin ang linya para may sariling linya ang bawat unit"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Lampas na ang petsang kailangan {date} (ngayon ay {today})",
+      "suggestion": "Itakda ang petsa kung kailan talagang kailangan ang materyales sa site"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Wala sa Vendor directory ang supplier na {vendor}",
+      "suggestion": "Piliin ang supplier mula sa Vendor directory"
+    },
+    "requisition_vendor_active": {
+      "fail": "Hindi aktibo sa Vendor directory ang supplier na {vendor}, kaya walang maiuutos dito",
+      "suggestion": "Pumili ng aktibong supplier, o i-reactivate muna ito sa Vendor directory"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Walang pinangalanang supplier ang requisition ng materyales na {req}, at kailangan ng purchase order ng isa",
+      "suggestion": "Piliin ang supplier mula sa Vendor directory bago i-convert"
+    },
+    "requisition_single_currency": {
+      "fail": "May mga linya ang requisition ng materyales na {req} na may presyo sa {currencies}, pero isang currency lang ang laman ng isang purchase order",
+      "suggestion": "Pepresyuhan ang lahat ng linya sa iisang currency, o hatiin ang mga linya sa magkakahiwalay na requisition"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Hindi nakakabit ang linya {line} sa isang cost line, kaya hindi lalabas ang order nito bilang committed sa budget",
+      "suggestion": "Buuin ang linya mula sa BOQ, o ikabit ito sa isang cost line bago mag-order"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Ang linya {line} ay may presyo sa {currency}, pero ang mga hangganan ng halaga para sa pag-apruba ay nasa {band_currency}, kaya hindi matutukoy ng halaga nito ang mga aaprubahan",
+      "suggestion": "Lagyan ng presyo ang linya sa currency ng mga hangganan, o ilipat ito sa hiwalay na requisition"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Walang presyo ang linya {line}, kaya binibilang itong zero sa halagang nagpapasya kung sino ang mag-aapruba sa requisition na ito",
+      "suggestion": "Ilagay ang unit cost ng linya bago isumite"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Iminumungkahi ng linya {line} ang supplier na {vendor}, na wala sa Vendor directory",
+      "suggestion": "Piliin ang iminungkahing supplier mula sa Vendor directory, o alisin ang mungkahi"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Iminumungkahi ng linya {line} ang {vendor}, isang supplier na hindi aktibo sa Vendor directory",
+      "suggestion": "Magmungkahi ng aktibong supplier, o ipaubaya ang pagpili sa buyer"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "Ang mga BOQ source ng linya {line} ay nagmumungkahi ng {count} magkakaibang supplier",
+      "suggestion": "Pumili ng isang supplier para sa linya, o hatiin ito para may sariling linya ang bawat supplier"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Iminumungkahi ng linya {line} ang {vendor}, pero iuutos ang requisition sa ibang supplier",
+      "suggestion": "Tiyaking kaya ng napiling supplier na ihatid ang linyang ito, o iutos ito nang hiwalay"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Kailangan ang linya {line} sa {date}, na lampas na (ngayon ay {today})",
+      "suggestion": "Ilagay ang petsa kung kailan talaga kailangan ang materyales sa site"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Ang linya {line} ay planado para sa activity na magsisimula sa {anchor}, pero magsisimula na ngayon ang activity sa {start}",
+      "suggestion": "Suriin ang petsang kailangan ng linya laban sa kasalukuyang schedule at baguhin ito kung kinakailangan"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Ang gumawa ng requisition {req} ay siya ring itinalagang approver bilang {step}",
+      "suggestion": "Magtalaga ng ibang approver para sa hakbang na iyon, para ibang tao maliban sa humiling ang magpasya"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Ang linya {line} ay may {ordered} {unit} sa mga order, higit sa hiniling na {requested} {unit}",
+      "suggestion": "Suriin kung sinadya ang sobrang dami, o bawasan ang linya ng order"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Ang order na {order} ay may linya {line} sa {unit}, na hindi mako-convert sa unit ng linya na {line_unit}",
+      "suggestion": "Itama ang unit sa linya ng order para mabilang ang dami nito bilang na-order"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Ang linya {line} ay humihingi ng {quantity} {unit}, pero ang kabuuan ng mga BOQ source nito ay {sources} {unit}",
+      "suggestion": "Itakda ang dami na katumbas ng kabuuan ng mga source nito, o alisin ang mga source na hindi sakop ng linya"
+    },
+    "requisition_over_allocated": {
+      "fail": "Ang linya {line} ay umaangkin ng {excess} {unit} na higit sa kailangan ng BOQ ({demand} {unit} sa kabuuan, {covered} {unit} dito ay nakalaan na sa ibang requisition)",
+      "suggestion": "Bawasan ang dami, o maglagay ng dahilan sa linya kung sinadya ang labis"
+    },
+    "receipt_certificate_present": {
+      "fail": "Ang linya {line} ay in-order na may {required}, pero ang delivery ay may {delivered}",
+      "suggestion": "Ikabit ang certificate na hinihingi ng order, o tanggihan ang linya hanggang maipadala ito ng supplier"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Ang certificate {certificate} sa linya {line} ay para sa batch {certificate_batch}, pero batch {batch} ang dumating",
+      "suggestion": "Tingnan ang batch o heat number sa materyales at humingi sa supplier ng certificate ng batch na dumating"
+    },
+    "receipt_route_approved": {
+      "fail": "Ang goods receipt {receipt} sa order {po} ay nasa approval route at hindi pa naaprubahan",
+      "suggestion": "Hintayin na matapos ang approval route ng goods receipt bago i-release ang bayad"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Hindi pa pumapasa ang incoming inspection ng goods receipt {receipt} sa order {po}",
+      "suggestion": "Tapusin ang inspection, o itala kung bakit maaari nang bayaran ang materyales bago ito"
+    },
+    "po_line_budget_line": {
+      "fail": "Ang linya {line} ay hindi naka-book sa isang budget line (cost code at uri ng gastos)",
+      "suggestion": "Piliin ang budget line na kinokomitan ng linyang ito"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Ang linya {line} ay naka-book sa budget line na may kategoryang \"{category}\", na hindi uri ng gastos",
+      "suggestion": "I-book ang linya sa budget line na uri ng paggawa, materyales, kagamitan, subkontrata o iba pa"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Walang work package ang kasunduang ito, kaya walang trabahong pagbabatayan ang payment application",
+      "suggestion": "Hatiin ang saklaw ng kontrata sa mga work package bago i-activate ang kasunduan"
+    },
+    "package_scope_described": {
+      "fail": "May pangalan ang work package na {package} ngunit walang paglalarawan ng mga trabahong sakop nito",
+      "suggestion": "Isulat ang sakop ng package upang may batayan ang posibleng usapin sa variation sa hinaharap"
+    },
+    "agreement_value_positive": {
+      "fail": "{value} ang contract value, kaya walang basehan ang retention at schedule of values",
+      "suggestion": "Ilagay ang napagkasunduang contract value bago i-activate ang kasunduan"
+    },
+    "packages_within_value": {
+      "fail": "{planned} ang halaga ng mga work package ngunit {total} ang kontrata",
+      "suggestion": "Presyuhan muli ang mga package o dagdagan ang contract value upang masakop ng kasunduan ang sarili nitong saklaw ng trabaho"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Nagtatapos ang kasunduan sa {end}, bago ito magsimula sa {start}",
+      "suggestion": "Itama ang simula o katapusang petsa upang pasulong ang panahon ng kontrata"
+    },
+    "agreement_currency_set": {
+      "fail": "Walang currency ang kasunduang ito, kaya hindi mapagsasama o maisasagawa ang mga bayad sa ilalim nito",
+      "suggestion": "Itakda ang currency, karaniwan ay ang ginagamit ng proyekto"
+    },
+    "retention_within_bounds": {
+      "fail": "Ang retention na {percent}% ay labas sa makatwirang saklaw na 0 hanggang {max}%",
+      "suggestion": "Ilagay ang retention bilang porsiyento ng bawat bayad, hindi bilang halaga ng pera"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Nag-expire ang insurance ng subcontractor noong {expiry}, bago magsimula ang trabaho sa {reference}",
+      "suggestion": "Kumuha ng kasalukuyang sertipiko bago papasukin sa site ang subcontractor"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Mukhang iisang subcontract ang {agreement} at ang kontratang {contract}, kaya maaaring madoble ang bilang nito sa pananalapi",
+      "suggestion": "I-link ang mga ito kung iisang subcontract o markahang magkaiba"
+    },
+    "contact_linked": {
+      "fail": "Ang contact person na {contact} ay hindi naka-link sa directory ng mga contact, kaya maaaring doble ang pagkakatala ng iisang tao",
+      "suggestion": "Maglagay ng email address sa contact person upang maitugma ito sa directory"
+    },
+    "change_owner_linked": {
+      "fail": "Ang pagbabago sa subcontract na {code} ay back-to-back pero walang binanggit na variation o change order ng may-ari",
+      "suggestion": "Iugnay ang pagbabago ng may-ari na ipinapasa, o alisin ang back-to-back na marka"
+    },
+    "change_amount_set": {
+      "fail": "Walang halaga ang pagbabago sa subcontract na {code}",
+      "suggestion": "Ilagay ang napagkasunduang presyo ng pagbabago, negatibo kapag binawas"
+    },
+    "change_within_owner_value": {
+      "fail": "Ang mga pagbabago sa subcontract para sa {code} ay may kabuuang {sub_total}, mas mataas kaysa sa halaga ng pagbabago ng may-ari na {owner_value}",
+      "suggestion": "Suriin ang presyo ng subcontractor o singilin ang pagkakaiba sa may-ari bago aprubahan"
+    },
+    "change_owner_approved": {
+      "fail": "Ang pagbabago sa subcontract na {code} ay back-to-back, ngunit hindi pa aprubado ang pagbabago ng may-ari (katayuan: {status})",
+      "suggestion": "Hintayin muna na aprubahan ng may-ari ang pagbabago bago aprubahan ang pagbabago sa subcontract"
+    },
+    "change_time_within_owner": {
+      "fail": "Ang kabuuang epekto sa oras ng mga subcontract para sa {code} ay {sub_days} araw, mas marami kaysa sa {owner_days} araw na ibinigay ng may-ari",
+      "suggestion": "Suriin ang mga claim sa oras ng mga subcontractor o humiling sa may-ari ng katumbas na extension"
+    },
+    "pay_app_over_complete": {
+      "fail": "Ang linya {line} ay aabot sa {percent}% ng nakatakdang halaga pagkatapos ng panahong ito ({completed} sa {scheduled})",
+      "suggestion": "Bawasan ang halaga ng panahong ito o itala ang dahilan ng paniningil nang higit sa nakatakdang halaga"
+    },
+    "pay_app_line_negative": {
+      "fail": "Ang linya {line} ay magiging {completed} hanggang ngayon, na mas mababa sa zero"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Ang mga aplikasyon sa bayad ay umaabot sa {billed}, higit sa halaga ng kasunduan at aprubadong pagbabago ({limit})"
+    },
+    "pay_app_correct": {
+      "suggestion": "Ituwid ang mga halaga sa aplikasyon sa bayad na ito o itaas ang halaga ng kasunduan sa pamamagitan ng aprubadong pagbabago"
+    },
+    "required_documents": {
+      "fail": "Kinakailangang dokumento: {document} ({state})",
+      "suggestion": "Ikabit ang dokumento, nilagdaan at may bisa, sa kasunduan sa subkontrata",
+      "states": {
+        "missing": "kulang",
+        "unsigned": "hindi nilagdaan",
+        "expired": "nag-expire na"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Mga tuntunin at kundisyon",
+      "safety_agreement": "Kasunduan sa kaligtasan",
+      "safety_plan": "Plano sa kaligtasan",
+      "insurance": "Seguro",
+      "method_statement": "Paraan ng paggawa",
+      "other": "Ibang dokumento"
+    },
+    "levies_reconcile": {
+      "fail": "Ang halaga ng gawa bawas ang mga singil at retensyon ay {expected}, pero ang babayaran ay {payable}",
+      "suggestion": "Kalkulahin muli ang pahayag mula sa mga kondisyon ng subkontrata sa halip na baguhin ang halaga nang mano-mano."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Ang diskwento sa bayad ay {discount}, pero ang napagkasunduang rate sa babayaran ay nagbibigay ng {expected}",
+      "suggestion": "Kalkulahin muli ang diskwento mula sa napagkasunduang rate at babayaran."
+    },
+    "agreement_budget_line": {
+      "fail": "Ang kasunduan ay hindi naka-book sa budget line na may kilalang uri ng gastos",
+      "suggestion": "Piliin ang budget line na kinokomitan ng subkontratang ito"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Walang nakatalagang reviewer ang submittal na ito, kaya wala itong mapupuntahang responsable",
+      "suggestion": "Italaga ang reviewer na dapat tumugon bago isumite"
+    },
+    "required_date_present": {
+      "fail": "Walang required date ang submittal na ito, kaya hindi ito maiuulat na nahuli",
+      "suggestion": "Itakda kung kailan kailangang matapos ang review, ayon sa trabahong mapapahintulutan ng submittal na ito"
+    },
+    "required_date_after_submitted": {
+      "fail": "Nakatakdang matapos ang review sa {required}, bago isinumite ang submittal noong {submitted}",
+      "suggestion": "Ilipat ang required date sa isang working date pagkatapos ng pagsusumite"
+    },
+    "review_window_sufficient": {
+      "fail": "May {days} araw ang reviewer, mas kaunti sa {minimum} araw na karaniwang kailangan para sa review",
+      "suggestion": "Maglaan ng karaniwang review period o pagkasunduan muna sa reviewer ang mas maikling panahon"
+    },
+    "spec_section_present": {
+      "fail": "Walang tinukoy na specification section ang submittal na ito, kaya hindi ito maikategorya sa register",
+      "suggestion": "Ilagay ang specification section na tinutugunan ng submittal na ito"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Iisang tao ({person}) ang reviewer at approver, kaya walang ikalawang taong nagsusuri",
+      "suggestion": "Magtalaga ng approver na iba sa reviewer"
+    },
+    "linked_scope_present": {
+      "fail": "Walang naka-link na scope item ang submittal na ito, kaya hindi ito maisasama sa anumang package",
+      "suggestion": "I-link ang mga BOQ item na sakop ng submittal na ito"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Walang saklaw ng trabaho at walang paglalarawan ang request na ito, kaya walang mapepresyuhan ang vendor",
+      "suggestion": "Ilarawan ang saklaw bago ilathala upang maihambing ang mga bid na matatanggap"
+    },
+    "deadline_present": {
+      "fail": "Walang submission deadline ang request na ito, kaya hindi nagsasara ang bidding",
+      "suggestion": "Itakda ang petsa at oras kung kailan dapat dumating ang mga bid"
+    },
+    "deadline_parseable": {
+      "fail": "Ang submission deadline na {value} ay hindi petsang mababasa ng sistema, at tatanggihan ang lahat ng bid",
+      "suggestion": "Ilagay ang deadline bilang petsa, halimbawa 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Lumipas na ang submission deadline na {deadline} ngayong {today}, kaya dumarating na sarado ang request",
+      "suggestion": "Ilipat ang deadline sa hinaharap bago ilathala"
+    },
+    "has_recipients": {
+      "fail": "Walang vendor na pinatutunguhan ang request na ito, kaya walang maaabisuhan sa paglalathala",
+      "suggestion": "Idagdag ang mga vendor na padadalhan ng request na ito"
+    },
+    "currency_set": {
+      "fail": "Walang currency na nakasaad sa request na ito, kaya hindi mairaranggo ang mga bid laban sa isa't isa",
+      "suggestion": "Itakda ang currency na gagamitin sa pagpepresyo ng mga bid"
+    },
+    "bid_currency_matches": {
+      "fail": "Nakapresyo sa {bid_currency} ang bid na {bid} ngunit nasa {rfq_currency} ang request",
+      "suggestion": "Hilingin sa bidder na magbigay muli ng presyo sa currency ng request o itala ang napagkasunduang conversion"
+    },
+    "bid_amounts_parseable": {
+      "fail": "May halagang {value} ang bid na {bid}, na hindi numerong magagamit sa pagraranggo",
+      "suggestion": "Itama ang halaga ng bid bago igawad ang kontrata"
+    },
+    "bids_still_valid": {
+      "fail": "Nag-expire ang bid na {bid} noong {expired} at ngayon ay {today}, kaya hindi na umiiral ang obligasyon sa presyong iyon",
+      "suggestion": "Hilingin sa bidder na kumpirmahin ang presyo bago igawad ang kontrata"
+    },
+    "award_has_competition": {
+      "fail": "Nakabatay ang paggawad na ito sa {count} bid, mas kaunti sa {minimum} na kailangan para sa mapagkumpitensiyang paghahambing",
+      "suggestion": "Itala kung bakit may katwiran ang single-source award o mag-imbita ng higit pang bidder"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Hindi nakita ang resource",
+    "project_not_found": "Hindi nakita ang proyekto",
+    "vendor_not_found": "Hindi nakita ang vendor",
+    "template_not_found": "Hindi nakita ang template",
+    "position_not_found": "Hindi nakita ang posisyon",
+    "boq_not_found": "Hindi nakita ang BOQ",
+    "session_not_found": "Hindi nakita ang session",
+    "document_not_found": "Hindi nakita ang dokumento",
+    "documents_batch_delete_referenced": "May mga rekord sa ibang bahagi na tumutukoy pa rin sa mga dokumento sa batch na ito. Suriin ang mga ugnayang mapuputol sa pagbura at kumpirmahin gamit ang acknowledge_references.",
+    "invitation_not_found": "Hindi nakita ang imbitasyon",
+    "agreement_not_found": "Hindi nakita ang kasunduan",
+    "rejection_not_found": "Hindi nakita ang rejection",
+    "claim_not_found": "Hindi nakita ang progress claim",
+    "gaeb_x89_final_account_unsupported": "Hindi pa maaaring i-export ang final account o part final account bilang GAEB X89. Dapat nitong singilin ang pinagsama-samang trabaho na binawasan ng mga naunang bayad, samantalang progress invoice para sa isang panahon lamang ang nabubuo mula sa claim. I-export ang claim bilang progress invoice.",
+    "xpwe_native_file_refused": "Ito ay sariling project file ng isang estimating program, na tanging programang iyon lamang ang makapagbubukas. I-export ang estimate bilang XPWE mula sa iyong estimating program at i-upload ang .xpwe file.",
+    "xpwe_unreadable": "Hindi mabasa ang file na ito bilang XPWE. Maaaring sira ito o ibang uri. I-export muli ang estimate bilang XPWE at i-upload ang .xpwe na file.",
+    "plot_not_found": "Hindi nakita ang lote",
+    "survey_not_found": "Hindi nakita ang drone survey",
+    "diary_video_not_found": "Hindi nakita ang diary video",
+    "diary_photo_not_found": "Hindi nakita ang diary photo",
+    "bidder_not_found": "Hindi nakita ang bidder",
+    "webhook_not_found": "Hindi nakita ang webhook",
+    "submission_not_found": "Hindi nakita ang submission",
+    "measurement_not_found": "Hindi nakita ang site measurement",
+    "salescontract_not_found": "Hindi nakita ang sales contract",
+    "prompt_not_found": "Hindi nakita ang prompt template",
+    "prequalification_not_found": "Hindi nakita ang prequalification",
+    "purchase_requisition_not_found": "Hindi nakita ang purchase requisition",
+    "purchase_order_not_found": "Hindi nakita ang purchase order",
+    "group_not_found": "Hindi nakita ang grupo",
+    "final_account_not_found": "Hindi nakita ang final account",
+    "estimate_job_not_found": "Hindi nakita ang estimate job",
+    "escrow_not_found": "Hindi nakita ang escrow transaction",
+    "commission_accrual_not_found": "Hindi nakita ang commission accrual",
+    "baseline_not_found": "Hindi nakita ang baseline",
+    "fx_rate_set_locked": "Naka-lock ang ECB rates para sa {date}, kaya hindi sila pinalitan ng refresh na ito. I-unlock muna ang rate set na iyon kung dapat nitong tanggapin ang bagong inilathalang rates.",
+    "boq_locked": "Naka-lock ang BOQ at hindi maaaring baguhin. Gumawa ng rebisyon upang makapagbago.",
+    "boq_link_owner_locked": "Ang code na '{code}' ay tinukoy ng isang linya sa naka-lock na bill na '{bill}', at mababago ang bill na iyon kapag nag-link dito. I-unlock muna ang bill o ilagay ang linya sa ilalim ng bagong code.",
+    "boq_budget_nothing_budgetable": "Walang nakitang item na maaaring i-budget sa bill of quantities.",
+    "boq_fix_position_id_required": "Kailangan ang position_id para sa pag-aayos na ito",
+    "boq_fix_duplicates_required": "Ang 'duplicate_position_ids' ay dapat na listahang hindi walang laman",
+    "boq_budget_requires_lock": "Dapat naka-lock ang bill of quantities bago gumawa ng budget. I-lock muna ang estimate.",
+    "boq_not_locked": "Hindi naka-lock ang bill of quantities.",
+    "boq_fix_unit_required": "Kailangan ang parameter na 'unit' na hindi walang laman",
+    "project_access_denied": "Wala kang access sa proyektong ito",
+    "boq_costmodel_budget_failed": "Hindi nagawa ang mga linya ng budget ng cost model. Maaaring hindi available ang module ng cost model.",
+    "boq_unlock_role": "Admin o manager lamang ang makakapag-unlock ng bill of quantities.",
+    "boq_bulk_all_failed": "Nabigo sa validation ang lahat ng {count} item. Unang error: {error}",
+    "boq_position_not_in_boq": "Hindi nakita ang item na {position_id} sa bill of quantities na {boq_id}",
+    "boq_already_locked": "Naka-lock na ang bill of quantities.",
+    "boq_budget_failed": "Hindi nagawa ang mga linya ng budget. Maaaring hindi available ang finance module.",
+    "boq_bulk_items_required": "Kailangan ang listahang 'items' at hindi dapat walang laman",
+    "boq_classification_unavailable": "Hindi available ang serbisyo ng klasipikasyon",
+    "boq_budget_no_positions": "Walang item ang bill of quantities: walang ibu-budget.",
+    "boq_fix_unit_rate_required": "Kailangan ang parameter na 'unit_rate' na hindi negatibo",
+    "levy_code_taken": "May singil na may ganitong code na sa katalogo.",
+    "role_required": "Kailangan ng tungkuling {role} o mas mataas para sa aksyong ito"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Ang linyang {line} sa bill ng variation na ito ay walang pinagmumulang schedule-of-values line o estimating position",
+      "suggestion": "Tukuyin ang contract line na naaapektuhan ng pagbabagong ito o ang estimate position na pinagmulan ng saklaw ng trabaho upang maipagtanggol ang halaga"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "{estimate} ang pangunahing estimate sa request na ito ngunit {priced} ang kabuuan ng napresyuhang bill",
+      "suggestion": "Gamitin ang napresyuhang kabuuan sa request o itama ang bill upang iisa ang halagang ginagamit"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Minarkahang inalis na trabaho ang linyang {line} ngunit positibo ang dami nitong {quantity}; ang inalis na trabaho ay ibinabawas sa kontrata bilang negatibong dami",
+      "added_negative": "Minarkahang dagdag na trabaho ang linyang {line} ngunit negatibo ang dami nitong {quantity}; ang trabahong ibinabawas sa kontrata ay inaalis, hindi idinadagdag",
+      "removed_needs_contract_line": "Minarkahang inalis na trabaho ang linyang {line} ngunit wala itong pinagmumulang schedule-of-values line, kaya walang contracted item na maaalis",
+      "modified_needs_contract_line": "Minarkahang binagong trabaho ang linyang {line} ngunit wala itong pinagmumulang schedule-of-values line, kaya walang contracted item na mababago",
+      "suggestion": "Itama ang uri ng pagbabago o ang dami sa trace ng linya o tukuyin ang contract line na naaapektuhan"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Wala pang mga hakbang ang case na ito, kaya walang masusundan ang mambabasa.",
+      "suggestion": "Magdagdag ng kahit isang hakbang na tumutukoy sa screen na bubuksan at sa gagawin doon."
+    },
+    "step_titled": {
+      "fail": "May {count} hakbang na walang pamagat o screen na bubuksan.",
+      "suggestion": "Bigyan ang bawat hakbang ng maikling pamagat at piliin ang screen na bubuksan nito."
+    },
+    "step_purpose": {
+      "fail": "Hindi sinasabi ng {count} sa {total} hakbang kung bakit mahalaga ang mga ito, kaya tila listahan lamang ng mga click ang case sa halip na paliwanag.",
+      "suggestion": "Magdagdag ng isang pangungusap bawat hakbang tungkol sa layunin nito; iyon ang kailangan ng bagong gumagamit."
+    },
+    "distinct_screens": {
+      "fail": "May {count} hakbang na nagbubukas ng parehong screen gaya ng naunang hakbang, kaya walang makitang pagbabago ang mambabasa at hindi niya maihiwalay ang mga hakbang.",
+      "suggestion": "Pagsamahin ang mga ito sa isang hakbang o ituro ang ikalawa sa screen kung saan talaga nagpapatuloy ang trabaho."
+    },
+    "duration_plausible": {
+      "fail": "Nagsasaad ang case na ito ng {minutes} minuto para sa {steps} hakbang. Ang mambabasang hindi makasabay ay titigil sa pagtitiwala sa natitirang tantiya ng oras.",
+      "suggestion": "Taasan ang tantiya sa hindi bababa sa {minimum} minuto o magbawas ng ilang hakbang."
+    },
+    "described": {
+      "fail": "Walang buod ang case na ito, kaya pamagat lamang ang nakikita sa listahan.",
+      "suggestion": "Magdagdag ng isang pangungusap tungkol sa matatapos ng mambabasa sa dulo."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Hindi tinutukoy ng estimate ang contract form na pinagbatayan ng presyo",
+      "suggestion": "Itala ang contract form. Iba-iba ang pagpepresyo ng preliminaries, panganib at payment terms ayon sa form, kaya kaunti ang kahulugan ng halaga kung wala ito"
+    },
+    "payment_regime_declared": {
+      "fail": "Hindi kumpleto ang mekanismo ng pagbabayad: hindi nakatala ang {missing}",
+      "suggestion": "Itala ang parehong petsa. Hindi nalilibre sa mga ito ang construction contract na walang itinakdang alinman; itinatakda ng Scheme for Construction Contracts ang dalawa, at makikita ng mga partido ang payment terms sa isang statutory instrument sa halip na sa pinirmahan nila"
+    },
+    "retention_declared": {
+      "fail": "Hindi sinasabi ng estimate kung anong retention ang naaangkop",
+      "suggestion": "Itala ang porsiyento ng retention at ang paglalabas nito o itala na walang naaangkop. Ang retention ay perang kinita na ng kontratista ngunit hindi pa makuha; ang estimate na walang sinasabi tungkol dito ay tahimik din tungkol sa working capital"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Hindi nakatala ang mga duty holder sa ilalim ng CDM 2015: kulang ang {missing}",
+      "suggestion": "Itala ang mga pagtatalaga. Kapag higit sa isang kontratista ang nagtatrabaho sa proyekto, dapat magtalaga ang kliyente ng principal designer at principal contractor nang nakasulat; kung hindi, ang kliyente mismo ang may hawak ng mga tungkuling iyon"
+    },
+    "hrb_regime_declared": {
+      "fail": "Hindi pa nalutas kung higher-risk building ito: {reason}",
+      "unanswered": "hindi sinasabi ng estimate kung higher-risk building ito",
+      "disagrees": "sinasabi ng estimate na {declared} ang higher-risk status, ngunit {derived} ang resulta mula sa sarili nitong sukat",
+      "suggestion": "Higher-risk ang gusali kung hindi bababa sa 18 m ang taas o may hindi bababa sa 7 palapag AT naglalaman ng hindi bababa sa dalawang residential unit. Mahalaga ang parehong bahagi: hindi higher-risk ang mataas na gusaling walang tirahan, at ang pagtrato rito nang ganoon ay magdadagdag ng gateway programme na hindi naman kailangan"
+    },
+    "vat_treatment_declared": {
+      "fail": "Hindi sinasabi ng estimate kung paano hinahawakan ang VAT",
+      "suggestion": "Itala ang paraan: standard rate, reduced o zero rate kung kuwalipikado ang trabaho, o domestic reverse charge kung sakop nito ang supply. Inililipat ng reverse charge ang VAT sa customer at binabago kung ano ang maaaring i-invoice ng kontratista"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Walang bansang nakasaad sa proyekto, kaya hindi matukoy ang price base, tax rate o working calendar nito",
+      "suggestion": "Itakda ang bansa sa settings ng proyekto. Ang bansa ang nagpapasya kung aling regional pack, buwis at kalendaryo ang batayan ng bawat halaga"
+    },
+    "currency_set": {
+      "fail": "Walang currency ang proyekto, kaya hindi mapagsasama ang mga bill, markup at kontrata nito",
+      "suggestion": "Piliin ang currency sa settings ng proyekto. Dito pinapresyuhan ang bawat bill at kontrata at binabasa ang bawat kabuuan"
+    },
+    "currency_matches_bill": {
+      "fail": "Nakapresyo sa {project_currency} ang proyekto ngunit nasa {bill_currencies} ang mga row ng bill na ito",
+      "suggestion": "I-convert ang mga row sa currency ng proyekto gamit ang nakasaad na rate o itala ang exchange rate sa proyekto upang maging isang numero ang kabuuan ng bill"
+    },
+    "priced_bill_present": {
+      "fail": "Walang bill of quantities na may mga posisyon ang proyekto, kaya walang mapagbatayan ng estimate",
+      "suggestion": "Gumawa ng bill of quantities at magdagdag ng mga posisyon o mag-import mula sa CAD model, spreadsheet o exchange file"
+    },
+    "bill_base_date_set": {
+      "fail": "Hindi nakasaad sa bill na \"{bill}\" ang base date kung kailan umiiral ang mga rate nito",
+      "suggestion": "Itala ang base date sa bill. Kung wala ito, hindi mai-index ang mga rate, mabubuwisan ayon sa sarili nilang petsa o maihahambing sa ibang estimate"
+    },
+    "classification_standard_set": {
+      "fail": "Walang classification standard ang proyekto, kaya walang mapagbatayan upang suriin ang mga code ng posisyon",
+      "suggestion": "Piliin ang classification standard na ginagamit sa pag-code ng proyekto. Ito rin ang nagpapasya kung aling country rule sets ang gagamitin sa validation"
+    },
+    "planned_dates_set": {
+      "both_missing": "Walang nakaplanong simula o pagtatapos na petsa ang proyekto",
+      "start_missing": "May nakaplanong pagtatapos na petsa ang proyekto ngunit walang simula",
+      "end_missing": "May nakaplanong simula na petsa ang proyekto ngunit walang pagtatapos",
+      "unreadable": "Hindi mabasa bilang petsa ang nakaplanong halagang \"{value}\"",
+      "suggestion": "Ilagay ang nakaplanong simula at pagtatapos ng proyekto bilang mga petsa. Sa pagitan nila pinapresyuhan ang time-related cost, escalation at programme"
+    },
+    "planned_dates_ordered": {
+      "fail": "Nakaplanong magsimula ang proyekto sa {start} at matapos sa {end}, na nauuna sa simula nito",
+      "suggestion": "Pagpalitin o itama ang mga nakaplanong petsa upang mauna ang simula sa pagtatapos"
+    },
+    "client_recorded": {
+      "fail": "Walang naitalang kliyente sa proyekto at walang kontratang tumutukoy sa employer",
+      "suggestion": "Itala ang kliyente sa proyekto o idagdag ang employer bilang partido sa kontrata upang may tatanggap ang estimate"
+    },
+    "procurement_started": {
+      "fail": "Nasa yugtong {phase} ang proyekto ngunit wala itong kontrata o tender package",
+      "suggestion": "Gumawa ng tender package mula sa bill o itala ang kontrata o ibalik ang yugto sa estimating stage kung saan talaga naroon ang proyekto"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Posisyong {ordinal}: hindi kayang presyuhan ng mga resource row ang linya, kaya hindi muling kinalkula ang unit rate mula sa mga ito",
+      "fallback_allowance": "Posisyong {ordinal}: ang mga resource row ay paghahati ng tinatayang allowance na naglalaman ng dami ng buong posisyon, kaya hindi muling kinalkula ang unit rate mula sa mga ito",
+      "assumed_norm": "Posisyong {ordinal}: may mga norm sa resource rows na hindi kailanman nakasaad sa catalogue, kaya hindi muling kinalkula ang unit rate mula sa mga ito",
+      "norm_collapsed": "Posisyong {ordinal}: nawala ang catalogue norm sa resource rows at dami ng posisyon ang laman sa halip, kaya hindi muling kinalkula ang unit rate mula sa mga ito",
+      "whole_position_quantities": "Posisyong {ordinal}: dami ng buong posisyon ang laman ng resource rows sa halip na per-unit norms, kaya hindi muling kinalkula ang unit rate mula sa mga ito",
+      "suggestion": "Suriin ang buildup; kalkulahin muli ang posisyon mula sa catalogue item nito sa pamamagitan ng resource norm review o itama ang mga row nang mano-mano"
+    },
+    "aligned_rate_kept": {
+      "fail": "Item {ordinal}: inayon ang mga presyo ng resource sa listahan ng presyo, pero pinanatili ang unit rate dahil hindi ito muling makukuwenta mula sa mga hanay ng resource",
+      "suggestion": "Suriin ang mga hanay ng resource ng item at itakda nang mano-mano ang unit rate, o ayusin ang breakdown at kuwentahin muli ang mga presyo."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Walang binanggit na KNR catalogue table ang posisyong {ordinal}",
+      "suggestion": "Tukuyin sa podstawa ang catalogue table na pinagmulan ng mga norm, halimbawa KNR 2-02 0201-01, o isulat ang kalkulacja indywidualna para sa linyang pinresyuhan gamit ang sariling kalkulasyon"
+    },
+    "knr_reference_recognised": {
+      "fail": "Walang tinukoy na KNR catalogue family ang reference na '{code}' sa posisyong {ordinal}",
+      "suggestion": "Simulan ang reference sa catalogue family nito, gaya ng KNR, KNNR, KNR-W o KSNR, o markahan ang linya bilang kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Dapat pangalanan ng mga kondisyon ng property ang bawat property kasama ang halagang kailangan nito.",
+    "unknown_operator": "Gumagamit ang kondisyon sa \"{prop}\" ng paghahambing na hindi alam ng bersyong ito. Pumili ng isa mula sa listahan.",
+    "value_not_allowed": "Sinusuri ng kondisyon sa \"{prop}\" kung walang laman ang property at hindi ito tumatanggap ng halaga.",
+    "value_required": "Kailangan ng halaga ng kondisyon sa \"{prop}\".",
+    "value_too_long": "Masyadong mahaba ang halaga ng kondisyon sa \"{prop}\", hanggang 500 karakter lamang.",
+    "value_not_number": "Nagkukumpara ng mga numero ang kondisyon sa \"{prop}\", at hindi numero ang \"{value}\". Maglagay ng numero, na may yunit tulad ng mm, m, m2, m3 o kg kung kailangan.",
+    "group_not_found": "Ang naka-save na grupo o Smart View na pinagkukunan ng panuntunang ito ng mga elemento ay wala sa proyektong ito. Pumili ng iba o i-clear ang field."
+  },
+  "bim_versions": {
+    "parent_not_found": "Wala sa proyektong ito ang modelong dapat ay pagmulan ng bagong bersyon ng upload na ito. Pumili ng iba, o i-upload ito bilang hiwalay na modelo.",
+    "parent_not_ready": "Hindi pa tapos ang pag-import ng \"{name}\", kaya hindi pa ito makakatanggap ng bagong bersyon. Hintaying maging handa, o i-upload ito bilang hiwalay na modelo.",
+    "parent_superseded": "May mas bago nang bersyon ang \"{name}\", ang {version}. I-upload na lang ito bilang bagong bersyon ng pinakabago."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Ang kontrata {code} ay nagkakahalaga ng {amount} pero walang schedule lines, kaya wala sa anumang cost line ang pera nito.",
+      "suggestion": "Bigyan ang kontrata ng isang account sa cost control, o idagdag ang schedule lines nito."
+    },
+    "contract_sum_differs": {
+      "fail": "Ang kontrata {code} ay nagkakahalaga ng {total}, pero ang schedule lines nito ay umaabot lang sa {lines} (may pagkakaiba na {difference}).",
+      "suggestion": "Ayusin ang halaga ng kontrata o ang schedule lines para magtugma."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Aprubado na ang change order {code} pero walang napagkasunduang halaga.",
+      "suggestion": "I-record ang halagang napagkasunduan sa kontratista bago aprubahan ang change."
+    },
+    "change_without_approval_date": {
+      "fail": "Aprubado na ang change order {code} pero walang petsa ng pag-apruba.",
+      "suggestion": "I-record kung kailan inaprubahan ang change."
+    },
+    "billed_before_approval": {
+      "fail": "May siningil na {amount} sa kontrata {contract} para sa change {code}, na may status na {status} at hindi pa aprubado.",
+      "suggestion": "Aprubahan muna ang change, o alisin ang singil sa claim."
+    },
+    "contract_over_target": {
+      "fail": "Ang kontrata {code} ay may commitment na {committed}, lampas ng {difference} sa {target} ng bill of quantities na pinagmulan nito (higit sa {tolerance} %).",
+      "suggestion": "Suriin ang award at mga change nito laban sa bill of quantities, at itala kung bakit mas mahal ang gawa."
+    },
+    "account_over_plan": {
+      "fail": "Ang account {code} ay may commitments na {committed}, lampas ng {difference} sa plano nitong {planned} (higit sa {tolerance} %).",
+      "suggestion": "Suriin ang commitments sa account na ito, o i-update ang plano kasama ang dahilan."
+    },
+    "quantity_overrun": {
+      "fail": "Ang line {code} ng kontrata {contract} ay nasukat sa {measured} {unit} kontra sa {contracted} {unit} na nasa kontrata, lampas ng {over} % (pinapayagan ang {tolerance} %).",
+      "suggestion": "Suriin ang sukat, o pagkasunduan ang dagdag na dami bilang change."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Ang kontrata {code} ay nasukat sa {measured}, lampas ng {difference} sa halaga nito kasama ang aprubadong changes na {committed}.",
+      "suggestion": "Aprubahan ang change na sumasaklaw sa dagdag na gawa, o suriin ang sukat."
+    },
+    "invoice_without_contract": {
+      "fail": "Ang supplier invoice {number} na {amount} ay hindi kabilang sa anumang kontrata o order.",
+      "suggestion": "Iugnay ang mga line nito sa isang kontrata, o i-record bilang direct cost sa isang account."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Ang invoice {number} sa kontrata {contract} ay nagsasaad ng {net} hanggang ngayon, mas mababa sa {previous} ng naunang invoice {previous_number}, kahit cumulative ang pag-invoice ng kontrata.",
+      "suggestion": "Kung bagong trabaho lang ang sinisingil ng invoice, incremental ang pag-invoice ng kontrata; kung binabawasan nito ang total, ilagay ito bilang credit note."
+    },
+    "invoice_after_final": {
+      "fail": "Ang invoice {number} sa kontrata {contract} ay sumusunod sa final invoice {final}.",
+      "suggestion": "Ilagay ang mga susunod na trabaho bilang day work o credit note, o markahan ang tamang invoice bilang final."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Ang invoice {number} sa kontrata {contract} ay ginawa mula sa isang claim at naniningil ng isang panahon, pero cumulative ang pag-invoice ng kontrata.",
+      "suggestion": "Gumamit ng iisang paraan ng pag-invoice kada kontrata: ilipat ang kontrata sa incremental na pag-invoice, o ilagay na lang ang mga cumulative invoice ng kontratista."
+    },
+    "release_differs": {
+      "fail": "Ang kinumpirmang release para sa invoice {number} sa kontrata {contract} ay {stored}, pero ang terms ng kontrata ay nagbibigay ngayon ng {computed}.",
+      "suggestion": "Tingnan kung ano ang nagbago mula nang ma-release (terms, halaga ng invoice, mga bawas), saka buksan muli ang release at kumpirmahin ito ulit."
+    },
+    "rounding_out_of_range": {
+      "fail": "Ang invoice {number} ay na-round ng {rounding}, labas sa napagkasunduang rounding step na {step}.",
+      "suggestion": "Binabawasan lang ng rounding ang release nang mas mababa sa isang step; i-on ang rounding sa payment terms o buksan muli ang release."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Ang final invoice {number} sa kontrata {contract} ay may hawak na {amount} na retention, pero walang napagkasunduang warranty retention.",
+      "suggestion": "Pagkasunduan ang warranty retention sa payment terms, o buksan muli ang release para mabayaran ang buong retention kasama ng final invoice."
+    },
+    "posting_exceeds_held": {
+      "fail": "Mas maraming retention ang naibalik sa kontrata {contract} kaysa sa hawak nito: sobra ng {amount}.",
+      "suggestion": "I-void ang retention posting na sobra at i-post ang halagang talagang hawak."
+    },
+    "posting_before_event": {
+      "fail": "Ang {amount} na retention sa kontrata {contract} ay naibalik noong {posted}, bago ang release event nito na due sa {due}.",
+      "suggestion": "Tingnan ang petsa ng release event, o i-post ang release kapag nangyari na ang event."
+    },
+    "posting_without_event_date": {
+      "fail": "Ang {amount} na retention sa kontrata {contract} ay naibalik, pero hindi naitala ang petsa ng release event nito.",
+      "suggestion": "Itala ang petsa kung kailan naabot ang release event, para masuri ang bayad laban dito."
+    },
+    "retention_still_held": {
+      "fail": "Tapos na ang kontrata {contract} at may hawak pa itong {amount} na retention.",
+      "suggestion": "I-release ang retention sa event nito sa retention register, o panatilihin itong hawak para sa warranty period."
+    },
+    "discount_not_agreed": {
+      "fail": "Ang release ng invoice {number} sa kontrata {contract} ay kumukuha ng early payment discount na {amount}, pero walang pinapayagan ang kontrata.",
+      "suggestion": "I-on ang early payment discount sa payment terms, o buksan muli ang release nang wala ito."
+    },
+    "discount_after_deadline": {
+      "fail": "May discount na {amount} na itinabi sa invoice {number}, pero ang bayad noong {paid_on} ay lampas sa discount date na {until}.",
+      "suggestion": "Bayaran din ang halaga ng discount, o itala kung bakit tinanggap ng kontratista ang huling discount."
+    },
+    "invoiced_over_measured": {
+      "fail": "Ang kontrata {contract} ay na-invoice ng {invoiced}, {difference} na higit sa {measured} na nasukat (dami beses rate).",
+      "suggestion": "Suriin ang measurement bago mag-release ng dagdag na pera, o hawakan ang pagkakaiba sa susunod na release."
+    },
+    "invoiced_over_contract": {
+      "fail": "Ang kontrata {contract} ay na-invoice ng {invoiced}, {difference} na higit sa halaga nitong {value}, at walang nasukat dito.",
+      "suggestion": "Itala ang measurement o ang change order na sumasaklaw sa dagdag na pera bago mag-release ng higit pa."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Ang invoice {number} ay reverse charge pero may kasamang {vat} na VAT.",
+      "suggestion": "Walang VAT ang reverse charge na invoice; itama ang halaga ng VAT o ang VAT category ng mga line nito."
+    },
+    "line_without_vat_rate": {
+      "fail": "May VAT ang invoice {number}, pero {count} sa mga line nito ay walang VAT rate.",
+      "suggestion": "Ilagay ang VAT rate sa bawat line para tamang buwis ang makuha ng mga bawas at export."
+    },
+    "duplicate_number": {
+      "fail": "Ang invoice number {number} mula sa parehong kontratista ay naipasok nang {count} beses.",
+      "suggestion": "Kanselahin ang kopya, o itama ang invoice number kung magkaibang invoice ang mga ito."
+    },
+    "possible_duplicate": {
+      "fail": "Ang invoice {number} ay may parehong kontratista, halaga ({amount}) at petsa ({on}) gaya ng invoice {other}.",
+      "suggestion": "Tiyaking hindi ito iisang invoice na dalawang beses naipasok sa ibang numero."
+    },
+    "certificate_missing": {
+      "fail": "Invoice {number} sa kontratang {contract}: walang {certificate} na may bisa sa {on} ang tumatanggap ng bayad, na hinihingi ng {reference} bago ilabas ang bayad.",
+      "suggestion": "Itala ang sertipiko sa talaan ng subcontractor ng tumatanggap, o ipagpaliban ang bayad hanggang maipakita ito."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Ang invoice {number} ay may construction works o ibang kalakal na sakop ng split payment at lampas sa {threshold}, pero walang annotation na «{annotation}».",
+      "suggestion": "Humingi sa supplier ng itinamang invoice na may annotation, at bayaran ito sa anumang kaso sa pamamagitan ng split payment: ang obligasyong magbayad sa ganitong paraan ay hindi nakadepende sa annotation."
+    },
+    "split_payment_not_used": {
+      "fail": "Ang invoice {number} ay sakop ng split payment, pero may naitalang bayad nito sa ibang paraan. Ang buyer ay mananagot pa sa {sanction}, 30 porsiyento ng VAT nito.",
+      "suggestion": "Bayaran ang ganitong mga invoice mula sa VAT account sa pamamagitan ng split payment, at itala ang paraan sa bayad bilang split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Ang invoice {number} ay lampas sa {threshold}, at hindi naitala kung may laman itong kalakal o serbisyo mula sa annex ng split payment.",
+      "suggestion": "Itala sa invoice kung may laman itong kalakal o serbisyo mula sa annex (annex_15), o ang mga code ng mga ito (pkwiu_codes), para masuri ang paraan ng pagbabayad."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Ang invoice {number} ay naniningil ng {rate} porsiyentong VAT sa buong presyo, pero ang tirahan ay may {area_m2} m2 na usable area at ang reduced rate ay hanggang {limit_m2} m2 lang ({reference}).",
+      "suggestion": "Ipataw ang reduced rate sa {reduced_share_percent} porsiyento ng presyo at ang standard rate sa natitira."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Ang invoice {number} ay naniningil ng reduced housing rate na {rate} porsiyento, pero hindi naitala ng proyekto kung aling tirahan ito o ang usable area nito ({reference}).",
+      "suggestion": "Itala sa proyekto ang uri ng tirahan at usable area (vat_housing) para masuri ang rate at ang limitasyon sa area."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Ang invoice {number} ay naniningil ng reduced housing rate na {rate} porsiyento sa {object}, na hindi kwalipikado rito ({reference}).",
+      "suggestion": "Ipataw ang standard rate, o itama ang tirahang naitala sa proyekto."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Ang invoice {number} ay nag-apply ng reverse charge sa {count} line, pero natapos na sa bansang ito ang domestic reverse charge sa construction services.",
+      "suggestion": "Maliban kung ang supplier ay nakabase sa ibang bansa, humingi ng invoice na may VAT; ang ganitong mga invoice ay binabayaran sa pamamagitan ng split payment."
+    },
+    "payment_term_over_cap": {
+      "fail": "Ang kontrata {contract} ay may napagkasunduang payment term na {days} araw, mas mahaba kaysa sa {cap} araw na pinapayagan ng batas sa huling bayad sa pagitan ng mga negosyo.",
+      "suggestion": "Paikliin ang term sa {cap} araw, o itala kung bakit tahasang napagkasunduan ang mas mahabang term at hindi labis na hindi patas sa subcontractor."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: Ang forecast na {forecast} ay mas mababa sa {owed} na naka-commit na o hiniling sa mga nakabinbing pagbabago ({difference} na mas mababa), at walang nagpapaliwanag nito.",
+      "suggestion": "Ilakip ang dokumentong batayan ng mas mababang numero (credit note, settlement, minutes), o isulat sa linya kung bakit mas mababa ang resulta ng paraan nito."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: Ang forecast ay lumipat mula {previous} patungong {current} ({delta}) mula sa huling naka-lock na snapshot, lampas sa limitasyon ng proyekto, at wala pang komento at ebidensya.",
+      "suggestion": "Isulat kung bakit nagbago ang numero at i-link ang dokumento o minutes na batayan nito bago i-lock ang snapshot."
+    },
+    "method_override_without_comment": {
+      "fail": "Ang {code} ay ino-forecast gamit ang {method} sa halip na ang {project_method} ng proyekto, at walang komentong nagsasabi kung bakit.",
+      "suggestion": "Magdagdag ng maikling komento sa paraan ng linya, o ibalik ang linya sa paraan ng proyekto."
+    },
+    "method": {
+      "best_available": "pinakamainam na magagamit na source",
+      "maximum": "pinakamataas na halaga",
+      "evm_cpi": "performance ng gastos (CPI)",
+      "manual": "manwal na halaga"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "sertipiko ng clearance sa social insurance",
+    "construction_tax_exemption": "sertipiko ng exemption sa construction tax",
+    "employers_liability_clearance": "sertipiko ng clearance sa pananagutan ng employer",
+    "insurance": "sertipiko ng insurance",
+    "license": "lisensya ng kontratista"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Ang export na may presyong pambenta ay naiiba ng {gap} sa kabuuan ng editor, higit sa tolerance na {tolerance}",
+      "suggestion": "Suriin ang rounding sa preview ng export, o taasan ang tolerance para sa estimate na ito"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Walang classification code ang posisyong {ordinal}, kaya hindi ito maipapangkat sa klase ng gawaing kinabibilangan nito",
+      "suggestion": "Magtalaga ng classification code sa posisyon (MasterFormat ang default para sa Pakistan) para mapagsama-sama ang dami ayon sa klase ng gawain"
+    },
+    "sales_tax_line_present": {
+      "fail": "Walang linya ng buwis sa benta ang bill",
+      "suggestion": "Idagdag ang buwis sa benta bilang hiwalay na linya pagkatapos ng subtotal: ang probinsyal na buwis sa serbisyo para sa kontrata sa konstruksyon, o ang federal na buwis sa benta sa mga kalakal para sa suplay"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Naniningil ang linya ng buwis sa benta ng {percent} porsyento, na hindi rate na ginagamit sa konstruksyon sa Pakistan",
+      "suggestion": "Suriin ang rate ayon sa probinsya at nagbabayad, halimbawa 16 porsyento sa Punjab o 15 porsyento sa Sindh, mas mababang rate para sa gawaing sibil ng gobyerno, o 18 porsyento na federal na buwis sa benta sa mga kalakal"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Hindi nahanap ang listahan ng presyo",
+    "catalog_item_not_found": "Hindi nahanap ang item sa katalogo",
+    "entry_not_found": "Walang ganitong napiling presyo ng vendor",
+    "entry_other_vendor": "Ang napiling presyo ay pag-aari ng listahan ng presyo ng ibang vendor",
+    "price_list_expired": "Nag-expire ang listahan ng presyo na \"{name}\" noong {valid_to}. I-import ang kasalukuyang listahan o manu-manong ilagay ang napagkasunduang presyo.",
+    "import_unreadable": "Hindi mabasa ang file bilang listahan ng presyo ({reason})",
+    "import_needs_price_column": "Piliin ang column na may presyo",
+    "duplicate_vendor_sku": "Lumilitaw nang higit sa isang beses sa file ang mga SKU ng vendor na ito: {skus}",
+    "valid_to_before_valid_from": "Mas maaga ang petsa ng pagtatapos kaysa sa petsa ng simula",
+    "category_not_found": "Hindi nahanap ang kategorya ng item",
+    "net_above_gross": "Ang net na presyo na {net} ay mas mataas kaysa sa list price na {gross}",
+    "discount_not_found": "Hindi nahanap ang kasunduan sa diskwento",
+    "discount_basis": "Maglagay ng porsyento ng diskwento o nakapirming net na presyo (kailangan ng item ang nakapirming net na presyo)",
+    "attachment_not_found": "Hindi nahanap ang attachment",
+    "price_missing": "Walang umiiral na presyo para sa linyang \"{line}\": maglagay ng unit price o i-import ang listahan ng presyo ng vendor"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Item {ordinal}: {count} sukat ng takeoff ang nagbibigay ng dami pero walang nakatalang rebisyon ng drowing",
+      "suggestion": "Itakda ang rebisyon ng drowing sa Project Files, pagkatapos ulitin o ilipat ang sukat upang maitala ang sheet at rebisyon"
+    },
+    "superseded_revision": {
+      "fail": "Item {ordinal}: kinuha ang dami mula sa drowing {drawing} rev. {revision}, ngunit rev. {current} na ang kasalukuyang bisa",
+      "suggestion": "Ikumpara ang dalawang rebisyon at i-update ang dami, o maglabas ng change order para sa pagkakaiba"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Item {ordinal}: inilagay ang drowing {drawing} nang walang rebisyon",
+      "suggestion": "Idagdag ang rebisyon ng drowing na pinagbatayan ng presyo ng dami"
+    },
+    "carried_unconfirmed": {
+      "fail": "Item {ordinal}: {count} sukat ang dinala mula sa naunang rebisyon ng drowing at hindi pa nakukumpirma",
+      "suggestion": "Suriin ang bawat dinalang sukat sa bagong rebisyon at kumpirmahin ito, o sukatin muli"
+    },
+    "low_confidence_pending": {
+      "fail": "Item {ordinal}: {count} inilipat na sukat ang inilagay sa bagong rebisyon na may mababang kumpiyansa at naghihintay ng pagsusuri",
+      "suggestion": "Buksan ang pagsusuri ng mga inilipat na sukat, suriin ang bawat sukat na mababa ang kumpiyansa sa bagong sheet, pagkatapos ay kumpirmahin o sukatin muli"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Ang tala na ito ay {days} araw na, lampas sa limitasyong {limit} araw para sa pag-sync mula sa device",
+      "suggestion": "Ilagay muli sa app habang online para dala nito ang petsa ngayon"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Ang field na '{field}' ay binago sa device at sa server at walang napiling resolusyon",
+      "suggestion": "Pumili ng sarili mong halaga, ng server, o manu-manong halaga para sa field na ito, at ipadala muli ang merge"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Hanay {row}: walang aktibidad ng iskedyul na ito na may ID na {ref}.",
+      "duplicate": "Hanay {row}: ang aktibidad na {ref} ay lumalabas nang higit sa isang beses sa sheet.",
+      "suggestion": "Mag-export ng bagong sheet at huwag magdagdag, mag-kopya, o mag-ayos muli ng mga hanay."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Hanay {row}: hindi numero ang % kumpleto.",
+      "actual_start_not_a_date": "Hanay {row}: hindi petsa ang aktwal na simula.",
+      "actual_finish_not_a_date": "Hanay {row}: hindi petsa ang aktwal na pagtatapos.",
+      "remaining_not_a_whole_number": "Hanay {row}: hindi buong bilang ng araw ang natitirang tagal.",
+      "percent_out_of_range": "Hanay {row}: ang % kumpleto ay {value}, dapat nasa pagitan ng 0 at 100.",
+      "remaining_negative": "Hanay {row}: ang natitirang tagal ay {value}, hindi ito maaaring negatibo.",
+      "suggestion": "Maglagay ng % kumpleto mula 0 hanggang 100, mga petsa bilang petsa, at natitirang tagal sa buong araw ng trabaho."
+    },
+    "date_logic": {
+      "finish_before_start": "Hanay {row}: ang aktwal na pagtatapos na {finish} ay bago ang aktwal na simula na {start}.",
+      "finish_without_start": "Hanay {row}: may aktwal na pagtatapos na {finish} pero walang aktwal na simula.",
+      "after_status_date": "Hanay {row}: ang aktwal na petsa na {value} ay pagkatapos ng status date na {status_date}.",
+      "finish_needs_complete": "Hanay {row}: may aktwal na pagtatapos pero {percent}% pa lang kumpleto ang aktibidad.",
+      "suggestion": "Dapat nasa pagkakasunod-sunod ang mga aktwal na petsa, hindi lalampas sa status date, at ang aktwal na pagtatapos ay nangangahulugang 100% kumpleto."
+    },
+    "unchanged_since_export": {
+      "fail": "Hanay {row}: nabago ang {activity} sa app matapos i-export ang sheet.",
+      "suggestion": "Suriin ang mga kasalukuyang halaga bago ipatupad ang hanay na ito, o mag-export ng bagong sheet."
+    },
+    "plausibility": {
+      "progress_decreased": "Hanay {row}: bumababa ang progreso mula {old}% patungong {new}%.",
+      "complete_without_finish": "Hanay {row}: 100% kumpleto pero walang aktwal na pagtatapos; gagamitin ang status date bilang pagtatapos.",
+      "started_without_start": "Hanay {row}: may progreso pero walang aktwal na simula.",
+      "suggestion": "Suriin ang hanay kasama ang site bago ipatupad."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "{days} araw nang bukas ang branch na ito at {changes} item ang nabago sa pangunahing estimate mula nang likhain ito",
+      "suggestion": "Ilipat sa branch ang mga pagbabago ng pangunahing estimate, pagsamahin ang branch, o i-archive ito"
+    },
+    "unresolved_conflicts": {
+      "fail": "Ang item {ordinal} \"{description}\" ay binago sa branch na ito at sa pangunahing estimate",
+      "suggestion": "Buksan ang merge dialog at magpasya kung aling bersyon ng item ang itatago"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Bababa ang posisyon ng salapi sa minus {amount} sa {period}, lampas sa limitasyon ng pondo na {threshold}.",
+      "suggestion": "Siguraduhin ang pondo bago ang {period}, i-advance ang mga koleksyon o ipagpaliban ang mga bayad."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} ay dapat bayaran noong {due} at bukas pa rin ({days} araw na huli).",
+      "suggestion": "Singilin ang kliyente para sa bayad, o baguhin ang inaasahang petsa sa pagtataya."
+    },
+    "forecast_missing": {
+      "fail": "Aktibo ang {project} pero walang kontrata, invoice, order, subcontract o plano para pagtayahan ang cash flow.",
+      "suggestion": "Ilagay ang kontrata ng kliyente kasama ang payment plan nito, o planong cash flow sa cost model."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Walang linya ng IGV ang badyet",
+      "suggestion": "Idagdag ang IGV bilang sariling linya pagkatapos ng subtotal, sa 18 porsiyento (16 porsiyentong IGV plus 2 porsiyentong municipal promotion tax)"
+    },
+    "igv_rate_18": {
+      "fail": "Naniningil ng {percent} porsiyento ang linya ng IGV, hindi ang itinakdang 18 porsiyento ng batas",
+      "suggestion": "Itakda ang linya ng IGV sa 18 porsiyento, o kumpirmahin sa kontrata na exempt ang mga gawain o iba ang buwis"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Hindi hiwalay na nakalista sa badyet ang mga linyang ito: {missing}",
+      "suggestion": "Idagdag ang gastos generales at utilidad bilang hiwalay na linya sa pagitan ng direktang gastos at IGV, gaya ng nakasaad sa pampublikong tender"
+    },
+    "partida_numbering": {
+      "fail": "Hindi naka-numero bilang partida ang posisyon {ordinal} (dalawang digit bawat antas, tulad ng 03.02 o 03.02.01)",
+      "suggestion": "I-numero ang bawat presyong linya ayon sa kabanata at item, gaya ng paglista ng presupuesto ng Peru sa mga partida nito, halimbawa 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: ang pinunan (plug) na saklaw ay {plug_total} mula sa naka-level na kabuuang {leveled_total} ({share}%, limitasyon {threshold}%)",
+      "suggestion": "Hilingin sa bidder na presyuhan ang mga kulang na linya bago umasa sa naka-level na kabuuan"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} kulang o hindi isinamang linya ang walang plug value",
+      "suggestion": "Magtakda ng plug mula sa rate ng estimate, sa ibang bid, o manu-manong halaga para sa bawat kulang"
+    },
+    "award_leveled": {
+      "fail": "Ang package na {package} ay igagawad nang walang kinuwentang bid leveling",
+      "suggestion": "Kuwentahin ang leveling para mapresyuhan ang kulang na saklaw bago igawad"
+    },
+    "linked_tender_awarded": {
+      "fail": "Ang package na {package} ay naka-link sa tender ng pangunahing kontrata na {tender} at hindi pa naigagawad, kaya walang kontrata ang tender na iyon",
+      "suggestion": "Igawad ang package (gagawa ito ng kontrata) o i-unlink ang tender para gumawa ito ng sarili nitong kontrata"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Ang natalong bid {bid} ay walang presyo ng nanalo",
+      "suggestion": "Ilagay ang presyo ng nanalo para masukat ang agwat"
+    },
+    "won_matches_price": {
+      "fail": "Napanalunang bid {bid}: ang presyo ng nanalo na {winning} ay iba sa presyo namin na {ours}",
+      "suggestion": "Sa napanalunang bid, ang presyo ng nanalo ay ang sa amin; ayusin ang isa sa dalawa"
+    },
+    "second_above_winner": {
+      "fail": "Bid {bid}: ang pangalawang presyo na {second} ay mas mababa sa presyo ng nanalo na {winning}",
+      "suggestion": "Hindi maaaring mas mababa ang pangalawang presyo kaysa sa nanalo; suriin ang dalawa"
+    },
+    "competitors_recorded": {
+      "fail": "Ang napagpasyahang bid {bid} ay walang bilang ng kakumpitensya",
+      "suggestion": "Ilagay kung ilang ibang bidder ang sumali"
+    },
+    "lost_reason_recorded": {
+      "fail": "Ang natalong bid {bid} ay walang dahilan",
+      "suggestion": "Piliin ang pangunahing dahilan para matuto rito ang susunod na bid"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Ang kabuuan ng mga timbang ay {total}, hindi 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Hindi pa namarkahan ang pamantayang {criterion}."
+    },
+    "override_has_reason": {
+      "fail": "Iba ang desisyon sa rekomendasyon; magbigay ng dahilan."
+    },
+    "low_rating_has_note": {
+      "fail": "Ang pamantayang {criterion} ay may markang 1 na walang tala."
+    },
+    "criteria": {
+      "capacity": "Kakayahan",
+      "client": "Kliyente",
+      "competition": "Kumpetisyon",
+      "margin": "Kita (margin)",
+      "risk": "Panganib"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Ang pahina {page} ay walang mababasang numero ng sheet",
+      "suggestion": "Ilagay ang numero ng sheet mula sa title block; kung wala ito, hindi maipapatong ang sheet sa mga naunang rebisyon"
+    },
+    "number_unique_in_set": {
+      "fail": "Ang sheet na {sheet} rebisyon {revision} ay lumalabas sa mga pahina {first_page} at {page} ng parehong upload",
+      "suggestion": "Suriin ang title block ng dalawang pahina at ayusin ang numero o rebisyon ng isa"
+    },
+    "revision_not_lower": {
+      "fail": "Ang sheet na {sheet} ay nasa rebisyon {revision} ngunit ang kasalukuyang sheet ay nasa {current_revision} na",
+      "suggestion": "Kumpirmahin ang pagbasa kung talagang mas bagong labas ito; kung hindi, ayusin ang rebisyon o itapon ang sheet"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Ang sheet na {sheet} ay binasa nang may kumpiyansang {confidence} at hindi pa nakukumpirma",
+      "suggestion": "Ihambing ang mga field sa title block at kumpirmahin o ayusin ang mga ito"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Hilera {row}: ang cell ng Item ID ay nagsisimula sa karakter ng pormula at hindi na-import",
+      "suggestion": "Iwanan ang hanay ng Item ID gaya ng na-export, o i-clear ang cell para magdagdag ng bagong item"
+    },
+    "unknown_id": {
+      "fail": "Hilera {row}: ang Item ID ay hindi kabilang sa bill na ito, kaya ang hilera ay itinuring na bagong item",
+      "suggestion": "I-export muli ang bill bago mag-edit, o i-clear ang cell ng Item ID kung bago ang hilera"
+    },
+    "duplicate_id": {
+      "fail": "Hilera {row}: ang Item ID ay ginagamit ng naunang hilera, kaya ang hilerang ito ay itinuring na bagong item",
+      "suggestion": "I-clear ang Item ID ng mga kinopyang hilera, o burahin ang mga kopya"
+    },
+    "stale_row": {
+      "fail": "Hilera {row}: ang item {ordinal} ay binago sa app matapos i-export ang sheet na ito",
+      "suggestion": "Panatilihin ang halaga sa app, o piliin ang halaga sa Excel para sa hilerang ito upang palitan ito"
+    },
+    "locked_boq": {
+      "fail": "Naka-lock ang bill na ito, kaya hindi maipapatupad ang mga pagbabago mula sa Excel",
+      "suggestion": "I-unlock muna ang bill, o i-save ang sheet para sa susunod"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Patakbuhing muli ang pagsusuri sa panganib ng gastos at ilapat muli ang contingency, o panatilihin ang linya at itala ang dahilan",
+      "fail": "Ang linya ng contingency na \"{markup}\" ay inilapat sa P{percentile} noong {applied_at}, ngunit nagbago na ang pinagmulan nito ({source}) mula noon"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Patakbuhing muli ang pagsusuri sa panganib ng gastos at ilapat muli ang contingency, o panatilihin ang linya at itala ang dahilan",
+      "fail": "Ang contingency sa panganib na \"{markup}\" ay may {amount}, mas mababa sa kasalukuyang P50 na estimate na {p50}"
+    },
+    "source": {
+      "positions": "mga kabuuan ng linya ng bill of quantities",
+      "register": "rehistro ng panganib"
+    },
+    "contingency_double_count": {
+      "suggestion": "I-deactivate ang isa sa dalawang linya, o itala kung bakit kailangan ang dalawa",
+      "fail": "Aktibo ang linya ng contingency na \"{markup}\" sa tabi ng contingency sa panganib na \"{risk_markup}\"; maaaring dalawang beses nang nailaan ang parehong kawalang-katiyakan"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Ang item {ref} ay may {hours} oras na naitala sa pagitan ng {date_from} at {date_to} ngunit walang nasukat na progreso",
+      "suggestion": "Magtala ng sukat o progreso para sa item, o ilipat ang mga oras sa item na talagang pinagtrabahuhan"
+    },
+    "factor_implausible": {
+      "fail": "Ang productivity factor na {factor} ng item {ref} ay nasa labas ng makatwirang saklaw na {low} hanggang {high}",
+      "suggestion": "Suriin ang mga naitalang oras, ang nakabit na dami, at ang yunit ng estimate norm"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Ang aktibidad na {activity} ({project}) ay naglalagay ng lakas-paggawa ngunit walang pinangalanang trabaho, kaya hindi maitutugma ang pangangailangan nito sa sinuman",
+      "suggestion": "Magtakda ng trabaho sa resource ng lakas-paggawa ng aktibidad"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Ang nai-save na sagot ay hindi bumabanggit ng anumang dokumento ng proyekto, kaya walang sumusuporta rito.",
+      "suggestion": "Magtanong muli hanggang bumanggit ng dokumento ang sagot, o markahan ang teksto bilang sarili mong tala."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Ang draft ng ahente na '{title}' ay naghintay ng pagsusuri nang {days} araw (limitasyon {limit}).",
+      "suggestion": "Tanggapin o tanggihan ang draft, o patayin ang ahente kung hindi ginagamit ang mga draft nito."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Ilagay ang araw na nilipad ang site.",
+      "fail": "Ang petsa ng pagkuha na {captured_on} ay nasa hinaharap."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Pumili ng aktibidad mula sa iskedyul ng proyektong ito.",
+      "fail": "Ang aktibidad ay hindi kabilang sa proyektong ito."
+    },
+    "georeferenced": {
+      "suggestion": "I-export ang orthophoto bilang GeoTIFF kasama ang coordinate system nito.",
+      "fail": "Walang coordinate system o hangganan ang orthophoto, kaya hindi ito mailalagay sa globo."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Lumipad nang mas mababa o mag-export sa buong resolution para masuri ang mga dami.",
+      "fail": "Ang ground sample distance ay {gsd_cm} cm bawat pixel, masyadong magaspang para suriin ang mga dami."
+    },
+    "observed_pct_range": {
+      "suggestion": "Maglagay ng porsyento sa pagitan ng 0 at 100.",
+      "fail": "Ang naobserbahang progreso na {observed_pct} ay wala sa saklaw na 0 hanggang 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Suriin ang petsa ng paglipad, o ang mga petsa ng simula at wakas ng proyekto.",
+      "fail": "Ang petsa ng pagkuha na {captured_on} ay mahigit 30 araw sa labas ng mga petsa ng proyekto."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Suriin ang coordinate system ng export, o ang anchor ng proyekto.",
+      "fail": "Ang orthophoto ay {distance_km} km mula sa anchor ng proyekto."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Ang mga bahagi ng paglilipat na ito ay dapat magkabuuang zero sa dalawa o higit pang magkaibang cost line (pagkakaiba: {difference}).",
+      "suggestion": "Bawasan ng parehong halaga ang isang cost line at idagdag sa isa pa."
+    },
+    "below_committed": {
+      "fail": "Ang {line} ay maiiwan sa budget na {budget}, mas mababa sa {committed} na committed na rito.",
+      "suggestion": "Maglipat ng mas maliit na halaga, o palayain muna ang mga commitment sa cost line."
+    },
+    "approved_immutable": {
+      "fail": "Napagdesisyunan na ang {code} at hindi na ito mababago o mabubura.",
+      "suggestion": "Maglagay ng bagong paglilipat o pagbabago sa budget na magwawasto rito."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "{coverage}% lamang ng badyet ang nasa mga elementong naka-link sa mga gawain (limitasyon {limit}%); ang natitira ay hindi maipapakita sa tabi ng modelo.",
+        "suggestion": "Mag-link ng mas maraming elemento sa mga gawaing may nakalagak na gastos, o suriin ang mga patakaran sa link ng EAC."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Ang kabuuang {label} na {stated} ay hindi tugma sa kabuuan ng mga linya nito na {expected}.",
+      "suggestion": "Kalkulahin muli ang kabuuan mula sa mga linya o ayusin ang maling linya."
+    },
+    "value_in_range": {
+      "fail": "Ang halagang {value} ng {field} ay wala sa pinapayagang saklaw na {low} hanggang {high}.",
+      "suggestion": "Suriin ang numero at ang yunit nito; karaniwang sanhi ang maling pwesto ng decimal point."
+    },
+    "currency_present": {
+      "fail": "Walang nakasaad na currency.",
+      "suggestion": "Itakda ang currency ng tala bago umasa sa mga halaga nito."
+    },
+    "currency_consistent": {
+      "fail": "Pinaghahalo ng tala ang mga currency ({currencies}).",
+      "suggestion": "Gumamit ng iisang currency sa buong tala o i-convert muna ang mga halaga."
+    },
+    "reference_present": {
+      "fail": "Nawawala ang kinakailangang reference na {field}.",
+      "suggestion": "Iugnay ang tala sa proyekto, kontrata, o partido nito."
+    },
+    "status_transition": {
+      "fail": "Hindi maaaring palitan ang status mula {from_status} patungong {to_status}.",
+      "suggestion": "Sundin ang pagkakasunod-sunod ng daloy ng trabaho; buksan muna muli ang tala kung kailangang bumalik."
+    },
+    "dates_ordered": {
+      "fail": "Mali ang pagkakasunod ng mga petsang {earlier} at {later} o nasa labas ng panahon.",
+      "suggestion": "Ayusin ang mga petsa upang mauna ang mas maaga at nasa loob ng panahon ang bawat entry."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Ang status ay {state} ngunit kulang ang {field}.",
+      "suggestion": "Punan ang kulang na field o ibalik ang tala sa naunang status."
+    },
+    "overdue": {
+      "fail": "Nananatiling {status} kahit ang due date ay {date}.",
+      "suggestion": "Tapusin o i-reschedule, o isara na may dahilan."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Ang resulta ay {result}, ngunit {count} item sa checklist ang bumagsak.",
+      "suggestion": "Itama ang resulta o suriin ang mga bumagsak na item."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "Ang {label} ay nakalista nang higit sa isang beses kaya dalawang beses itong nabibilang.",
+      "suggestion": "Magtira ng isang linya at pagsamahin ang mga dami, o alisin ang duplicate."
+    },
+    "burden_high": {
+      "fail": "Ang mga porsyentong dagdag na gastos ay umaabot sa {percent} % ng batayang sahod, mas mataas sa karaniwang {limit} %.",
+      "suggestion": "Suriin ang mga linya ng kontribusyon, insurance, at bayad sa bakasyon kung may lumipat na decimal point o singil na nabilang nang dalawang beses."
+    },
+    "empty_assembly": {
+      "fail": "Ang assembly na {code} ay walang bahagi o may presyong zero, kaya zero ang magiging halaga ng item.",
+      "suggestion": "Magdagdag ng mga bahaging may presyo bago ilapat ang assembly sa bill of quantities."
+    },
+    "unit_mismatch": {
+      "fail": "Hindi akma ang yunit na {unit} sa sukat na ito: ang distansya ay sa yunit ng haba, ang lawak sa yunit ng lawak, ang bilang sa piraso.",
+      "suggestion": "Itama ang yunit o uri ng markup bago mapunta ang dami sa bill of quantities."
+    },
+    "link_without_measurement": {
+      "fail": "Walang nasukat na halaga ang markup na ito, kaya walang dami na maiuugnay sa item.",
+      "suggestion": "Sukatin ang elemento gamit ang markup ng distansya, lawak, o bilang, saka iugnay."
+    },
+    "scale_unit_not_length": {
+      "fail": "Ang scale ay na-calibrate sa {unit}, na hindi haba.",
+      "suggestion": "Mag-calibrate sa kilalang distansya, halimbawa sa metro."
+    },
+    "measurement_without_scale": {
+      "fail": "Walang na-calibrate na scale ang pahinang ito, kaya hindi maaasahan ang nasukat na halaga.",
+      "suggestion": "I-calibrate ang scale ng pahina sa kilalang distansya."
+    },
+    "unallocated_share": {
+      "fail": "Ang {share} % ng direktang gastos ({count} item) ay walang magagamit na elemento ng NRM 1.",
+      "suggestion": "Italaga ang mga item na ito sa elemento ng NRM 1 upang kumpleto ang hati ayon sa elemento."
+    },
+    "gifa_missing": {
+      "fail": "Walang nakasaad na gross floor area kaya hindi maipakita ang gastos kada m2.",
+      "suggestion": "Ilagay ang lawak sa proyekto o para sa pagtinging ito."
+    },
+    "markup_load": {
+      "fail": "Ang mga dagdag ay umaabot sa {percent} % ng direktang gastos.",
+      "suggestion": "Suriin ang mga linya ng overhead, tubo, panganib, at eskalasyon kung may porsyentong inilagay bilang halaga o nabilang nang dalawang beses."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Ang petsang {value} sa {field} ay wala sa kalendaryo.",
+      "suggestion": "Maglagay ng totoong petsa sa kalendaryo."
+    },
+    "checklist_open": {
+      "fail": "{count} sa {total} aytem ng checklist ang bukas pa.",
+      "suggestion": "I-tsek o alisin ang mga bukas na aytem bago tapusin ang gawain."
+    },
+    "decision_unrecorded": {
+      "fail": "Tapos na ang gawaing pagpapasya, ngunit walang naitalang desisyon.",
+      "suggestion": "Isulat ang desisyon sa resulta para masunod ito ng pangkat sa site."
+    },
+    "owner_missing": {
+      "fail": "Walang itinalagang responsable.",
+      "suggestion": "Magtalaga ng responsableng tao o kontak bago magsimula ang trabaho."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Hindi maaaring tanggapin ang pagbabagong may antas ng panganib na {risk_level} kung walang hakbang sa pagpapagaan.",
+      "suggestion": "Itala ang hakbang sa pagpapagaan sa isang linya ng epekto, saka tanggapin ang pagbabago."
+    },
+    "decline_reason_missing": {
+      "fail": "Tinanggihan ang pagbabago nang walang dahilan.",
+      "suggestion": "Itala kung bakit ito tinanggihan para masundan ng nagmungkahi at ng audit trail."
+    },
+    "mitigation_missing": {
+      "fail": "Ang panganib ay nasa katayuang {status}, ngunit walang naitalang estratehiya o aksyon sa pagpapagaan.",
+      "suggestion": "Ilarawan ang pagpapagaan bago ilipat ang panganib sa katayuang ito."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Mas mataas ang gastos sa tugon na {response} kaysa sa buong epekto na {impact}.",
+      "suggestion": "Suriin ang dalawang halaga, o tanggapin ang panganib sa halip na gumastos nang higit sa maaari nitong gastusin."
+    },
+    "closed_unaddressed": {
+      "fail": "Isinara ang panganib na may kalubhaang {level} nang hindi napagaan at hindi nangyari.",
+      "suggestion": "Pagaanin muna ito, o itala kung bakit hindi na ito naaangkop."
+    },
+    "progress_regression": {
+      "fail": "Ang basa na {new}% ay mas mababa kaysa sa nakaraang basa na {previous}%.",
+      "suggestion": "Kung pagwawasto ito, itala ang dahilan; kung hindi, suriin ang entry."
+    },
+    "completion_unevidenced": {
+      "fail": "Iniulat ang 100% nang walang larawan o tala bilang patunay.",
+      "suggestion": "Maglakip ng larawan o magdagdag ng tala para ma-verify ang pagkumpleto."
+    },
+    "geo_incomplete": {
+      "fail": "Isa lang sa latitude at longitude ang ibinigay.",
+      "suggestion": "Ibigay ang dalawang coordinate o iwanang walang laman ang lokasyon."
+    },
+    "plan_order": {
+      "fail": "Ang planong {pct}% para sa {period} ay salungat sa {other_pct}% na plano para sa {other}; hindi kailanman bumababa ang pinagsama-samang plano.",
+      "suggestion": "Itama ang mga planong porsyento para tumaas ito mula sa isang panahon hanggang sa susunod."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Ang mga numero ng linya na {numbers} ay lumitaw nang higit sa isang beses sa transmittal na ito."
+    },
+    "item_identifies_document": {
+      "fail": "Ang linya {numbers} ay walang binanggit na dokumento, rebisyon, o paglalarawan."
+    },
+    "recipient_identified": {
+      "fail": "{count} tatanggap ang walang organisasyon, user, pangalan, o e-mail address."
+    },
+    "action_needs_deadline": {
+      "fail": "May hinihinging aksyon mula sa {count} tatanggap pero walang itinakdang petsa ng sagot."
+    },
+    "suggestion": "Bilangin muli ang mga linya, pangalanan ang bawat ipinadalang dokumento at bawat tatanggap, at magtakda ng petsa ng sagot bago ilabas."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Naitala ang sulat na natanggap noong {received}, bago ito ipinadala noong {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Ang sagot ay dapat sa {due}, bago ang petsa ng sulat na {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Walang binabanggit na probisyon ng kontrata ang abisong ito, kaya maaaring hindi ito mabilang na abiso sa ilalim ng kontrata."
+    },
+    "suggestion": "Itama ang mga petsa at banggitin ang probisyon ng kontrata na batayan ng abiso."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Ang disenyong kategorya {category} ay nangangailangan ng itinalagang independiyenteng tagasuri bago markahang nasuri na."
+    },
+    "checker_is_designer": {
+      "fail": "Ang tagasuring si {name} ay siya ring nagdisenyo; ang disenyong kategorya 2 o 3 ay nangangailangan ng independiyenteng pagsusuri."
+    },
+    "coordinator_assigned": {
+      "fail": "Walang itinalagang koordinador ng pansamantalang gawa, kahit aprubado na ang elemento para pasanin o ginagamit na."
+    },
+    "strike_before_load": {
+      "fail": "Ang petsa ng pagtanggal na {strike} ay bago ang petsa ng pagpapasan na {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Ang disenyo ay dapat sa {due}, pagkatapos ng kinakailangang petsa ng pagpapasan na {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Mapapaso ang permit sa {end}, bago ang simula nito sa {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Isinara ang permit noong {closed}, bago ito inilabas noong {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Ang umiiral na permit sa pagpapasan ay nangangailangan ng nakatalang tinanggap na pagsusuri ng disenyo."
+    },
+    "inspection_not_passed": {
+      "fail": "Ang umiiral na permit sa pagpapasan ay nangangailangan ng nakatalang pasadong inspeksyon."
+    },
+    "suggestion": "Italaga ang independiyenteng tagasuri at koordinador, itama ang mga petsa, at itala ang pagsusuri ng disenyo at inspeksyon bago payagan ang pagpapasan."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Isinara ang isyu nang walang nakatalang solusyon."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Hindi maaaring markahang kumpleto ang mga pagsubok habang bukas pa ang mga functional test o may hindi pa nalulutas na kritikal na isyu."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} paunang pagsusuri ng sistemang ito ang bumagsak."
+    },
+    "prefunctional_open": {
+      "fail": "{count} paunang pagsusuri ng sistemang ito ang bukas pa."
+    },
+    "failed_test_needs_note": {
+      "fail": "Ang bumagsak na pagsubok ay walang tala na naglalarawan ng naobserbahan."
+    },
+    "suggestion": "Itala ang solusyon o obserbasyon, at tapusin ang mga paunang pagsusuri at functional test bago isara."
+  },
+  "site": {
+    "future_date": "Ang petsang {field} ({value}) ay nasa hinaharap.",
+    "contradiction": "Ang {field} ({value}) ay sumasalungat sa {other_field} ({other_value}).",
+    "required_when": "Dapat tukuyin ang {field} kapag ang {other_field} ay {other_value}.",
+    "limit_exceeded": "Ang {field} ({value}) ay lumampas sa limitasyong {limit} na itinakda ng {limit_field}.",
+    "suggestion": "Suriin ang tala at itama ang maling halaga o petsa bago i-save."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Ang wakas na {end} ay hindi pagkatapos ng simula na {start}.",
+      "suggestion": "Ayusin ang mga petsa para ang wakas ay pagkatapos ng simula."
+    },
+    "period_outside_stay": {
+      "fail": "Ang panahon ng singil na {start} hanggang {end} ay labas sa pananatili na {stay_start} hanggang {stay_end}.",
+      "suggestion": "Ihambing ang panahon ng singil sa mga petsa ng booking."
+    },
+    "currency_missing": {
+      "fail": "May halagang {amount} na walang currency.",
+      "suggestion": "Itakda ang currency sa record, sa rate ng kuwarto, o sa proyekto."
+    },
+    "capacity_exceeded": {
+      "fail": "Ang mga kuwarto ay may kabuuang {total} kama, higit sa nakatakdang kapasidad na {capacity}.",
+      "suggestion": "Taasan ang nakatakdang kapasidad o suriin ang kapasidad ng mga kuwarto."
+    },
+    "camp_room_charged": {
+      "fail": "Ang kuwarto {label} sa kampo ng mga manggagawa ay may rate na {rate}.",
+      "suggestion": "Karaniwang libre ang tirahan sa kampo para sa grupo; tiyaking sinadya ang rate."
+    },
+    "nothing_recorded": {
+      "fail": "Ang status ay {state} pero walang naitalang gawa, pagkaantala, tala, o lakas-paggawa sa ulat.",
+      "suggestion": "Ilarawan ang araw bago isumite, o panatilihing draft ang ulat."
+    },
+    "delay_unexplained": {
+      "fail": "Naitala ang {hours} oras ng pagkaantala nang walang sanhi.",
+      "suggestion": "Ilarawan ang sanhi ng pagkaantala, halimbawa panahon, huling delivery, o access."
+    },
+    "date_in_future": {
+      "fail": "Ang record ay may petsang {date}, na hindi pa dumarating.",
+      "suggestion": "Ayusin ang petsa o ilagay ang record kapag tapos na ang araw."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} oras bawat tao o makina sa isang araw, higit sa 24 oras ng isang araw.",
+      "suggestion": "Tingnan kung ang kabuuan ng grupo ay inilagay bilang oras bawat tao, o may mali sa yunit."
+    },
+    "hours_without_crew": {
+      "fail": "Naitala ang {hours} oras ng trabaho pero zero ang bilang ng tao.",
+      "suggestion": "Ilagay kung ilang tao ang nasa site."
+    },
+    "incident_undescribed": {
+      "fail": "May naitalang insidente na walang paglalarawan.",
+      "suggestion": "Ilarawan ang nangyari, sino ang kasangkot, at ano ang ginawa."
+    },
+    "delay_undescribed": {
+      "fail": "May naitalang pagkaantala na {hours} oras nang walang dahilan.",
+      "suggestion": "Idagdag ang sanhi ng pagkaantala."
+    },
+    "hours_exceed_window": {
+      "fail": "Naitala ang {hours} oras sa loob lang ng {span} oras.",
+      "suggestion": "Ayusin ang mga oras o ang oras ng simula at tapos."
+    },
+    "crew_without_record": {
+      "fail": "May grupong {headcount} sa site pero walang naitalang trabaho, inspeksyon, o pagkaantala.",
+      "suggestion": "Idagdag ang ginawa ng grupo, o ang pagkaantalang nagpatigil ng trabaho."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Ang linyang {code} ay hindi aktibong item ng kasunduan na {agreement}; itala ito bilang extra.",
+      "suggestion": "Alisin ang linya sa order at itala ang trabaho bilang extra sa order."
+    },
+    "rate_deviates": {
+      "fail": "Ang rate ng linyang {code} na {rate} ay iba sa rate ng kasunduan na {expected}.",
+      "suggestion": "Galing sa kasunduan ang mga rate ng order; i-reprice ang linya mula sa price list."
+    },
+    "order_outside_validity": {
+      "fail": "Ang petsa ng order na {date} ay wala sa termino ng kasunduan mula {from} hanggang {to}.",
+      "suggestion": "Lagyan ng petsa ang order sa loob ng termino, o palawigin muna ang kasunduan."
+    },
+    "rate_period_gap": {
+      "fail": "Walang rate period na sumasaklaw sa {date}.",
+      "suggestion": "Magdagdag ng rate period na sumasaklaw sa petsang ito sa tab na Rates and escalation."
+    },
+    "escalation_unresolved": {
+      "fail": "Walang value ang index na {series} para sa {period}; hindi maisaayos ang rate.",
+      "suggestion": "Ilagay ang index value ng buwang iyon sa Price index, saka i-price muli ang order."
+    },
+    "cap_exceeded": {
+      "fail": "Dadalhin ng order na ito ang kasunduan sa {total} ng {cap} na cap; headroom {headroom}.",
+      "suggestion": "Bawasan ang order hanggang sa headroom, o ilabas ito na may makatwirang override."
+    },
+    "cap_threshold": {
+      "fail": "Naabot na ng paggamit ng kasunduan ang {pct} % ng cap.",
+      "suggestion": "Sabihan nang maaga ang kliyente para maihanda ang kasunod na kasunduan."
+    },
+    "item_max_qty": {
+      "fail": "Item {code}: {qty} na ang naorder hanggang ngayon, lampas sa nakasaad na maximum na {max}.",
+      "suggestion": "Pagkasunduan sa kliyente ang dagdag na dami bago ang susunod na order."
+    },
+    "min_at_risk": {
+      "fail": "{days} na araw na lang at {pct} % ng guaranteed minimum ang naorder na.",
+      "suggestion": "Ipaalam sa kliyente ang kakulangan habang may panahon pa para mag-order."
+    },
+    "currency_mismatch": {
+      "fail": "Ang currency ng order na {cur} ay iba sa currency ng kasunduan na {agr}.",
+      "suggestion": "Ang mga order ay pinepresyuhan sa currency ng kasunduan."
+    },
+    "adjustment_unknown": {
+      "fail": "Ang kondisyong {tag} ay walang adjustment sa kasunduang ito.",
+      "suggestion": "Idagdag ang adjustment sa tab na Conditions, o alisin ang kondisyon sa order."
+    },
+    "direct_claim": {
+      "fail": "Sa call-off order itinataas ang claim, hindi sa kasunduan mismo.",
+      "suggestion": "Buksan ang order kung saan ginawa ang trabaho at doon mag-claim."
+    },
+    "duplicate_item": {
+      "fail": "Lumilitaw nang dalawang beses ang item code na {code} sa rate period na {period}.",
+      "suggestion": "Magtira ng isang row bawat item code bago i-save ang price list."
+    },
+    "measured_over_ordered": {
+      "fail": "Ang sinukat na {m} ay lampas sa naorder na {o} sa linyang {code}; isaalang-alang ang extra.",
+      "suggestion": "Itala ang dagdag na dami bilang variation sa order."
+    },
+    "term_over_legal_max": {
+      "fail": "Ang termino na {years} taon ay lampas sa limitasyong {max} taon ayon sa {source} (pack).",
+      "suggestion": "I-check ang termino sa kliyente; ipinapakita ng pack ang limitasyon pero hindi ito ipinatutupad."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Hindi tugma ang fingerprint: ang rekord ay {actual}, ang selyo ay {sealed}. Ituring na binago ang rekord."
+    },
+    "arc_total_mismatch": {
+      "fail": "Ang selyadong kabuuan na {seal} ay iba sa award na {award} nang {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} item ang walang breakdown ng resources; hindi na masusundan ang mga rate nila."
+    },
+    "arc_no_markups": {
+      "fail": "Walang markup sa estimate na isesely."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Sinelyuhan {days} araw matapos pirmahan ang kontrata."
+    },
+    "arc_no_receipt": {
+      "fail": "Hindi pa kinikilala ng kabilang panig ang fingerprint."
+    },
+    "arc_open_not_closed": {
+      "fail": "Ang pagbubukas na {id} ay bukas na nang {days} araw nang walang minutes."
+    },
+    "arc_open_no_reason": {
+      "fail": "Kailangan ng dahilan at reference ang pagbubukas."
+    },
+    "arc_open_one_party": {
+      "fail": "Isang panig lang ang nakalista; itala kung bakit wala ang kabila."
+    },
+    "var_basis_no_seal": {
+      "fail": "Ang item {code} ay may presyo batay sa orihinal na basehan, pero walang selyadong estimate."
+    },
+    "var_basis_deviation": {
+      "fail": "Item {code}: binago ang {field} mula {old} tungo {new} nang walang tala."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Ang bagong resource na {res} ay walang petsa ng presyo o reference ng quote."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Gumagamit ang item {code} ng markup na {m} na wala sa selyo."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Ang dinalang gastos na {c} ay lihis nang {pct} % sa benchmark."
+    },
+    "arc_mutation_refused": {
+      "fail": "Hindi mababago o mabubura ang selyadong estimate. Magselyo ng bagong bersyon na papalit dito."
+    },
+    "contents_locked": "Mananatiling selyado ang nilalaman hanggang magsimula ang pormal na pagbubukas.",
+    "market_off": "Hindi bahagi ng market profile ng proyektong ito ang mga nakaselyong tantiya.",
+    "contract_required": "Kailangan ng kontrata sa kliyente bago ma-seal ang estimate bilang batayan ng kontrata."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Maaari pang i-edit ang rebisyon {label} kahit nagawa na ang {later} pagkatapos nito; hindi madadala ang mga pagbabago rito",
+      "suggestion": "I-lock ang {label} o magpatuloy sa pinakabagong rebisyon"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Higit sa isa ang aprubadong baseline ng iskedyul na ito ({baselines}).",
+      "suggestion": "Aprubahan ang baseline na dapat umiral; ang pag-apruba sa isa ay bumabawi sa apruba ng iba."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Walang yunit ang rate na {code}.",
+      "suggestion": "Ilagay ang yunit kung saan nakapresyo ang rate, gaya ng m2, m3 o oras."
+    },
+    "duplicate_code": {
+      "fail": "Ginagamit ang code na {code} ng higit sa isang rate sa proyektong ito.",
+      "suggestion": "Panatilihin ang isang rate bawat code, o bigyan ang variant ng sariling code."
+    },
+    "currency_differs": {
+      "fail": "Nasa {currency} ang rate na {code}, pero naka-presyo ang proyekto sa {project_currency}.",
+      "suggestion": "I-convert ang rate sa currency ng proyekto, o kumpirmahing sinadya ang dayuhang currency."
+    },
+    "override_far": {
+      "fail": "Ang lokal na rate ng {code} ay {percent} % ang layo sa source rate na {source_rate}.",
+      "suggestion": "Suriin kung nausog ang decimal point, o itala kung bakit kailangan ng proyekto ng ibang presyo."
+    },
+    "source_changed": {
+      "fail": "Nagbago ang source rate ng {code} mula {old} tungong {new} mula nang kopyahin ito ng proyekto.",
+      "suggestion": "Kunin ang bagong source rate, o sadyang panatilihin ang lokal na rate."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Walang petsa ng simula o tapos ang gawain {ref} \"{name}\".",
+      "finish_before_start": "Natatapos ({finish}) ang gawain {ref} \"{name}\" bago ito magsimula ({start}).",
+      "suggestion": "Itama ang mga petsa sa pinagmulang iskedyul at i-export itong muli. Hindi kailanman hinuhulaan ang mga petsa sa pag-import."
+    },
+    "unique_ids": {
+      "duplicate_uid": "Lumalabas nang higit sa isang beses ang ID ng gawain na {ref}; ang unang gawain lamang ang pinapanatili.",
+      "suggestion": "Bigyan ang bawat gawain ng natatanging ID sa pinagmulang iskedyul."
+    },
+    "links_resolve": {
+      "dangling_link": "Gawain {ref} \"{name}\": wala sa file ang naunang gawain na {predecessor}, nilaktawan ang link.",
+      "duplicate_link": "Gawain {ref} \"{name}\": nilaktawan ang ikalawang link mula sa predecessor {predecessor}, isang link bawat pares ang itinatago.",
+      "self_link": "Naka-link sa sarili nito ang gawain {ref} \"{name}\", nilaktawan ang link.",
+      "unknown_link_type": "Gawain {ref} \"{name}\": hindi kilala ang uri ng link na {type} at binabasa bilang finish-to-start.",
+      "suggestion": "Suriin ang mga lohikal na link sa pinagmulang iskedyul."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Gawain {ref} \"{name}\": ang {value}% kumpleto ay labas sa 0-100 at nililimitahan.",
+      "outline_gap": "Lumalaktaw ng isang outline level ({level}) ang gawain {ref} \"{name}\"; inilalagay ito sa ilalim ng pinakamalapit na summary sa itaas.",
+      "suggestion": "Suriin ang % kumpleto at ang indentation sa pinagmulang iskedyul."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Walang araw ng trabaho ang kalendaryong {calendar}.",
+      "suggestion": "Markahan ang mga araw ng trabaho ng kalendaryong ito sa pinagmulang iskedyul."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "Walang text layer ang PDF, kaya hindi mabasa ang talahanayan nito.",
+      "suggestion": "I-export ang iskedyul bilang MS Project XML, XER o Excel at i-import ang file na iyon."
+    },
+    "dates_parsed": {
+      "fail": "Hilera {row}: ang simula o pagtatapos ay hindi petsa.",
+      "suggestion": "Suriin ang mga column ng petsa at ang ayos ng araw/buwan, o itama ang petsa sa pinagmulan."
+    },
+    "finish_before_start": {
+      "fail": "Hilera {row}: ang pagtatapos ay bago ang simula.",
+      "suggestion": "Itama ang mga petsa sa pinagmulang iskedyul."
+    },
+    "duration_mismatch": {
+      "fail": "Hilera {row}: ang nakalimbag na tagal ay iba sa mga araw ng trabaho mula simula hanggang pagtatapos.",
+      "suggestion": "Pinapanatili ang mga petsa; suriin ang column ng tagal at ang kalendaryo ng proyekto."
+    },
+    "unique_ids": {
+      "fail": "Hilera {row}: ginagamit ng ibang hilera ang ID ng aktibidad.",
+      "suggestion": "Bigyan ng natatanging ID ang bawat aktibidad sa pinagmulang iskedyul."
+    },
+    "links_resolve": {
+      "fail": "Hilera {row}: ang isang predecessor ay hindi aktibidad ng talahanayan.",
+      "suggestion": "Suriin ang column ng predecessor; nilalaktawan ang mga link na hindi matukoy."
+    }
+  },
+  "commercial_control": {
+    "ok": "Nasuri, walang isyu",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} sa {total} na may presyong item ang walang target rate at naka-budget sa presyo ng benta (halimbawa {sample})",
+        "suggestion": "Ilagay ang target na gastos sa mga item na ito para ang budget ay ang gastos na pinanghahawakan ng site"
+      },
+      "unmapped_cost": {
+        "fail": "Walang WBS o cost code ang {kind} {label}: committed {committed}, aktwal {actual}",
+        "suggestion": "I-book ang order line, subcontract o invoice sa isang WBS element para mailagay ito ng CVR"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: ang {field} ay {total} pero ang sariling linya at mga anak nito ay umaabot sa {parts}",
+        "suggestion": "I-refresh ang ulat mula sa istruktura ng gastos o suriin ang mga linyang nakakabit sa WBS element sa labas ng proyekto"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Sobra ang commitment sa item {ordinal}: {committed_qty} sa {budget_qty} ang na-order, {committed_value} laban sa budget na {budget_value}",
+        "suggestion": "Suriin kung may dobleng order, o magtala ng variation o budget transfer bago mag-commit pa"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Ang mga halagang mula {low} hanggang {high} ay walang naaabot na approver (hakbang {step})",
+          "suggestion": "Palawakin ang katabing band o magdagdag ng hakbang para may approver ang bawat halaga"
+        },
+        "overlap": {
+          "fail": "Nagsasapaw ang hakbang {step} sa mas mababang band mula {low} hanggang {high}, kaya parehong approver ang pipirma sa mga halagang iyon",
+          "suggestion": "Simulan ang bawat band kung saan nagtatapos ang nauna, maliban kung dapat pumirma ang dalawa"
+        },
+        "empty": {
+          "fail": "Ang hakbang {step} ay may band mula {low} hanggang {high} na walang lamang halaga",
+          "suggestion": "Itakda ang minimum na mas mababa sa maximum, o iwanang blangko ang maximum kung walang kisame"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Linya {line}: ang tinasang dami na {assessed} ay lampas sa isinumiteng {submitted}",
+        "suggestion": "Tasahin nang hindi lalampas sa isinumite at itala ang dagdag na gawa bilang variation"
+      },
+      "certified_within_assessed": {
+        "fail": "Linya {line}: ang sertipikadong dami na {certified} ay lampas sa tinasang {assessed}",
+        "suggestion": "Sertipikahan nang hindi lalampas sa tinasa, o tasahin muna muli ang linya"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Linya {line}: ang naipong kabuuan {cumulative} ay mas mababa sa nakaraang {prior} nang walang tala",
+        "suggestion": "Magdagdag ng tala na nagpapaliwanag ng muling pagsukat o pagwawasto"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Walang code ng pamantayang {base} ang linya {ordinal}. Ang tantiyang batay sa pamantayan ay may pamantayan sa bawat linya.",
+      "suggestion": "Ilagay ang code ng pamantayan sa klasipikasyong {classification} ng linya."
+    },
+    "code_shape": {
+      "fail": "Ang \"{code}\" sa linya {ordinal} ay hindi code ng {base}. Inaasahan ang code na tulad ng {example}."
+    },
+    "legacy_prefix": {
+      "fail": "Ang \"{code}\" sa linya {ordinal} ay gumagamit ng retiradong prefix na {old}. Ang kasalukuyang code ay {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Walang oras ng paggawa o karaniwang grado ang linya ng pamantayang {code}.",
+      "suggestion": "Idagdag ang resource ng paggawa kasama ang oras bawat yunit at ang karaniwang grado ng pamantayan."
+    },
+    "grade_range": {
+      "fail": "Ang gradong {grade} sa linya {ordinal} ay labas sa {min} hanggang {max} o hindi pa-{step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: ang {markup} ay {percent} %, ang hangganan ay {cap} % ng direktang gastos ({source}).",
+      "suggestion": "Ibaba ang dagdag hanggang sa hangganan, o itakda sa pribado ang pondo kung walang pampublikong pera ang nagbabayad sa trabaho."
+    },
+    "investor_exact": {
+      "fail": "Tantiya ng may-ari gamit ang {funding}: ang {markup} ay dapat eksaktong {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: ang materyal na {material} sa linya {ordinal} ay may {count} sa {required} alok na presyo at walang pagsusuri ng presyo.",
+      "suggestion": "Itala ang mga alok ng supplier para sa materyal o ilakip ang ulat ng pagsusuri ng presyo."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "Ang {markup} ay {percent} %; ang karaniwang rate ng VAT sa {country} ay {rate} %.",
+      "suggestion": "Itakda ang linya ng buwis sa karaniwang rate, o itala sa estimate kung bakit ibang rate o exemption ang umiiral."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Walang CRS ang point set na {name}: magtakda ng EPSG o lokal na grid bago ang volume o parcel.",
+      "suggestion": "Itakda ang coordinate system ng proyekto, saka sabihin kung saang system sinukat ang file na ito."
+    },
+    "crs_unconfirmed": {
+      "fail": "Awtomatikong natukoy ang CRS (kumpiyansa {confidence}); kumpirmahin bago gamitin.",
+      "suggestion": "Buksan ang Itakda ang CRS ng proyekto at kumpirmahin ang natukoy na system o pumili ng iba."
+    },
+    "duplicate_point": {
+      "fail": "Dobleng point id {point_id} na may magkaibang coordinate.",
+      "suggestion": "Panatilihin ang isang sukat: burahin ang point set na may mali at i-import ito muli."
+    },
+    "traverse_misclosure": {
+      "fail": "Ang traverse na {name} ay sumasara sa 1:{r}, mas mababa sa minimum ng profile na 1:{min}.",
+      "suggestion": "Suriin ang mga leg para sa malaking mali, sukatin muli ang pinakamahinang leg, o kumpirmahin ang halaga ng profile."
+    },
+    "level_misclosure": {
+      "fail": "Ang misclosure ng leveling na {f} mm ay lampas sa k·√km na may k = {k} mm.",
+      "suggestion": "Ulitin ang leveling o suriin ang taas ng mga benchmark na ginamit."
+    },
+    "cogo_parallel": {
+      "fail": "Magkaagapay ang mga linya: walang interseksiyon.",
+      "suggestion": "Suriin ang mga bearing o pumili ng dalawang linyang nagsasalubong."
+    },
+    "cogo_two_solutions": {
+      "fail": "May dalawang solusyon ang distance-distance intersection; pumili ng isa.",
+      "suggestion": "Panatilihin ang punto sa tamang panig ng base line."
+    },
+    "angular_misclosure": {
+      "fail": "Ang angular misclosure na {a}\" ay lampas sa {k}\" × √{n}.",
+      "suggestion": "Hanapin ang malaking mali sa mga anggulo, sukatin muli, o kumpirmahin ang closure class."
+    },
+    "level_arithmetic": {
+      "fail": "Level book {name}: hindi tugma ang arithmetic check, ΣBS − ΣFS = {d} pero huling RL − unang RL = {r}.",
+      "suggestion": "Suriing muli ang mga reading at ang kalkulasyon ng bawat hilera."
+    },
+    "geoid_missing": {
+      "fail": "Kailangan ng vertical datum {v} ang geoid grid {g}, na hindi naka-install; pinanatili ang mga taas gaya ng pagkasukat.",
+      "suggestion": "Hilingin sa administrator na i-install ang grid file sa PROJ data folder, o panatilihin ang nasukat na taas."
+    },
+    "legacy_grid": {
+      "fail": "Ang grid {epsg} ay lumang sistema sa {country}; ang pangunahing sistema ay {p}.",
+      "suggestion": "Panatilihin kung ginagamit ito ng mga drawing; karaniwang nasa pangunahing sistema ang bagong trabaho."
+    },
+    "local_grid_points": {
+      "fail": "Kailangan ng local grid ang hindi bababa sa 2 magkaparehong punto.",
+      "suggestion": "Magdagdag ng mga puntong kilala sa site grid at sa national grid."
+    },
+    "local_grid_residual": {
+      "fail": "Residual na {r} mm sa {id}, lampas sa {t} mm.",
+      "suggestion": "Suriin ang punto sa parehong listahan, o gamitin lang bilang check point."
+    },
+    "local_grid_scale": {
+      "fail": "Ang scale na {s} ppm ay iba sa 1 nang higit sa {t} ppm; suriin ang mga unit (feet o metro).",
+      "suggestion": "Tiyaking iisang unit ang gamit ng dalawang listahan ng coordinate."
+    },
+    "ground_grid": {
+      "fail": "Grid ang mga distansya sa stake sheet; ang pagkakaiba ng ground/grid sa {d} m ay {mm} mm.",
+      "suggestion": "Ground ang mga distansyang sinukat sa site: hatiin ang grid na distansya sa combined scale factor."
+    },
+    "gsi_unit": {
+      "fail": "May hindi kilalang unit code {u} ang GSI word {wi}.",
+      "suggestion": "I-export muli ang file sa metro o feet."
+    },
+    "foot_definition": {
+      "fail": "Naka-feet ang file pero metro ang gamit ng proyekto; piliin ang depinisyon ng foot.",
+      "suggestion": "Piliin ang international foot (0.3048 m) o ang US survey foot (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "Nilaktawan ang {n} raw observation na walang reduced coordinates.",
+      "suggestion": "I-reduce ang mga observation sa controller at i-export ang coordinates."
+    },
+    "export_crs": {
+      "fail": "Ang export CRS {a} ay iba sa project CRS {b}; na-transform ang mga coordinate.",
+      "suggestion": "Tiyaking inaasahan ng tatanggap na software ang export system."
+    },
+    "control_check": {
+      "fail": "Control point {id}: lumihis ang check shot nang {r} mm, lampas sa {t} mm na tolerance.",
+      "suggestion": "Sukatin muli ang point; kung gumalaw ito, huwag mag-set out mula rito hangga't hindi ito naibabalik."
+    },
+    "lsq_global_test": {
+      "fail": "Hindi pumasa ang global test ng adjustment: sigma0 {s}, ang weighted na kabuuan ng mga squared residual {v} ay labas sa [{lo}, {hi}].",
+      "suggestion": "Ihambing ang mga a priori na standard deviation sa instrumentong ginamit, saka hanapin ang malaking mali sa minarkahang obserbasyon."
+    },
+    "lsq_outlier": {
+      "fail": "Ang obserbasyon sa {obs} ay may standardized residual na {w}, lampas sa critical value na 3.29.",
+      "suggestion": "Suriin kung paano naitala ang obserbasyon o sukatin muli bago tanggapin ang adjustment."
+    },
+    "code_unknown": {
+      "fail": "Ang code {code} ay wala sa code library ({count} punto).",
+      "suggestion": "Idagdag ang code sa library o itama ang mga code ng mga punto."
+    },
+    "string_short": {
+      "fail": "Ang string {name} ay may isang punto lamang, kaya walang iginuguhit na linya.",
+      "suggestion": "Mag-code ng pangalawang punto ng string o itama ang numero ng string."
+    },
+    "string_short_closed": {
+      "fail": "Ang string {name} ay sarado ngunit {count} punto lamang ang mayroon.",
+      "suggestion": "Ang saradong string ay nangangailangan ng hindi bababa sa tatlong punto."
+    },
+    "ring_open": {
+      "fail": "Ang isang iginuhit na polygon ay may wala pang tatlong magkakaibang vertex.",
+      "suggestion": "Magdagdag ng mga vertex o burahin ang polygon."
+    },
+    "ring_crosses": {
+      "fail": "Ang isang iginuhit na polygon ay tumatawid sa sarili malapit sa E {e}, N {n}.",
+      "suggestion": "Ilipat o burahin ang isang vertex upang hindi na magtawiran ang mga gilid."
+    },
+    "code_duplicate": {
+      "fail": "Ang code library ay naglilista ng code {code} nang higit sa isang beses.",
+      "suggestion": "Magtira ng isang entry bawat code."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Nagpapatong lang ang dalawang surface sa {p} % ng lugar: walang saysay ang volume.",
+      "suggestion": "Tiyaking nasa iisang coordinate system ang dalawang surface at sakop ang iisang lupa."
+    },
+    "low_coverage": {
+      "fail": "{c} % lang ng lugar ang may datos sa parehong surface (minimum {min} %).",
+      "suggestion": "Magdagdag ng mga punto kung saan walang surface, o paliitin ang hangganan sa saklaw na lugar."
+    },
+    "coarse_scan": {
+      "fail": "Isang magaspang na scan (LOA10) ang pinagmulan ng volume na ito nang walang dahilan.",
+      "suggestion": "Gumamit ng scan na pang-survey ang katumpakan, o isulat kung bakit sapat ang scan na ito."
+    },
+    "bank_volume": {
+      "fail": "Ang dami ay bank volume (nasa lupa); hindi inilapat ang swell factor.",
+      "suggestion": "Ipadala na lang ang maluwag na hukay kung sinusukat ang linya ng BOQ bilang maluwag na materyal."
+    },
+    "no_ground_class": {
+      "fail": "Walang ground point (class 2) ang point cloud; ginamit ang lahat ng point para sa surface {code}.",
+      "suggestion": "I-classify ang cloud sa scanning software, o tiyaking walang halaman at makina sa surface."
+    },
+    "breakline_missed": {
+      "fail": "Hindi napanatili bilang gilid ng tatsulok ang {n} segment ng breakline ng surface {code}.",
+      "suggestion": "Tiyaking hindi nagkakrus ang mga breakline at nasa loob ng surface."
+    },
+    "no_factors": {
+      "fail": "Walang swell at compaction factor para sa {material}: bank volume lang ang ipinapakita.",
+      "suggestion": "Ilagay ang mga factor ng materyal na ito mula sa soil report."
+    },
+    "pad_ring_open": {
+      "fail": "Ang balangkas ng pad {name} ay hindi saradong singsing na may sukat.",
+      "suggestion": "Gumuhit ng hindi bababa sa tatlong sulok at isara ang singsing."
+    },
+    "pad_self_intersects": {
+      "fail": "Ang balangkas ng pad {name} ay tumatawid sa sarili nito nang {n} beses.",
+      "suggestion": "Ilipat ang mga sulok para walang gilid na magtawiran."
+    },
+    "pad_no_level": {
+      "fail": "Walang antas ang pad {name}.",
+      "suggestion": "Ilagay ang disenyong antas ng pad sa metro."
+    },
+    "pad_batter_open": {
+      "fail": "{n} sulok ng dalisdis ng pad {name} ang hindi umabot sa lupa.",
+      "suggestion": "Palawakin ang ibabaw ng lupa sa paligid ng pad o bawasan ang dalisdis."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Ang stake {id} ay lihis nang {d} mm, tolerance {t} mm",
+      "suggestion": "I-stake muli ang punto at itala, o gumawa ng NCR draft."
+    },
+    "record_untraceable": {
+      "fail": "Walang instrumento o control point ang stakeout record {id}.",
+      "suggestion": "Ilagay ang instrumento at ang mga control point na pinagtayuan ng istasyon."
+    },
+    "sheet": {
+      "title": "Sheet ng pagtatakda",
+      "project": "Proyekto",
+      "crs": "Sistema ng koordinado",
+      "request": "Kahilingan",
+      "tolerance": "Pinahihintulutang paglihis",
+      "element": "Elemento",
+      "generated": "Ginawa",
+      "point": "Punto",
+      "design_e": "Disenyong E",
+      "design_n": "Disenyong N",
+      "design_z": "Disenyong Z",
+      "measured_e": "Sinukat na E",
+      "measured_n": "Sinukat na N",
+      "verdict": "Resulta",
+      "by": "Sinukat ni",
+      "verdict_pass": "Pasado",
+      "verdict_fail": "Bagsak",
+      "verdict_open": "Bukas",
+      "verdict_no_tolerance": "Walang profile",
+      "counts": "Pasado: {passed} · Bagsak: {failed} · Bukas: {open}",
+      "findings": "Mga natuklasan",
+      "no_profile": "Walang profile, magtakda ng isa",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Grid / lupa",
+      "scale_line": "CSF {csf} (k {k}, h {h} m): {grid} m grid = {ground} m lupa"
+    },
+    "profile_uncovered": {
+      "fail": "Hindi saklaw ng profile ang chainage {c}.",
+      "suggestion": "Pahabain ang profile o limitahan ang stake list sa saklaw nito."
+    },
+    "spiral_skipped": {
+      "fail": "Kulang ang parameter ng spiral; nilaktawan ang elemento {n}.",
+      "suggestion": "I-export muli ang alignment kasama ang haba ng spiral at parehong radius."
+    },
+    "stake_unresolved": {
+      "fail": "Ang stake {id} ay lampas sa tolerance at walang NCR o tinanggap na paglihis.",
+      "suggestion": "Gumawa ng draft ng NCR, o tanggapin ang paglihis nang may dahilan."
+    },
+    "radius_below_min": {
+      "fail": "Ang radius na {r} m sa {ip} ay mas mababa sa minimum na {rmin} m para sa {v} km/h.",
+      "suggestion": "Lakihan ang radius o babaan ang design speed, at itala ang dahilan."
+    },
+    "curves_overlap": {
+      "fail": "Nagsasapawan ang mga kurba {a} at {b}: kailangan nila ng {need} m ng {have} m na tangent.",
+      "suggestion": "Bawasan ang isa sa mga radius o ilipat ang isang intersection point."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Lote {id}: ang kinalkulang sukat na {a} m2 ay naiiba sa sukat sa titulo na {l} m2 nang higit sa tolerance ({t}).",
+      "suggestion": "Suriin ang mga punto ng hangganan laban sa kopya ng rehistro, o itala kung bakit magkaiba ang mga sukat."
+    },
+    "ring_invalid": {
+      "fail": "Lote {id}: hindi sarado ang hangganan o tumatawid sa sarili.",
+      "suggestion": "Ayusin ang mga punto para umikot nang isang beses sa lote nang hindi nagtatawiran."
+    },
+    "zone_not_acquired": {
+      "fail": "Sumasaklaw ang work zone sa loteng {id} na hindi pa nakukuha ({area} m2).",
+      "suggestion": "Kunin ang lote o magkasundo sa pagpasok bago magsimula ang gawain, o ilipat ang work zone."
+    },
+    "overlap": {
+      "fail": "Nagpapatong ang mga lote {a} at {b} nang {area} m2.",
+      "suggestion": "Ayusin ang magkasanib na hangganan para parehong lote ang gumamit ng parehong mga punto."
+    },
+    "gap": {
+      "fail": "Puwang na {gap} m sa pagitan ng mga lote {a} at {b}.",
+      "suggestion": "Gamitin ang parehong mga punto sa dalawang lote, o kumpirmahing ang guhit ay bahagi ng ibang lote."
+    },
+    "id_format": {
+      "fail": "Ang numerong {id} ay hindi tugma sa format na {label} (halimbawa {example}).",
+      "suggestion": "Kopyahin ang numero nang eksakto kung paano ito isinulat ng rehistro."
+    },
+    "pdf": {
+      "title": "Talaan ng lote",
+      "project": "Proyekto",
+      "crs": "Sistema ng coordinate",
+      "method": "Paraan",
+      "method_value": "Sukat mula sa mga coordinate ng hangganan (pormula ni Gauss), ni-round sa {decimals} decimal, m2",
+      "printed": "Inimprenta ni",
+      "legal": "Sukat sa titulo (m2)",
+      "computed": "Kinalkula (m2)",
+      "diff": "Pagkakaiba (m2)",
+      "status": "Katayuan",
+      "rights": "Mga karapatan",
+      "cost": "Gastos",
+      "findings": "Mga natuklasan",
+      "total": "Kabuuan, {count} lote",
+      "acquired_of": "Nakuha na {acquired} sa {total}",
+      "findings_title": "Mga natuklasan",
+      "no_findings": "Walang natuklasan.",
+      "disclaimer": "Ipinapakita ang mga may-ari at karapatan ayon sa pagkakatala sa proyektong ito. Hindi legal na opinyon o kopya ng rehistro ang talaang ito.",
+      "status_needed": "Kailangan",
+      "status_negotiating": "Nakikipag-usap",
+      "status_acquired": "Nakuha na",
+      "status_expropriation": "Ekspropriasyon"
+    },
+    "subdivision_area": {
+      "fail": "Ang mga sukat ng bahagi {a} + {b} ay iba sa orihinal na lote {p} (diperensiya {d} m²).",
+      "suggestion": "Suriin ang linyang panghati: dapat bumuo ang mga bahagi ng orihinal na lote."
+    },
+    "corner_rpp": {
+      "fail": "Ang precision ng mohon {id} na {r} m ay lampas sa {limit} m.",
+      "suggestion": "Sukatin muli ang mohon o suriin ang itinakdang precision class nito."
+    },
+    "setback": {
+      "fail": "Ang footprint {f} ay {d} m mula sa hangganan {b}; kailangang setback {s} m.",
+      "suggestion": "Suriin ang posisyon ng footprint laban sa kailangang setback."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Lumampas sa {level} ang punto {id}: paggalaw {d} mm o bilis {r} mm/day",
+      "suggestion": "Suriin ang punto at estruktura, saka kumpirmahin ang alerto gamit ang tala."
+    },
+    "level": {
+      "ok": "Normal",
+      "alert": "Alerto",
+      "action": "Aksyon",
+      "alarm": "Alarma"
+    },
+    "risk": {
+      "title": "Punto ng monitoring {id} sa {level}",
+      "description": "Paggalaw {d} mm, bilis {r} mm/day laban sa {profile}. Binuksan ng monitoring ang draft: suriin ito at magtalaga ng may-ari."
+    },
+    "report": {
+      "title": "Ulat ng alarma sa monitoring",
+      "project": "Proyekto",
+      "crs": "Sistema ng coordinate",
+      "profile": "Profile ng threshold",
+      "generated": "Nabuo noong",
+      "point": "Punto",
+      "baseline": "Batayan (m)",
+      "latest": "Pinakabago (m)",
+      "displacement": "Paggalaw (mm)",
+      "rate": "Bilis (mm/day)",
+      "level": "Antas",
+      "acknowledged": "Kinilala",
+      "counts": "Alarma: {alarm} · Aksyon: {action} · Alerto: {alert} · Normal: {ok}",
+      "findings": "Mga natuklasan",
+      "no_profile": "Walang profile, magtakda ng isa",
+      "ack_yes": "Oo",
+      "ack_no": "Hindi"
+    },
+    "forecast": {
+      "fail": "Inaasahang aabot ang punto {id} sa {level} sa loob ng {d} araw.",
+      "suggestion": "Magplano ng karagdagang reading at suriin ang trend bago maabot ang threshold."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Ipinagpalagay ang density, hindi sinukat: ang tonelada ay kasing-lakas lang ng hulang iyon.",
+      "suggestion": "Magtimbang ng sample o kunin ang density sa delivery notes ng supplier."
+    },
+    "variance_high": {
+      "fail": "Ang survey ay {v} % ang pagitan sa book stock, higit sa tolerance na {t} %.",
+      "suggestion": "Suriin ang density at base surface, saka magmungkahi ng adjustment at kumpirmahin kung totoo ang pagkakaiba."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Ang compliance ng panahon na {c} % ay labas sa saklaw na {lo}-{hi} %.",
+      "suggestion": "Suriin ang plano at ang survey, at ipaliwanag ang pagkakaiba sa tala ng panahon bago ang claim."
+    },
+    "truck_differs": {
+      "fail": "Ang tonelada mula sa bilang ng trak ay may {v} % na pagkakaiba sa tonelada ng survey, lampas sa {t} % na tseke.",
+      "suggestion": "Suriin ang karga bawat biyahe at ang density, saka ihambing muli ang dalawang surface."
+    },
+    "material_unassigned": {
+      "fail": "Sakop lamang ng mga polygon ng materyal ang {p} % ng unit; walang density at tonelada ang natitira."
+    },
+    "overbreak": {
+      "fail": "Ang overbreak ng drive na {o} % ({n} profile na mas maliit sa disenyo) ay lampas sa {t} % na check."
+    },
+    "profile_outside": {
+      "fail": "Ang profile sa chainage {c} m ay nasa labas ng design chainage ng drive."
+    },
+    "hole_collar": {
+      "fail": "Butas {id}: ang collar ay {v} m mula sa disenyo, lampas sa {t} m na tolerance."
+    },
+    "hole_depth": {
+      "fail": "Butas {id}: ang lalim ay iba nang {v} m sa disenyo, lampas sa {t} m na tolerance."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Saklaw ng Cap. 652 (Security of Payment) ang kontratang ito: tugon sa loob ng 30 araw, bayad sa loob ng 60 araw mula sa claim"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Saklaw lang ng Cap. 652 ang pribadong kontrata para sa bagong gusali o gawaing kailangan ng pag-apruba ng Building Authority: kumpirmahin ang saklaw"
+    },
+    "sopo_response_late": {
+      "fail": "Walang tugon sa bayad na naihatid bago ang {date}: pinagtatalunan ang halaga at maaaring dalhin sa adjudication"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Ang {n} araw na panahon ng bayad ay lampas sa 60 araw na pinapayagan ng Cap. 652"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Ang {n} araw na panahon ng tugon ay lampas sa 30 araw na pinapayagan ng Cap. 652"
+    },
+    "sopo_adjudication_window": {
+      "fail": "May alitan sa bayad: ihatid ang abiso ng adjudication bago ang {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Sugnay na pay-when-paid: ginagawang hindi maipapatupad ng Cap. 652 ang kondisyonal na bayad"
+    },
+    "levy_missing": {
+      "fail": "Lampas sa HK$3,000,000 ang gawa ngunit walang CIC levy (0.5%) o CWR levy (0.03%) ang bill"
+    },
+    "levy_below_threshold": {
+      "fail": "Hindi lampas sa HK$3,000,000 ang gawa: walang CIC o CWR levy"
+    },
+    "tax_nonzero": {
+      "fail": "May linya ng VAT o GST, ngunit walang ganitong buwis sa Hong Kong: gawing zero"
+    },
+    "retention_over_limit": {
+      "fail": "Ang retention na {x} ay lampas sa limitasyon ng kontrata na {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Walang item ng tubo at attendance ang prime cost sum"
+    },
+    "index_attribution": {
+      "fail": "Walang source attribution ang ArchSD price index: banggitin ang Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Ang kumpanya ay {distance} km mula sa site, labas sa radius ng paghahanap na {radius} km",
+      "suggestion": "Panatilihin ang kumpanya kung naglilingkod ito sa lugar na ito, o palakihin ang radius."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Ginamit ang diskwento sa bayad na {discount} pero hindi napagkasunduan sa kontrata (VOB/B 16 (5) 2)",
+      "suggestion": "Itala ang rate at araw ng diskwento sa subkontrata, o magbayad nang walang diskwento."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Ang retensyon na {rate}% bawat bayad ay lampas sa {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Ibaba ang retensyon bawat bayad sa maximum ng VOB/B."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Walang bahagi ang proyektong {project} sa linyang {code}; hindi mahahati ang gastos.",
+      "suggestion": "Ilagay ang dami ng proyekto, o 0 kung wala itong kukunin sa linyang ito."
+    },
+    "share_sum_mismatch": {
+      "fail": "Ang mga bahagi ng linyang {code} ay umaabot sa {sum}, ang dami ng linya ay {qty}.",
+      "suggestion": "Itama ang mga bahagi o dami hanggang eksaktong magtugma."
+    },
+    "share_cost_line_missing": {
+      "fail": "Walang cost line ang bahagi ng {project} sa linyang {code}; hindi ito lalabas sa ulat ng gastos.",
+      "suggestion": "Piliin ang cost line ng proyekto para sa bahaging ito."
+    },
+    "entity_missing": {
+      "fail": "Walang legal entity ang proyektong {project}; hindi mapapangalanan ng kontrata ang mamimili.",
+      "suggestion": "Iugnay ang proyekto sa isang kumpanya ng grupo sa settings ng proyekto."
+    },
+    "project_over_budget": {
+      "fail": "{project}: ang award na {net} ay lampas sa budget na {budget} nang {delta}.",
+      "suggestion": "Suriin ang budget ng proyekto o aprubahan ang sobra bago ang award."
+    },
+    "award_split_unreconciled": {
+      "fail": "Ang mga bahagi ng proyekto ay umaabot sa {sum}, ang award ay {total}.",
+      "suggestion": "Kalkulahin muli ang hati; ang sentimo ng rounding ay napupunta sa pinakamalaking proyekto."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Ang proyektong {project} ay hindi bahagi ng pinagsamang pagbiling ito.",
+      "suggestion": "Mag-order lamang para sa mga proyekto ng pinagsamang pagbili."
+    },
+    "calloff_over_share": {
+      "fail": "Ang {project} ay nag-order ng {used} sa {share} {unit} sa linyang {code}.",
+      "suggestion": "Taasan ang bahagi ng proyekto o aprubahan muna ang dagdag na dami."
+    },
+    "bidder_blocked": {
+      "fail": "Naka-block ang {vendor} sa direktoryo ng subcontractor at hindi mabibigyan ng award.",
+      "suggestion": "Alisin ang block sa direktoryo o i-award sa ibang kumpanya."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Walang teksto ang item {ordinal}",
+      "suggestion": "Maglagay ng maikling teksto sa item; ito ang binabasa ng tatanggap sa bill"
+    },
+    "unit_specified_per_item": {
+      "fail": "Walang unit ang item {ordinal}",
+      "suggestion": "Itakda ang unit ng item (m, m2, m3, pcs, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Walang dami ang item {ordinal}",
+      "suggestion": "Ilagay ang dami na hinihiling sa mga bidder na presyuhan"
+    },
+    "unit_price_present_x84": {
+      "fail": "Walang unit price ang item {ordinal}",
+      "suggestion": "Presyuhan ang bawat item bago ipadala ang file"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Item {ordinal}: ang total na {total} ay hindi katumbas ng dami × unit price ({expected})",
+      "suggestion": "Kalkulahin muli ang total ng item"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Ginamit nang higit sa isang beses ang item number {ordinal}",
+      "suggestion": "Bigyan ng sariling item number ang bawat item"
+    },
+    "oz_format_valid": {
+      "fail": "Hindi tugma sa format ng GAEB item number ang '{ordinal}'",
+      "suggestion": "Gumamit ng hanggang limang antas, bawat isa ay hanggang 14 na letra o digit, hal. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Walang nakasaad na currency sa palitan",
+      "suggestion": "Itakda ang currency ng proyekto para maisama ito sa file"
+    },
+    "xml_schema_valid": {
+      "fail": "Hindi valid na GAEB DA XML 3.3 ang file ({reason})",
+      "suggestion": "I-export muli ang file mula sa nagpapadalang programa bilang GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "Hindi tugma sa istruktura ng phase nito ang file na {phase}: {problems}",
+      "suggestion": "Tiyaking tama ang phase ng file at kumpleto ito"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Walang pangalan ng bidder sa file",
+      "suggestion": "Ilagay ang pangalan ng kompanya sa datos ng bidder sa file"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % ng mga punto ng scan sa ibabaw ng {surface} ay labas sa tolerance na ±{tol} mm; ang limitasyon ay {limit} %.",
+      "suggestion": "Buksan ang heatmap, suriin sa site ang mga pulang at asul na bahagi, at ayusin o sukatin muli bago gamitin ang dami."
+    },
+    "low_coverage": {
+      "fail": "Sinasaklaw ng scan ang {share} % ng design surface na {surface}; inaasahan ang hindi bababa sa {floor} %.",
+      "suggestion": "I-scan ang mga kulang na bahagi, o basahin ang istatistika bilang para lamang sa na-scan na bahagi."
+    },
+    "no_overlap": {
+      "fail": "Walang punto ng scan sa ibabaw ng design surface na {surface}.",
+      "suggestion": "Tiyaking nasa iisang coordinate system ang scan at ang disenyo at tama ang napiling surface."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Scan laban sa disenyo",
+    "scan": "Pag-scan",
+    "design": "Disenyo",
+    "tolerance": "Toleransya",
+    "points": "Mga puntong pinaghambing / binasa",
+    "mean": "Karaniwang paglihis",
+    "rms": "Root mean square",
+    "p95": "P95 ng absolute na paglihis",
+    "within": "Pasok sa tolerance",
+    "high": "Mas mataas sa disenyo",
+    "low": "Mas mababa sa disenyo",
+    "coverage": "Saklaw na lugar ng disenyo",
+    "findings": "Mga natuklasan",
+    "map": "Mapa ng paglihis (pinakamasamang cell bawat block)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Walang unit rate ang item na '{position}', kaya hindi ito isinasama ng design estimate.",
+      "suggestion": "Maglagay ng unit rate o pumili ng cost item para sa item na ito."
+    },
+    "revision_awaiting_decision": {
+      "fail": "{days} araw nang naghihintay ng pagtanggap ang model revision {number}.",
+      "suggestion": "Tanggapin o tanggihan ang revision para sundan ng estimate ang kasalukuyang model."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Ang item na '{position}' ay walang dami mula sa modelo, o ang ilan sa mga elemento nito ay walang nasukat na dami.",
+      "suggestion": "Tiyaking may nasukat na dami ang mga napiling elemento, o ilagay nang mano-mano ang dami."
+    },
+    "brief_plausible": {
+      "unknown_type": "Hindi kilala ang uri ng gusali na '{value}'.",
+      "gfa_invalid": "Ang kabuuang floor area ay dapat positibong numero.",
+      "storeys_invalid": "Ang bilang ng palapag ay dapat buong numero na hindi bababa sa 1.",
+      "storeys_over_type_max": "Ang uring ito ng gusali ay pinaplano nang hanggang {max} palapag.",
+      "quality_invalid": "Ang kalidad ay dapat matipid, karaniwan o mataas.",
+      "height_over_limit": "Umaabot ang mga palapag sa {height} m, lampas sa limitasyong {limit} m.",
+      "clear_height_below_minimum": "Ang malinaw na taas na {clear} m ay mas mababa sa minimum ng bansa na {minimum} m.",
+      "storey_too_small": "Bawat palapag ay magiging {footprint} m2, mas mababa sa minimum na {minimum} m2.",
+      "footprint_over_plot": "Ang sakop na {footprint} m2 ay mas malaki kaysa sa lote na {plot} m2.",
+      "fx_invalid": "Ang palitan ng pera ay dapat positibong numero.",
+      "source_missing": "Walang pinagmulang nagbibigay ng '{field}' para sa uring ito ng gusali; ilagay ito sa brief.",
+      "wwr_invalid": "Ang ratio ng bintana ay dapat nasa pagitan ng 0 at 1.",
+      "value_invalid": "Ang '{field}' ay dapat positibong numero sa makatwirang saklaw."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {count} elemento ng uring {element_type} ang hindi naka-link sa anumang item ng BOQ.",
+      "suggestion": "I-link ang mga elemento sa BIM viewer, o bigyan ang item ng yunit na sinusukat ng model (m, m2, m3, kg, piraso)."
+    },
+    "position_no_elements": {
+      "fail": "Ang item {ordinal} ay nakatali sa model {model}, pero walang elemento ng model na iyon ang naka-link dito.",
+      "suggestion": "I-link ang mga elemento sa BIM viewer, o bigyan ang item ng yunit na sinusukat ng model (m, m2, m3, kg, piraso)."
+    },
+    "unit_no_quantity": {
+      "fail": "Ang item {ordinal} sa {unit} ay walang nakukuhang dami mula sa {count} naka-link na elemento nito: walang halaga ang model sa dimensiyong iyon para sa kanila.",
+      "suggestion": "I-link ang mga elemento sa BIM viewer, o bigyan ang item ng yunit na sinusukat ng model (m, m2, m3, kg, piraso)."
+    },
+    "suggestion": "I-link ang mga elemento sa BIM viewer, o bigyan ang item ng yunit na sinusukat ng model (m, m2, m3, kg, piraso)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "Walang resources ang {line}, kaya napunta sa Iba pa ang buong budget nito",
+      "suggestion": "Idagdag ang resources ng item, o ilipat ang halaga sa tamang uri ng gastos"
+    },
+    "resources_unpriced": {
+      "fail": "May mga resource ang {line} na may presyong nasa pera na walang exchange rate sa pera ng proyekto, kaya hindi sila kasama sa paghahati: {resources}",
+      "suggestion": "Idagdag ang exchange rate sa mga setting ng pera ng proyekto, saka muling buuin ang badyet"
+    },
+    "unknown_type": {
+      "fail": "Ang {line} ay may kategoryang \"{category}\", na hindi uri ng gastos",
+      "suggestion": "Itakda ang linya sa paggawa, materyales, kagamitan, subkontrata o iba pa"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Ang invoice {invoice} ay lampas nang {excess} sa {remaining} na bukas pa sa {commitment}",
+      "suggestion": "Aprubahan ang change order na nagtataas ng commitment, o itama ang halaga ng invoice"
+    },
+    "commitment_currency": {
+      "fail": "Ang invoice {invoice} ay nasa {invoice_currency}, pero ang {commitment} ay nasa {commitment_currency}",
+      "suggestion": "Ilagay ang invoice sa currency ng order o subcontract nito"
+    },
+    "commitment_retention": {
+      "fail": "Ang invoice {invoice} ay nagpipigil ng {retention}, mas mababa sa napagkasunduang retention na {expected} sa {commitment} ({percent}%)",
+      "suggestion": "Pigilin ang napagkasunduang halaga, o itala kung bakit hindi ito naaangkop"
+    },
+    "duplicate_number": {
+      "fail": "Naipasok na ang invoice number {invoice} mula sa supplier na ito",
+      "fail_other_project": "Naipasok na ang invoice number {invoice} mula sa supplier na ito sa ibang proyekto",
+      "suggestion": "Buksan ang naunang invoice; kanselahin ito kung iisang dokumento"
+    },
+    "possible_duplicate": {
+      "fail": "Ang invoice {invoice} ay may parehong supplier, halaga ({amount}) at petsa ({on}) gaya ng invoice {other}",
+      "suggestion": "Tiyaking hindi ito parehong invoice na naipasok nang dalawang beses sa ibang numero"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Nakatakda ang bayad sa {scheduled}, bago ang petsa ng invoice na {invoice_date}",
+      "suggestion": "Itakda ang bayad sa petsa ng invoice o pagkatapos"
+    },
+    "unallocated_change_order": {
+      "fail": "Mga change order na hindi binibilang sa {commitment} hangga't hindi nahahati: {count}",
+      "suggestion": "Hatiin ang change order na ito: ilagay ang bahagi ng bawat order o subkontratang apektado"
+    },
+    "po_line_within_balance": {
+      "fail": "Ang linya {line} ng invoice {invoice} ay lampas ng {excess} sa natitirang balanse na {balance}",
+      "suggestion": "Aprubahan ang change order na sasagot sa sobra, o itama ang halaga ng linya"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Dapat nabayaran ang invoice {invoice} noong {scheduled} at hindi pa naipapasa sa accounting",
+      "suggestion": "Isama ito sa isang booking export, o ilipat ang nakatakdang petsa ng bayad"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Ang hati ng change order {code} ay umaabot sa {allocated}, hindi sa halaga nitong {amount}",
+      "suggestion": "Ayusin ang hati para umabot sa halaga ng change order"
+    },
+    "missing": {
+      "fail": "Ang change order {code} ay sumasaklaw sa ganitong dami ng komitment: {count} at hindi pa nahahati",
+      "suggestion": "Hatiin ang change order na ito: ilagay ang halaga para sa bawat order o subkontrata"
+    }
+  }
+}
