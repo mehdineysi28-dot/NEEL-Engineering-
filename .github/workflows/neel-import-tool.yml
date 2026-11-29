@@ -1,21 +1,46 @@
-name: NEEL Action - Import Open Source Tool
+name: NEEL - Import Open Source Tool
 
 on:
   workflow_dispatch:
     inputs:
       tool:
-        description: "Choose one approved upstream project"
+        description: "Select one upstream project to import"
         required: true
         type: choice
         options:
           - openhands-sdk
+          - openhands-platform
           - langgraph
+          - crewai
+          - smolagents
+          - qdrant
+          - llama-index
+          - docling
+          - paddleocr
+          - whisper
+          - whisper-cpp
+          - sherpa-onnx
+          - piper
+          - browser-use
+          - playwright
           - capacitor
-      upstream_sha:
-        description: "Exact 40-character upstream commit SHA (immutable pin)"
+          - llama-cpp
+          - onnxruntime
+          - freecad
+          - ifcopenshell
+          - opensees
+          - calculix
+          - qgis
+          - n8n
+          - temporal
+          - langfuse
+          - gvisor
+          - firecracker
+      upstream_ref:
+        description: "Optional upstream branch, tag, or commit; HEAD resolves the upstream default branch"
         required: true
         type: string
-        default: ""
+        default: "HEAD"
 
 permissions:
   contents: write
@@ -26,7 +51,7 @@ concurrency:
 
 jobs:
   import:
-    name: Import selected project into isolated third_party folder
+    name: Import one pinned upstream project
     runs-on: ubuntu-latest
     steps:
       - name: Checkout NEEL staging branch
@@ -35,81 +60,117 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
-      - name: Validate selection and immutable revision
+      - name: Resolve approved repository and destination
         id: source
         shell: bash
         env:
           TOOL: ${{ inputs.tool }}
-          UPSTREAM_SHA: ${{ inputs.upstream_sha }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
         run: |
           set -euo pipefail
-          if [[ ! "$UPSTREAM_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
-            echo "upstream_sha must be an exact 40-character commit SHA" >&2
+          case "$TOOL" in
+            openhands-sdk) repo="OpenHands/software-agent-sdk"; dest="third_party/openhands-software-agent-sdk" ;;
+            openhands-platform) repo="OpenHands/OpenHands"; dest="third_party/openhands-platform" ;;
+            langgraph) repo="langchain-ai/langgraph"; dest="third_party/langgraph" ;;
+            crewai) repo="crewAIInc/crewAI"; dest="third_party/crewai" ;;
+            smolagents) repo="huggingface/smolagents"; dest="third_party/smolagents" ;;
+            qdrant) repo="qdrant/qdrant"; dest="third_party/qdrant" ;;
+            llama-index) repo="run-llama/llama_index"; dest="third_party/llama-index" ;;
+            docling) repo="docling-project/docling"; dest="third_party/docling" ;;
+            paddleocr) repo="PaddlePaddle/PaddleOCR"; dest="third_party/paddleocr" ;;
+            whisper) repo="openai/whisper"; dest="third_party/whisper" ;;
+            whisper-cpp) repo="ggml-org/whisper.cpp"; dest="third_party/whisper.cpp" ;;
+            sherpa-onnx) repo="k2-fsa/sherpa-onnx"; dest="third_party/sherpa-onnx" ;;
+            piper) repo="rhasspy/piper"; dest="third_party/piper" ;;
+            browser-use) repo="browser-use/browser-use"; dest="third_party/browser-use" ;;
+            playwright) repo="microsoft/playwright"; dest="third_party/playwright" ;;
+            capacitor) repo="ionic-team/capacitor"; dest="third_party/capacitor" ;;
+            llama-cpp) repo="ggml-org/llama.cpp"; dest="third_party/llama.cpp" ;;
+            onnxruntime) repo="microsoft/onnxruntime"; dest="third_party/onnxruntime" ;;
+            freecad) repo="FreeCAD/FreeCAD"; dest="third_party/freecad" ;;
+            ifcopenshell) repo="IfcOpenShell/IfcOpenShell"; dest="third_party/ifcopenshell" ;;
+            opensees) repo="OpenSees/OpenSees"; dest="third_party/opensees" ;;
+            calculix) repo="Dhondtguido/CalculiX"; dest="third_party/calculix" ;;
+            qgis) repo="qgis/QGIS"; dest="third_party/qgis" ;;
+            n8n) repo="n8n-io/n8n"; dest="third_party/n8n" ;;
+            temporal) repo="temporalio/temporal"; dest="third_party/temporal" ;;
+            langfuse) repo="langfuse/langfuse"; dest="third_party/langfuse" ;;
+            gvisor) repo="google/gvisor"; dest="third_party/gvisor" ;;
+            firecracker) repo="firecracker-microvm/firecracker"; dest="third_party/firecracker" ;;
+            *) echo "Tool is not on the approved allowlist" >&2; exit 1 ;;
+          esac
+          if [[ "$UPSTREAM_REF" == "HEAD" ]]; then
+            sha="$(git ls-remote "https://github.com/$repo.git" HEAD | awk 'NR==1 {print $1}')"
+          elif [[ "$UPSTREAM_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            sha="$UPSTREAM_REF"
+          else
+            sha="$(git ls-remote "https://github.com/$repo.git" "$UPSTREAM_REF" | awk 'NR==1 {print $1}')"
+          fi
+          if [[ ! "$sha" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "Could not resolve upstream ref to an immutable commit SHA" >&2
             exit 1
           fi
-          case "$TOOL" in
-            openhands-sdk)
-              echo "repo=OpenHands/software-agent-sdk" >> "$GITHUB_OUTPUT"
-              echo "dest=third_party/openhands-software-agent-sdk" >> "$GITHUB_OUTPUT"
-              ;;
-            langgraph)
-              echo "repo=langchain-ai/langgraph" >> "$GITHUB_OUTPUT"
-              echo "dest=third_party/langgraph" >> "$GITHUB_OUTPUT"
-              ;;
-            capacitor)
-              echo "repo=ionic-team/capacitor" >> "$GITHUB_OUTPUT"
-              echo "dest=third_party/capacitor" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "Tool is not on the approved allowlist" >&2
-              exit 1
-              ;;
-          esac
+          echo "repo=$repo" >> "$GITHUB_OUTPUT"
+          echo "dest=$dest" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Checkout pinned upstream source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: ${{ steps.source.outputs.repo }}
-          ref: ${{ inputs.upstream_sha }}
+          ref: ${{ steps.source.outputs.sha }}
           path: .neel-upstream
           fetch-depth: 1
           persist-credentials: false
 
-      - name: Copy source without upstream automation or build artifacts
+      - name: Copy source into isolated third_party directory
         shell: bash
         env:
           DEST: ${{ steps.source.outputs.dest }}
           TOOL: ${{ inputs.tool }}
           UPSTREAM_REPO: ${{ steps.source.outputs.repo }}
-          UPSTREAM_SHA: ${{ inputs.upstream_sha }}
+          UPSTREAM_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
           mkdir -p "$DEST"
           if [[ -n "$(find "$DEST" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-            echo "Destination is not empty; refusing to overwrite existing imported source." >&2
+            echo "Destination is not empty; refusing to overwrite imported source." >&2
             exit 1
           fi
-          rsync -a --delete             --exclude='.git/'             --exclude='.github/'             --exclude='node_modules/'             --exclude='.venv/'             --exclude='venv/'             --exclude='__pycache__/'             --exclude='.pytest_cache/'             --exclude='.mypy_cache/'             --exclude='dist/'             --exclude='build/'             .neel-upstream/ "$DEST/"
+          rsync -a \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='node_modules/' \
+            --exclude='.venv/' \
+            --exclude='venv/' \
+            --exclude='__pycache__/' \
+            --exclude='.pytest_cache/' \
+            --exclude='.mypy_cache/' \
+            --exclude='dist/' \
+            --exclude='build/' \
+            .neel-upstream/ "$DEST/"
           cat > "$DEST/NEEL_UPSTREAM_ORIGIN.md" <<EOF
           # Upstream origin
 
           - Repository: https://github.com/$UPSTREAM_REPO
           - Pinned commit: $UPSTREAM_SHA
-          - Imported by: NEEL Action
+          - Imported by: GitHub Actions
           - Import mode: source copy; upstream Git metadata and workflows excluded
-          - Status: imported for review only; not installed, executed, or activated
+          - Status: imported for license, security, compatibility, and integration review only
+          - Execution: not installed, executed, or activated
           EOF
-          test -f "$DEST/LICENSE" || test -f "$DEST/LICENSE.md" || test -f "$DEST/COPYING" || {
-            echo "No top-level license file found; stopping for manual license review." >&2
+          if ! find "$DEST" -maxdepth 2 -type f \( -iname 'LICENSE' -o -iname 'LICENSE.md' -o -iname 'COPYING' -o -iname 'NOTICE' \) -print -quit | grep -q .; then
+            echo "No recognizable license/notice file found near repository root; stopping for manual review." >&2
             exit 1
-          }
+          fi
+          du -sh "$DEST"
 
-      - name: Commit imported source to this staging branch
+      - name: Commit imported source to staging branch
         shell: bash
         env:
           DEST: ${{ steps.source.outputs.dest }}
           TOOL: ${{ inputs.tool }}
-          UPSTREAM_SHA: ${{ inputs.upstream_sha }}
+          UPSTREAM_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
