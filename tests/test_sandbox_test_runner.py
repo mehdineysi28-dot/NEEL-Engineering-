@@ -1,16 +1,18 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock
 
-from neel_core.sandbox import SandboxPolicyError, SandboxResult
+from neel_core.sandbox import BubblewrapSandbox, SandboxPolicyError, SandboxResult
 from neel_core.sandbox_test_runner import SandboxedTestRunner
 
 
 class RunnerTests(unittest.TestCase):
     def make_runner(self):
-        sandbox = Mock()
-        sandbox.policy.allowed_executables = ("/usr/bin/python3",)
-        sandbox.verify_runtime.return_value = SandboxResult(0, b"", b"", False, False)
-        sandbox.run_with_input_files.return_value = SandboxResult(0, b"OK", b"", False, False)
+        # Keep the production type guard intact while replacing only OS calls.
+        sandbox = object.__new__(BubblewrapSandbox)
+        sandbox.policy = SimpleNamespace(allowed_executables=("/usr/bin/python3",))
+        sandbox.verify_runtime = Mock(return_value=SandboxResult(0, b"", b"", False, False))
+        sandbox.run_with_input_files = Mock(return_value=SandboxResult(0, b"OK", b"", False, False))
         runner = SandboxedTestRunner(sandbox)
         return runner, sandbox
 
