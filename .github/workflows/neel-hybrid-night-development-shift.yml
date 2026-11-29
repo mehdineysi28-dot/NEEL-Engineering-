@@ -1,6 +1,10 @@
 name: NEEL Hybrid Night Development Shift
 
 on:
+  pull_request:
+    branches:
+      - feature/neel-development-agent-v0.1
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       run_docker_proof:
@@ -19,7 +23,11 @@ concurrency:
 jobs:
   offline-development-shift:
     name: Offline development and evidence shift (maximum 6 hours)
-    if: github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1'
+    if: >-
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.ref == 'feature/neel-independent-developer-runtime-v0.1')
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -91,7 +99,7 @@ jobs:
 
       - name: Phase 4 — deterministic Docker sandbox and network-isolation proof
         id: docker-proof
-        if: inputs.run_docker_proof
+        if: github.event_name == 'pull_request' || inputs.run_docker_proof
         continue-on-error: true
         run: |
           python scripts/neel_independent_developer_execution_proof.py \
@@ -135,7 +143,7 @@ jobs:
           PWA_OUTCOME: ${{ steps.pwa.outcome }}
           DOCKER_PROOF_OUTCOME: ${{ steps.docker-proof.outcome }}
           PROVIDER_PREFLIGHT_OUTCOME: ${{ steps.provider-preflight.outcome }}
-          RUN_DOCKER_PROOF: ${{ inputs.run_docker_proof }}
+          RUN_DOCKER_PROOF: ${{ github.event_name == 'pull_request' || inputs.run_docker_proof }}
         run: |
           python - <<'PY'
           import hashlib, json, os
