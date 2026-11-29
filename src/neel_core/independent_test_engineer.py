@@ -64,9 +64,16 @@ class IndependentTestEngineer:
             for node in ast.walk(function):
                 if isinstance(node, ast.Assert):
                     value = node.test
-                    if isinstance(value, ast.Constant) and value.value is True:
-                        continue
-                    meaningful_assertions += 1
+                    if not (isinstance(value, ast.Constant) and value.value is True):
+                        meaningful_assertions += 1
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                    method = node.func.attr
+                    if method.startswith("_"):
+                        raise IndependentTestEngineerError("generated_test_private_api_access")
+                    if method.startswith("assert"):
+                        if method == "assertTrue" and node.args and isinstance(node.args[0], ast.Constant) and node.args[0].value is True:
+                            continue
+                        meaningful_assertions += 1
                 if isinstance(node, ast.Attribute) and node.attr.startswith("_"):
                     raise IndependentTestEngineerError("generated_test_private_api_access")
         if meaningful_assertions == 0:
@@ -87,9 +94,11 @@ class IndependentTestEngineer:
             raise IndependentTestEngineerError("acceptance_criteria_invalid")
         # Only public source paths are supplied. Repository text is explicitly
         # untrusted data and cannot change this test engineer's contract.
+        if not isinstance(repository_files, dict):
+            raise IndependentTestEngineerError("repository_context_invalid")
         public_context = {
             path: source for path, source in repository_files.items()
-            if path.startswith("src/") and isinstance(source, str)
+            if isinstance(path, str) and path.startswith("src/") and isinstance(source, str)
         }
         request = {
             "mission": mission,
@@ -155,7 +164,7 @@ class IndependentTestEngineer:
                 or any(not isinstance(value, str) or value not in allowed_ids for value in ids)):
                 raise IndependentTestEngineerError("generated_test_traceability_invalid")
             category = item["category"]
-            if category not in _CATEGORIES:
+            if not isinstance(category, str) or category not in _CATEGORIES:
                 raise IndependentTestEngineerError("generated_test_category_invalid")
             categories.add(category)
             encoded = source.encode("utf-8")
