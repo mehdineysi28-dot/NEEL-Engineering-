@@ -101,11 +101,15 @@ def main() -> int:
                 encoding="utf-8",
             )
 
-            python = "/usr/bin/python3"
-            if not Path(python).is_file():
-                python = shutil.which("python3", path="/usr/bin:/bin") or ""
-            if not python:
+            python_path = Path("/usr/bin/python3")
+            if not python_path.is_file():
+                fallback = shutil.which("python3", path="/usr/bin:/bin")
+                python_path = Path(fallback) if fallback else Path()
+            if not python_path.is_file():
                 raise RuntimeError("system_python3_not_found")
+            # SandboxPolicy canonicalizes allowlisted paths; the runner must
+            # receive that same canonical path rather than the symlink alias.
+            python = str(python_path.resolve(strict=True))
 
             policy = SandboxPolicy(
                 allowed_executables=(python,),
