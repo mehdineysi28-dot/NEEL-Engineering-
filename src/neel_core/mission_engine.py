@@ -64,7 +64,9 @@ class MissionEngine:
 
     @classmethod
     def _scoped_snapshot(cls, source: Path, spec: MissionSpec) -> RepositorySnapshot:
-        snapshot = scan_repository(source)
+        # Apply the mission scope before reading files so unrelated roots
+        # cannot exhaust the global snapshot budget.
+        snapshot = scan_repository(source, include_paths=spec.allowed_paths)
         selected: dict[str, str] = {}
         total = 0
         for relative, content in snapshot.files.items():
