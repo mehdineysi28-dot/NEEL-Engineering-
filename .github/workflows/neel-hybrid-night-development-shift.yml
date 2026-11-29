@@ -118,6 +118,7 @@ jobs:
       - name: Phase 5 — execute tracked repository tests in isolated Docker
         id: repository-runner
         run: |
+          set -o pipefail
           python scripts/neel_repository_test_runner_proof.py \
             | tee neel-night-shift-evidence/repository-test-runner-proof.json
           test -s neel-night-shift-evidence/repository-test-runner-proof.json
