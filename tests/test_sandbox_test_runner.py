@@ -108,6 +108,14 @@ class RepositoryRunnerTests(RunnerTests):
         sandbox.run_with_input_files = Mock(return_value=SandboxResult(0, b"Ran 1 test", b"", False, False))
         return SandboxedRepositoryTestRunner(sandbox), sandbox
 
+    def test_repository_discovery_does_not_require_tests_package(self):
+        from neel_core.sandbox_test_runner import _REPOSITORY_TEST_SCRIPT
+        self.assertIn(
+            'loader.discover(os.path.join(root, "tests"), pattern="test_*.py")',
+            _REPOSITORY_TEST_SCRIPT,
+        )
+        self.assertNotIn("top_level_dir=root", _REPOSITORY_TEST_SCRIPT)
+
     def test_repository_snapshot_is_archived_and_run_after_preflight(self):
         import io, zipfile
         runner, sandbox = self.make_repository_runner()
