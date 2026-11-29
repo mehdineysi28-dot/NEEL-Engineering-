@@ -1,0 +1,88 @@
+name: Vendor PaddleOCR full source
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - .github/workflows/vendor-paddleocr.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-paddleocr-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    name: Import complete pinned PaddleOCR repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout NEEL feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          fetch-depth: 0
+
+      - name: Fetch and verify official release commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/PaddleOCR
+          git -C /tmp/PaddleOCR remote add origin https://github.com/PaddlePaddle/PaddleOCR.git
+          git -C /tmp/PaddleOCR fetch --depth 1 origin b03f46425e8ff4442b268ce449e3eef758146cd4
+          git -C /tmp/PaddleOCR checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/PaddleOCR rev-parse HEAD)" = "b03f46425e8ff4442b268ce449e3eef758146cd4"
+
+      - name: Vendor the complete tracked upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf vendor/paddleocr
+          mkdir -p vendor/paddleocr
+          git -C /tmp/PaddleOCR archive --format=tar HEAD | tar -xf - -C vendor/paddleocr
+          cat > vendor/paddleocr/NEEL_UPSTREAM.md <<'EOF'
+          Upstream: https://github.com/PaddlePaddle/PaddleOCR
+          Release: v3.7.0
+          Commit: b03f46425e8ff4442b268ce449e3eef758146cd4
+          License: Apache-2.0; original LICENSE and repository notices are retained.
+          Imported as a complete tracked-source snapshot by NEEL GitHub Actions.
+          No package installation, model download, inference, or upstream code execution is performed by this workflow.
+          Model weights are not included unless tracked by upstream; runtime/model dependencies are declared in the original project metadata.
+          EOF
+          test -s vendor/paddleocr/LICENSE
+          test -s vendor/paddleocr/README.md
+          test -s vendor/paddleocr/pyproject.toml
+          test -s vendor/paddleocr/paddleocr/__init__.py
+          test -d vendor/paddleocr/ppocr
+          test -d vendor/paddleocr/configs
+          test -d vendor/paddleocr/deploy
+          test -d vendor/paddleocr/tests
+
+      - name: Validate source completeness and pinned revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C /tmp/PaddleOCR rev-parse HEAD)" = "b03f46425e8ff4442b268ce449e3eef758146cd4"
+          files="$(find vendor/paddleocr -type f | wc -l)"
+          echo "Vendored tracked files: $files"
+          test "$files" -ge 2500
+          echo "Verified package, inference core, configs, deployment, tests, docs, and license."
+          echo "No PaddlePaddle installation, model download, or inference was performed."
+
+      - name: Commit complete source to the same feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/paddleocr
+          if git diff --cached --quiet; then
+            echo "Pinned PaddleOCR source is already present; no commit required."
+            exit 0
+          fi
+          git commit -m "vendor(paddleocr): import complete v3.7.0 source"
+          git push origin HEAD:feature/neel-independent-developer-runtime-v0.1
