@@ -127,8 +127,14 @@ class IndependentTestEngineerTests(unittest.TestCase):
         )
         result = adapter.execute(self.workspace, ("src/neel_core/example.py",))
         executor.execute.assert_called_once()
-        self.assertEqual(result["test_engineer"]["status"], "generated_not_yet_executed")
+        executed_files = executor.execute.call_args.args[1]
+        self.assertIn("tests/test_neel_generated_contract.py", executed_files)
+        self.assertEqual(adapter.last_report["status"], "generated_not_yet_executed")
+        self.assertTrue(adapter.last_report["executed_with_implementation"])
         self.assertEqual(result["returncode"], 0)
+        self.assertEqual(set(result), {
+            "returncode", "stdout", "stderr", "timed_out", "output_truncated"
+        })
 
     def test_requires_provider_and_verified_executor(self):
         with self.assertRaises(IndependentTestEngineerError):
