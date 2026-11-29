@@ -42,6 +42,15 @@ class PersistentTaskQueueTests(unittest.TestCase):
         self.assertEqual(len(claims), 1)
         self.assertEqual(claims[0]["fencing_token"], 1)
 
+    def test_claim_carries_owner_and_project_scope_into_worker_context(self):
+        self.queue.enqueue(
+            "task-scope-0001", {"operation": "development_plan", "payload": {"request": "Review"}},
+            now=100, owner_id="owner-scope", project_id="project-scope",
+        )
+        claim = self.queue.claim("worker-scope", now=101, lease_seconds=10)
+        self.assertEqual(claim["owner_id"], "owner-scope")
+        self.assertEqual(claim["project_id"], "project-scope")
+
     def test_expired_lease_reclaim_increments_fencing_token(self):
         self.queue.enqueue("task-lease-0001", {"value": 3}, now=100)
         first = self.queue.claim("worker-old", now=101, lease_seconds=10)
