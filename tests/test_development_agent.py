@@ -220,13 +220,18 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
         outcome = runtime.run_once(now=self.now + 7)
         self.assertEqual(outcome["status"], "completed")
         self.assertEqual(outcome["result"]["mode"], "read_only_planning")
+        self.assertTrue(outcome["result"]["recovered_from_checkpoint"])
+        self.assertEqual(outcome["result"]["artifact"]["size_bytes"], first_result["artifact"]["size_bytes"])
+        self.assertEqual(outcome["result"]["artifact"]["sha256"], first_result["artifact"]["sha256"])
+        self.assertFalse(first_result["recovered_from_checkpoint"])
         self.assertFalse(outcome["result"]["git_write"])
         self.assertFalse(outcome["result"]["merge"])
         self.assertFalse(outcome["result"]["deploy"])
         events = store.events("mission-persist-01", "owner-persist-01")
         self.assertEqual(len(events), 2)  # task_created + one deduplicated checkpoint
         self.assertEqual(events[-1]["event"], "mission_checkpoint")
-        self.assertEqual(events[-1]["payload"]["phase"], "read_only_plan_completed")
+        self.assertEqual(events[-1]["payload"]["phase"], "read_only_plan_artifact_persisted")
+        self.assertIn("artifact", events[-1]["payload"])
         self.assertEqual(
             self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"],
             "completed",
