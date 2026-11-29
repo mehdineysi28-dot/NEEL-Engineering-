@@ -144,8 +144,8 @@ class SandboxedRepositoryExecutionAdapter:
     """Adapt the repository runner to IndependentDeveloper's explicit executor API."""
 
     def __init__(self, runner: "SandboxedRepositoryTestRunner") -> None:
-        if not isinstance(runner, SandboxedRepositoryTestRunner):
-            raise TypeError("runner must be a SandboxedRepositoryTestRunner")
+        if not callable(getattr(runner, "run", None)):
+            raise TypeError("runner must provide a callable run method")
         self.runner = runner
 
     def execute(self, workspace, changed_files) -> dict:
