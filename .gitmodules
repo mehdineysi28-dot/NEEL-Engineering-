@@ -1,0 +1,3 @@
+[submodule "third_party/openhands-software-agent-sdk"]
+	path = third_party/openhands-software-agent-sdk
+	url = https://github.com/OpenHands/software-agent-sdk.git
