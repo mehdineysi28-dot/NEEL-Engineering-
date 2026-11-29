@@ -63,6 +63,7 @@ class MissionArtifactStore:
                 task_id, relative_path, expected_sha256=digest,
                 expected_size=len(content), artifact_name=artifact_name,
             )
+            existing.pop("content", None)
             return existing
         except (FileNotFoundError, WorkspaceViolation):
             pass
