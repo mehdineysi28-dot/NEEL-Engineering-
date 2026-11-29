@@ -161,12 +161,15 @@ class BoundedRepairLoop:
                     raise RepairLoopError("sandbox_adapter_returned_invalid_report")
                 returncode = test_result.get("returncode")
                 timed_out = test_result.get("timed_out", False)
+                output_truncated = test_result.get("output_truncated", False)
                 if isinstance(returncode, bool) or not isinstance(returncode, int):
                     raise RepairLoopError("sandbox_return_code_invalid")
                 if type(timed_out) is not bool:
                     raise RepairLoopError("sandbox_timeout_flag_invalid")
-                passed = returncode == 0 and not timed_out
-                feedback = "" if passed else self._feedback(test_result)
+                if type(output_truncated) is not bool:
+                    raise RepairLoopError("sandbox_output_truncated_flag_invalid")
+                passed = returncode == 0 and not timed_out and not output_truncated
+                feedback = "" if passed or timed_out or output_truncated else self._feedback(test_result)
             except Exception as exc:
                 revision = self._checkpoint(
                     task_id, owner_id, revision,
@@ -188,6 +191,7 @@ class BoundedRepairLoop:
                 "status": "passed" if passed else "failed",
                 "returncode": returncode,
                 "timed_out": timed_out,
+                "output_truncated": output_truncated,
                 "changed_files": changed_files,
             }
             attempts.append(attempt_record)
@@ -205,6 +209,19 @@ class BoundedRepairLoop:
                     "attempts": attempts,
                     "proposal": dict(proposal),
                     "test_report": dict(test_result),
+                    "owner_approval_required": True,
+                    "git_write": False,
+                    "commit": False,
+                    "push": False,
+                    "merge": False,
+                    "deploy": False,
+                }
+            if timed_out or output_truncated:
+                return {
+                    "status": "stopped_timeout" if timed_out else "stopped_output_truncated",
+                    "task_id": task_id,
+                    "attempts_used": attempt,
+                    "attempts": attempts,
                     "owner_approval_required": True,
                     "git_write": False,
                     "commit": False,
