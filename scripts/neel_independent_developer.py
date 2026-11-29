@@ -5,6 +5,7 @@ import argparse
 import json
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,11 +39,17 @@ def main() -> int:
         return 2
     try:
         agent = AdvancedIndependentDeveloper.from_env()
-        report = agent.prepare_advanced_mission(
-            mission,
-            ROOT,
-            output / "workspace",
-        )
+        # The writable workspace must remain outside the checked-out
+        # repository. Only completed review artifacts are copied into output.
+        with tempfile.TemporaryDirectory(prefix="neel-independent-workspace-") as temp:
+            temporary_workspace = Path(temp) / "workspace"
+            report = agent.prepare_advanced_mission(
+                mission, ROOT, temporary_workspace
+            )
+            output.mkdir(parents=True, exist_ok=False)
+            shutil.copytree(temporary_workspace, output / "workspace")
+        report["workspace"] = "workspace"
+        report["evidence_directory"] = "workspace/.neel-evidence"
     except ModelUnavailable as exc:
         print(json.dumps({"status": "blocked", "reason": str(exc)}, ensure_ascii=False))
         return 3
@@ -50,7 +57,6 @@ def main() -> int:
         # Do not print exception representations that could contain request data or credentials.
         print(json.dumps({"status": "failed", "error_type": type(exc).__name__}))
         return 1
-    output.mkdir(parents=True, exist_ok=True)
     (output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
