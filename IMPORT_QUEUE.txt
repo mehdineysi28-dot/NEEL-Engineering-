@@ -1,2 +1,2 @@
 # One import per commit/run. Format: tool-id|exact-upstream-commit-sha
-langgraph|3e3dbd42c5329dd404669ccd923c005c814bee3a
+crewai|9c6aeb80f9a81d57f17e503e2b9707403c6f6121
