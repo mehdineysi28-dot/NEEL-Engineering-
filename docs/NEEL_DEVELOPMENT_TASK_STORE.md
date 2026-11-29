@@ -99,3 +99,28 @@ generation, isolated patch execution, artifact materialization, and full
 mission-stage recovery remain disabled until separately implemented and
 verified. Owner approval, Git write, merge, and deployment remain separate
 capabilities and are not enabled by this integration.
+
+
+## Immutable mission artifacts and checkpoint restoration
+
+The Worker uses a private `development-artifacts` directory under the guarded
+state root. `MissionArtifactStore` writes bounded (maximum 2 MiB per artifact)
+content-addressed blobs through `WorkspaceGuard` descriptor-safe operations.
+Artifact references contain only a logical name, relative path, SHA-256 digest,
+and byte length; readers verify path identity, regular-file type, exact length,
+and digest before returning content. The store does not extract archives or
+execute artifact contents.
+
+The deterministic read-only plan is serialized canonically, persisted as an
+immutable `read_only_plan` artifact, and then referenced by an owner-scoped
+`mission_checkpoint` event. On a Worker retry, the handler looks up the
+checkpoint, verifies and restores the referenced artifact, validates its
+schema and task request, and returns it without creating a duplicate event.
+A crash after blob creation but before the database checkpoint may leave an
+unreferenced content-addressed blob; this is harmless and can be garbage
+collected later under a separate, carefully scoped retention policy.
+
+This is verified recovery for the deterministic planning artifact only. It is
+not yet a resumable source checkout, generated patch, test-run, or repair-cycle
+artifact pipeline. Those stages remain disabled; no Provider is invoked and
+no repository file, Git ref, commit, merge, or deployment is changed.
