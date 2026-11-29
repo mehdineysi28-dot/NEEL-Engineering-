@@ -1,3 +1,2 @@
 # One import per commit/run. Format: tool-id|exact-upstream-commit-sha
-# First controlled source import: OpenHands SDK (pinned, reviewed commit)
-openhands-sdk|f57204b8af4e881de493d813cb6a389ab9609e57
+langgraph|3e3dbd42c5329dd404669ccd923c005c814bee3a
