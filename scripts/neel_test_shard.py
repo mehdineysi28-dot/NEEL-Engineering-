@@ -7,8 +7,15 @@ from __future__ import annotations
 
 import hashlib
 import os
+from pathlib import Path
 import sys
 import unittest
+
+# Executing this file sets sys.path[0] to scripts/, not the repository root.
+# Add the checkout root so discovered tests can import the scripts namespace.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 
 def _flatten(suite):
