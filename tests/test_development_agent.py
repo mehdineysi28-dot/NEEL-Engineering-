@@ -238,10 +238,9 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
         outcome = runtime.run_once(now=self.now + 1)
         self.assertEqual(outcome["status"], "failed")
         self.assertEqual(outcome["error"], "handler_failed")
-        self.assertEqual(store.events("mission-scope-01", "owner-scope-01"), [
-            event for event in store.events("mission-scope-01", "owner-scope-01")
-            if event["event"] == "task_created"
-        ])
+        events = store.events("mission-scope-01", "owner-scope-01")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event"], "task_created")
 
     def test_worker_executes_only_the_allowlisted_read_only_plan_handler(self):
         self.submit()
