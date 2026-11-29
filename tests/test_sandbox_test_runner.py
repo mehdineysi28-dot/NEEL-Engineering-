@@ -4,7 +4,7 @@ from unittest.mock import Mock
 
 from neel_core.docker_sandbox import DockerSandbox
 from neel_core.sandbox import BubblewrapSandbox, SandboxPolicyError, SandboxResult, SandboxUnavailable
-from neel_core.sandbox_test_runner import MAX_TEST_FILES, SandboxedTestRunner
+from neel_core.sandbox_test_runner import MAX_TEST_FILES, SandboxedTestRunner, SandboxedRepositoryExecutionAdapter
 
 
 class RunnerTests(unittest.TestCase):
@@ -155,3 +155,34 @@ class RepositoryRunnerTests(RunnerTests):
         self.assertEqual(report["status"], "timed_out")
         self.assertTrue(report["output_truncated"])
         self.assertTrue(report["timed_out"])
+
+
+class RepositoryExecutionAdapterTests(unittest.TestCase):
+    def test_adapter_uses_bounded_repository_scan_and_maps_result(self):
+        import tempfile
+        from pathlib import Path
+        runner = Mock()
+        runner.run.return_value = {
+            "returncode": 1, "stdout": "partial", "stderr": "failure",
+            "timed_out": False, "cancelled": True, "output_truncated": True,
+        }
+        adapter = SandboxedRepositoryExecutionAdapter(runner)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "src/neel_core").mkdir(parents=True)
+            (root / "tests").mkdir()
+            (root / "src/neel_core/mod.py").write_text("VALUE = 1\\n")
+            (root / "tests/test_mod.py").write_text("def test_value(): assert True\\n")
+            (root / ".env").write_text("SECRET=never")
+            result = adapter.execute(root, ["src/neel_core/mod.py"])
+        files = runner.run.call_args.args[0]
+        self.assertEqual(set(files), {"src/neel_core/mod.py", "tests/test_mod.py"})
+        self.assertEqual(files["src/neel_core/mod.py"], b"VALUE = 1\\n")
+        self.assertTrue(result["timed_out"])
+        self.assertTrue(result["output_truncated"])
+        self.assertEqual(set(result), {"returncode", "stdout", "stderr", "timed_out", "output_truncated"})
+
+    def test_adapter_rejects_untrusted_changed_files_shape(self):
+        adapter = SandboxedRepositoryExecutionAdapter(Mock())
+        with self.assertRaises(SandboxPolicyError):
+            adapter.execute(".", "../not-a-list")
