@@ -18,7 +18,7 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 from .workspace import WorkspaceGuard, WorkspaceViolation
 from .planning import MissionPlan, plan_mission
@@ -67,6 +67,13 @@ class PatchResult:
     status: str = "patch_prepared_for_review"
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Never forward provider credentials to a redirect target."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class OpenAICompatibleProvider:
     """Small stdlib-only adapter for HTTPS chat-completions compatible APIs."""
 
@@ -79,15 +86,25 @@ class OpenAICompatibleProvider:
         timeout_seconds: int = 45,
         max_response_bytes: int = _MAX_RESPONSE_BYTES,
     ) -> None:
-        parsed = urlparse(endpoint)
-        if parsed.scheme != "https" or not parsed.netloc:
-            raise IndependentDeveloperError("model_endpoint_must_use_https")
-        if not api_key or len(api_key) > 4096:
+        parsed = urlsplit(endpoint) if isinstance(endpoint, str) else None
+        if (
+            parsed is None or parsed.scheme != "https" or not parsed.hostname
+            or parsed.username is not None or parsed.password is not None
+            or parsed.query or parsed.fragment
+        ):
+            raise IndependentDeveloperError("model_endpoint_must_be_safe_https_url")
+        if (
+            not isinstance(api_key, str) or not api_key or len(api_key) > 4096
+            or any(char in api_key for char in "\\r\\n")
+        ):
             raise IndependentDeveloperError("model_api_key_missing_or_invalid")
-        if not model or len(model) > 200:
+        if not isinstance(model, str) or not model.strip() or len(model) > 200:
             raise IndependentDeveloperError("model_name_missing_or_invalid")
-        if not 1 <= timeout_seconds <= 120:
+        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= 120:
             raise IndependentDeveloperError("model_timeout_out_of_range")
+        if (isinstance(max_response_bytes, bool) or not isinstance(max_response_bytes, int)
+                or not 1024 <= max_response_bytes <= 2 * 1024 * 1024):
+            raise IndependentDeveloperError("model_response_limit_out_of_range")
         self.endpoint = endpoint
         self.api_key = api_key
         self.model = model
@@ -131,13 +148,27 @@ class OpenAICompatibleProvider:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:
+            opener = urllib.request.build_opener(_NoRedirectHandler())
+            with opener.open(request, timeout=self.timeout_seconds) as response:
+                if response.status != 200:
+                    raise IndependentDeveloperError("model_provider_unsuccessful_status")
+                declared = response.headers.get("Content-Length")
+                if declared is not None:
+                    try:
+                        declared_size = int(declared)
+                    except (TypeError, ValueError):
+                        raise IndependentDeveloperError("model_provider_invalid_response_size") from None
+                    if declared_size < 0 or declared_size > self.max_response_bytes:
+                        raise IndependentDeveloperError("model_response_too_large")
                 raw = response.read(self.max_response_bytes + 1)
+        except IndependentDeveloperError:
+            raise
         except urllib.error.HTTPError as exc:
+            # Do not expose upstream body, URL, or credentials in an exception.
             raise IndependentDeveloperError(
                 f"model_provider_http_error:{exc.code}"
             ) from None
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError):
             raise IndependentDeveloperError("model_provider_connection_failed") from None
         if len(raw) > self.max_response_bytes:
             raise IndependentDeveloperError("model_response_too_large")
