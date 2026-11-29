@@ -54,6 +54,14 @@ class MissionEngine:
             for root in roots
         )
 
+    @staticmethod
+    def _inside_mission_paths(relative: str, allowed_paths: tuple[str, ...]) -> bool:
+        path = PurePosixPath(relative)
+        return any(
+            path == PurePosixPath(root) or PurePosixPath(root) in path.parents
+            for root in allowed_paths
+        )
+
     @classmethod
     def _scoped_snapshot(cls, source: Path, spec: MissionSpec) -> RepositorySnapshot:
         snapshot = scan_repository(source)
@@ -63,6 +71,8 @@ class MissionEngine:
             try:
                 spec.policy.validate_path(relative)
             except MissionPolicyError:
+                continue
+            if not cls._inside_mission_paths(relative, spec.allowed_paths):
                 continue
             encoded_size = len(content.encode("utf-8"))
             total += encoded_size
@@ -129,6 +139,8 @@ class MissionEngine:
                     raise MissionEngineError("model_patch_path_outside_mission_allowlist") from exc
                 if normalized != item["path"]:
                     raise MissionEngineError("model_patch_path_not_normalized")
+                if not self._inside_mission_paths(normalized, spec.allowed_paths):
+                    raise MissionEngineError("model_patch_path_outside_mission_scope")
                 patch_bytes += len(item["content"].encode("utf-8"))
                 changed_paths.append(normalized)
             if patch_bytes > spec.policy.budget.max_patch_bytes:
