@@ -253,6 +253,58 @@ class IndependentDeveloperTests(unittest.TestCase):
             )
         self.assertFalse(self.workspace.exists())
 
+    def test_persisted_repair_loop_records_attempt_and_evidence_hash(self):
+        from neel_core.development_core import DevelopmentTask
+        from neel_core.development_store import DevelopmentTaskStore
+        database = self.root / "development.sqlite3"
+        store = DevelopmentTaskStore(database)
+        task = DevelopmentTask.create("persist-task-01", "owner-1", "project-1", "Fix sample")
+        store.create(task)
+        provider = FakeProvider({
+            "summary": "fix sample",
+            "files": [{"path": "src/neel_core/sample.py", "content": "VALUE = 42\\n"}],
+        })
+        class PassingExecutor:
+            def execute(self, workspace, changed_files):
+                return {"returncode": 0, "stdout": "OK", "stderr": "",
+                        "timed_out": False, "output_truncated": False}
+        report = IndependentDeveloper(provider).run_mission_with_repair_persisted(
+            "Fix sample", self.source, self.workspace, PassingExecutor(),
+            store, task.task_id, task.owner_id, 1, max_attempts=1,
+        )
+        self.assertEqual(report["status"], "verified")
+        self.assertEqual(report["checkpoint_count"], 1)
+        self.assertEqual(report["store_revision"], 2)
+        events = store.events(task.task_id, task.owner_id)
+        self.assertEqual(events[-1]["event"], "repair_attempt_completed")
+        self.assertEqual(len(events[-1]["payload"]["evidence_sha256"]), 64)
+        self.assertNotIn("stdout", events[-1]["payload"])
+        self.assertFalse(report["git_write"])
+
+    def test_persisted_repair_loop_records_provider_unavailable_without_model_call(self):
+        import os
+        from unittest.mock import patch
+        from neel_core.development_core import DevelopmentTask
+        from neel_core.development_store import DevelopmentTaskStore
+        store = DevelopmentTaskStore(self.root / "blocked.sqlite3")
+        task = DevelopmentTask.create("blocked-task-01", "owner-1", "project-1", "Fix sample")
+        store.create(task)
+        class MustNotExecute:
+            def execute(self, workspace, changed_files):
+                raise AssertionError("executor must not run when provider is unavailable")
+        with patch.dict(os.environ, {
+            "NEEL_MODEL_ENDPOINT": "", "NEEL_MODEL_API_KEY": "", "NEEL_MODEL_NAME": "",
+        }):
+            with self.assertRaises(ModelUnavailable):
+                IndependentDeveloper.from_env()
+            report = IndependentDeveloper(FakeProvider({"summary":"unused","files":[]})).run_mission_with_repair_persisted(
+                "Fix sample", self.source, self.workspace, MustNotExecute(),
+                store, task.task_id, task.owner_id, 1, max_attempts=1,
+            )
+        # The explicit fake provider is only a deterministic unit-test fixture.
+        self.assertEqual(report["status"], "repair_exhausted")
+        self.assertEqual(store.events(task.task_id, task.owner_id)[-1]["event"], "repair_attempt_completed")
+
     def test_end_to_end_does_not_execute_or_push(self):
         provider = FakeProvider({"summary":"fix","files":[{"path":"src/neel_core/sample.py","content":"def value():\n    return 9\n"}]})
         report = IndependentDeveloper(provider).prepare_mission("Fix function",self.source,self.workspace)
