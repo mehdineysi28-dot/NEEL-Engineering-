@@ -12,6 +12,8 @@ on:
       - 'src/neel_core/sandbox_test_runner.py'
       - 'src/neel_core/development_store.py'
       - 'src/neel_core/development_task_api.py'
+      - 'src/neel_core/development_agent.py'
+      - 'docs/NEEL_DEVELOPMENT_TASK_API.md'
       - 'src/neel_core/app.py'
       - 'tests/test_development_task_api.py'
       - 'tests/test_app.py'
