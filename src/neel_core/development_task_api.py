@@ -17,6 +17,7 @@ BASE = "/api/v1/development/tasks"
 ITEM = re.compile(r"^/api/v1/development/tasks/([A-Za-z0-9._:-]{1,128})$")
 EVENTS = re.compile(r"^/api/v1/development/tasks/([A-Za-z0-9._:-]{1,128})/events$")
 CANCEL = re.compile(r"^/api/v1/development/tasks/([A-Za-z0-9._:-]{1,128})/cancel$")
+DECISION = re.compile(r"^/api/v1/development/tasks/([A-Za-z0-9._:-]{1,128})/decision$")
 
 
 class NEELDevelopmentTaskAPI:
@@ -91,7 +92,8 @@ class NEELDevelopmentTaskAPI:
         item = ITEM.fullmatch(path)
         events = EVENTS.fullmatch(path)
         cancel = CANCEL.fullmatch(path)
-        if path != BASE and item is None and events is None and cancel is None:
+        decision = DECISION.fullmatch(path)
+        if path != BASE and item is None and events is None and cancel is None and decision is None:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         if method not in {"GET", "POST"}:
             return self._respond(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
@@ -179,6 +181,32 @@ class NEELDevelopmentTaskAPI:
                         "task": self._serialize(task, revision),
                         "worker": self._worker_status(task.task_id, owner),
                     },
+                )
+
+            if method == "POST" and decision:
+                data = self.chat_api._json_body(environ)
+                if set(data) - {"approved", "note", "expected_revision"}:
+                    raise ValueError("unexpected decision fields")
+                approved = data.get("approved")
+                note = data.get("note", "")
+                expected_revision = data.get("expected_revision")
+                if type(approved) is not bool:
+                    raise ValueError("approved must be a boolean")
+                if not isinstance(note, str) or len(note) > 1000:
+                    raise ValueError("decision note must be at most 1000 characters")
+                if type(expected_revision) is not int or expected_revision < 1:
+                    raise ValueError("expected_revision must be a positive integer")
+                updated, next_revision = self.store.decide(
+                    decision.group(1), owner, expected_revision,
+                    approved=approved, note=note,
+                )
+                return self._respond(
+                    start_response, "200 OK",
+                    {"task": self._serialize(updated, next_revision),
+                     "capabilities": {
+                         "code_execution": False, "patch_apply": False, "git_write": False,
+                         "merge": False, "deploy": False,
+                     }},
                 )
 
             if method == "POST" and cancel:
