@@ -1,0 +1,84 @@
+name: Vendor Docling source
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - .github/workflows/vendor-docling.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-docling-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    name: Import pinned Docling source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout NEEL feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          fetch-depth: 0
+
+      - name: Fetch exact upstream revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/docling
+          git -C /tmp/docling remote add origin https://github.com/docling-project/docling.git
+          git -C /tmp/docling fetch --depth 1 origin 6b5ab0d12ace4e222cb454051492a1ae5db8aa99
+          git -C /tmp/docling checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/docling rev-parse HEAD)" = "6b5ab0d12ace4e222cb454051492a1ae5db8aa99"
+
+      - name: Vendor Docling package and notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf vendor/docling
+          mkdir -p vendor/docling
+          cp -a /tmp/docling/docling vendor/docling/
+          cp /tmp/docling/LICENSE vendor/docling/LICENSE
+          cp /tmp/docling/README.md vendor/docling/README.md
+          cp /tmp/docling/pyproject.toml vendor/docling/pyproject.toml
+          cat > vendor/docling/NEEL_UPSTREAM.md <<'EOF'
+          Upstream: https://github.com/docling-project/docling
+          Tag: v2.154.0
+          Commit: 6b5ab0d12ace4e222cb454051492a1ae5db8aa99
+          License: MIT; see the included upstream LICENSE file.
+          Imported by NEEL GitHub Actions. Source was not installed or executed.
+          The Docling Python package is vendored; model weights and optional runtime dependencies are not bundled.
+          EOF
+          test -s vendor/docling/docling/__init__.py
+          test -s vendor/docling/LICENSE
+          test -s vendor/docling/pyproject.toml
+
+      - name: Verify pinned source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C /tmp/docling rev-parse HEAD)" = "6b5ab0d12ace4e222cb454051492a1ae5db8aa99"
+          test -s vendor/docling/docling/document_converter.py
+          test -s vendor/docling/LICENSE
+          find vendor/docling -type f | wc -l
+          echo "No package install, model download, or upstream code execution was performed."
+
+      - name: Commit vendored package to same feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/docling
+          if git diff --cached --quiet; then
+            echo "Pinned Docling source is already present; no commit required."
+            exit 0
+          fi
+          git commit -m "vendor(docling): import pinned source v2.154.0"
+          git push origin HEAD:feature/neel-independent-developer-runtime-v0.1
