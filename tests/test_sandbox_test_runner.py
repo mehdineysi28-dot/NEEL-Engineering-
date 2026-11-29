@@ -134,6 +134,18 @@ class RepositoryRunnerTests(RunnerTests):
         self.assertFalse(report["network_access"])
         self.assertFalse(report["host_fallback"])
 
+    def test_repository_snapshot_accepts_only_allowlisted_script_dependencies(self):
+        runner, sandbox = self.make_repository_runner()
+        report = runner.run({
+            "scripts/neel_cli.py": b"VALUE = 42\\n",
+            "tests/test_cli.py": b"def test_value(): assert True\\n",
+        })
+        payload = sandbox.run_with_input_files.call_args.args[2]["neel-source.zip"]
+        import io, zipfile
+        archive = zipfile.ZipFile(io.BytesIO(payload))
+        self.assertEqual(set(archive.namelist()), {"scripts/neel_cli.py", "tests/test_cli.py"})
+        self.assertEqual(report["status"], "passed")
+
     def test_repository_runner_rejects_traversal_and_untrusted_roots(self):
         runner, sandbox = self.make_repository_runner()
         for path in ("../escape.py", "src/../../escape.py", ".github/workflows/evil.py", "src\\\\evil.py"):
