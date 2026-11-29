@@ -1,7 +1,7 @@
 """Fail-closed test execution for a bounded source-and-test snapshot.
 
 The host stages a single ZIP input. The sandbox independently validates every
-member, extracts only src/ and tests/ Python files into private /tmp, then runs
+member, extracts only src/, tests/ and scripts/ Python files into private /tmp, then runs
 fixed unittest discovery. No shell, network, host fallback, or Git capability.
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ from .sandbox import (
 )
 
 _TEST_NAME = re.compile(r"^test_[A-Za-z0-9_]{1,120}\.py$")
-_REPOSITORY_PATH = re.compile(r"^(?:src|tests)/[A-Za-z0-9_.@/-]{1,220}\.py$")
+_REPOSITORY_PATH = re.compile(r"^(?:src|tests|scripts)/[A-Za-z0-9_.@/-]{1,220}\.py$")
 MAX_TEST_FILES = 8
 MAX_TEST_FILE_BYTES = 128 * 1024
 MAX_TEST_TOTAL_BYTES = 1024 * 1024
@@ -48,7 +48,7 @@ with zipfile.ZipFile(archive, "r") as bundle:
         mode = (item.external_attr >> 16) & 0xFFFF
         if (not name or name.startswith("/") or "\\" in name
             or str(path) != name or any(part in ("", ".", "..") for part in path.parts)
-            or path.parts[0] not in ("src", "tests")
+            or path.parts[0] not in ("src", "tests", "scripts")
             or path.suffix != ".py" or stat.S_ISLNK(mode)):
             raise SystemExit("repository_archive_path_rejected")
         if item.file_size > 262144:
@@ -163,7 +163,7 @@ class SandboxedRepositoryExecutionAdapter:
         repository_files = {
             path: content.encode("utf-8")
             for path, content in snapshot.files.items()
-            if path.startswith(("src/", "tests/"))
+            if path.startswith(("src/", "tests/", "scripts/"))
         }
         report = self.runner.run(repository_files)
         return {
