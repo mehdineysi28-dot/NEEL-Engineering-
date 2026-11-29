@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from neel_core.advanced_independent_developer import AdvancedIndependentDeveloper
+from neel_core.independent_developer import IndependentDeveloperError
 
 
 class SequenceProvider:
@@ -72,12 +73,42 @@ class AdvancedIndependentDeveloperTests(unittest.TestCase):
             source = root / "repo"
             (source / "src").mkdir(parents=True)
             agent = AdvancedIndependentDeveloper(SequenceProvider())
-            with self.assertRaises(ValueError):
+            with self.assertRaises(IndependentDeveloperError):
                 agent.prepare_advanced_mission(
                     "Add a small example module",
                     source,
                     source / "src" / "workspace",
                 )
+
+    def test_refuses_workspace_inside_unscanned_repository_root(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "repo"
+            (source / "src").mkdir(parents=True)
+            agent = AdvancedIndependentDeveloper(SequenceProvider())
+            workspace = source / "untracked-workspace"
+            with self.assertRaisesRegex(IndependentDeveloperError, "workspace_must_be_outside_source_repository"):
+                agent.prepare_advanced_mission(
+                    "Add a small example module",
+                    source,
+                    workspace,
+                )
+            self.assertFalse(workspace.exists())
+
+    def test_refuses_workspace_inside_arbitrary_nested_repository_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "repo"
+            (source / "src").mkdir(parents=True)
+            agent = AdvancedIndependentDeveloper(SequenceProvider())
+            workspace = source / "cache" / "isolated"
+            with self.assertRaisesRegex(IndependentDeveloperError, "workspace_must_be_outside_source_repository"):
+                agent.prepare_advanced_mission(
+                    "Add a small example module",
+                    source,
+                    workspace,
+                )
+            self.assertFalse((source / "cache").exists())
 
 
 if __name__ == "__main__":
