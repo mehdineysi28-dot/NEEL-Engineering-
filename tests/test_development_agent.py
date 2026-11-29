@@ -12,7 +12,7 @@ from neel_core.worker_queue import PersistentTaskQueue, QueueStore
 from neel_core.worker_runtime import WorkerContext, WorkerRuntime
 from neel_core.development_core import DevelopmentTask
 from neel_core.development_store import DevelopmentTaskStore
-from neel_core.worker_service import build_read_only_development_plan as worker_planner
+from neel_core.development_agent import build_read_only_development_plan as worker_planner
 from neel_core.workspace import WorkspaceGuard
 
 
