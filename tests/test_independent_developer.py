@@ -142,7 +142,7 @@ class IndependentDeveloperTests(unittest.TestCase):
             generate_patch("Review", snapshot, duplicate)
         nul_content = FakeProvider({
             "summary": "nul byte",
-            "files": [{"path": "src/neel_core/sample.py", "content": "safe\\x00unsafe"}],
+            "files": [{"path": "src/neel_core/sample.py", "content": "safe\x00unsafe"}],
         })
         with self.assertRaises(IndependentDeveloperError):
             generate_patch("Review", snapshot, nul_content)
