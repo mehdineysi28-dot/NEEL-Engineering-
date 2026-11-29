@@ -32,7 +32,7 @@ def tracked_python_snapshot() -> dict[str, bytes]:
         if not raw_path:
             continue
         path = raw_path.decode("utf-8")
-        if not path.endswith(".py") or not path.startswith(("src/", "tests/")):
+        if not path.endswith(".py") or not path.startswith(("src/", "tests/", "scripts/")):
             continue
         candidate = ROOT / path
         if candidate.is_symlink() or not candidate.is_file():
