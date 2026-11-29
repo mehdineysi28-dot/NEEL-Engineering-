@@ -157,13 +157,20 @@ def build_read_only_development_plan(
 class PersistedDevelopmentPlanHandler:
     """Pickle-safe, read-only Worker handler with owner-scoped durable checkpoints."""
 
-    def __init__(self, database_path: str):
+    def __init__(self, database_path: str, artifacts_root: str | None = None):
         if not isinstance(database_path, str) or not database_path:
             raise ValueError("development database path is required")
+        if artifacts_root is not None and (not isinstance(artifacts_root, str) or not artifacts_root):
+            raise ValueError("artifact workspace path must be a non-empty string")
         self.database_path = database_path
+        self.artifacts_root = artifacts_root or str(
+            __import__("pathlib").Path(database_path).parent / "development-artifacts"
+        )
 
     def __call__(self, payload: dict[str, Any], context: Any) -> dict[str, Any]:
+        import json
         from .development_store import DevelopmentTaskStore
+        from .mission_artifacts import MissionArtifactStore
 
         if not isinstance(payload, dict) or set(payload) != {"request"}:
             raise DevelopmentMissionError("invalid_development_mission_payload")
@@ -188,22 +195,68 @@ class PersistedDevelopmentPlanHandler:
         task, revision = store.get(task_id, owner_id)
         if task.project_id != project_id or task.request != payload["request"]:
             raise DevelopmentMissionError("development_store_queue_mismatch")
-        plan = build_read_only_development_plan(payload)
-        if cancel_event.is_set():
-            return {"status": "cancelled", "execution": "not_run"}
+        artifacts = MissionArtifactStore(self.artifacts_root)
+        events = store.events(task_id, owner_id, limit=500)
+        prior_checkpoint = next((
+            item for item in reversed(events)
+            if item["event"] == "mission_checkpoint"
+            and item["payload"].get("phase") == "read_only_plan_artifact_persisted"
+        ), None)
 
-        _, next_revision = store.record_progress(
-            task_id, owner_id, revision,
-            event="mission_checkpoint",
-            payload={
-                "phase": "read_only_plan_completed",
-                "workstream": plan["workstream"],
-            },
-            idempotency_key="read-only-plan-v1",
-        )
+        if prior_checkpoint is not None:
+            reference = prior_checkpoint["payload"].get("artifact")
+            if not isinstance(reference, dict) or set(reference) != {
+                "name", "path", "sha256", "size_bytes",
+            }:
+                raise DevelopmentMissionError("mission_checkpoint_artifact_reference_invalid")
+            restored = artifacts.get(
+                task_id, reference["path"],
+                expected_sha256=reference["sha256"],
+                expected_size=reference["size_bytes"],
+                artifact_name=reference["name"],
+            )
+            try:
+                plan = json.loads(restored["content"].decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                raise DevelopmentMissionError("mission_checkpoint_artifact_invalid") from None
+            if (
+                not isinstance(plan, dict)
+                or plan.get("schema_version") != 2
+                or plan.get("mode") != "read_only_planning"
+                or plan.get("request") != task.request
+            ):
+                raise DevelopmentMissionError("mission_checkpoint_artifact_scope_mismatch")
+            checkpoint_revision = prior_checkpoint["revision"]
+            resumed = True
+        else:
+            plan = build_read_only_development_plan(payload)
+            encoded_plan = json.dumps(
+                plan, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+            reference = artifacts.put(task_id, "read_only_plan", encoded_plan)
+            if cancel_event.is_set():
+                return {"status": "cancelled", "execution": "not_run"}
+            _, checkpoint_revision = store.record_progress(
+                task_id, owner_id, revision,
+                event="mission_checkpoint",
+                payload={
+                    "phase": "read_only_plan_artifact_persisted",
+                    "workstream": plan["workstream"],
+                    "artifact": reference,
+                },
+                idempotency_key="read-only-plan-artifact-v2",
+            )
+            resumed = False
+
         return {
             **plan,
-            "checkpoint_revision": next_revision,
+            "checkpoint_revision": checkpoint_revision,
+            "recovered_from_checkpoint": resumed,
+            "artifact": {
+                "path": reference["path"],
+                "sha256": reference["sha256"],
+                "size_bytes": reference["size_bytes"],
+            },
             "execution": "not_run",
             "patch_generation": "not_run",
             "git_write": False,
