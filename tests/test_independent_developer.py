@@ -195,7 +195,7 @@ class IndependentDeveloperTests(unittest.TestCase):
             def do_POST(self):
                 captured["authorization"] = self.headers.get("Authorization")
                 captured["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                payload = json.dumps({"choices":[{"message":{"content":"{\\"ok\\": true}"}}]}).encode()
+                payload = json.dumps({"choices":[{"message":{"content":json.dumps({"ok": True})}}]}).encode()
                 self.send_response(200)
                 self.send_header("Content-Length", str(len(payload)))
                 self.send_header("Content-Type", "application/json")
@@ -208,7 +208,7 @@ class IndependentDeveloperTests(unittest.TestCase):
         thread.start()
         try:
             provider = LocalOpenAICompatibleProvider(f"http://127.0.0.1:{server.server_port}/v1/chat/completions", "test-model")
-            self.assertEqual(provider.complete(system="system", user="user"), "{\\"ok\\": true}")
+            self.assertEqual(provider.complete(system="system", user="user"), json.dumps({"ok": True}))
             self.assertIsNone(captured["authorization"])
             self.assertEqual(captured["body"]["model"], "test-model")
         finally:
