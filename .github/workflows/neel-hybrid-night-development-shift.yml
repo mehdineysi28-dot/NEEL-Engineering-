@@ -1,13 +1,7 @@
 name: NEEL Hybrid Night Development Shift
 
 on:
-  push:
-    branches:
-      - feature/neel-independent-developer-runtime-v0.1
-  pull_request:
-    branches:
-      - feature/neel-development-agent-v0.1
-    types: [opened, synchronize, reopened]
+  # Manual-only: automatic push/PR night runs are disabled.
   workflow_dispatch:
     inputs:
       run_docker_proof:
@@ -26,13 +20,7 @@ concurrency:
 jobs:
   offline-development-shift:
     name: Offline development and evidence shift (maximum 6 hours)
-    if: >-
-      (github.event_name == 'workflow_dispatch' &&
-       github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1') ||
-      (github.event_name == 'push' &&
-       github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1') ||
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.head.ref == 'feature/neel-independent-developer-runtime-v0.1')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
