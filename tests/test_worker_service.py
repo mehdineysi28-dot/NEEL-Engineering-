@@ -7,6 +7,7 @@ from neel_core.sandbox import SandboxResult, SandboxUnavailable
 
 from neel_core.worker_runtime import WorkerContext
 from neel_core.worker_service import analyze_text, calculate, concrete_volume, main, sandbox_python
+from neel_core.development_agent import PersistedDevelopmentPlanHandler
 
 
 class WorkerServiceHandlerTests(unittest.TestCase):
@@ -85,6 +86,11 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             sandbox.return_value.verify_runtime.assert_called_once_with(sys.executable)
             handlers = supervisor.call_args.kwargs["handlers"]
             self.assertIn("sandbox_python", handlers)
+            self.assertIsInstance(handlers["development_plan"], PersistedDevelopmentPlanHandler)
+            self.assertEqual(
+                handlers["development_plan"].database_path,
+                str((Path(state_dir) / "development.sqlite3").resolve()),
+            )
 
     def test_worker_startup_fails_closed_if_bubblewrap_preflight_fails(self):
         with tempfile.TemporaryDirectory() as state_dir:
