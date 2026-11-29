@@ -192,22 +192,29 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
 
         # Simulate a process crash after the checkpoint write but before the
         # queue completion transaction: the durable queue still says queued.
+        abandoned_claim = self.queue.claim(
+            "worker-crash-01", now=self.now + 1, lease_seconds=5
+        )
         first_result = handler(
-            {"request": request},
+            abandoned_claim["payload"]["payload"],
             WorkerContext(
-                task_id="mission-persist-01", worker_id="worker-crash-01",
-                fencing_token=1, attempt=1, lease_until=self.now + 60,
-                owner_id="owner-persist-01", project_id="project-persist-01",
+                task_id=abandoned_claim["task_id"],
+                worker_id=abandoned_claim["worker_id"],
+                fencing_token=abandoned_claim["fencing_token"],
+                attempt=abandoned_claim["attempt"],
+                lease_until=abandoned_claim["lease_until"],
+                owner_id=abandoned_claim["owner_id"],
+                project_id=abandoned_claim["project_id"],
             ),
         )
         self.assertEqual(first_result["execution"], "not_run")
-        self.assertEqual(self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"], "queued")
+        self.assertEqual(self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"], "running")
 
         runtime = WorkerRuntime(
             self.queue, "worker-recovery-01",
-            {"development_plan": handler},
+            {"development_plan": handler}, lease_seconds=5,
         )
-        outcome = runtime.run_once(now=self.now + 1)
+        outcome = runtime.run_once(now=self.now + 7)
         self.assertEqual(outcome["status"], "completed")
         self.assertEqual(outcome["result"]["mode"], "read_only_planning")
         self.assertFalse(outcome["result"]["git_write"])
