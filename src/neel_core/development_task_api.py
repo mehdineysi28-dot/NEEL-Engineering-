@@ -192,7 +192,7 @@ class NEELDevelopmentTaskAPI:
                 if not cancelled:
                     return self._respond(start_response, "409 Conflict", {"error": "task_not_cancellable"})
                 updated, next_revision = self.store.record_queue_cancellation(
-                    task.task_id, owner, revision
+                    task.task_id, owner
                 )
                 return self._respond(
                     start_response, "200 OK",
