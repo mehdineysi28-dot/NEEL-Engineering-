@@ -44,9 +44,18 @@ def main() -> int:
         provider = model_provider_from_env()
         mission_lower = mission.lower()
         documentation_terms = ("مستند", "راهنما", "readme", "documentation", "docs", "نصب", "install")
-        roots = ("docs", "README.md") if any(
-            term in mission_lower for term in documentation_terms
-        ) else ("src", "tests", "docs")
+        local_model_terms = ("مدل محلی", "qwen", "local model", "offline", "آفلاین")
+        if any(term in mission_lower for term in documentation_terms):
+            if any(term in mission_lower for term in local_model_terms):
+                roots = (
+                    "docs/ANDROID_LOCAL_MODEL_SETUP_FA.md",
+                    "docs/NEEL_MODEL_PROVIDER.md",
+                    "docs/NEEL_LOCAL_FIRST_AI_ARCHITECTURE.md",
+                )
+            else:
+                roots = ("docs", "README.md")
+        else:
+            roots = ("src", "tests", "docs")
         policy = MissionPolicy(
             allowed_path_roots=roots,
             budget=MissionBudget(
