@@ -61,4 +61,4 @@ It does **not** copy, install, execute, or activate any third-party code yet.
 
 ## Import status
 
-All entries above are **candidates only**. No upstream source has been copied into this repository in this change. The next safe step is to review and pin each project, then import only approved projects as Git submodules or vendored source with license notices.
+Candidate entries remain subject to individual review. Two projects are now pinned as Git submodules for evaluation: OpenHands Software Agent SDK (MIT) and LangGraph (MIT). Their upstream source is not vendored into NEEL Git objects, and neither has been installed, executed, configured, or activated. See `docs/third_party/` for exact pinned commits and review notes. Continue with one project at a time; do not activate any tool before adapter tests and owner approval.
