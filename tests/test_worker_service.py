@@ -92,6 +92,10 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 handlers["development_plan"].database_path,
                 str((Path(state_dir) / "development.sqlite3").resolve()),
             )
+            self.assertEqual(
+                handlers["development_plan"].artifacts_root,
+                str((Path(state_dir) / "development-artifacts").resolve()),
+            )
 
     def test_worker_startup_fails_closed_if_bubblewrap_preflight_fails(self):
         with tempfile.TemporaryDirectory() as state_dir:
