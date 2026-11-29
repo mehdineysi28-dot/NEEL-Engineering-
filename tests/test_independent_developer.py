@@ -38,6 +38,36 @@ class IndependentDeveloperTests(unittest.TestCase):
         self.assertIn("tests/test_sample.py", snapshot.files)
         self.assertNotIn(".env", snapshot.files)
         self.assertNotIn("secrets/token.json", snapshot.files)
+    def test_scan_repository_rejects_file_symlink(self):
+        target = self.root / "outside.py"
+        target.write_text("SECRET = 'must not be read'\\n")
+        link = self.source / "src/neel_core/linked.py"
+        try:
+            link.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlinks are unavailable on this platform")
+        snapshot = scan_repository(self.source)
+        self.assertNotIn("src/neel_core/linked.py", snapshot.files)
+        self.assertNotIn("must not be read", "\\n".join(snapshot.files.values()))
+
+    def test_scan_repository_rejects_symlinked_directory(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "secret.py").write_text("SECRET = True\\n")
+        link = self.source / "src/neel_core/linked_dir"
+        try:
+            link.symlink_to(outside, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("directory symlinks are unavailable on this platform")
+        snapshot = scan_repository(self.source)
+        self.assertNotIn("src/neel_core/linked_dir/secret.py", snapshot.files)
+
+    def test_scan_repository_skips_files_over_limit(self):
+        large = self.source / "src/neel_core/large.py"
+        large.write_bytes(b"x" * (48 * 1024 + 1))
+        snapshot = scan_repository(self.source)
+        self.assertNotIn("src/neel_core/large.py", snapshot.files)
+
     def test_workspace_is_copy_not_source(self):
         create_isolated_workspace(self.source, self.workspace)
         self.assertTrue((self.workspace / ".neel-isolated-workspace").exists())
