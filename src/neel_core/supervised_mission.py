@@ -75,6 +75,34 @@ class SupervisedMissionRunner:
         status = result.get("status", "failed")
         if status == "verified" and test_report is None:
             raise SupervisedMissionError("verified_result_missing_independent_test_evidence")
+
+        # Production sandbox adapters retain one bounded report per repair
+        # attempt. A verified mission must end with an explicitly passed
+        # sandbox report and must never claim network or host fallback.
+        raw_sandbox_reports = getattr(self.sandbox, "execution_reports", None)
+        sandbox_evidence = None
+        if raw_sandbox_reports is not None:
+            sandbox_evidence = [
+                {
+                    "status": report.get("status"),
+                    "sandbox_backend": report.get("sandbox_backend"),
+                    "preflight": report.get("preflight"),
+                    "network_access": report.get("network_access"),
+                    "host_fallback": report.get("host_fallback"),
+                    "archive_sha256": report.get("archive_sha256"),
+                    "repository_file_count": report.get("repository_file_count"),
+                }
+                for report in raw_sandbox_reports if isinstance(report, dict)
+            ]
+            if status == "verified":
+                if not sandbox_evidence:
+                    raise SupervisedMissionError("verified_result_missing_sandbox_execution_evidence")
+                final_evidence = sandbox_evidence[-1]
+                if (final_evidence["status"] != "passed"
+                    or final_evidence["network_access"] is not False
+                    or final_evidence["host_fallback"] is not False
+                    or final_evidence["preflight"] != "passed"):
+                    raise SupervisedMissionError("verified_result_sandbox_attestation_failed")
         return {
             "schema_version": 1,
             "agent": "NEEL Supervised Autonomous Engineering Pipeline",
@@ -83,6 +111,7 @@ class SupervisedMissionRunner:
             "developer_attempts": result.get("attempts", []),
             "independent_test_engineer": test_report,
             "sandbox_execution": "verified_adapter_invoked" if test_report else "not_verified",
+            "sandbox_execution_reports": sandbox_evidence,
             "owner_approval_required": True,
             "repository_write": False,
             "git_write": False,
