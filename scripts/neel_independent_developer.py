@@ -42,7 +42,11 @@ def main() -> int:
 
     try:
         provider = model_provider_from_env()
-        roots = ("src", "tests", "docs")
+        mission_lower = mission.lower()
+        documentation_terms = ("مستند", "راهنما", "readme", "documentation", "docs", "نصب", "install")
+        roots = ("docs", "README.md") if any(
+            term in mission_lower for term in documentation_terms
+        ) else ("src", "tests", "docs")
         policy = MissionPolicy(
             allowed_path_roots=roots,
             budget=MissionBudget(
