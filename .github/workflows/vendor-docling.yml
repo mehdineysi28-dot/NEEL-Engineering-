@@ -65,13 +65,19 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C /tmp/docling rev-parse HEAD)" = "6b5ab0d12ace4e222cb454051492a1ae5db8aa99"
-          upstream_count="$(git -C /tmp/docling ls-tree -r --name-only HEAD | wc -l | tr -d ' ')"
-          vendored_count="$(git -C /tmp/docling archive --format=tar HEAD | tar -tf - | awk '!/\\/$/' | wc -l | tr -d ' ')"
-          test "$upstream_count" = "$vendored_count"
+          git -C /tmp/docling archive --format=tar HEAD -o /tmp/docling-upstream.tar
+          tar -tf /tmp/docling-upstream.tar > /tmp/docling-archive-list.txt
+          upstream_count="$(git -C /tmp/docling ls-tree -r --name-only HEAD | wc -l)"
+          archive_count="$(grep -vc '/$' /tmp/docling-archive-list.txt)"
+          test "$upstream_count" -eq "$archive_count"
           printf 'Pinned upstream commit: %s\nTracked upstream files: %s\nArchived entries: %s\n' \
-            "$(git -C /tmp/docling rev-parse HEAD)" "$upstream_count" "$vendored_count"
-          find vendor/docling -type f | wc -l
-          echo "Import verification passed: archive entry count matches the upstream tracked tree."
+            "$(git -C /tmp/docling rev-parse HEAD)" "$upstream_count" "$archive_count"
+          echo "Archive manifest verification passed."
+          test -s vendor/docling/docling/__init__.py
+          test -s vendor/docling/pyproject.toml
+          test -s vendor/docling/LICENSE
+          test -d vendor/docling/tests
+          test -d vendor/docling/docs
 
       - name: Commit full Docling snapshot to the feature branch
         shell: bash
