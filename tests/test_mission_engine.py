@@ -58,6 +58,40 @@ class MissionEngineTests(unittest.TestCase):
         self.assertEqual((self.root / "src/neel_core/sample.py").read_text(), "VALUE = 1\n")
         self.assertEqual(provider.calls, 1)
 
+    def test_document_mission_scans_only_exact_allowed_files(self):
+        docs = self.root / "docs"
+        docs.mkdir()
+        (docs / "ANDROID_LOCAL_MODEL_SETUP_FA.md").write_text(
+            "Install the local model safely.\n", encoding="utf-8"
+        )
+        (docs / "unrelated_large.md").write_bytes(b"x" * (40 * 1024))
+        policy = MissionPolicy(
+            allowed_path_roots=("docs",),
+            budget=MissionBudget(max_files=3, max_patch_bytes=4096),
+        )
+        spec = MissionSpec(
+            "mission-docs-001",
+            "Improve the local model setup guide",
+            ("docs/ANDROID_LOCAL_MODEL_SETUP_FA.md",),
+            ("Keep the guide accurate",),
+            policy,
+        )
+        provider = FakeProvider(
+            '{"summary":"Clarify setup","files":['
+            '{"path":"docs/ANDROID_LOCAL_MODEL_SETUP_FA.md",'
+            '"content":"Install the local model safely and verify the endpoint.\\n"}]}'
+        )
+        workspace = Path(self.temp.name) / "docs-workspace"
+        result = MissionEngine(provider).prepare(spec, self.root, workspace)
+        self.assertEqual(result["status"], "review_only")
+        self.assertEqual(
+            result["changed_files"],
+            ["docs/ANDROID_LOCAL_MODEL_SETUP_FA.md"],
+        )
+        self.assertTrue((workspace / "docs/unrelated_large.md").exists() is False)
+        self.assertTrue((docs / "unrelated_large.md").exists())
+        self.assertEqual(provider.calls, 1)
+
     def test_rejects_model_patch_outside_mission_scope(self):
         provider = FakeProvider(
             '{"summary":"bad","files":[{"path":"tests/test_sample.py","content":"x"}]}'
