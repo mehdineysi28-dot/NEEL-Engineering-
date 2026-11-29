@@ -1,4 +1,4 @@
-"""Run one provider-backed NEEL coding mission and export a review-only patch workspace."""
+"""Run one policy-bound NEEL mission and export a review-only patch workspace."""
 from __future__ import annotations
 
 import argparse
@@ -11,8 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from neel_core.advanced_independent_developer import AdvancedIndependentDeveloper
-from neel_core.independent_developer import ModelUnavailable
+from neel_core.independent_developer import ModelUnavailable, OpenAICompatibleProvider
+from neel_core.mission_control import MissionBudget, MissionPolicy, MissionSpec
+from neel_core.mission_engine import MissionEngine
 
 
 def main() -> int:
@@ -30,22 +31,44 @@ def main() -> int:
             return 3
     else:
         mission = args.mission
-    if not mission.strip() or len(mission) > 30000:
-        print(json.dumps({"status": "blocked", "reason": "mission_must_contain_1_to_30000_characters"}))
+    if not isinstance(mission, str) or not mission.strip() or len(mission) > 4000:
+        print(json.dumps({"status": "blocked", "reason": "mission_must_contain_1_to_4000_characters"}))
         return 3
+
     output = Path(args.output).resolve()
     if output.exists():
         print("Refusing to overwrite an existing output directory.", file=sys.stderr)
         return 2
+
     try:
-        agent = AdvancedIndependentDeveloper.from_env()
-        # The writable workspace must remain outside the checked-out
-        # repository. Only completed review artifacts are copied into output.
-        with tempfile.TemporaryDirectory(prefix="neel-independent-workspace-") as temp:
+        provider = OpenAICompatibleProvider.from_env()
+        roots = ("src", "tests", "docs")
+        policy = MissionPolicy(
+            allowed_path_roots=roots,
+            budget=MissionBudget(
+                max_runtime_seconds=300,
+                max_files=20,
+                max_patch_bytes=256_000,
+                max_repair_attempts=0,
+            ),
+        )
+        spec = MissionSpec(
+            mission_id="github-actions-mission",
+            request=mission.strip(),
+            allowed_paths=roots,
+            acceptance_criteria=(
+                "The proposed changes remain within the declared mission scope.",
+                "The proposal includes review evidence and file checksums.",
+                "No generated code is executed and no Git write is performed.",
+            ),
+            policy=policy,
+        )
+        engine = MissionEngine(provider)
+        # Keep the writable workspace outside the checkout and export only
+        # review artifacts after the engine has completed successfully.
+        with tempfile.TemporaryDirectory(prefix="neel-mission-") as temp:
             temporary_workspace = Path(temp) / "workspace"
-            report = agent.prepare_advanced_mission(
-                mission, ROOT, temporary_workspace
-            )
+            report = engine.prepare(spec, ROOT, temporary_workspace)
             output.mkdir(parents=True, exist_ok=False)
             shutil.copytree(temporary_workspace, output / "workspace")
         report["workspace"] = "workspace"
@@ -54,15 +77,15 @@ def main() -> int:
         print(json.dumps({"status": "blocked", "reason": str(exc)}, ensure_ascii=False))
         return 3
     except Exception as exc:
-        # Do not print exception representations that could contain request data or credentials.
         print(json.dumps({"status": "failed", "error_type": type(exc).__name__}))
         return 1
+
     (output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    print("Patch is review-only. No tests, commands, git writes, commits, pushes, merges or deploys were run.")
+    print("Proposal is review-only. No tests, shell commands, Git writes, commits, pushes, merges or deploys were run.")
     return 0
 
 
