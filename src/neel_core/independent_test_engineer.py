@@ -223,6 +223,7 @@ class IndependentTestEngineerExecutionAdapter:
         self.executor = executor
         self.mission = mission
         self.acceptance_criteria = acceptance_criteria
+        self.last_report: dict[str, Any] | None = None
 
     def execute(self, workspace: Path, changed_files) -> dict[str, Any]:
         generated = self.engineer.generate_and_apply(
@@ -233,13 +234,11 @@ class IndependentTestEngineerExecutionAdapter:
         result = self.executor.execute(workspace, changed_files)
         if not isinstance(result, dict):
             raise IndependentTestEngineerError("sandbox_executor_result_invalid")
-        return {
-            **result,
-            "test_engineer": {
-                "status": generated["status"],
-                "generated_test_files": generated["changed_files"],
-                "traceability": generated["traceability"],
-                "categories_covered": generated["categories_covered"],
-                "provider_used": generated["provider_used"],
-            },
+        self.last_report = {
+            "status": generated["status"],
+            "generated_test_files": generated["changed_files"],
+            "traceability": generated["traceability"],
+            "categories_covered": generated["categories_covered"],
+            "provider_used": generated["provider_used"],
         }
+        return {**result, "test_engineer": self.last_report}
