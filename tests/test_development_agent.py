@@ -141,6 +141,34 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
         self.assertTrue(any(step["status"] == "blocked" for step in plan["steps"]))
         self.assertIn("does not inspect repository contents", plan["limitations"][0])
 
+    def test_plan_routes_requests_to_bounded_workstreams(self):
+        cases = {
+            "Please add regression tests for retry": "tests",
+            "Review sandbox security and permissions": "security",
+            "Document the API endpoint behavior": "api",
+            "Improve worker queue lease recovery": "worker",
+            "Fix PWA JavaScript UI state": "pwa",
+            "Update documentation and README": "docs",
+            "Integrate the existing queue with the API": "integration",
+            "A new unrelated engineering task": "general",
+        }
+        for request, expected in cases.items():
+            with self.subTest(request=request):
+                plan = build_read_only_development_plan({"request": request})
+                self.assertEqual(plan["workstream"], expected)
+                self.assertTrue(plan["acceptance_criteria"])
+                self.assertEqual(plan["execution_policy"]["max_patch_attempts"], 0)
+                self.assertEqual(plan["execution_policy"]["test_execution"],
+                                 "blocked_until_verified_sandbox")
+                self.assertFalse(plan["safety"]["repository_write"])
+                self.assertFalse(plan["safety"]["network_access"])
+
+    def test_plan_normalizes_request_and_rejects_non_string_context(self):
+        plan = build_read_only_development_plan({"request": "  Add tests  "})
+        self.assertEqual(plan["request"], "Add tests")
+        with self.assertRaises(DevelopmentMissionError):
+            build_read_only_development_plan({"request": None})
+
     def test_plan_rejects_unbounded_or_malformed_payload(self):
         for payload in ({}, {"request": " "}, {"request": "x" * 4001}, {"request": "ok", "extra": True}):
             with self.subTest(payload_keys=list(payload)), self.assertRaises(DevelopmentMissionError):
