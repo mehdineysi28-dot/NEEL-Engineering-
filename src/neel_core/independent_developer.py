@@ -450,6 +450,7 @@ class IndependentDeveloper:
         workspace = create_isolated_workspace(source_repository, isolated_workspace)
         attempts: list[dict[str, Any]] = []
         current_request = request
+        previous_failure_fingerprint: str | None = None
         try:
             for attempt_number in range(1, max_attempts + 1):
                 patch = generate_patch(current_request, snapshot, self.provider)
@@ -489,6 +490,44 @@ class IndependentDeveloper:
                         "deploy": False,
                         "owner_approval_required": True,
                     }
+
+                # Incomplete evidence must never trigger another model repair.
+                if result["timed_out"]:
+                    stop_status = "stopped_timeout"
+                elif result["output_truncated"]:
+                    stop_status = "stopped_output_truncated"
+                else:
+                    stop_status = ""
+                if stop_status:
+                    return {
+                        "status": stop_status,
+                        "attempt_count": attempt_number,
+                        "attempts": attempts,
+                        "workspace": str(workspace),
+                        "git_write": False,
+                        "merge": False,
+                        "deploy": False,
+                        "owner_approval_required": True,
+                    }
+
+                failure_material = json.dumps(
+                    {"returncode": result["returncode"], "stdout": stdout, "stderr": stderr},
+                    ensure_ascii=False, sort_keys=True,
+                ).encode("utf-8")
+                failure_fingerprint = __import__("hashlib").sha256(failure_material).hexdigest()
+                if previous_failure_fingerprint == failure_fingerprint:
+                    return {
+                        "status": "stopped_repeated_error",
+                        "attempt_count": attempt_number,
+                        "attempts": attempts,
+                        "workspace": str(workspace),
+                        "git_write": False,
+                        "merge": False,
+                        "deploy": False,
+                        "owner_approval_required": True,
+                    }
+                previous_failure_fingerprint = failure_fingerprint
+
                 if attempt_number < max_attempts:
                     snapshot = scan_repository(workspace)
                     current_request = (
