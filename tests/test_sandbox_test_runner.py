@@ -3,13 +3,12 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from neel_core.docker_sandbox import DockerSandbox
-from neel_core.sandbox import BubblewrapSandbox, SandboxPolicyError, SandboxResult
+from neel_core.sandbox import BubblewrapSandbox, SandboxPolicyError, SandboxResult, SandboxUnavailable
 from neel_core.sandbox_test_runner import MAX_TEST_FILES, SandboxedTestRunner
 
 
 class RunnerTests(unittest.TestCase):
     def make_runner(self, backend=BubblewrapSandbox):
-        # Keep production type guards intact while replacing only OS calls.
         sandbox = object.__new__(backend)
         sandbox.policy = SimpleNamespace(allowed_executables=("/usr/bin/python3",))
         sandbox.verify_runtime = Mock(return_value=SandboxResult(0, b"", b"", False, False))
@@ -41,12 +40,25 @@ class RunnerTests(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, "verified BubblewrapSandbox or DockerSandbox"):
             SandboxedTestRunner(fake)
 
-    def test_preflight_failure_prevents_test_execution(self):
+    def test_preflight_exception_prevents_test_execution(self):
         runner, sandbox = self.make_runner()
         sandbox.verify_runtime.side_effect = RuntimeError("namespace denied")
         with self.assertRaisesRegex(RuntimeError, "namespace denied"):
             runner.run({"test_sample.py": b""})
         sandbox.run_with_input_files.assert_not_called()
+
+    def test_returned_preflight_failure_prevents_test_execution(self):
+        for result in (
+            SandboxResult(1, b"", b"denied", False, False),
+            SandboxResult(-1, b"", b"", True, False),
+            SandboxResult(-1, b"", b"", False, False, True),
+        ):
+            with self.subTest(result=result):
+                runner, sandbox = self.make_runner()
+                sandbox.verify_runtime.return_value = result
+                with self.assertRaises(SandboxUnavailable):
+                    runner.run({"test_sample.py": b""})
+                sandbox.run_with_input_files.assert_not_called()
 
     def test_rejects_non_test_filename_and_path_traversal(self):
         runner, sandbox = self.make_runner()
