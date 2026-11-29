@@ -12,6 +12,10 @@ from typing import Any, Callable
 from .worker_queue import PersistentTaskQueue
 
 
+class DevelopmentMissionError(ValueError):
+    """Raised when a development mission request or scope is invalid."""
+
+
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}$")
 _SAFE_SCOPE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$")
 _MAX_REQUEST_CHARS = 4000
