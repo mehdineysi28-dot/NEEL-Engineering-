@@ -175,6 +175,31 @@ class DevelopmentTaskStoreTests(unittest.TestCase):
                 event="mission_checkpoint", payload={"phase": "retry"},
             )
 
+    def test_record_progress_idempotency_survives_retry_without_duplicate_event(self):
+        self.store.create(self.task)
+        _, revision = self.store.record_progress(
+            "task-001", "owner-1", 1,
+            event="mission_checkpoint",
+            payload={"phase": "read_only_plan_completed", "workstream": "tests"},
+            idempotency_key="read-only-plan-v1",
+        )
+        self.assertEqual(revision, 2)
+        _, replay_revision = self.store.record_progress(
+            "task-001", "owner-1", 1,
+            event="mission_checkpoint",
+            payload={"phase": "read_only_plan_completed", "workstream": "tests"},
+            idempotency_key="read-only-plan-v1",
+        )
+        self.assertEqual(replay_revision, 2)
+        self.assertEqual(len(self.store.events("task-001", "owner-1")), 2)
+        with self.assertRaises(DevelopmentTaskConflict):
+            self.store.record_progress(
+                "task-001", "owner-1", 2,
+                event="mission_checkpoint",
+                payload={"phase": "different"},
+                idempotency_key="read-only-plan-v1",
+            )
+
     def test_record_progress_rejects_stale_revision_invalid_event_and_oversize_payload(self):
         self.store.create(self.task)
         with self.assertRaises(DevelopmentTaskConflict):
