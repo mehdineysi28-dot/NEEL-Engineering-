@@ -105,6 +105,35 @@ class IndependentDeveloperTests(unittest.TestCase):
             OpenAICompatibleProvider("http://example.test/api","key","model")
         with self.assertRaises(ModelUnavailable):
             OpenAICompatibleProvider.from_env()
+    def test_provider_rejects_embedded_credentials_query_and_fragment(self):
+        for endpoint in (
+            "https://user:pass@provider.example.test/chat/completions",
+            "https://provider.example.test/chat/completions?debug=1",
+            "https://provider.example.test/chat/completions#fragment",
+        ):
+            with self.subTest(endpoint=endpoint), self.assertRaises(IndependentDeveloperError):
+                OpenAICompatibleProvider(endpoint, "key", "model")
+
+    def test_provider_rejects_header_injection_and_unbounded_response_limit(self):
+        with self.assertRaises(IndependentDeveloperError):
+            OpenAICompatibleProvider("https://provider.example.test/chat/completions", "key\\r\\nInjected: yes", "model")
+        with self.assertRaises(IndependentDeveloperError):
+            OpenAICompatibleProvider("https://provider.example.test/chat/completions", "key", "model", max_response_bytes=0)
+
+    def test_provider_redirect_handler_refuses_redirects(self):
+        handler = __import__(
+            "neel_core.independent_developer", fromlist=["_NoRedirectHandler"]
+        )._NoRedirectHandler()
+        request = __import__("urllib.request", fromlist=["Request"]).Request(
+            "https://provider.example.test/chat/completions",
+            data=b"{}",
+            headers={"Authorization": "Bearer do-not-forward"},
+            method="POST",
+        )
+        self.assertIsNone(handler.redirect_request(
+            request, None, 302, "Found", {}, "https://attacker.example.test/steal"
+        ))
+
     def test_provider_failure_removes_temporary_workspace(self):
         class BrokenProvider:
             def complete(self, *, system, user):
