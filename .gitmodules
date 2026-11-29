@@ -9,3 +9,7 @@
 [submodule "third_party/crewai"]
 	path = third_party/crewai
 	url = https://github.com/crewAIInc/crewAI.git
+
+[submodule "third_party/smolagents"]
+	path = third_party/smolagents
+	url = https://github.com/huggingface/smolagents.git
