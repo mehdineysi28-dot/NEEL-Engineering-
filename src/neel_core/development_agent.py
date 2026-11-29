@@ -1,8 +1,7 @@
-"""Persistent, owner-scoped intake and read-only planning for NEEL development missions.
+"""Persistent, owner-scoped intake and bounded planning for NEEL development missions.
 
-This first runtime slice reuses PersistentTaskQueue. It does not call an LLM,
-inspect a remote repository, apply patches, execute commands, commit, push,
-merge, or deploy. Its plan explicitly marks capabilities that are not enabled.
+This module deliberately remains deterministic and read-only: it does not call
+an LLM, inspect a repository, apply patches, execute commands, or write Git.
 """
 from __future__ import annotations
 
@@ -17,9 +16,37 @@ _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{7,127}$")
 _SAFE_SCOPE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$")
 _MAX_REQUEST_CHARS = 4000
 
+# Deterministic routing is a safe interim capability, not a claim of model
+# reasoning. Keep the vocabulary explicit and the fallback conservative.
+_WORKSTREAMS = {
+    "tests": (
+        "test", "tests", "testing", "pytest", "unittest", "تست", "آزمون",
+    ),
+    "security": (
+        "security", "secure", "sandbox", "permission", "auth", "csrf",
+        "امنیت", "امن", "سندباکس", "احراز هویت",
+    ),
+    "api": (
+        "api", "endpoint", "route", "http", "wsgi", "پایان", "رابط",
+    ),
+    "worker": (
+        "worker", "queue", "job", "lease", "retry", "worker", "صف", "وظیفه",
+        "بازیابی", "تلاش مجدد",
+    ),
+    "pwa": ("pwa", "frontend", "front-end", "javascript", "ui", "رابط کاربری"),
+    "docs": ("docs", "documentation", "readme", "مستند", "راهنما"),
+    "integration": ("integrate", "integration", "connect", "wire", "یکپارچه", "اتصال"),
+}
 
-class DevelopmentMissionError(ValueError):
-    """A development mission request is invalid or outside its owner scope."""
+
+def _classify_workstream(request: str) -> str:
+    normalized = request.casefold()
+    scores = {
+        name: sum(1 for term in terms if term in normalized)
+        for name, terms in _WORKSTREAMS.items()
+    }
+    winner = max(scores, key=scores.get)
+    return winner if scores[winner] else "general"
 
 
 def build_read_only_development_plan(
@@ -33,18 +60,72 @@ def build_read_only_development_plan(
     if not isinstance(request, str) or not request.strip() or len(request) > _MAX_REQUEST_CHARS:
         raise DevelopmentMissionError("request_must_contain_1_to_4000_characters")
 
-    return {
-        "schema_version": 1,
-        "mode": "read_only_planning",
-        "request": request.strip(),
-        "steps": [
-            {"id": "inspect_scope", "status": "planned", "capability": "read_only"},
-            {"id": "identify_reusable_components", "status": "planned", "capability": "read_only"},
-            {"id": "prepare_isolated_patch", "status": "blocked", "reason": "patch_workspace_not_enabled"},
-            {"id": "run_allowlisted_tests", "status": "blocked", "reason": "sandbox_host_not_verified"},
-            {"id": "produce_diff_and_report", "status": "blocked", "reason": "patch_execution_not_enabled"},
-            {"id": "await_owner_review", "status": "required", "reason": "owner_approval_gate"},
+    clean_request = request.strip()
+    workstream = _classify_workstream(clean_request)
+    steps = [
+        {"id": "validate_scope", "status": "planned", "capability": "read_only"},
+        {"id": "inspect_existing_design", "status": "planned", "capability": "read_only"},
+        {"id": "identify_reusable_components", "status": "planned", "capability": "read_only"},
+        {"id": "prepare_isolated_patch", "status": "blocked", "reason": "patch_workspace_not_enabled"},
+        {"id": "run_allowlisted_tests", "status": "blocked", "reason": "sandbox_host_not_verified"},
+        {"id": "produce_diff_and_report", "status": "blocked", "reason": "patch_execution_not_enabled"},
+        {"id": "await_owner_review", "status": "required", "reason": "owner_approval_gate"},
+    ]
+    criteria_by_workstream = {
+        "tests": [
+            "Existing tests remain unchanged unless a justified regression test is needed.",
+            "New tests cover success, invalid input, and relevant failure paths.",
+            "The complete approved test suite reports its result without hiding skips.",
         ],
+        "security": [
+            "Untrusted input is validated at the boundary.",
+            "Access remains owner-scoped and least-privilege.",
+            "Unavailable isolation or authorization fails closed.",
+        ],
+        "api": [
+            "Routes preserve authentication, same-origin, and CSRF requirements.",
+            "Responses and error codes are bounded and documented.",
+            "Cross-owner access does not disclose resource existence.",
+        ],
+        "worker": [
+            "Queue transitions preserve lease ownership and fencing semantics.",
+            "Retries, cancellation, and recovery remain bounded and observable.",
+            "Handlers remain explicitly allowlisted and idempotent.",
+        ],
+        "pwa": [
+            "Existing application routes and accessibility behavior remain intact.",
+            "Client state handles loading, failure, and empty responses.",
+            "Static checks and relevant UI tests pass.",
+        ],
+        "docs": [
+            "Documentation matches implemented behavior and current limitations.",
+            "Setup, safety boundaries, and verification steps are reproducible.",
+        ],
+        "integration": [
+            "Existing components are reused rather than creating duplicate services.",
+            "Dependency wiring remains optional or fails clearly when unavailable.",
+            "Integration tests cover both configured and unavailable states.",
+        ],
+        "general": [
+            "Inspect the existing architecture before proposing new components.",
+            "Prefer the smallest compatible change and reuse existing modules.",
+            "Add focused tests and document any remaining blocked capability.",
+        ],
+    }
+    return {
+        "schema_version": 2,
+        "mode": "read_only_planning",
+        "request": clean_request,
+        "workstream": workstream,
+        "objective": "Prepare a bounded, reviewable engineering change without performing writes.",
+        "steps": steps,
+        "acceptance_criteria": criteria_by_workstream[workstream],
+        "execution_policy": {
+            "max_patch_attempts": 0,
+            "test_execution": "blocked_until_verified_sandbox",
+            "repository_inspection": "not_available_in_current_worker",
+            "owner_review": "required_before_any_change_application",
+        },
         "safety": {
             "repository_write": False,
             "shell_execution": False,
@@ -55,9 +136,9 @@ def build_read_only_development_plan(
             "owner_approval_required_for_changes": True,
         },
         "limitations": [
-            "This version creates a plan only; it does not inspect repository contents.",
-            "Model/provider integration is not enabled.",
-            "Patch generation and sandboxed test execution are not enabled.",
+            "This version creates a deterministic plan only; it does not inspect repository contents.",
+            "Workstream routing uses a small explicit keyword map and is not model reasoning.",
+            "Provider integration, patch generation, and sandboxed test execution are not enabled.",
         ],
     }
 
