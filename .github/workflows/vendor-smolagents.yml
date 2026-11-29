@@ -1,4 +1,5 @@
 name: Vendor smolagents source
+# NEEL import trigger: pinned upstream source snapshot
 
 on:
   push:
