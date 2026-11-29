@@ -17,6 +17,7 @@ from .development_agent import DevelopmentMissionError, DevelopmentMissionManage
 from .process_supervisor import ProcessSupervisor
 from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxResult, SandboxPolicyError, SandboxUnavailable
 from .sandbox_test_runner import SandboxedTestRunner
+from .development_store import DevelopmentStoreError, DevelopmentTaskConflict, DevelopmentTaskNotFound, DevelopmentTaskStore
 
 __all__ = [
     "AgentManifest", "AgentRegistryError", "SpecialistAgentRegistry", "build_default_registry",
@@ -31,5 +32,6 @@ __all__ = [
     "WorkerContext", "WorkerRuntime", "ProcessSupervisor",
     "DevelopmentMissionError", "DevelopmentMissionManager", "build_read_only_development_plan",
     "BubblewrapSandbox", "SandboxPolicy", "SandboxResult", "SandboxPolicyError", "SandboxUnavailable", "SandboxedTestRunner",
+    "DevelopmentStoreError", "DevelopmentTaskConflict", "DevelopmentTaskNotFound", "DevelopmentTaskStore",
     "classify_risk", "sign_request",
 ]
