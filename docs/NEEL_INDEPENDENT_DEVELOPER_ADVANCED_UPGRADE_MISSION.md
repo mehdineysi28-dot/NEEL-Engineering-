@@ -85,3 +85,21 @@ H) مستندات و CI کامل.
 ## برنامه اجرایی ۳۰ روزه مالک — 2026-11-29
 
 برنامه تفصیلی و زمان‌بندی ۳۰ روزه در فایل `docs/NEEL_30_DAY_EXECUTION_PLAN.md` ثبت شده است. این برنامه بخشی از همین مأموریت است و باید در کنار الزامات قبلی اجرا و گزارش شود. ابتدا هفته اول را از روز اول شروع کن؛ سپس بسته‌ها را به ترتیب و فقط با شواهد واقعی پیش ببر. GitHub Actions صرفاً validator/runner است و نباید به‌عنوان برنامه‌نویس خودمختار معرفی شود. اگر provider یا sandbox واقعی آماده نیست، وضعیت دقیق BLOCKED را ثبت کن و هیچ مسیر ناامن جایگزین نساز. PR #37 باید Open و Draft بماند؛ main و base branch بدون تغییر؛ هیچ merge، deploy، commit/push خودکار یا هزینه‌ای انجام نشود.
+
+
+## دستور اجرای شش بستهٔ تکمیلی — 2026-11-29
+
+این دستور از سوی مالک برای ادامهٔ کار در همان PR #37 صادر شده است. شش بستهٔ زیر را به ترتیب، با بررسی کد موجود و جلوگیری از ساخت قابلیت تکراری، تکمیل کن:
+
+1. **Sandbox:** اتصال runtime به Sandbox واقعی موجود؛ اثبات network-disabled/non-root/resource limits؛ fail-closed در صورت شکست هر probe.
+2. **Allowlisted test runner:** فقط فرمان‌ها و مسیرهای تستِ ثبت‌شده در مخزن؛ محدودیت زمان/خروجی؛ رد shell دلخواه مدل.
+3. **Bounded repair loop:** حداکثر سه تلاش با checkpoint، timeout، cancellation و توقف روی خطای امنیتی یا تکراری.
+4. **Patch and evidence:** workspace اختصاصی، unified diff، فهرست فایل‌ها، علت تغییر، نتایج واقعی تست، SHA-256 و audit report؛ checkout اصلی بدون تغییر.
+5. **Owner approval:** اتصال approve/reject فقط برای مالک احراز‌شده؛ تا پیش از approval هیچ Git write؛ همچنان بدون commit/push خودکار، merge یا deploy.
+6. **Adversarial/regression tests:** symlink، traversal، prompt injection، secret redaction، output flood، timeout، sandbox escape و دسترسی غیرمجاز؛ تمام تست‌ها با نتیجهٔ واقعی گزارش شوند.
+
+**محدودیت اجرا:** فقط همین شاخه و workspace موقت. هیچ Provider پولی، خرید، billing، secret جدید یا افزایش permission مجاز نیست. Provider موجود را فقط از نظر وجود تنظیمات بررسی کن؛ بدون مجوز جداگانه درخواست مدل نزن. اگر Provider یا containment لازم موجود نیست، همان قابلیت را BLOCKED اعلام کن و هرگز fixture آفلاین را اجرای مدل واقعی جا نزن.
+
+**خروجی الزامی:** کد و تست‌های کوچک و قابل بازبینی، گزارش شواهد، فهرست تکمیل‌شده/ناقص/مسدود، و artifact review-only. PR #37 باید Open و Draft بماند. Merge، deploy و تغییر main/base ممنوع است.
+
+**تذکر دربارهٔ GitHub Actions:** workflowهای موجود در این شاخه عمدتاً CI، تست deterministic و proof آفلاین هستند؛ صرف اجرای موفق آن‌ها به معنی اجرای این شش بسته توسط یک عامل هوش مصنوعی نیست. اگر runner فعلی قابلیت اجرای کدنویسی مستقل ندارد، این محدودیت را صریحاً گزارش کن و ادعای تکمیل نکن.
