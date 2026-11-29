@@ -1,6 +1,7 @@
 """Durable owner-scoped persistence for NEEL development task lifecycles."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sqlite3
@@ -127,6 +128,13 @@ class DevelopmentTaskStore:
                     idempotency_key TEXT NOT NULL,
                     task_id TEXT NOT NULL REFERENCES development_tasks(task_id),
                     PRIMARY KEY(owner_id, idempotency_key)
+                );
+                CREATE TABLE IF NOT EXISTS development_progress_idempotency (
+                    task_id TEXT NOT NULL REFERENCES development_tasks(task_id),
+                    idempotency_key TEXT NOT NULL,
+                    payload_sha256 TEXT NOT NULL,
+                    revision INTEGER NOT NULL CHECK (revision >= 1),
+                    PRIMARY KEY(task_id, idempotency_key)
                 );
                 """
             )
@@ -400,6 +408,7 @@ class DevelopmentTaskStore:
     def record_progress(
         self, task_id: str, owner_id: str, expected_revision: int, *,
         event: str, payload: dict[str, Any],
+        idempotency_key: str | None = None,
     ) -> tuple[DevelopmentTask, int]:
         """Persist a bounded, allowlisted runtime checkpoint without changing stage."""
         if event not in {"repair_attempt_completed", "mission_checkpoint", "mission_recovery_blocked"}:
@@ -412,10 +421,28 @@ class DevelopmentTaskStore:
             raise DevelopmentStoreError("progress_payload_must_be_json_safe") from None
         if len(encoded.encode("utf-8")) > 8192:
             raise DevelopmentStoreError("progress_payload_too_large")
+        if idempotency_key is not None and (
+            not isinstance(idempotency_key, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", idempotency_key)
+        ):
+            raise DevelopmentStoreError("invalid_progress_idempotency_key")
+        payload_digest = hashlib.sha256(
+            (event + "\\n" + encoded).encode("utf-8")
+        ).hexdigest()
         now = self._now()
         with self._transaction() as connection:
             task, revision = self._load(connection, task_id, owner_id)
             self._validate_revision(expected_revision)
+            if idempotency_key is not None:
+                prior = connection.execute(
+                    "SELECT payload_sha256 FROM development_progress_idempotency "
+                    "WHERE task_id = ? AND idempotency_key = ?",
+                    (task_id, idempotency_key),
+                ).fetchone()
+                if prior is not None:
+                    if prior["payload_sha256"] != payload_digest:
+                        raise DevelopmentTaskConflict("progress_idempotency_key_payload_conflict")
+                    return task, revision
             if revision != expected_revision:
                 raise DevelopmentTaskConflict("development_task_revision_conflict")
             if task.stage in {
@@ -431,6 +458,12 @@ class DevelopmentTaskStore:
             if cursor.rowcount != 1:
                 raise DevelopmentTaskConflict("development_task_changed_during_progress_checkpoint")
             self._record_event(connection, task_id, next_revision, event, payload, now)
+            if idempotency_key is not None:
+                connection.execute(
+                    "INSERT INTO development_progress_idempotency "
+                    "(task_id, idempotency_key, payload_sha256, revision) VALUES (?, ?, ?, ?)",
+                    (task_id, idempotency_key, payload_digest, next_revision),
+                )
             return task, next_revision
 
     def events(
