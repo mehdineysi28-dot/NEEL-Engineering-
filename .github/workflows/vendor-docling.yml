@@ -66,7 +66,7 @@ jobs:
           set -euo pipefail
           test "$(git -C /tmp/docling rev-parse HEAD)" = "6b5ab0d12ace4e222cb454051492a1ae5db8aa99"
           upstream_count="$(git -C /tmp/docling ls-tree -r --name-only HEAD | wc -l | tr -d ' ')"
-          vendored_count="$(git -C /tmp/docling archive --format=tar HEAD | tar -tf - | wc -l | tr -d ' ')"
+          vendored_count="$(git -C /tmp/docling archive --format=tar HEAD | tar -tf - | awk '!/\\/$/' | wc -l | tr -d ' ')"
           test "$upstream_count" = "$vendored_count"
           printf 'Pinned upstream commit: %s\nTracked upstream files: %s\nArchived entries: %s\n' \
             "$(git -C /tmp/docling rev-parse HEAD)" "$upstream_count" "$vendored_count"
