@@ -1,143 +1,104 @@
-name: NEEL - Import Open Source Tool
+name: NEEL - Vendor one approved upstream source
 
 on:
+  push:
+    branches:
+      - integration/neel-open-source-toolkit-v0.1
+    paths:
+      - IMPORT_QUEUE.txt
   workflow_dispatch:
     inputs:
       tool:
-        description: "Select one upstream project to import"
+        description: "Approved tool identifier"
         required: true
         type: choice
-        options:
-          - openhands-sdk
-          - openhands-platform
-          - langgraph
-          - crewai
-          - smolagents
-          - qdrant
-          - llama-index
-          - docling
-          - paddleocr
-          - whisper
-          - whisper-cpp
-          - sherpa-onnx
-          - piper
-          - browser-use
-          - playwright
-          - capacitor
-          - llama-cpp
-          - onnxruntime
-          - freecad
-          - ifcopenshell
-          - opensees
-          - calculix
-          - qgis
-          - n8n
-          - temporal
-          - langfuse
-          - gvisor
-          - firecracker
-      upstream_ref:
-        description: "Optional upstream branch, tag, or commit; HEAD resolves the upstream default branch"
+        options: [openhands-sdk, langgraph, crewai, smolagents, qdrant, llama-index, docling]
+      upstream_sha:
+        description: "Exact 40-character upstream commit SHA"
         required: true
         type: string
-        default: "HEAD"
 
 permissions:
   contents: write
 
 concurrency:
-  group: neel-third-party-import-${{ github.ref }}
+  group: neel-vendor-\${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  import:
-    name: Import one pinned upstream project
+  vendor:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout NEEL staging branch
+      - name: Checkout NEEL staging branch without initializing submodules
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.ref_name }}
+          ref: \${{ github.ref_name }}
           fetch-depth: 0
+          submodules: false
 
-      - name: Resolve approved repository and destination
-        id: source
+      - name: Read and validate import request
+        id: request
         shell: bash
         env:
-          TOOL: ${{ inputs.tool }}
-          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          EVENT_NAME: \${{ github.event_name }}
+          INPUT_TOOL: \${{ inputs.tool }}
+          INPUT_SHA: \${{ inputs.upstream_sha }}
         run: |
           set -euo pipefail
-          case "$TOOL" in
-            openhands-sdk) repo="OpenHands/software-agent-sdk"; dest="third_party/openhands-software-agent-sdk" ;;
-            openhands-platform) repo="OpenHands/OpenHands"; dest="third_party/openhands-platform" ;;
-            langgraph) repo="langchain-ai/langgraph"; dest="third_party/langgraph" ;;
-            crewai) repo="crewAIInc/crewAI"; dest="third_party/crewai" ;;
-            smolagents) repo="huggingface/smolagents"; dest="third_party/smolagents" ;;
-            qdrant) repo="qdrant/qdrant"; dest="third_party/qdrant" ;;
-            llama-index) repo="run-llama/llama_index"; dest="third_party/llama-index" ;;
-            docling) repo="docling-project/docling"; dest="third_party/docling" ;;
-            paddleocr) repo="PaddlePaddle/PaddleOCR"; dest="third_party/paddleocr" ;;
-            whisper) repo="openai/whisper"; dest="third_party/whisper" ;;
-            whisper-cpp) repo="ggml-org/whisper.cpp"; dest="third_party/whisper.cpp" ;;
-            sherpa-onnx) repo="k2-fsa/sherpa-onnx"; dest="third_party/sherpa-onnx" ;;
-            piper) repo="rhasspy/piper"; dest="third_party/piper" ;;
-            browser-use) repo="browser-use/browser-use"; dest="third_party/browser-use" ;;
-            playwright) repo="microsoft/playwright"; dest="third_party/playwright" ;;
-            capacitor) repo="ionic-team/capacitor"; dest="third_party/capacitor" ;;
-            llama-cpp) repo="ggml-org/llama.cpp"; dest="third_party/llama.cpp" ;;
-            onnxruntime) repo="microsoft/onnxruntime"; dest="third_party/onnxruntime" ;;
-            freecad) repo="FreeCAD/FreeCAD"; dest="third_party/freecad" ;;
-            ifcopenshell) repo="IfcOpenShell/IfcOpenShell"; dest="third_party/ifcopenshell" ;;
-            opensees) repo="OpenSees/OpenSees"; dest="third_party/opensees" ;;
-            calculix) repo="Dhondtguido/CalculiX"; dest="third_party/calculix" ;;
-            qgis) repo="qgis/QGIS"; dest="third_party/qgis" ;;
-            n8n) repo="n8n-io/n8n"; dest="third_party/n8n" ;;
-            temporal) repo="temporalio/temporal"; dest="third_party/temporal" ;;
-            langfuse) repo="langfuse/langfuse"; dest="third_party/langfuse" ;;
-            gvisor) repo="google/gvisor"; dest="third_party/gvisor" ;;
-            firecracker) repo="firecracker-microvm/firecracker"; dest="third_party/firecracker" ;;
-            *) echo "Tool is not on the approved allowlist" >&2; exit 1 ;;
-          esac
-          if [[ "$UPSTREAM_REF" == "HEAD" ]]; then
-            sha="$(git ls-remote "https://github.com/$repo.git" HEAD | awk 'NR==1 {print $1}')"
-          elif [[ "$UPSTREAM_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
-            sha="$UPSTREAM_REF"
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            [[ -f IMPORT_QUEUE.txt ]] || { echo "Missing IMPORT_QUEUE.txt" >&2; exit 1; }
+            line="$(grep -vE '^[[:space:]]*(#|$)' IMPORT_QUEUE.txt | head -n 1)"
+            IFS='|' read -r tool sha <<< "$line"
           else
-            sha="$(git ls-remote "https://github.com/$repo.git" "$UPSTREAM_REF" | awk 'NR==1 {print $1}')"
+            tool="$INPUT_TOOL"
+            sha="$INPUT_SHA"
           fi
-          if [[ ! "$sha" =~ ^[0-9a-fA-F]{40}$ ]]; then
-            echo "Could not resolve upstream ref to an immutable commit SHA" >&2
-            exit 1
-          fi
+          case "$tool" in
+            openhands-sdk) repo="OpenHands/software-agent-sdk"; dest="third_party/openhands-software-agent-sdk"; section="submodule.third_party/openhands-software-agent-sdk" ;;
+            langgraph) repo="langchain-ai/langgraph"; dest="third_party/langgraph"; section="submodule.third_party/langgraph" ;;
+            crewai) repo="crewAIInc/crewAI"; dest="third_party/crewai"; section="submodule.third_party/crewai" ;;
+            smolagents) repo="huggingface/smolagents"; dest="third_party/smolagents"; section="submodule.third_party/smolagents" ;;
+            qdrant) repo="qdrant/qdrant"; dest="third_party/qdrant"; section="submodule.third_party/qdrant" ;;
+            llama-index) repo="run-llama/llama_index"; dest="third_party/llama_index"; section="submodule.third_party.llama_index" ;;
+            docling) repo="docling-project/docling"; dest="third_party/docling"; section="submodule.third_party.docling" ;;
+            *) echo "Tool is not on the approved seven-tool allowlist" >&2; exit 1 ;;
+          esac
+          [[ "$sha" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "A pinned 40-character commit SHA is required" >&2; exit 1; }
+          echo "tool=$tool" >> "$GITHUB_OUTPUT"
           echo "repo=$repo" >> "$GITHUB_OUTPUT"
           echo "dest=$dest" >> "$GITHUB_OUTPUT"
+          echo "section=$section" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout pinned upstream source
+      - name: Fetch exact upstream commit
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: ${{ steps.source.outputs.repo }}
-          ref: ${{ steps.source.outputs.sha }}
+          repository: \${{ steps.request.outputs.repo }}
+          ref: \${{ steps.request.outputs.sha }}
           path: .neel-upstream
           fetch-depth: 1
           persist-credentials: false
+          lfs: true
 
-      - name: Copy source into isolated third_party directory
+      - name: Replace submodule pointer with full source copy
         shell: bash
         env:
-          DEST: ${{ steps.source.outputs.dest }}
-          TOOL: ${{ inputs.tool }}
-          UPSTREAM_REPO: ${{ steps.source.outputs.repo }}
-          UPSTREAM_SHA: ${{ steps.source.outputs.sha }}
+          DEST: \${{ steps.request.outputs.dest }}
+          SECTION: \${{ steps.request.outputs.section }}
+          TOOL: \${{ steps.request.outputs.tool }}
+          UPSTREAM_REPO: \${{ steps.request.outputs.repo }}
+          UPSTREAM_SHA: \${{ steps.request.outputs.sha }}
         run: |
           set -euo pipefail
-          mkdir -p "$DEST"
-          if [[ -n "$(find "$DEST" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
-            echo "Destination is not empty; refusing to overwrite imported source." >&2
-            exit 1
+          if git ls-files --stage "$DEST" | grep -q '^160000 '; then
+            git rm -f "$DEST"
           fi
-          rsync -a \
+          if [[ -f .gitmodules ]]; then
+            git config -f .gitmodules --remove-section "$SECTION" 2>/dev/null || true
+          fi
+          rm -rf -- "$DEST"
+          mkdir -p "$DEST"
+          rsync -a --delete \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='node_modules/' \
@@ -154,27 +115,28 @@ jobs:
 
           - Repository: https://github.com/$UPSTREAM_REPO
           - Pinned commit: $UPSTREAM_SHA
-          - Imported by: GitHub Actions
-          - Import mode: source copy; upstream Git metadata and workflows excluded
-          - Status: imported for license, security, compatibility, and integration review only
-          - Execution: not installed, executed, or activated
+          - Import mode: full source-tree copy (Git metadata and upstream GitHub workflows excluded)
+          - License and notices: retained from upstream; review before redistribution
+          - Runtime status: not installed, executed, or connected to NEEL Core
           EOF
-          if ! find "$DEST" -maxdepth 2 -type f \( -iname 'LICENSE' -o -iname 'LICENSE.md' -o -iname 'COPYING' -o -iname 'NOTICE' \) -print -quit | grep -q .; then
-            echo "No recognizable license/notice file found near repository root; stopping for manual review." >&2
+          if ! find "$DEST" -maxdepth 4 -type f \( -iname 'LICENSE' -o -iname 'LICENSE.md' -o -iname 'COPYING' -o -iname 'NOTICE' \) -print -quit | grep -q .; then
+            echo "No recognizable license/notice found; refusing to commit this import." >&2
             exit 1
           fi
+          if [[ -f .gitmodules ]] && [[ ! -s .gitmodules ]]; then rm .gitmodules; fi
           du -sh "$DEST"
+          find "$DEST" -type f | wc -l
 
-      - name: Commit imported source to staging branch
+      - name: Commit and push vendored source
         shell: bash
         env:
-          DEST: ${{ steps.source.outputs.dest }}
-          TOOL: ${{ inputs.tool }}
-          UPSTREAM_SHA: ${{ steps.source.outputs.sha }}
+          DEST: \${{ steps.request.outputs.dest }}
+          TOOL: \${{ steps.request.outputs.tool }}
+          UPSTREAM_SHA: \${{ steps.request.outputs.sha }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$DEST"
-          git commit -m "Import $TOOL at $UPSTREAM_SHA for isolated review"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git add -A .gitmodules "$DEST" 2>/dev/null || git add -A "$DEST"
+          git commit -m "Vendor $TOOL source at $UPSTREAM_SHA for isolated review"
+          git push origin "HEAD:$GITHUB_REF_NAME"
