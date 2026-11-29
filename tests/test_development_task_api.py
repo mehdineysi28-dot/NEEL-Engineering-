@@ -77,6 +77,17 @@ class DevelopmentTaskAPITests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual(events["events"][-1]["event"], "worker_queue_cancelled")
         self.assertEqual(events["events"][-1]["revision"], 2)
+        # Replaying the audit reconciliation is safe and does not append duplicates.
+        _, replay_revision = self.api.store.record_queue_cancellation(
+            "dev-queue-0001", "owner-a"
+        )
+        self.assertEqual(replay_revision, 2)
+        status, replayed_events = self.req(
+            "GET", "/api/v1/development/tasks/dev-queue-0001/events"
+        )
+        self.assertEqual(
+            [e["event"] for e in replayed_events["events"]].count("worker_queue_cancelled"), 1
+        )
         self.assertIsNone(manager.get("dev-queue-0001", owner_id="owner-b"))
 
     def test_mission_api_owner_list_is_scoped(self):
