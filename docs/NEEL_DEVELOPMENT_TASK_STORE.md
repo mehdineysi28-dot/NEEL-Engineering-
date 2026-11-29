@@ -48,3 +48,22 @@ project filtering, event sequencing and pagination, unsafe database path rejecti
 terminal failure and the absence of patch/Git capabilities. The full existing Python test suite remains
 the CI gate; actual test results must be read from the matching GitHub Actions
 run for the commit under review.
+
+
+## Runtime progress checkpoints
+
+The store now exposes `record_progress` for three explicit event types:
+`repair_attempt_completed`, `mission_checkpoint`, and
+`mission_recovery_blocked`. Each checkpoint is owner-scoped, revision-checked,
+transactional, JSON-validated, and bounded to 8 KiB. It increments the task
+revision and appends the audit event atomically without pretending that the
+domain lifecycle has advanced to PATCHED or TESTED.
+
+`IndependentDeveloper.run_mission_with_repair_persisted` can use this API to
+record each completed attempt. It stores bounded status, changed paths and a
+SHA-256 of captured execution evidence rather than copying stdout/stderr into
+the audit database. A provider-unavailable condition is recorded as
+`mission_recovery_blocked`; no executor call is made. The method is an
+explicit library entry point, not yet enabled as a production Worker handler
+or automatically wired into the authenticated HTTP API. The actual sandbox
+host must still pass preflight before an execution adapter is constructed.
