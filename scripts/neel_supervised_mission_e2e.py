@@ -180,6 +180,10 @@ def main() -> int:
 
             if result["status"] != "verified":
                 raise RuntimeError("supervised_mission_not_verified")
+            test_evidence = result.get("independent_test_engineer") or {}
+            if (test_evidence.get("status") != "generated_and_executed"
+                or test_evidence.get("execution_status") != "passed"):
+                raise RuntimeError("independent_test_engineer_execution_evidence_inaccurate")
             if result["developer_attempt_count"] != 2 or developer_provider.calls != 2:
                 raise RuntimeError("bounded_repair_loop_did_not_use_expected_two_attempts")
             if test_provider.calls != 2 or len(sandbox_reports) != 2:
