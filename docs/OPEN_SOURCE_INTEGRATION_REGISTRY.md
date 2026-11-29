@@ -61,4 +61,4 @@ It does **not** copy, install, execute, or activate any third-party code yet.
 
 ## Import status
 
-Candidate entries remain subject to individual review. Five projects are now pinned as Git submodules for evaluation: OpenHands Software Agent SDK (MIT), LangGraph (MIT), CrewAI (MIT), Hugging Face smolagents (Apache-2.0), and Qdrant (Apache-2.0). Their upstream source is not vendored into NEEL Git objects, and none has been installed, executed, configured, or activated. See `docs/third_party/` for exact pinned commits and review notes. Continue with one project at a time; do not activate any tool before adapter tests and owner approval.
+Six projects are now pinned as Git submodules for evaluation: OpenHands Software Agent SDK (MIT), LangGraph (MIT), CrewAI (MIT), Hugging Face smolagents (Apache-2.0), Qdrant (Apache-2.0), and LlamaIndex (MIT). Their upstream source is not vendored into NEEL Git objects, and none has been installed, executed, configured, or activated. See `docs/third_party/` for exact pinned commits and review notes. Continue with one project at a time; do not activate any tool before adapter tests and owner approval.
