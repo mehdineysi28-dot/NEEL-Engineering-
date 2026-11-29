@@ -210,8 +210,9 @@ class IndependentDeveloperTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 provider = OnePatchProvider()
                 executor = UnsafeEvidenceExecutor(timed_out=timed_out, truncated=truncated)
+                isolated_workspace = self.root / ("isolated-" + expected)
                 report = IndependentDeveloper(provider).run_mission_with_repair(
-                    "fix", self.source, self.workspace, executor, max_attempts=3
+                    "fix", self.source, isolated_workspace, executor, max_attempts=3
                 )
                 self.assertEqual(report["status"], expected)
                 self.assertEqual(provider.calls, 1)
