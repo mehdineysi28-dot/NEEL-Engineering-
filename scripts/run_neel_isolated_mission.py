@@ -125,14 +125,54 @@ def run_mission() -> dict[str, object]:
         }
 
 
+def run_civil_benchmark() -> dict[str, object]:
+    """Run a deterministic, synthetic quantity-takeoff benchmark (not structural design)."""
+    case_path = Path("benchmarks/civil/slab_quantity_case.json")
+    case = json.loads(case_path.read_text(encoding="utf-8"))
+    require(case.get("case_id") == "NEEL-CIVIL-SLAB-001", "unexpected benchmark case")
+    length = float(case["slab"]["length_m"])
+    width = float(case["slab"]["width_m"])
+    thickness = float(case["slab"]["thickness_m"])
+    openings = case["slab"]["openings"]
+    waste = float(case["slab"]["waste_allowance"])
+    require(length > 0 and width > 0 and thickness > 0, "slab dimensions must be positive")
+    require(0 <= waste < 0.25, "waste allowance is outside benchmark bounds")
+    gross_area = length * width
+    opening_area = sum(float(item["length_m"]) * float(item["width_m"]) for item in openings)
+    net_area = gross_area - opening_area
+    require(net_area > 0, "openings consume the entire slab")
+    net_volume = net_area * thickness
+    order_volume = round(net_volume * (1 + waste), 2)
+    expected = case["expected"]
+    require(round(gross_area, 2) == float(expected["gross_area_m2"]), "gross area mismatch")
+    require(round(opening_area, 2) == float(expected["opening_area_m2"]), "opening area mismatch")
+    require(round(net_area, 2) == float(expected["net_area_m2"]), "net area mismatch")
+    require(round(net_volume, 2) == float(expected["net_concrete_m3"]), "net concrete volume mismatch")
+    require(order_volume == float(expected["order_concrete_m3"]), "order volume mismatch")
+    return {
+        "case_id": case["case_id"],
+        "status": "passed",
+        "gross_area_m2": round(gross_area, 2),
+        "opening_area_m2": round(opening_area, 2),
+        "net_area_m2": round(net_area, 2),
+        "net_concrete_m3": round(net_volume, 2),
+        "waste_allowance_percent": round(waste * 100, 2),
+        "order_concrete_m3": order_volume,
+        "reinforcement_quantity": "not calculated: bar schedule/design data absent",
+        "engineering_limit": "quantity benchmark only; not a construction design or approved BOQ",
+    }
+
+
 def main() -> None:
     isolation = verify_container_boundary()
     mission = run_mission()
+    civil_benchmark = run_civil_benchmark()
     report = {
         "status": "passed",
         "mission": "NEEL cross-agent civil request triage",
         "isolation": isolation,
         "mission_result": mission,
+        "civil_benchmark": civil_benchmark,
         "safety": {
             "openhands_sdk_runtime_invoked": False,
             "generated_code_executed": False,
