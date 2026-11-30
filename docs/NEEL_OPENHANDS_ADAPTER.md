@@ -24,3 +24,16 @@ This version does not import or instantiate OpenHands SDK classes, call an LLM/p
 
 ## CI
 The workflow runs standard-library unit tests only. It does not install OpenHands or any third-party package and does not execute generated agent code.
+
+## NEEL Core compatibility audit
+
+The existing integration branch already contains `Task`, `RiskLevel`, `classify_risk`, `ApprovalAuthority`, `WorkspaceGuard`, `JsonlAuditLog`, `WorkerRuntime`, and a deny-by-default `SpecialistAgentRegistry`. This v0.1 adapter deliberately does not bypass or duplicate them.
+
+The next runtime milestone must:
+- map missions to the existing NEEL Task model and risk classifier;
+- use the existing signed, time-limited, single-use ApprovalAuthority for protected operations (never trust an `owner_approved: true` payload flag);
+- use WorkspaceGuard descriptor-safe access and the existing queue/Worker path rather than creating a parallel task queue;
+- record decisions and lifecycle events through the existing audit log;
+- remain disabled until a real network-disabled sandbox is independently validated.
+
+A boolean approval field is not an authorization token. Accordingly, v0.1 rejects all write intents even when a caller supplies `owner_approved: true`.
