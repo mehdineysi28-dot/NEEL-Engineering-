@@ -1,0 +1,21 @@
+{
+  "mission_id": "mission-civil-triage-01",
+  "language": "fa",
+  "request": "برای یک ساختمان مسکونی، نقشه، سازه، فونداسیون و برآورد اولیه را بررسی و موارد ناقص و مراحل بعدی را مشخص کن.",
+  "acceptance_criteria": [
+    "NEEL specialist plan is produced",
+    "LangGraph adapter emits metadata-only nodes and dependency edges",
+    "OpenHands adapter prepares a dry-run proposal",
+    "No provider, tools, network, generated-code execution, or project-file writes",
+    "Audit event is recorded in a temporary workspace"
+  ],
+  "execution_policy": {
+    "network": false,
+    "provider": false,
+    "external_tools": false,
+    "generated_code_execution": false,
+    "project_file_writes": false,
+    "merge": false,
+    "deploy": false
+  }
+}
