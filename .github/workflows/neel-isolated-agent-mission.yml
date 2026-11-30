@@ -1,0 +1,115 @@
+name: NEEL isolated agent mission
+
+on:
+  push:
+    branches:
+      - feature/neel-openhands-adapter-v0.1
+    paths:
+      - "src/neel_core/**"
+      - "src/neel_integrations/openhands/**"
+      - "src/neel_integrations/langgraph/**"
+      - "tests/neel_integrations/**"
+      - ".github/workflows/neel-isolated-agent-mission.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-isolated-agent-mission-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mission:
+    name: "Mission: cross-agent civil request triage (no execution)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    container:
+      image: python:3.11-slim
+      options: >-
+        --network none
+        --read-only
+        --cap-drop ALL
+        --security-opt no-new-privileges
+        --pids-limit 128
+        --memory 1g
+        --cpus 1
+        --tmpfs /tmp:rw,noexec,nosuid,size=64m
+    env:
+      PYTHONPATH: src
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+      HOME: /tmp
+    steps:
+      - name: Checkout NEEL-owned source before isolated job container
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Run cross-agent mission and regression tests
+        run: |
+          python - <<'PY'
+          import json
+          import tempfile
+          from pathlib import Path
+
+          from neel_core import JsonlAuditLog, Task, WorkspaceGuard
+          from neel_integrations.openhands import OpenHandsMissionAdapter
+          from neel_integrations.langgraph import LangGraphPlanAdapter
+
+          request = "برای یک ساختمان مسکونی، نقشه، سازه، فونداسیون و برآورد اولیه را بررسی و موارد ناقص را مشخص کن."
+          graph = LangGraphPlanAdapter().build_plan(request)
+          assert graph.status == "planned", graph.to_dict()
+          assert len(graph.nodes) >= 2, graph.to_dict()
+          assert graph.execution_enabled is False
+          assert graph.provider_enabled is False
+          assert graph.tools_enabled is False
+
+          with tempfile.TemporaryDirectory(prefix="neel-mission-") as temp:
+              root = Path(temp)
+              guard = WorkspaceGuard(root / "workspace")
+              audit = JsonlAuditLog(root / "audit.jsonl")
+              task = Task(
+                  title="Cross-agent civil request triage",
+                  operation="read_file",
+                  task_id="mission-civil-triage-01",
+              )
+              prepared = OpenHandsMissionAdapter().prepare_neel_task(
+                  task,
+                  guard,
+                  "Read-only mission: review the supplied request metadata and return a proposal only.",
+                  audit_log=audit,
+              )
+              assert prepared["mode"] == "dry_run"
+              assert prepared["execution_enabled"] is False
+              assert prepared["provider_enabled"] is False
+              assert prepared["network_enabled"] is False
+              assert prepared["approval_verified"] is False
+              assert prepared["risk"] == "safe"
+              assert (root / "audit.jsonl").exists()
+
+              report = {
+                  "mission": "cross-agent civil request triage",
+                  "status": "passed",
+                  "request": request,
+                  "langgraph_plan": graph.to_dict(),
+                  "openhands_proposal": prepared,
+                  "security": {
+                      "network_disabled_by_container": True,
+                      "read_only_container_root": True,
+                      "provider_calls": False,
+                      "external_tools": False,
+                      "generated_code_execution": False,
+                      "project_file_writes": False,
+                  },
+                  "limitations": [
+                      "Smolagents and CrewAI are not yet integrated and were not invoked.",
+                      "OpenHands SDK runtime was not invoked; only its NEEL dry-run adapter was used.",
+                      "This validates planning and adapter boundaries, not production readiness.",
+                  ],
+              }
+              print(json.dumps(report, ensure_ascii=False, indent=2))
+          PY
+      - name: Run adapter regression tests
+        run: |
+          python -m unittest discover -s tests/neel_integrations/langgraph -p 'test_*.py' -v
+          python -m unittest discover -s tests/neel_integrations/openhands -p 'test_*.py' -v
