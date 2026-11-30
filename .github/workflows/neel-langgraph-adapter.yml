@@ -1,0 +1,45 @@
+name: NEEL LangGraph adapter checks
+
+on:
+  push:
+    branches:
+      - feature/neel-openhands-adapter-v0.1
+    paths:
+      - "src/neel_integrations/langgraph/**"
+      - "tests/neel_integrations/langgraph/**"
+      - ".github/workflows/neel-langgraph-adapter.yml"
+      - "src/neel_core/orchestrator.py"
+      - "src/neel_core/agent_registry.py"
+  pull_request:
+    branches:
+      - integration/neel-open-source-toolkit-v0.1
+    paths:
+      - "src/neel_integrations/langgraph/**"
+      - "tests/neel_integrations/langgraph/**"
+      - ".github/workflows/neel-langgraph-adapter.yml"
+      - "src/neel_core/orchestrator.py"
+      - "src/neel_core/agent_registry.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-langgraph-adapter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan-adapter-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout trusted NEEL source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Verify Python
+        run: python3 --version
+      - name: Run LangGraph interoperability adapter tests
+        env:
+          PYTHONPATH: src
+        run: python3 -m unittest discover -s tests/neel_integrations/langgraph -p 'test_*.py' -v

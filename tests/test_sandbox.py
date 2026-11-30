@@ -93,16 +93,30 @@ class SandboxTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("NEEL_RUN_SANDBOX_INTEGRATION") == "1", "requires bubblewrap integration environment")
     def test_real_bubblewrap_executes_allowlisted_binary(self):
         policy = SandboxPolicy(
-            allowed_executables=("/usr/bin/printf", "/usr/bin/test"),
+            allowed_executables=("/usr/bin/printf", "/usr/bin/test", "/usr/bin/cat"),
             timeout_seconds=5,
             max_output_bytes=1024,
         )
         sandbox = BubblewrapSandbox(self.root, policy)
         result = sandbox.run("/usr/bin/printf", ["neel-sandbox-ok"])
         if result.returncode != 0 and b"Creating new namespace failed" in result.stderr:
-            self.skipTest("host kernel/runner blocks unprivileged user namespaces; real bubblewrap execution requires a compatible deployment host")
+            message = (
+                "host kernel/runner blocks unprivileged user namespaces; "
+                "real bubblewrap execution requires a compatible isolated host"
+            )
+            if os.environ.get("NEEL_SANDBOX_STRICT") == "1":
+                self.fail(message)
+            self.skipTest(message)
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
         self.assertEqual(result.stdout, b"neel-sandbox-ok")
+        # The isolated network namespace must not expose a default route.
+        routes = sandbox.run("/usr/bin/cat", ["/proc/net/route"])
+        self.assertEqual(routes.returncode, 0, routes.stderr.decode("utf-8", "replace"))
+        route_lines = routes.stdout.decode("ascii", "replace").splitlines()[1:]
+        self.assertFalse(
+            any(len(line.split()) > 1 and line.split()[1] == "00000000" for line in route_lines),
+            "sandbox unexpectedly exposes a default network route",
+        )
         # The original workspace root is not mounted in the sandbox namespace.
         host_secret = self.root / "host-secret.txt"
         host_secret.write_text("must-not-be-visible", encoding="utf-8")

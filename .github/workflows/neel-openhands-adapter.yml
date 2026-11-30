@@ -1,0 +1,42 @@
+name: NEEL OpenHands adapter checks
+
+on:
+  push:
+    branches:
+      - feature/neel-openhands-adapter-v0.1
+    paths:
+      - "src/neel_integrations/openhands/**"
+      - "tests/neel_integrations/openhands/**"
+      - ".github/workflows/neel-openhands-adapter.yml"
+  pull_request:
+    branches:
+      - integration/neel-open-source-toolkit-v0.1
+    paths:
+      - "src/neel_integrations/openhands/**"
+      - "tests/neel_integrations/openhands/**"
+      - ".github/workflows/neel-openhands-adapter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-openhands-adapter-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  adapter-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout NEEL source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          submodules: false
+      - name: Verify Python
+        run: python3 --version
+      - name: Run isolated adapter tests (stdlib only)
+        env:
+          PYTHONPATH: src
+        run: python3 -m unittest discover -s tests/neel_integrations/openhands -p 'test_*.py' -v

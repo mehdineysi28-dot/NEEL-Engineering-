@@ -1,0 +1,36 @@
+{
+  "case_id": "NEEL-CIVIL-SLAB-001",
+  "description_fa": "آزمون مصنوعی متره اولیه حجم بتن یک دال مستطیلی با دو بازشو؛ صرفاً آزمون محاسبات حجمی و نه طراحی سازه.",
+  "slab": {
+    "length_m": 10,
+    "width_m": 8,
+    "thickness_m": 0.15,
+    "openings": [
+      {
+        "id": "O1",
+        "length_m": 2,
+        "width_m": 1
+      },
+      {
+        "id": "O2",
+        "length_m": 2,
+        "width_m": 1
+      }
+    ],
+    "waste_allowance": 0.05
+  },
+  "expected": {
+    "gross_area_m2": 80,
+    "opening_area_m2": 4,
+    "net_area_m2": 76,
+    "net_concrete_m3": 11.4,
+    "order_concrete_m3": 11.97
+  },
+  "excluded": [
+    "آرماتور و وزن میلگرد",
+    "کنترل خیز و برش و پانچ",
+    "بارگذاری و طراحی سازه",
+    "قیمت‌گذاری و فهرست بها",
+    "تأیید اجرایی"
+  ]
+}

@@ -1,0 +1,58 @@
+name: NEEL isolated agent mission
+
+on:
+  push:
+    branches:
+      - feature/neel-openhands-adapter-v0.1
+    paths:
+      - "src/neel_core/**"
+      - "src/neel_integrations/openhands/**"
+      - "src/neel_integrations/langgraph/**"
+      - "tests/neel_integrations/**"
+      - "scripts/verify_neel_container_isolation.py"
+      - "scripts/run_neel_isolated_mission.py"
+      - "benchmarks/civil/**"
+      - ".github/workflows/neel-isolated-agent-mission.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-isolated-agent-mission-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mission:
+    name: "Mission: cross-agent civil request triage (isolated container)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout NEEL-owned source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Pull pinned runtime image before isolation
+        run: docker pull python:3.11-slim
+
+      - name: Verify container isolation and run NEEL mission
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --network none \
+            --read-only \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --pids-limit 128 \
+            --memory 1g \
+            --cpus 1 \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --mount "type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly" \
+            --workdir /src \
+            --env PYTHONPATH=/src/src \
+            --env PYTHONDONTWRITEBYTECODE=1 \
+            --env PYTHONUNBUFFERED=1 \
+            python:3.11-slim \
+            python scripts/run_neel_isolated_mission.py
