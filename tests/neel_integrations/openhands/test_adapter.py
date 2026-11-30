@@ -25,21 +25,41 @@ class OpenHandsAdapterTests(unittest.TestCase):
         self.assertEqual(result.workspace_relative_path, "workspace/task-001")
 
     def test_rejects_absolute_workspace(self):
-        with self.assertRaises(AdapterRejected):
-            self.adapter.prepare({**self.mission, "workspace": "/tmp/neel"})
+        for path in ("/tmp/neel", "//server/share", "C:/Windows"):
+            with self.subTest(path=path), self.assertRaises(AdapterRejected):
+                self.adapter.prepare({**self.mission, "workspace": path})
 
-    def test_rejects_parent_traversal(self):
-        with self.assertRaises(AdapterRejected):
-            self.adapter.prepare({**self.mission, "workspace": "workspace/../../secret"})
+    def test_rejects_parent_and_dot_segments(self):
+        for path in ("workspace/../../secret", "workspace/./task", ".", "workspace//task"):
+            with self.subTest(path=path), self.assertRaises(AdapterRejected):
+                self.adapter.prepare({**self.mission, "workspace": path})
+
+    def test_rejects_backslash_and_null(self):
+        for path in ("workspace\\..\\secret", "workspace/\x00secret"):
+            with self.subTest(path=path), self.assertRaises(AdapterRejected):
+                self.adapter.prepare({**self.mission, "workspace": path})
 
     def test_rejects_missing_required_fields(self):
         with self.assertRaises(AdapterRejected):
             self.adapter.prepare({"mission_id": "m", "workspace": "workspace"})
 
+    def test_rejects_unsafe_mission_id(self):
+        for value in ("", "../escape", "has space", "x" * 129):
+            with self.subTest(value=value), self.assertRaises(AdapterRejected):
+                self.adapter.prepare({**self.mission, "mission_id": value})
+
     def test_rejects_oversized_instruction(self):
         adapter = OpenHandsMissionAdapter(AdapterPolicy(max_instruction_chars=4))
         with self.assertRaises(AdapterRejected):
             adapter.prepare({**self.mission, "instruction": "12345"})
+
+    def test_write_intent_requires_explicit_owner_approval(self):
+        with self.assertRaises(AdapterRejected):
+            self.adapter.prepare({**self.mission, "write_intent": True})
+        approved = self.adapter.prepare({
+            **self.mission, "write_intent": True, "owner_approved": True
+        })
+        self.assertEqual(approved.mode, "dry_run")
 
     def test_rejects_policy_that_attempts_to_enable_execution(self):
         adapter = OpenHandsMissionAdapter(AdapterPolicy(allow_execution=True))
