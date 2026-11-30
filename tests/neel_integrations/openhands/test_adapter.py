@@ -122,6 +122,131 @@ class OpenHandsAdapterTests(unittest.TestCase):
                     {"task_id": "not-a-core-task"}, guard, "Do not execute."
                 )
 
+    def test_signed_owner_approval_is_consumed_once_for_non_safe_task(self):
+        from neel_core import ApprovalAuthority
+
+        task = Task(
+            title="Prepare controlled change",
+            operation="write_workspace_file",
+            task_id="approval-task-01",
+        )
+        authority = ApprovalAuthority(b"x" * 32)
+        decision = authority.issue(task, "owner-1")
+        self.assertTrue(self.adapter.consume_execution_approval(
+            task, authority, decision, "owner-1"
+        ))
+        with self.assertRaises(AdapterRejected):
+            self.adapter.consume_execution_approval(
+                task, authority, decision, "owner-1"
+            )
+
+    def test_signed_owner_approval_rejects_wrong_owner(self):
+        from neel_core import ApprovalAuthority
+
+        task = Task(
+            title="Prepare controlled change",
+            operation="write_workspace_file",
+            task_id="approval-task-02",
+        )
+        authority = ApprovalAuthority(b"y" * 32)
+        decision = authority.issue(task, "owner-1")
+        with self.assertRaises(AdapterRejected):
+            self.adapter.consume_execution_approval(
+                task, authority, decision, "owner-2"
+            )
+
+    def test_safe_task_does_not_consume_owner_approval(self):
+        from neel_core import ApprovalAuthority
+
+        task = Task(
+            title="Read source",
+            operation="read_file",
+            task_id="approval-task-03",
+        )
+        authority = ApprovalAuthority(b"z" * 32)
+        decision = authority.issue(task, "owner-1")
+        self.assertFalse(self.adapter.consume_execution_approval(
+            task, authority, decision, "owner-1"
+        ))
+        # Safe tasks do not consume the supplied token; the authority remains
+        # able to verify it for a separately approved operation bound to task.
+        self.assertTrue(authority.verify_and_consume(task, decision, "owner-1"))
+
+    def test_worker_runtime_registers_only_plan_only_openhands_handler(self):
+        class FakeQueue:
+            def __init__(self):
+                self.completed = None
+                self.payload = {
+                    "operation": "openhands_prepare",
+                    "payload": {
+                        "task_id": "worker-task-01",
+                        "title": "Inspect source",
+                        "task_operation": "read_file",
+                        "instruction": "Prepare a dry-run review.",
+                    },
+                }
+
+            @staticmethod
+            def _validate_id(value, field):
+                if not isinstance(value, str) or len(value) < 8:
+                    raise ValueError(f"{field} invalid")
+
+            def claim(self, worker_id, *, now, lease_seconds=None):
+                if self.payload is None:
+                    return None
+                payload, self.payload = self.payload, None
+                return {
+                    "task_id": "queue-task-01",
+                    "payload": payload,
+                    "fencing_token": 1,
+                    "attempt": 1,
+                    "lease_until": now + 60,
+                }
+
+            def complete(self, task_id, worker_id, fencing_token, result, *, now):
+                self.completed = result
+
+            def fail(self, *args, **kwargs):
+                raise AssertionError("unexpected failure")
+
+        with tempfile.TemporaryDirectory() as directory:
+            guard = WorkspaceGuard(Path(directory) / "workspace")
+            queue = FakeQueue()
+            runtime = self.adapter.build_worker_runtime(
+                queue, "openhands-worker", guard
+            )
+            self.assertEqual(set(runtime.handlers), {"openhands_prepare"})
+            outcome = runtime.run_once(now=100)
+            self.assertEqual(outcome["status"], "completed")
+            self.assertEqual(queue.completed["agent_id"], "openhands_dev")
+            self.assertEqual(queue.completed["mode"], "dry_run")
+            self.assertFalse(queue.completed["execution_enabled"])
+            self.assertFalse(queue.completed["provider_enabled"])
+            self.assertFalse(queue.completed["network_enabled"])
+
+    def test_worker_runtime_rejects_unregistered_or_disabled_openhands_agent(self):
+        from neel_core import AgentManifest, SpecialistAgentRegistry
+
+        with tempfile.TemporaryDirectory() as directory:
+            guard = WorkspaceGuard(Path(directory) / "workspace")
+            registry = SpecialistAgentRegistry()
+            registry.register(AgentManifest(
+                agent_id="openhands_dev",
+                version="0.1.0",
+                name_fa="برنامه‌نویس",
+                name_en="Developer",
+                domain="software",
+                scope="Plan only",
+                allowed_tools=(),
+                risk_tier=1,
+                owner_approval_required=True,
+            ))
+            registry.disable("openhands_dev")
+            with self.assertRaises(AdapterRejected):
+                self.adapter.build_worker_runtime(
+                    object(), "openhands-worker", guard, registry=registry
+                )
+
     def test_result_is_serializable(self):
         result = self.adapter.prepare(self.mission).to_dict()
         self.assertEqual(result["mission_id"], "mission-001")
