@@ -9,6 +9,7 @@ on:
       - "src/neel_integrations/openhands/**"
       - "src/neel_integrations/langgraph/**"
       - "tests/neel_integrations/**"
+      - "scripts/verify_neel_container_isolation.py"
       - ".github/workflows/neel-isolated-agent-mission.yml"
 
 permissions:
@@ -45,6 +46,8 @@ jobs:
         with:
           persist-credentials: false
           submodules: false
+      - name: Verify container isolation controls
+        run: python scripts/verify_neel_container_isolation.py
       - name: Run cross-agent mission and regression tests
         run: |
           python - <<'PY'
