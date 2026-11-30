@@ -35,7 +35,7 @@ class OpenHandsAdapterTests(unittest.TestCase):
                 self.adapter.prepare({**self.mission, "workspace": path})
 
     def test_rejects_backslash_and_null(self):
-        for path in ("workspace\\..\\secret", "workspace/\x00secret"):
+        for path in ("workspace\\\\..\\\\secret", "workspace/\\x00secret"):
             with self.subTest(path=path), self.assertRaises(AdapterRejected):
                 self.adapter.prepare({**self.mission, "workspace": path})
 
@@ -64,6 +64,14 @@ class OpenHandsAdapterTests(unittest.TestCase):
         adapter = OpenHandsMissionAdapter(AdapterPolicy(allow_execution=True))
         with self.assertRaises(AdapterRejected):
             adapter.prepare(self.mission)
+
+    def test_rejects_policy_that_attempts_to_enable_provider_or_network(self):
+        for policy in (
+            AdapterPolicy(allow_provider_calls=True),
+            AdapterPolicy(allow_network=True),
+        ):
+            with self.subTest(policy=policy), self.assertRaises(AdapterRejected):
+                OpenHandsMissionAdapter(policy).prepare(self.mission)
 
     def test_result_is_serializable(self):
         result = self.adapter.prepare(self.mission).to_dict()
