@@ -66,8 +66,11 @@ class OpenHandsMissionAdapter:
             raise AdapterRejected("instruction exceeds configured size limit")
         if not isinstance(write_intent, bool) or not isinstance(owner_approved, bool):
             raise AdapterRejected("write_intent and owner_approved must be boolean values")
-        if write_intent and self.policy.require_owner_approval_for_writes and not owner_approved:
-            raise AdapterRejected("write intent requires explicit owner approval")
+        if write_intent:
+            # A caller-provided boolean is not a cryptographic NEEL ApprovalDecision.
+            # This prototype cannot authorize writes; approval must be verified by
+            # NEEL's ApprovalAuthority in a future, separately reviewed runtime adapter.
+            raise AdapterRejected("write operations are not supported by this plan-only adapter")
 
         # Validate raw path segments before pathlib normalizes dot/repeated separators.
         if (
