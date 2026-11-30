@@ -47,6 +47,66 @@ class OpenHandsMissionAdapter:
     def __init__(self, policy: AdapterPolicy | None = None) -> None:
         self.policy = policy or AdapterPolicy()
 
+    def prepare_neel_task(
+        self,
+        task: Any,
+        workspace_guard: Any,
+        instruction: str,
+        *,
+        audit_log: Any | None = None,
+    ) -> dict[str, Any]:
+        """Prepare an existing NEEL Core Task without executing it.
+
+        Uses NEEL's canonical risk classifier and guarded workspace resolver.
+        The optional audit logger records only preparation metadata. No approval
+        is inferred, no provider is called, and no files or commands are executed.
+        """
+        from neel_core.models import Task
+        from neel_core.security import classify_risk
+        from neel_core.workspace import WorkspaceGuard
+
+        if not isinstance(task, Task):
+            raise AdapterRejected("task must be an existing NEEL Core Task")
+        if not isinstance(workspace_guard, WorkspaceGuard):
+            raise AdapterRejected("workspace_guard must be a NEEL WorkspaceGuard")
+
+        prepared = self.prepare({
+            "mission_id": task.task_id,
+            "workspace": "neel-openhands/" + task.task_id,
+            "instruction": instruction,
+        })
+        try:
+            resolved_workspace = workspace_guard.resolve(prepared.workspace_relative_path)
+            relative_workspace = resolved_workspace.relative_to(workspace_guard.root).as_posix()
+        except (ValueError, OSError, PermissionError) as exc:
+            raise AdapterRejected("workspace is outside the configured NEEL workspace") from exc
+
+        risk = classify_risk(task)
+        result = {
+            "task_id": task.task_id,
+            "title": task.title,
+            "operation": task.operation,
+            "risk": risk.value,
+            "workspace_relative_path": relative_workspace,
+            "mode": "dry_run",
+            "provider_enabled": False,
+            "execution_enabled": False,
+            "network_enabled": False,
+            "approval_verified": False,
+        }
+        if audit_log is not None:
+            record = getattr(audit_log, "record", None)
+            if not callable(record):
+                raise AdapterRejected("audit_log must expose record(event, **fields)")
+            record(
+                "openhands.mission_prepared",
+                task_id=task.task_id,
+                operation=task.operation,
+                risk=risk.value,
+                mode="dry_run",
+            )
+        return result
+
     def prepare(self, mission: Mapping[str, Any]) -> PreparedMission:
         mission_id = mission.get("mission_id")
         workspace = mission.get("workspace")
