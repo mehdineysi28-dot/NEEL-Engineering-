@@ -53,13 +53,12 @@ class OpenHandsAdapterTests(unittest.TestCase):
         with self.assertRaises(AdapterRejected):
             adapter.prepare({**self.mission, "instruction": "12345"})
 
-    def test_write_intent_requires_explicit_owner_approval(self):
-        with self.assertRaises(AdapterRejected):
-            self.adapter.prepare({**self.mission, "write_intent": True})
-        approved = self.adapter.prepare({
-            **self.mission, "write_intent": True, "owner_approved": True
-        })
-        self.assertEqual(approved.mode, "dry_run")
+    def test_write_intent_is_rejected_even_with_boolean_approval_claim(self):
+        for approved in (False, True):
+            with self.subTest(owner_approved=approved), self.assertRaises(AdapterRejected):
+                self.adapter.prepare({
+                    **self.mission, "write_intent": True, "owner_approved": approved
+                })
 
     def test_rejects_policy_that_attempts_to_enable_execution(self):
         adapter = OpenHandsMissionAdapter(AdapterPolicy(allow_execution=True))
