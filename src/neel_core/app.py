@@ -1,5 +1,6 @@
 """Environment-driven NEEL application factories and same-origin WSGI router."""
 
+import json
 import os
 from pathlib import Path
 
@@ -53,21 +54,33 @@ def build_chat_api_from_environment() -> NEELChatAPI:
 
 
 class NEELApplication:
-    """Route same-origin browser API separately from the private Bridge protocol."""
+    """Route chat independently; keep the private device Bridge disabled by default."""
 
-    def __init__(self, bridge: NEELBridge, chat_api: NEELChatAPI):
+    def __init__(self, bridge: NEELBridge | None, chat_api: NEELChatAPI):
         self.bridge, self.chat_api = bridge, chat_api
 
     def __call__(self, environ, start_response):
         path = environ.get("PATH_INFO", "/")
         if path == "/api/v1" or path.startswith("/api/v1/"):
             return self.chat_api(environ, start_response)
+        if self.bridge is None:
+            body = json.dumps(
+                {"error": "bridge_disabled", "message": "NEEL Bridge is disabled"},
+                separators=(",", ":"),
+            ).encode("utf-8")
+            start_response(
+                "404 Not Found",
+                [("Content-Type", "application/json; charset=utf-8"),
+                 ("Content-Length", str(len(body)))],
+            )
+            return [body]
         return self.bridge(environ, start_response)
 
 
 def build_application_from_environment() -> NEELApplication:
-    """Build the complete WSGI application; all credentials come from server env."""
-    return NEELApplication(
-        build_bridge_from_environment(),
-        build_chat_api_from_environment(),
-    )
+    """Build the integrated app; Bridge requires an explicit opt-in environment flag."""
+    bridge_enabled = os.environ.get("NEEL_BRIDGE_ENABLED", "").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+    bridge = build_bridge_from_environment() if bridge_enabled else None
+    return NEELApplication(bridge, build_chat_api_from_environment())
