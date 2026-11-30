@@ -108,20 +108,27 @@ class OpenHandsMissionAdapter:
         try:
             manifest = active_registry.get("openhands_dev")
         except AgentRegistryError:
-            manifest = active_registry.register(AgentManifest(
-                agent_id="openhands_dev",
-                version="0.1.0",
-                name_fa="برنامه‌نویس کمکی نیل",
-                name_en="NEEL OpenHands Developer",
-                domain="software_development",
-                scope="تهیه پیشنهاد تغییر در محیط محدود نیل؛ بدون اجرای کد یا دسترسی شبکه",
-                input_types=("text", "structured_data"),
-                allowed_tools=(),
-                risk_tier=1,
-                owner_approval_required=True,
-                owner_project_scoped=True,
-                enabled=True,
-            ))
+            try:
+                manifest = active_registry.register(AgentManifest(
+                    agent_id="openhands_dev",
+                    version="0.1.0",
+                    name_fa="برنامه‌نویس کمکی نیل",
+                    name_en="NEEL OpenHands Developer",
+                    domain="software_development",
+                    scope="تهیه پیشنهاد تغییر در محیط محدود نیل؛ بدون اجرای کد یا دسترسی شبکه",
+                    input_types=("text", "structured_data"),
+                    allowed_tools=(),
+                    risk_tier=1,
+                    owner_approval_required=True,
+                    owner_project_scoped=True,
+                    enabled=True,
+                ))
+            except AgentRegistryError as exc:
+                # A pre-existing but disabled or incompatible entry must fail closed;
+                # never overwrite or silently re-enable a registry manifest.
+                raise AdapterRejected(
+                    "existing OpenHands registry entry is disabled or incompatible"
+                ) from exc
         if (
             manifest.agent_id != "openhands_dev"
             or manifest.allowed_tools
