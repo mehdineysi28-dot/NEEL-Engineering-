@@ -10,6 +10,7 @@ on:
       - "src/neel_integrations/langgraph/**"
       - "tests/neel_integrations/**"
       - "scripts/verify_neel_container_isolation.py"
+      - "scripts/run_neel_isolated_mission.py"
       - ".github/workflows/neel-isolated-agent-mission.yml"
 
 permissions:
