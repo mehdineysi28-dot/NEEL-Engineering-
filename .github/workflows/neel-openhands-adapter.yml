@@ -1,6 +1,13 @@
 name: NEEL OpenHands adapter checks
 
 on:
+  push:
+    branches:
+      - feature/neel-openhands-adapter-v0.1
+    paths:
+      - "src/neel_integrations/openhands/**"
+      - "tests/neel_integrations/openhands/**"
+      - ".github/workflows/neel-openhands-adapter.yml"
   pull_request:
     branches:
       - integration/neel-open-source-toolkit-v0.1
