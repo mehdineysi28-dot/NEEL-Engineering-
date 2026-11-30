@@ -47,6 +47,122 @@ class OpenHandsMissionAdapter:
     def __init__(self, policy: AdapterPolicy | None = None) -> None:
         self.policy = policy or AdapterPolicy()
 
+    def consume_execution_approval(
+        self,
+        task: Any,
+        authority: Any,
+        decision: Any,
+        owner_id: str,
+    ) -> bool:
+        """Consume a signed owner approval immediately before a gated action.
+
+        Planning never calls this method. The caller must invoke it only at the
+        execution boundary; approvals are single-use and bound to this task and
+        owner. OpenHands writes require approval even where Core's generic policy
+        classifies the operation as controlled.
+        """
+        from neel_core.models import Task, RiskLevel
+        from neel_core.security import ApprovalAuthority, classify_risk
+
+        if not isinstance(task, Task):
+            raise AdapterRejected("task must be an existing NEEL Core Task")
+        if not isinstance(authority, ApprovalAuthority):
+            raise AdapterRejected("authority must be NEEL ApprovalAuthority")
+        if not isinstance(owner_id, str) or not owner_id.strip():
+            raise AdapterRejected("owner_id is required")
+        risk = classify_risk(task)
+        if risk is RiskLevel.SAFE:
+            return False
+        if not authority.verify_and_consume(task, decision, owner_id):
+            raise AdapterRejected("a valid, unexpired, unused NEEL owner approval is required")
+        return True
+
+    def build_worker_runtime(
+        self,
+        queue: Any,
+        worker_id: str,
+        workspace_guard: Any,
+        *,
+        audit_log: Any | None = None,
+        registry: Any | None = None,
+    ) -> Any:
+        """Bind plan-only OpenHands preparation to NEEL's allowlisted WorkerRuntime.
+
+        The only registered queue operation is 'openhands_prepare'. Its handler
+        validates a NEEL Task and emits a dry-run proposal. It never executes
+        OpenHands, invokes providers, writes project files, or accesses network.
+        """
+        from neel_core import (
+            AgentManifest,
+            AgentRegistryError,
+            SpecialistAgentRegistry,
+            WorkerRuntime,
+            WorkspaceGuard,
+        )
+
+        if not isinstance(workspace_guard, WorkspaceGuard):
+            raise AdapterRejected("workspace_guard must be a NEEL WorkspaceGuard")
+        active_registry = registry if registry is not None else SpecialistAgentRegistry()
+        if not isinstance(active_registry, SpecialistAgentRegistry):
+            raise AdapterRejected("registry must be a NEEL SpecialistAgentRegistry")
+        try:
+            manifest = active_registry.get("openhands_dev")
+        except AgentRegistryError:
+            manifest = active_registry.register(AgentManifest(
+                agent_id="openhands_dev",
+                version="0.1.0",
+                name_fa="برنامه‌نویس کمکی نیل",
+                name_en="NEEL OpenHands Developer",
+                domain="software_development",
+                scope="تهیه پیشنهاد تغییر در محیط محدود نیل؛ بدون اجرای کد یا دسترسی شبکه",
+                input_types=("text", "structured_data"),
+                allowed_tools=(),
+                risk_tier=1,
+                owner_approval_required=True,
+                owner_project_scoped=True,
+                enabled=True,
+            ))
+        if (
+            manifest.agent_id != "openhands_dev"
+            or manifest.allowed_tools
+            or manifest.risk_tier < 1
+            or not manifest.owner_approval_required
+        ):
+            raise AdapterRejected("OpenHands registry manifest does not satisfy the deny-by-default policy")
+
+        def prepare_handler(payload: dict[str, Any], context: Any) -> dict[str, Any]:
+            required = {"task_id", "title", "task_operation", "instruction"}
+            allowed = required | {"requested_by"}
+            if not isinstance(payload, dict) or not required.issubset(payload) or set(payload) - allowed:
+                raise AdapterRejected("openhands_prepare payload has missing or unknown fields")
+            from neel_core.models import Task
+
+            task = Task(
+                task_id=payload["task_id"],
+                title=payload["title"],
+                operation=payload["task_operation"],
+                requested_by=payload.get("requested_by", "user"),
+            )
+            # Re-check the registry on every claimed task so a disabled agent
+            # cannot continue accepting work through an already-built runtime.
+            active_registry.get("openhands_dev")
+            result = self.prepare_neel_task(
+                task, workspace_guard, payload["instruction"], audit_log=audit_log
+            )
+            result["agent_id"] = manifest.agent_id
+            result["agent_version"] = manifest.version
+            result["queue_task_id"] = context.task_id
+            return result
+
+        try:
+            return WorkerRuntime(
+                queue=queue,
+                worker_id=worker_id,
+                handlers={"openhands_prepare": prepare_handler},
+            )
+        except (TypeError, ValueError) as exc:
+            raise AdapterRejected("NEEL WorkerRuntime configuration was rejected") from exc
+
     def prepare_neel_task(
         self,
         task: Any,
