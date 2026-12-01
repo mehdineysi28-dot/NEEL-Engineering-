@@ -79,6 +79,8 @@ class BubblewrapSandbox:
         executable = PurePosixPath(argv[0])
         if not executable.is_absolute() or ".." in executable.parts:
             raise ValueError("executable must be an absolute path without parent traversal")
+        if executable.name.lower() in {"sh", "bash", "dash", "zsh", "ksh", "csh", "fish"}:
+            raise ValueError("shell interpreters are not permitted in sandbox argv")
         allowed = ("/usr/", "/bin/", "/sbin/", "/lib/", "/lib64/", "/workspace/")
         if not any(argv[0].startswith(prefix) for prefix in allowed):
             raise ValueError("executable must be inside an exposed runtime directory or workspace")
