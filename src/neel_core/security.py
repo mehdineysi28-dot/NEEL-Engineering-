@@ -183,7 +183,7 @@ def require_owner_approval(
     owner_id: str,
     authority: ApprovalAuthority | None,
 ) -> None:
-    if risk in (RiskLevel.SAFE, RiskLevel.CONTROLLED):
+    if risk == RiskLevel.SAFE:
         return
     if authority is None or not authority.verify_and_consume(task, decision, owner_id):
         raise ApprovalRequiredError(
