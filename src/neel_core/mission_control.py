@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import PurePosixPath
+import math
 import re
 from typing import Iterable
 
@@ -53,7 +54,7 @@ def _normalize_relative_path(value: str) -> PurePosixPath:
         raise MissionPolicyError("path_must_be_normalized_and_relative")
     if str(path) != value:
         raise MissionPolicyError("path_must_be_normalized_and_relative")
-    if path.parts and path.parts[0].lower() in _PROTECTED_ROOTS:
+    if any(part.lower() in _PROTECTED_ROOTS for part in path.parts):
         raise MissionPolicyError("path_is_protected")
     return path
 
@@ -111,12 +112,24 @@ class MissionPolicy:
     def validate_paths(self, paths: Iterable[str]) -> tuple[str, ...]:
         if isinstance(paths, (str, bytes)):
             raise MissionPolicyError("paths_must_be_an_iterable_of_paths")
-        result = tuple(self.validate_path(item) for item in paths)
-        if len(result) > self.budget.max_files:
-            raise MissionPolicyError("mission_file_budget_exceeded")
-        if len(set(result)) != len(result):
-            raise MissionPolicyError("duplicate_mission_path")
-        return result
+        try:
+            iterator = iter(paths)
+        except TypeError as exc:
+            raise MissionPolicyError("paths_must_be_an_iterable_of_paths") from exc
+
+        # Enforce the budget while consuming the iterable. This also bounds
+        # generators and prevents materializing an arbitrarily large input.
+        result: list[str] = []
+        seen: set[str] = set()
+        for item in iterator:
+            if len(result) >= self.budget.max_files:
+                raise MissionPolicyError("mission_file_budget_exceeded")
+            normalized = self.validate_path(item)
+            if normalized in seen:
+                raise MissionPolicyError("duplicate_mission_path")
+            seen.add(normalized)
+            result.append(normalized)
+        return tuple(result)
 
     def require_safe_capabilities(self) -> None:
         if self.allow_network or self.allow_shell or self.allow_git_write:
@@ -171,11 +184,18 @@ def transition_mission(
     if current in _TERMINAL_STATES:
         raise MissionPolicyError("terminal_mission_cannot_transition")
     if elapsed_seconds is not None:
-        if isinstance(elapsed_seconds, bool) or not isinstance(elapsed_seconds, (int, float)) or elapsed_seconds < 0:
+        if (
+            isinstance(elapsed_seconds, bool)
+            or not isinstance(elapsed_seconds, (int, float))
+            or (isinstance(elapsed_seconds, float) and not math.isfinite(elapsed_seconds))
+            or elapsed_seconds < 0
+        ):
             raise MissionPolicyError("invalid_elapsed_seconds")
         if budget is None or not isinstance(budget, MissionBudget):
             raise MissionPolicyError("budget_required_for_timeout_check")
         if elapsed_seconds >= budget.max_runtime_seconds:
+            if current is not MissionState.RUNNING:
+                raise MissionPolicyError("timeout_requires_running_mission")
             if target is not MissionState.TIMED_OUT:
                 raise MissionPolicyError("mission_budget_exceeded")
             return MissionState.TIMED_OUT
