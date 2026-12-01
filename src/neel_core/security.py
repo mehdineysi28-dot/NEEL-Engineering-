@@ -1,5 +1,6 @@
 """Risk classification and cryptographically signed owner approvals."""
 
+from contextlib import closing
 import hashlib
 import hmac
 import json
@@ -38,7 +39,7 @@ class ApprovalAuthority:
         self._replay_db_path = str(replay_db_path) if replay_db_path is not None else None
         if self._replay_db_path is not None:
             Path(self._replay_db_path).parent.mkdir(parents=True, exist_ok=True)
-            with self._replay_connection() as db:
+            with closing(self._replay_connection()) as db:
                 db.execute("""CREATE TABLE IF NOT EXISTS consumed_approvals (
                     nonce TEXT PRIMARY KEY,
                     expires_at INTEGER NOT NULL
@@ -122,7 +123,7 @@ class ApprovalAuthority:
         # Use a shared transactional store in server deployments so replay
         # protection survives restarts and is consistent across worker processes.
         if self._replay_db_path is not None:
-            with self._replay_connection() as db:
+            with closing(self._replay_connection()) as db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute("DELETE FROM consumed_approvals WHERE expires_at < ?", (current,))
                 try:
