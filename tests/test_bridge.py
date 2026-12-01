@@ -245,6 +245,49 @@ class BridgeTests(unittest.TestCase):
         self.assertIsNotNone(decision)
         self.assertTrue(self.authority.verify_and_consume(claimed.task, decision, "owner"))
 
+    def test_end_to_end_owner_approval_worker_execution_and_status(self):
+        from neel_core import TaskQueue
+        from neel_core.worker import TaskWorker
+        queue = TaskQueue(self.root / "end-to-end-tasks.sqlite3")
+        self.app.task_queue = queue
+        task_body = json.dumps({
+            "request_id": "e2e-enqueue-0001",
+            "task": {"title": "Deploy staging", "operation": "deploy",
+                     "payload": {"environment": "staging"}},
+        }).encode()
+        queued_status, queued = self.call(
+            path="/v1/queue", body=task_body, nonce="nonce_e2e_enqueue_001",
+        )
+        self.assertEqual(queued_status, "202 Accepted")
+        task_id = queued["task_id"]
+
+        approve_body = json.dumps({
+            "request_id": "e2e-approve-001", "approve": True,
+        }).encode()
+        approved_status, approved = self.call(
+            path=f"/v1/queue/{task_id}/approve", body=approve_body,
+            nonce="nonce_e2e_approve_001", client_id="owner", secret=b"o" * 32,
+        )
+        self.assertEqual(approved_status, "200 OK")
+        self.assertEqual(approved["status"], "approved")
+
+        executed = []
+        worker = TaskWorker(
+            queue, self.engine, self.audit, "e2e-worker",
+            handlers={"deploy": lambda task: executed.append(task.payload["environment"]) or {"done": True}},
+        )
+        self.assertTrue(worker.run_once())
+        self.assertEqual(executed, ["staging"])
+
+        result_status, result = self.call(
+            method="GET", path=f"/v1/queue/{task_id}", body=b"",
+            nonce="nonce_e2e_status_001",
+        )
+        self.assertEqual(result_status, "200 OK")
+        self.assertEqual(result["status"], "succeeded")
+        self.assertEqual(result["result"], {"done": True})
+        self.assertIsNone(queue.take_approval(task_id))
+
     def test_signed_queue_request_is_durably_enqueued_without_inline_execution(self):
         from neel_core import TaskQueue
         self.app.task_queue = TaskQueue(self.root / "tasks.sqlite3")
