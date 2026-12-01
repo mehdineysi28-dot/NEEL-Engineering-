@@ -129,8 +129,12 @@ class CoreTests(unittest.TestCase):
         worker_b = ApprovalAuthority(b"z" * 32, replay_db_path=replay_db)
         task = Task("Deploy", "deploy", {"environment": "staging"})
         approval = issuer.issue(task, "owner-1")
-        self.assertTrue(worker_a.verify_and_consume(task, approval, "owner-1"))
-        self.assertFalse(worker_b.verify_and_consume(task, approval, "owner-1"))
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(
+                lambda worker: worker.verify_and_consume(task, approval, "owner-1"),
+                (worker_a, worker_b),
+            ))
+        self.assertEqual(sum(outcomes), 1)
 
     def test_approval_replay_survives_authority_recreation(self):
         replay_db = self.root / "approval-restart.sqlite3"
