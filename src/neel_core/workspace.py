@@ -1,6 +1,9 @@
 """Filesystem boundary enforcement for a designated workspace."""
 
+import os
+import stat
 from pathlib import Path
+from typing import BinaryIO
 
 
 class WorkspaceViolation(PermissionError):
@@ -20,6 +23,46 @@ class WorkspaceGuard:
         except ValueError as exc:
             raise WorkspaceViolation(f"Path is outside workspace: {candidate}") from exc
         return target
+
+    def open_file(
+        self, candidate: str | Path, flags: int = os.O_RDONLY, mode: int = 0o600
+    ) -> BinaryIO:
+        """Open a regular file beneath the workspace without following symlinks.
+
+        Directory components are traversed relative to already-open directory
+        descriptors, preventing path replacement races between validation and open.
+        This security-sensitive API fails closed when the OS lacks required flags.
+        """
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        directory = getattr(os, "O_DIRECTORY", None)
+        if nofollow is None or directory is None or not hasattr(os, "supports_dir_fd"):
+            raise WorkspaceViolation("Secure descriptor-relative file access is unsupported")
+        if os.open not in os.supports_dir_fd:
+            raise WorkspaceViolation("Secure descriptor-relative file access is unsupported")
+
+        raw = Path(candidate)
+        if raw.is_absolute() or not raw.parts or any(part in ("", ".", "..") for part in raw.parts):
+            raise WorkspaceViolation(f"Invalid workspace-relative path: {candidate}")
+
+        dir_fd = os.open(self.root, os.O_RDONLY | directory | nofollow)
+        try:
+            for part in raw.parts[:-1]:
+                next_fd = os.open(
+                    part, os.O_RDONLY | directory | nofollow, dir_fd=dir_fd
+                )
+                os.close(dir_fd)
+                dir_fd = next_fd
+            file_fd = os.open(raw.parts[-1], flags | nofollow, mode, dir_fd=dir_fd)
+            if not stat.S_ISREG(os.fstat(file_fd).st_mode):
+                os.close(file_fd)
+                raise WorkspaceViolation("Workspace target must be a regular file")
+            return os.fdopen(file_fd, "r+b" if flags & os.O_RDWR else "wb" if flags & os.O_WRONLY else "rb")
+        except OSError as exc:
+            if exc.errno in (getattr(os, "ELOOP", 40), 40):
+                raise WorkspaceViolation("Symbolic links are not allowed in workspace paths") from exc
+            raise
+        finally:
+            os.close(dir_fd)
 
     def ensure_parent(self, candidate: str | Path) -> Path:
         target = self.resolve(candidate)
