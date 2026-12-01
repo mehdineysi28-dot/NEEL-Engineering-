@@ -4,6 +4,7 @@ This is an integration MVP. Deploy only behind TLS and a private network boundar
 """
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import hmac
 import json
@@ -43,12 +44,12 @@ class BridgeStore:
     """SQLite-backed nonce and idempotency store with transactional claims."""
 
     def __init__(self, path: str | Path, *, rate_limit_per_minute: int = 60) -> None:
-        if isinstance(rate_limit_per_minute, bool) or rate_limit_per_minute < 1:
+        if isinstance(rate_limit_per_minute, bool) or not isinstance(rate_limit_per_minute, int) or rate_limit_per_minute < 1:
             raise ValueError("rate_limit_per_minute must be a positive integer")
         self.rate_limit_per_minute = rate_limit_per_minute
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.execute("""CREATE TABLE IF NOT EXISTS used_nonces (
                 nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL
