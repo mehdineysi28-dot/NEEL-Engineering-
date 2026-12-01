@@ -270,5 +270,68 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(sum(results), 1)
 
 
+class DurableTaskQueueTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "queue.sqlite3"
+        self.now = [1000]
+        from neel_core import TaskQueue
+        self.queue = TaskQueue(self.path, clock=lambda: self.now[0])
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_task_survives_queue_recreation(self):
+        task = Task("Read drawing", "read_file", {"path": "plan.pdf"})
+        self.queue.enqueue(task)
+        from neel_core import TaskQueue
+        restarted = TaskQueue(self.path, clock=lambda: self.now[0])
+        stored = restarted.get(task.task_id)
+        self.assertEqual(stored.task, task)
+        self.assertEqual(stored.status, "pending")
+
+    def test_claim_is_atomic_across_workers(self):
+        task = Task("Calculate", "calculate", {"a": 2, "b": 3})
+        self.queue.enqueue(task)
+        from neel_core import TaskQueue
+        queues = [TaskQueue(self.path, clock=lambda: self.now[0]) for _ in range(8)]
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            claims = list(pool.map(lambda pair: pair[1].claim(f"worker-{pair[0]}"), enumerate(queues)))
+        successful = [item for item in claims if item is not None]
+        self.assertEqual(len(successful), 1)
+        self.assertEqual(successful[0].task.task_id, task.task_id)
+
+    def test_expired_worker_lease_is_recovered_after_restart(self):
+        task = Task("Inspect", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        claimed = self.queue.claim("worker-old", lease_seconds=5)
+        self.assertEqual(claimed.status, "running")
+        self.now[0] += 6
+        from neel_core import TaskQueue
+        restarted = TaskQueue(self.path, clock=lambda: self.now[0])
+        recovered = restarted.claim("worker-new", lease_seconds=10)
+        self.assertEqual(recovered.task.task_id, task.task_id)
+        self.assertEqual(recovered.worker_id, "worker-new")
+        self.assertEqual(recovered.attempts, 2)
+
+    def test_only_lease_owner_can_finish(self):
+        task = Task("Inspect", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        self.queue.claim("worker-a", lease_seconds=10)
+        with self.assertRaises(ValueError):
+            self.queue.finish(task.task_id, "worker-b", result={"ok": True})
+        done = self.queue.finish(task.task_id, "worker-a", result={"ok": True})
+        self.assertEqual(done.status, "succeeded")
+        self.assertEqual(done.result_json, '{"ok":true}')
+
+    def test_duplicate_task_and_invalid_lease_are_rejected(self):
+        task = Task("Inspect", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        with self.assertRaises(ValueError):
+            self.queue.enqueue(task)
+        with self.assertRaises(ValueError):
+            self.queue.claim("worker", lease_seconds=0)
+
+
 if __name__ == "__main__":
     unittest.main()
