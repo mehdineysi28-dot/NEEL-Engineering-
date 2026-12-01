@@ -404,11 +404,18 @@ class NEELBridge:
                 self.store.complete(request_id, response, key_id)
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
-            except ValueError as exc:
-                response = {"request_id": request_id, "status": "failed", "error": str(exc)}
+            except Exception as exc:
+                expected_input_error = isinstance(exc, ValueError)
+                public_error = str(exc) if expected_input_error else "internal_error"
+                response = {"request_id": request_id, "status": "failed", "error": public_error}
                 self.store.complete(request_id, response, key_id)
-                self.audit.record("bridge_request_failed", request_id=request_id, client_id=key_id, error=str(exc))
-                return self._respond(start_response, "400 Bad Request", response)
+                self.audit.record(
+                    "bridge_request_failed", request_id=request_id, client_id=key_id,
+                    error=public_error,
+                    error_type=type(exc).__name__,
+                )
+                status = "400 Bad Request" if expected_input_error else "500 Internal Server Error"
+                return self._respond(start_response, status, response)
         except BridgeAuthError as exc:
             return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
         except BridgeConflict as exc:
