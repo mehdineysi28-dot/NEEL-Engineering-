@@ -102,6 +102,16 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.audit.record("legitimate_event", timestamp="1900-01-01T00:00:00Z")
 
+    def test_audit_rejects_symlink_log_target(self):
+        outside = self.root / "outside-audit.jsonl"
+        outside.write_text("untouched\\n", encoding="utf-8")
+        link = self.root / "audit-link.jsonl"
+        link.symlink_to(outside)
+        audit = JsonlAuditLog(link)
+        with self.assertRaises(OSError):
+            audit.record("should_not_escape")
+        self.assertEqual(outside.read_text(encoding="utf-8"), "untouched\\n")
+
     def test_audit_rejects_empty_event_name(self):
         with self.assertRaises(ValueError):
             self.audit.record("  ")
