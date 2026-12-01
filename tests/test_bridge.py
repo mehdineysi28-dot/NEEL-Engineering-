@@ -188,6 +188,27 @@ class BridgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
 
+    def test_authenticated_queue_status_is_visible_only_to_requesting_client(self):
+        from neel_core import TaskQueue
+        self.app.task_queue = TaskQueue(self.root / "tasks-status.sqlite3")
+        body = json.dumps({
+            "request_id": "queued-status-001",
+            "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "hello world"}},
+        }).encode()
+        _status, queued = self.call(path="/v1/queue", body=body, nonce="nonce_status_queue_0001")
+        task_id = queued["task_id"]
+        path = "/v1/queue/" + task_id
+        status, result = self.call(method="GET", path=path, body=b"", nonce="nonce_status_get_00001")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(result["task_id"], task_id)
+        self.assertEqual(result["status"], "pending")
+        self.app.client_keys["other-client"] = b"c" * 32
+        status, hidden = self.call(method="GET", path=path, body=b"",
+                                   nonce="nonce_status_get_00002",
+                                   client_id="other-client", secret=b"c" * 32)
+        self.assertEqual(status, "404 Not Found")
+        self.assertEqual(hidden["error"], "task_not_found")
+
     def test_signed_queue_request_is_durably_enqueued_without_inline_execution(self):
         from neel_core import TaskQueue
         self.app.task_queue = TaskQueue(self.root / "tasks.sqlite3")
