@@ -21,6 +21,7 @@ from .audit import JsonlAuditLog
 from .engine import TaskEngine
 from .models import Task, TaskStatus
 from .orchestrator import TaskOrchestrator
+from .task_queue import TaskQueue
 
 
 MAX_BODY_BYTES = 64 * 1024
@@ -146,6 +147,7 @@ class NEELBridge:
     def __init__(
         self, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog,
         client_keys: dict[str, bytes], *, clock: Callable[[], float] = time.time,
+        task_queue: TaskQueue | None = None,
     ) -> None:
         if not client_keys or any(
             not isinstance(key_id, str) or not key_id.strip() or len(key_id) > 128
@@ -155,6 +157,7 @@ class NEELBridge:
             raise ValueError("Client keys require non-empty IDs (max 128 chars) and secrets of 32+ bytes")
         self.engine, self.store, self.audit = engine, store, audit
         self.orchestrator = TaskOrchestrator()
+        self.task_queue = task_queue
         self.client_keys, self.clock = dict(client_keys), clock
 
     @classmethod
@@ -245,7 +248,7 @@ class NEELBridge:
         if method == "GET" and path == "/health":
             payload = {"status": "ok", "service": "neel-bridge", "protocol_version": "1"}
             return self._respond(start_response, "200 OK", payload)
-        if method != "POST" or path not in {"/v1/tasks", "/v1/plans"}:
+        if method != "POST" or path not in {"/v1/tasks", "/v1/plans", "/v1/queue"}:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         try:
             try:
@@ -304,6 +307,25 @@ class NEELBridge:
                         step_count=len(plan.steps),
                     )
                     return self._respond(start_response, "200 OK", response)
+                if path == "/v1/queue":
+                    if self.task_queue is None:
+                        raise RuntimeError("durable task queue is not configured")
+                    if set(data) - {"request_id", "task"}:
+                        raise ValueError("unknown top-level request fields")
+                    task_data = data.get("task")
+                    if not isinstance(task_data, dict) or set(task_data) - {"title", "operation", "payload"}:
+                        raise ValueError("task must contain only title, operation and payload")
+                    title, operation, payload = task_data.get("title"), task_data.get("operation"), task_data.get("payload", {})
+                    if not isinstance(title, str) or not isinstance(operation, str) or not isinstance(payload, dict):
+                        raise ValueError("invalid task fields")
+                    if len(title) > 200 or len(operation) > 64:
+                        raise ValueError("task fields exceed limits")
+                    task = Task(title=title, operation=operation, payload=payload, requested_by=key_id)
+                    queued = self.task_queue.enqueue(task)
+                    response = {"request_id": request_id, "task_id": task.task_id, "status": queued.status, "attempts": queued.attempts}
+                    self.store.complete(request_id, response, key_id)
+                    self.audit.record("bridge_task_queued", request_id=request_id, client_id=key_id, task_id=task.task_id, operation=task.operation)
+                    return self._respond(start_response, "202 Accepted", response)
                 result = self._execute_task(self.engine, data)
                 response = {"request_id": request_id, **result}
                 self.store.complete(request_id, response, key_id)
