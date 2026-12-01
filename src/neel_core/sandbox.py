@@ -47,8 +47,14 @@ class BubblewrapSandbox:
         workspace: str | Path,
         *,
         bwrap_path: str | None = None,
+        prlimit_path: str | None = None,
         timeout_seconds: float = 30,
         max_output_bytes: int = 1_000_000,
+        cpu_seconds: int = 30,
+        address_space_bytes: int = 536_870_912,
+        max_processes: int = 32,
+        max_file_bytes: int = 50_000_000,
+        max_open_files: int = 64,
     ) -> None:
         raw = Path(workspace).expanduser()
         if raw.is_symlink():
@@ -63,10 +69,26 @@ class BubblewrapSandbox:
             raise ValueError("timeout_seconds must be between 0.1 and 300")
         if isinstance(max_output_bytes, bool) or not isinstance(max_output_bytes, int) or not 1 <= max_output_bytes <= 10_000_000:
             raise ValueError("max_output_bytes must be between 1 and 10000000")
+        limits = {
+            "cpu_seconds": (cpu_seconds, 1, 300),
+            "address_space_bytes": (address_space_bytes, 16_777_216, 4_294_967_296),
+            "max_processes": (max_processes, 1, 256),
+            "max_file_bytes": (max_file_bytes, 1, 1_000_000_000),
+            "max_open_files": (max_open_files, 8, 1024),
+        }
+        for name, (value, minimum, maximum) in limits.items():
+            if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
+                raise ValueError(f"{name} must be an integer from {minimum} to {maximum}")
         self.workspace = root
         self.bwrap_path = bwrap_path
+        self.prlimit_path = prlimit_path
         self.timeout_seconds = float(timeout_seconds)
         self.max_output_bytes = max_output_bytes
+        self.cpu_seconds = cpu_seconds
+        self.address_space_bytes = address_space_bytes
+        self.max_processes = max_processes
+        self.max_file_bytes = max_file_bytes
+        self.max_open_files = max_open_files
 
     @staticmethod
     def _validate_argv(argv: list[str] | tuple[str, ...]) -> tuple[str, ...]:
@@ -96,6 +118,27 @@ class BubblewrapSandbox:
         if not resolved or not os.path.isfile(resolved) or not os.access(resolved, os.X_OK):
             raise SandboxUnavailableError("Bubblewrap executable is unavailable or not executable")
         return resolved
+
+    def _resolve_prlimit(self) -> str:
+        candidate = self.prlimit_path or shutil.which("prlimit")
+        if not candidate:
+            raise SandboxUnavailableError("prlimit is not installed; refusing execution without resource limits")
+        resolved = shutil.which(candidate) if not Path(candidate).is_absolute() else candidate
+        if not resolved or not os.path.isfile(resolved) or not os.access(resolved, os.X_OK):
+            raise SandboxUnavailableError("prlimit executable is unavailable or not executable")
+        return resolved
+
+    def _apply_resource_limits(self, prlimit: str, command: list[str]) -> list[str]:
+        """Apply inherited per-process RLIMITs before Bubblewrap starts."""
+        return [
+            prlimit,
+            f"--cpu={self.cpu_seconds}",
+            f"--as={self.address_space_bytes}",
+            f"--nproc={self.max_processes}",
+            f"--fsize={self.max_file_bytes}",
+            f"--nofile={self.max_open_files}",
+            "--core=0", "--", *command,
+        ]
 
     def _build_command(self, bwrap: str, argv: tuple[str, ...]) -> list[str]:
         command = [
@@ -143,7 +186,8 @@ class BubblewrapSandbox:
         """Run argv with no shell, no inherited host environment, and bounded output."""
         args = self._validate_argv(argv)
         bwrap = self._resolve_bwrap()
-        command = self._build_command(bwrap, args)
+        prlimit = self._resolve_prlimit()
+        command = self._apply_resource_limits(prlimit, self._build_command(bwrap, args))
         env = {
             "PATH": "/usr/bin:/bin",
             "HOME": "/tmp",
