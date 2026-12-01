@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from neel_core import BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, sign_request
+from neel_core import ApprovalAuthority, BridgeStore, JsonlAuditLog, NEELBridge, TaskEngine, TaskQueue, sign_request
 
 
 class BridgeTests(unittest.TestCase):
@@ -14,10 +14,12 @@ class BridgeTests(unittest.TestCase):
         self.secret = b"b" * 32
         self.now = 1_800_000_000
         self.audit = JsonlAuditLog(self.root / "audit.jsonl")
-        self.engine = TaskEngine(self.audit, owner_id="owner")
+        self.authority = ApprovalAuthority(b"a" * 32)
+        self.engine = TaskEngine(self.audit, owner_id="owner", approval_authority=self.authority)
         self.store = BridgeStore(self.root / "bridge.sqlite3")
         self.app = NEELBridge(
-            self.engine, self.store, self.audit, {"test-client": self.secret},
+            self.engine, self.store, self.audit,
+            {"test-client": self.secret, "owner": b"o" * 32},
             clock=lambda: self.now,
         )
 
@@ -208,6 +210,36 @@ class BridgeTests(unittest.TestCase):
                                    client_id="other-client", secret=b"c" * 32)
         self.assertEqual(status, "404 Not Found")
         self.assertEqual(hidden["error"], "task_not_found")
+
+    def test_only_authenticated_owner_can_approve_queued_task(self):
+        self.app.task_queue = TaskQueue(self.root / "approval-tasks.sqlite3")
+        body = json.dumps({
+            "request_id": "approval-enqueue-01",
+            "task": {"title": "Deploy", "operation": "deploy",
+                     "payload": {"environment": "staging"}},
+        }).encode()
+        _status, queued = self.call(path="/v1/queue", body=body,
+                                    nonce="nonce_approval_enqueue_01")
+        task_id = queued["task_id"]
+        approval_path = f"/v1/queue/{task_id}/approve"
+        approval_body = json.dumps({
+            "request_id": "approval-request-01", "approve": True,
+        }).encode()
+        denied, _ = self.call(path=approval_path, body=approval_body,
+                              nonce="nonce_approval_denied_001")
+        self.assertEqual(denied, "403 Forbidden")
+        approved, response = self.call(
+            path=approval_path, body=approval_body,
+            nonce="nonce_approval_owner_001", client_id="owner",
+            secret=b"o" * 32,
+        )
+        self.assertEqual(approved, "200 OK")
+        self.assertEqual(response["status"], "approved")
+        self.assertEqual(response["task_id"], task_id)
+        stored = self.app.task_queue.get(task_id)
+        self.assertEqual(stored.status, "pending")
+        self.assertEqual(len(self.app.task_queue.events(task_id)), 2)
+        self.assertEqual(self.app.task_queue.claim("worker"), None)
 
     def test_signed_queue_request_is_durably_enqueued_without_inline_execution(self):
         from neel_core import TaskQueue
