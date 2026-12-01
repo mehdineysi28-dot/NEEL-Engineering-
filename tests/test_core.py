@@ -94,6 +94,34 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(WorkspaceViolation):
             workspace.resolve("escape/secret.txt")
 
+    def test_approval_rejects_payload_mutation_after_issuance(self):
+        task = Task("Deploy", "deploy", {"environment": "staging"})
+        approval = self.authority.issue(task, "owner-1")
+        task.payload["environment"] = "production"
+        result = self.engine.execute(task, lambda _: "unsafe", approval)
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+
+    def test_approval_rejects_operation_mutation_after_issuance(self):
+        task = Task("Network", "network_request", {"host": "example.test"})
+        approval = self.authority.issue(task, "owner-1")
+        from dataclasses import replace
+        changed = replace(task, operation="deploy")
+        self.assertFalse(self.authority.verify_and_consume(changed, approval, "owner-1"))
+
+    def test_approval_rejects_title_and_requester_mutation(self):
+        from dataclasses import replace
+        task = Task("Deploy", "deploy", {"environment": "staging"})
+        approval = self.authority.issue(task, "owner-1")
+        self.assertFalse(self.authority.verify_and_consume(
+            replace(task, title="Delete"), approval, "owner-1"))
+        self.assertFalse(self.authority.verify_and_consume(
+            replace(task, requested_by="attacker"), approval, "owner-1"))
+
+    def test_approval_rejects_non_json_payload(self):
+        task = Task("Deploy", "deploy", {"bad": object()})
+        with self.assertRaises(ValueError):
+            self.authority.issue(task, "owner-1")
+
     def test_owner_approval_is_single_use_under_concurrency(self):
         task = Task("Deploy", "deploy")
         approval = self.authority.issue(task, "owner-1", now=1000)
