@@ -4,7 +4,9 @@ import hashlib
 import hmac
 import json
 import secrets
+import sqlite3
 import time
+from pathlib import Path
 from threading import Lock
 
 from .models import ApprovalDecision, RiskLevel, Task
@@ -21,7 +23,10 @@ class ApprovalAuthority:
     environment configuration. Do not commit it to source control.
     """
 
-    def __init__(self, secret: bytes, *, ttl_seconds: int = 120) -> None:
+    def __init__(
+        self, secret: bytes, *, ttl_seconds: int = 120,
+        replay_db_path: str | Path | None = None,
+    ) -> None:
         if len(secret) < 32:
             raise ValueError("Approval secret must contain at least 32 random bytes")
         if ttl_seconds < 1 or ttl_seconds > 900:
@@ -30,6 +35,19 @@ class ApprovalAuthority:
         self.ttl_seconds = ttl_seconds
         self._used_nonces: dict[str, int] = {}
         self._nonce_lock = Lock()
+        self._replay_db_path = str(replay_db_path) if replay_db_path is not None else None
+        if self._replay_db_path is not None:
+            Path(self._replay_db_path).parent.mkdir(parents=True, exist_ok=True)
+            with self._replay_connection() as db:
+                db.execute("""CREATE TABLE IF NOT EXISTS consumed_approvals (
+                    nonce TEXT PRIMARY KEY,
+                    expires_at INTEGER NOT NULL
+                )""")
+
+    def _replay_connection(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self._replay_db_path, timeout=10, isolation_level=None)
+        db.execute("PRAGMA busy_timeout=10000")
+        return db
 
     @staticmethod
     def _task_fingerprint(task: Task) -> str:
@@ -101,7 +119,24 @@ class ApprovalAuthority:
         expected = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, decision.signature):
             return False
-        # Atomic consume prevents concurrent requests from replaying one approval.
+        # Use a shared transactional store in server deployments so replay
+        # protection survives restarts and is consistent across worker processes.
+        if self._replay_db_path is not None:
+            with self._replay_connection() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("DELETE FROM consumed_approvals WHERE expires_at < ?", (current,))
+                try:
+                    db.execute(
+                        "INSERT INTO consumed_approvals(nonce, expires_at) VALUES(?, ?)",
+                        (decision.nonce, decision.expires_at),
+                    )
+                except sqlite3.IntegrityError:
+                    db.rollback()
+                    return False
+                db.commit()
+            return True
+
+        # In-memory mode remains useful for isolated unit tests and local use.
         with self._nonce_lock:
             expired = [nonce for nonce, expiry in self._used_nonces.items() if expiry < current]
             for nonce in expired:
