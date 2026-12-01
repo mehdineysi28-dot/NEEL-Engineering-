@@ -53,7 +53,6 @@ class BubblewrapSandboxTests(unittest.TestCase):
         bind_index = command.index("--bind")
         self.assertEqual(command[bind_index + 1], str(self.root))
         self.assertEqual(command[bind_index + 2], "/workspace")
-        self.assertEqual(command[-4:], ["-c", "print(1)"][-4:]) if False else None
         self.assertEqual(command[-3:], ["/usr/bin/python3", "-c", "print(1)"])
 
     def test_bounds_timeout_and_output_configuration(self):
