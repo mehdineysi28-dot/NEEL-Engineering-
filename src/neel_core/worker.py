@@ -1,0 +1,123 @@
+"""Lease-based NEEL task worker. Executes only explicitly registered operations."""
+from __future__ import annotations
+
+import os
+import signal
+import time
+from typing import Any, Callable
+
+from .audit import JsonlAuditLog
+from .engine import TaskEngine
+from .models import Task, TaskStatus
+from .task_queue import TaskQueue
+
+
+Handler = Callable[[Task], Any]
+
+
+def safe_operation_handlers() -> dict[str, Handler]:
+    """Small allow-list of deterministic, local operations; no shell or network."""
+    def calculate(task: Task) -> dict[str, float | int]:
+        p = task.payload
+        if set(p) != {"action", "a", "b"}:
+            raise ValueError("calculate payload must contain only action, a and b")
+        action, a, b = p["action"], p["a"], p["b"]
+        if action not in {"add", "subtract", "multiply", "divide"}:
+            raise ValueError("unsupported calculation action")
+        if isinstance(a, bool) or isinstance(b, bool) or not isinstance(a, (int, float)) or not isinstance(b, (int, float)):
+            raise ValueError("a and b must be numeric")
+        import math
+        if not math.isfinite(float(a)) or not math.isfinite(float(b)) or abs(a) > 1e100 or abs(b) > 1e100:
+            raise ValueError("numeric inputs must be finite and within range")
+        if action == "divide" and b == 0:
+            raise ValueError("division by zero")
+        result = {"add": lambda: a + b, "subtract": lambda: a - b,
+                  "multiply": lambda: a * b, "divide": lambda: a / b}[action]()
+        if not math.isfinite(float(result)):
+            raise ValueError("calculation result must be finite")
+        return {"result": result}
+
+    def analyze_text(task: Task) -> dict[str, int]:
+        if set(task.payload) != {"text"}:
+            raise ValueError("analyze_text payload must contain only text")
+        value = task.payload["text"]
+        if not isinstance(value, str) or len(value) > 20000:
+            raise ValueError("text must be a string up to 20000 characters")
+        return {"characters": len(value), "words": len(value.split())}
+
+    return {"calculate": calculate, "analyze_text": analyze_text}
+
+
+class TaskWorker:
+    """Claims one queued task, routes it through TaskEngine, and records its outcome."""
+
+    def __init__(
+        self, queue: TaskQueue, engine: TaskEngine, audit: JsonlAuditLog,
+        worker_id: str, handlers: dict[str, Handler] | None = None,
+        *, lease_seconds: int = 60,
+    ) -> None:
+        if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
+            raise ValueError("worker_id must be a non-empty string up to 128 characters")
+        self.queue, self.engine, self.audit = queue, engine, audit
+        self.worker_id = worker_id
+        self.handlers = dict(handlers if handlers is not None else safe_operation_handlers())
+        self.lease_seconds = lease_seconds
+
+    def run_once(self) -> bool:
+        item = self.queue.claim(self.worker_id, lease_seconds=self.lease_seconds)
+        if item is None:
+            return False
+        task = item.task
+        self.audit.record("worker_task_claimed", task_id=task.task_id,
+                          worker_id=self.worker_id, attempt=item.attempts)
+        handler = self.handlers.get(task.operation)
+        if handler is None:
+            message = "operation is not registered for worker execution"
+            self.queue.finish(task.task_id, self.worker_id, error=message)
+            self.audit.record("worker_task_rejected", task_id=task.task_id,
+                              worker_id=self.worker_id, reason=message)
+            return True
+        result = self.engine.execute(task, handler)
+        if result.status == TaskStatus.SUCCEEDED:
+            self.queue.finish(task.task_id, self.worker_id, result=result.output)
+            self.audit.record("worker_task_completed", task_id=task.task_id,
+                              worker_id=self.worker_id, status=result.status.value)
+        else:
+            message = result.error or result.status.value
+            self.queue.finish(task.task_id, self.worker_id, error=message)
+            self.audit.record("worker_task_failed", task_id=task.task_id,
+                              worker_id=self.worker_id, status=result.status.value,
+                              reason=message)
+        return True
+
+    def run_forever(self, *, idle_seconds: float = 1.0) -> None:
+        if not 0.05 <= idle_seconds <= 60:
+            raise ValueError("idle_seconds must be between 0.05 and 60")
+        stopping = False
+        def stop(_signum, _frame):
+            nonlocal stopping
+            stopping = True
+        previous = {}
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            previous[sig] = signal.signal(sig, stop)
+        try:
+            while not stopping:
+                if not self.run_once():
+                    time.sleep(idle_seconds)
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+
+
+def main() -> None:
+    """Run the configured worker process; secrets remain environment-only."""
+    from .app import build_bridge_from_environment
+    app = build_bridge_from_environment()
+    worker = getattr(app, "task_worker", None)
+    if worker is None:
+        raise RuntimeError("Task worker was not configured by the application factory")
+    worker.run_forever(idle_seconds=float(os.environ.get("NEEL_WORKER_IDLE_SECONDS", "1")))
+
+
+if __name__ == "__main__":
+    main()
