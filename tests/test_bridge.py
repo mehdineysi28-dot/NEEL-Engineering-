@@ -288,6 +288,32 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(result["result"], {"done": True})
         self.assertIsNone(queue.take_approval(task_id))
 
+    def test_internal_queue_error_is_sanitized_and_idempotency_claim_is_completed(self):
+        class BrokenQueue:
+            def enqueue(self, _task):
+                raise RuntimeError("PRIVATE_DATABASE_PATH_AND_SECRET")
+
+        self.app.task_queue = BrokenQueue()
+        body = json.dumps({
+            "request_id": "internal-error-001",
+            "task": {"title": "Count", "operation": "analyze_text",
+                     "payload": {"text": "hello"}},
+        }).encode()
+        status, response = self.call(
+            path="/v1/queue", body=body, nonce="nonce_internal_err_0001",
+        )
+        self.assertEqual(status, "500 Internal Server Error")
+        self.assertEqual(response["error"], "internal_error")
+        audit_text = self.audit.path.read_text(encoding="utf-8")
+        self.assertIn("RuntimeError", audit_text)
+        self.assertNotIn("PRIVATE_DATABASE_PATH_AND_SECRET", audit_text)
+
+        replay_status, replay = self.call(
+            path="/v1/queue", body=body, nonce="nonce_internal_err_0002",
+        )
+        self.assertEqual(replay_status, "200 OK")
+        self.assertEqual(replay["error"], "internal_error")
+
     def test_signed_queue_request_is_durably_enqueued_without_inline_execution(self):
         from neel_core import TaskQueue
         self.app.task_queue = TaskQueue(self.root / "tasks.sqlite3")
