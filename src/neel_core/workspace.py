@@ -44,15 +44,17 @@ class WorkspaceGuard:
         if raw.is_absolute() or not raw.parts or any(part in ("", ".", "..") for part in raw.parts):
             raise WorkspaceViolation(f"Invalid workspace-relative path: {candidate}")
 
-        dir_fd = os.open(self.root, os.O_RDONLY | directory | nofollow)
+        cloexec = getattr(os, "O_CLOEXEC", 0)
+        nonblock = getattr(os, "O_NONBLOCK", 0)
+        dir_fd = os.open(self.root, os.O_RDONLY | directory | nofollow | cloexec)
         try:
             for part in raw.parts[:-1]:
                 next_fd = os.open(
-                    part, os.O_RDONLY | directory | nofollow, dir_fd=dir_fd
+                    part, os.O_RDONLY | directory | nofollow | cloexec, dir_fd=dir_fd
                 )
                 os.close(dir_fd)
                 dir_fd = next_fd
-            file_fd = os.open(raw.parts[-1], flags | nofollow, mode, dir_fd=dir_fd)
+            file_fd = os.open(raw.parts[-1], flags | nofollow | nonblock | cloexec, mode, dir_fd=dir_fd)
             if not stat.S_ISREG(os.fstat(file_fd).st_mode):
                 os.close(file_fd)
                 raise WorkspaceViolation("Workspace target must be a regular file")
