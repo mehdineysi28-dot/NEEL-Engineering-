@@ -27,6 +27,16 @@ class BubblewrapSandboxTests(unittest.TestCase):
         with self.assertRaises(SandboxError):
             BubblewrapSandbox(link)
 
+    def test_workspace_path_replacement_is_rejected(self):
+        original = self.root / "original"
+        original.mkdir()
+        sandbox = BubblewrapSandbox(original)
+        moved = self.root / "moved"
+        original.rename(moved)
+        original.symlink_to(moved, target_is_directory=True)
+        with self.assertRaises(SandboxError):
+            sandbox._verify_workspace_identity()
+
     def test_rejects_relative_shell_and_parent_traversal_commands(self):
         for argv in (["python"], ["/bin/sh", "-c", "echo unsafe"], ["/usr/bin/../bin/python3"]):
             with self.subTest(argv=argv), self.assertRaises(ValueError):
