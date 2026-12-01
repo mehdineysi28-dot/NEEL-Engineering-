@@ -286,12 +286,19 @@ class TaskQueue:
                     row = candidate
                     break
                 approved = db.execute(
-                    "SELECT 1 FROM task_approvals WHERE task_id=?",
+                    "SELECT decision_json FROM task_approvals WHERE task_id=?",
                     (candidate["task_id"],),
                 ).fetchone()
                 if approved is not None:
-                    row = candidate
-                    break
+                    decision_data = json.loads(approved["decision_json"])
+                    if isinstance(decision_data.get("expires_at"), int) and decision_data["expires_at"] >= now:
+                        row = candidate
+                        break
+                    db.execute("DELETE FROM task_approvals WHERE task_id=?", (candidate["task_id"],))
+                    self._record_event(
+                        db, candidate["task_id"], "owner_approval_expired", None, 0, now,
+                        {"reason": "approval_expired_before_worker_claim"},
+                    )
             if row is None:
                 db.commit()
                 return None
@@ -397,5 +404,6 @@ class TaskQueue:
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
             self._record_event(db, task_id, row["status"], worker_id, row["attempts"], now,
                                {"error": error} if error is not None else {"result_recorded": True})
+            db.execute("DELETE FROM task_approvals WHERE task_id=?", (task_id,))
             db.commit()
             return self._item(row)
