@@ -9,7 +9,8 @@ from typing import Any, Callable
 
 from .audit import JsonlAuditLog
 from .engine import RetryableTaskError, TaskEngine
-from .models import Task, TaskStatus
+from .models import RiskLevel, Task, TaskStatus
+from .security import classify_risk
 from .task_queue import TaskQueue
 
 
@@ -97,7 +98,13 @@ class TaskWorker:
         thread = threading.Thread(target=heartbeat, name="neel-lease-heartbeat", daemon=True)
         thread.start()
         try:
-            result = self.engine.execute(task, handler)
+            risk = classify_risk(task)
+            approval = None
+            if risk != RiskLevel.SAFE:
+                approval = self.queue.take_approval(task.task_id)
+                if approval is None:
+                    raise RuntimeError("approved task lost its one-time owner approval; owner must approve again")
+            result = self.engine.execute(task, handler, approval=approval)
         finally:
             stop.set()
             thread.join(timeout=max(1.0, interval * 2))
@@ -122,6 +129,11 @@ class TaskWorker:
         try:
             result = self._run_with_heartbeat(task, handler)
         except RetryableTaskError as exc:
+            if classify_risk(task) != RiskLevel.SAFE:
+                self.queue.finish(task.task_id, self.worker_id, error="owner approval was consumed; owner must approve again before retry")
+                self.audit.record("worker_sensitive_retry_blocked", task_id=task.task_id,
+                                  worker_id=self.worker_id, reason=str(exc))
+                return True
             delay = min(self.retry_base_seconds * (2 ** max(0, item.attempts - 1)), self.retry_max_seconds)
             retried = self.queue.retry(task.task_id, self.worker_id, error=str(exc),
                                        max_attempts=self.max_attempts, delay_seconds=delay)
