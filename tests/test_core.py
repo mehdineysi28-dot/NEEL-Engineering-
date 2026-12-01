@@ -326,6 +326,22 @@ class DurableTaskQueueTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.queue.renew_lease(task.task_id, "worker-a", lease_seconds=20)
 
+    def test_retry_is_bounded_and_delayed(self):
+        task = Task("Transient", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        self.queue.claim("worker", lease_seconds=10)
+        pending = self.queue.retry(task.task_id, "worker", error="temporary", max_attempts=2, delay_seconds=5)
+        self.assertEqual(pending.status, "pending")
+        self.assertEqual(pending.error, "temporary")
+        self.assertEqual(self.queue.claim("worker-2"), None)
+        self.now[0] += 5
+        claimed = self.queue.claim("worker-2")
+        self.assertEqual(claimed.attempts, 2)
+        failed = self.queue.retry(task.task_id, "worker-2", error="still temporary",
+                                  max_attempts=2, delay_seconds=5)
+        self.assertEqual(failed.status, "failed")
+        self.assertEqual(failed.attempts, 2)
+
     def test_only_lease_owner_can_finish(self):
         task = Task("Inspect", "analyze_text", {"text": "hello"})
         self.queue.enqueue(task)
