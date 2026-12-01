@@ -136,6 +136,36 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(WorkspaceViolation):
             guard.open_file("subdir")
 
+    def test_workspace_open_file_rejects_unsupported_flags(self):
+        guard = WorkspaceGuard(self.root / "secure-workspace")
+        unsupported = getattr(os, "O_PATH", 0)
+        if not unsupported:
+            self.skipTest("O_PATH is not available")
+        with self.assertRaises(WorkspaceViolation):
+            guard.open_file("note.txt", unsupported)
+
+    def test_workspace_root_is_pinned_against_path_replacement(self):
+        root = self.root / "pinned-workspace"
+        guard = WorkspaceGuard(root)
+        with guard.open_file("safe.txt", os.O_WRONLY | os.O_CREAT | os.O_TRUNC) as stream:
+            stream.write(b"inside")
+        moved = self.root / "moved-workspace"
+        root.rename(moved)
+        outside = self.root / "outside-workspace"
+        outside.mkdir()
+        (outside / "safe.txt").write_bytes(b"outside")
+        root.symlink_to(outside, target_is_directory=True)
+        with guard.open_file("safe.txt") as stream:
+            self.assertEqual(stream.read(), b"inside")
+        self.assertEqual((outside / "safe.txt").read_bytes(), b"outside")
+        guard.close()
+
+    def test_workspace_guard_rejects_open_after_close(self):
+        guard = WorkspaceGuard(self.root / "closed-workspace")
+        guard.close()
+        with self.assertRaises(WorkspaceViolation):
+            guard.open_file("file.txt")
+
     def test_workspace_open_file_rejects_parent_traversal(self):
         guard = WorkspaceGuard(self.root / "secure-workspace")
         with self.assertRaises(WorkspaceViolation):
