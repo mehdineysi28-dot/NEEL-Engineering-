@@ -32,6 +32,22 @@ class AppFactoryTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 build_bridge_from_environment()
 
+    def test_application_factory_wires_durable_queue_and_worker(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env = {
+                "NEEL_OWNER_ID": "owner-test",
+                "NEEL_APPROVAL_SECRET_HEX": "aa" * 32,
+                "NEEL_BRIDGE_CLIENT_KEYS": '{"test-client":"' + "bb" * 32 + '"}',
+                "NEEL_STATE_DIR": temp,
+                "NEEL_WORKER_ID": "worker-from-env",
+            }
+            with patch.dict(os.environ, env, clear=False):
+                app = build_bridge_from_environment()
+            self.assertTrue(hasattr(app, "task_queue"))
+            self.assertTrue(hasattr(app, "task_worker"))
+            self.assertEqual(app.task_worker.worker_id, "worker-from-env")
+            self.assertTrue((__import__("pathlib").Path(temp) / "tasks.sqlite3").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
