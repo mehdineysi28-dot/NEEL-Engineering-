@@ -6,6 +6,7 @@ from .engine import TaskEngine, TaskExecutionError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
 from .orchestrator import SpecialistRole, TaskOrchestrator, TaskPlan, WorkStep
 from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
+from .task_queue import QueuedTask, TaskQueue
 from .workspace import WorkspaceGuard, WorkspaceViolation
 
 __all__ = [
@@ -13,5 +14,6 @@ __all__ = [
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
     "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
     "SpecialistRole", "TaskOrchestrator", "TaskPlan", "WorkStep",
-    "WorkspaceGuard", "WorkspaceViolation", "classify_risk", "sign_request",
+    "WorkspaceGuard", "WorkspaceViolation", "QueuedTask", "TaskQueue",
+    "classify_risk", "sign_request",
 ]
