@@ -119,6 +119,27 @@ class BridgeStore:
             db.commit()
             return {"replay": False}
 
+    def authorize_read(self, nonce: str, now: int, client_id: str) -> None:
+        """Consume a one-time nonce and enforce the same per-client read rate limit."""
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            db.execute("DELETE FROM request_rate_events WHERE created_at < ?", (now - 60,))
+            recent = db.execute(
+                "SELECT COUNT(*) AS count FROM request_rate_events WHERE client_id=? AND created_at > ?",
+                (client_id, now - 60),
+            ).fetchone()["count"]
+            if recent >= self.rate_limit_per_minute:
+                db.rollback()
+                raise BridgeRateLimitError("client request rate limit exceeded")
+            db.execute("INSERT INTO request_rate_events(client_id, created_at) VALUES(?, ?)", (client_id, now))
+            try:
+                db.execute("INSERT INTO used_nonces(nonce, expires_at) VALUES(?, ?)", (nonce, now + 300))
+            except sqlite3.IntegrityError as exc:
+                db.rollback()
+                raise BridgeAuthError("nonce has already been used") from exc
+            db.commit()
+
     def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
         with closing(self._connect()) as db:
@@ -248,6 +269,31 @@ class NEELBridge:
         if method == "GET" and path == "/health":
             payload = {"status": "ok", "service": "neel-bridge", "protocol_version": "1"}
             return self._respond(start_response, "200 OK", payload)
+        if method == "GET" and path.startswith("/v1/queue/"):
+            task_id = path.removeprefix("/v1/queue/")
+            if not task_id or "/" in task_id or len(task_id) > 128:
+                return self._respond(start_response, "404 Not Found", {"error": "not_found"})
+            try:
+                key_id, _timestamp, nonce = self._authenticate(environ, path, b"")
+                self.store.authorize_read(nonce, int(self.clock()), key_id)
+                if self.task_queue is None:
+                    raise RuntimeError("durable task queue is not configured")
+                item = self.task_queue.get(task_id)
+                if item is None or item.task.requested_by != key_id:
+                    return self._respond(start_response, "404 Not Found", {"error": "task_not_found"})
+                response = {
+                    "task_id": task_id, "status": item.status, "attempts": item.attempts,
+                    "lease_until": item.lease_until, "result": json.loads(item.result_json) if item.result_json else None,
+                    "error": item.error,
+                }
+                return self._respond(start_response, "200 OK", response)
+            except BridgeAuthError as exc:
+                return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
+            except BridgeRateLimitError as exc:
+                return self._respond(start_response, "429 Too Many Requests", {"error": str(exc)})
+            except Exception:
+                self.audit.record("bridge_internal_error", path=path)
+                return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})
         if method != "POST" or path not in {"/v1/tasks", "/v1/plans", "/v1/queue"}:
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         try:
