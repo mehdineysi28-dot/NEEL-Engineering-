@@ -120,7 +120,38 @@ class WorkspaceGuard:
             os.close(dir_fd)
 
     def ensure_parent(self, candidate: str | Path) -> Path:
-        target = self.resolve(candidate)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        # Re-resolve after directory creation to catch symlink changes.
-        return self.resolve(target)
+        """Create parent directories without following symlinks.
+
+        The returned path is descriptive only; use open_file() for actual file
+        access so the operation remains anchored to the pinned directory fd.
+        """
+        raw = Path(candidate)
+        if raw.is_absolute() or not raw.parts or any(
+            part in ("", ".", "..") for part in raw.parts
+        ):
+            raise WorkspaceViolation(f"Invalid workspace-relative path: {candidate}")
+        directory = getattr(os, "O_DIRECTORY", None)
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if directory is None or nofollow is None or os.mkdir not in os.supports_dir_fd:
+            raise WorkspaceViolation("Secure directory creation is unsupported")
+        dir_fd = os.dup(self._root_fd)
+        try:
+            for part in raw.parts[:-1]:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=dir_fd)
+                except FileExistsError:
+                    pass
+                next_fd = os.open(
+                    part, os.O_RDONLY | directory | nofollow, dir_fd=dir_fd
+                )
+                os.close(dir_fd)
+                dir_fd = next_fd
+        except OSError as exc:
+            if exc.errno in (getattr(os, "ELOOP", 40), 40, getattr(os, "ENOTDIR", 20), 20):
+                raise WorkspaceViolation(
+                    "Symbolic links or non-directory path components are not allowed"
+                ) from exc
+            raise
+        finally:
+            os.close(dir_fd)
+        return self.root.joinpath(*raw.parts)
