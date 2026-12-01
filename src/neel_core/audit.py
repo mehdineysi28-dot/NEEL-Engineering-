@@ -14,10 +14,15 @@ class JsonlAuditLog:
         self._lock = Lock()
 
     def record(self, event: str, **fields: Any) -> None:
+        if not isinstance(event, str) or not event.strip():
+            raise ValueError("audit event must be a non-empty string")
+        reserved = {"timestamp", "event"}.intersection(fields)
+        if reserved:
+            raise ValueError("audit fields cannot override reserved keys: " + ", ".join(sorted(reserved)))
         entry = {
+            **fields,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "event": event,
-            **fields,
         }
         line = json.dumps(entry, ensure_ascii=False, sort_keys=True, default=str)
         with self._lock:
