@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Vázané peníze nejsou přiřazeny k žádné nákladové položce.",
+      "suggestion": "Propojte řádky smlouvy nebo objednávky s nákladovými položkami, aby se peníze zobrazily na správném místě."
+    },
+    "certified_over_committed": {
+      "fail": "Certifikované práce překračují zadanou hodnotu včetně schválených změn.",
+      "suggestion": "Schvalte změnu, která pokrývá práce navíc, nebo zkontrolujte fakturu."
+    },
+    "forecast_over_plan": {
+      "fail": "Prognóza je vyšší než plánovaná částka.",
+      "suggestion": "Zkontrolujte zdroj prognózy; pokud očekáváte úspory, zadejte ruční prognózu s odůvodněním."
+    },
+    "forecast_over_target": {
+      "fail": "Prognóza převyšuje cílové náklady položek tohoto nákladového řádku.",
+      "suggestion": "Porovnejte objednávky a subdodávky s cílovými cenami; pokud cíl už neplatí, zadejte ruční prognózu s odůvodněním."
+    },
+    "partly_awarded": {
+      "fail": "Zadána je jen část plánované částky; v prognóze mohou chybět práce, které se teprve zadají.",
+      "suggestion": "Pokud je na této položce ještě co zadávat, zadejte ruční prognózu."
+    },
+    "pending_changes": {
+      "fail": "Změnové příkazy čekají na rozhodnutí.",
+      "suggestion": "Rozhodněte o čekajících změnových příkazech; prognóza je zatím neobsahuje."
+    },
+    "snapshot_stale": {
+      "fail": "Více než měsíc nebyla uložena žádná prognóza.",
+      "suggestion": "Uložte snímek prognózy, aby zůstala čitelná historie nákladů."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Kód účtu {code} se v nákladové struktuře vyskytuje vícekrát.",
+      "suggestion": "Ponechte jeden účet na kód a přesuňte na něj jeho nákladové položky."
+    },
+    "mixed_standard": {
+      "fail": "Nákladová struktura míchá číselníky: {standards}.",
+      "suggestion": "Sestavte strukturu z jednoho číselníku; ostatní kódy na něj namapujte."
+    },
+    "account_parent_cycle": {
+      "fail": "Účet {code} je svým vlastním předkem přes {count} účtů.",
+      "suggestion": "Přiřaďte jednomu z těchto účtů nadřazený účet mimo smyčku."
+    },
+    "account_too_deep": {
+      "fail": "Účet {code} leží na úrovni {level}, hlouběji než {max} úrovní jeho číselníku.",
+      "suggestion": "Zařaďte účet pod nadřazený účet v mezích hloubky číselníku."
+    },
+    "no_account": {
+      "fail": "{count} nákladových položek v hodnotě {amount} není na žádném účtu (první: {code}).",
+      "suggestion": "Přiřaďte těmto položkám rozpočtu kód z číselníku struktury nebo přiřaďte nákladové položky k účtu."
+    },
+    "invalid_account": {
+      "fail": "{count} nákladových položek v hodnotě {amount} je na uzavřeném účtu nebo účtu, který nepřijímá zápisy (první: {code}).",
+      "suggestion": "Přesuňte nákladové položky na otevřený účet, který přijímá zápisy."
+    },
+    "own_amount_on_parent": {
+      "fail": "Účet {code} má podúčty a zároveň vlastní částku {amount}.",
+      "suggestion": "Přesuňte vlastní částku na podúčet, nebo ji ponechte jako záměrnou rezervu."
+    },
+    "rollup_mismatch": {
+      "fail": "Součet struktury {reported} se liší od součtu jejích částí {expected} o {difference}.",
+      "suggestion": "Načtěte strukturu znovu; pokud rozdíl zůstane, zkontrolujte účty bez nadřazeného účtu."
+    },
+    "allocation_incomplete": {
+      "fail": "Podíly položky {ordinal} dávají dohromady {total}{unit} místo {expected}{unit}.",
+      "suggestion": "Upravte podíly tak, aby byla rozdělena celá položka, ani více, ani méně."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Položka {ordinal} je rozdělena částečně v procentech a částečně podle množství.",
+      "suggestion": "Rozdělte položku jediným způsobem."
+    },
+    "vector_not_inherited": {
+      "fail": "Řádek smlouvy {code} leží na nákladové položce, ke které jeho položka rozpočtu není přiřazena.",
+      "suggestion": "Vraťte řádek na nákladové položky dané položky rozpočtu, nebo zaznamenejte výjimku s odůvodněním."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Riziková přirážka \"{markup}\" se počítá ze základu, který již obsahuje řádek zisku \"{profit}\", takže se marže účtuje i z peněz vyčleněných na riziko",
+      "suggestion": "Počítejte tento řádek z přímých nákladů, pokud standardní tržní metoda záměrně nezařazuje riziko až za režii a zisk"
+    },
+    "order_is_declared": {
+      "fail": "Pořadí {order} používá více řádků přirážek: {markups}",
+      "suggestion": "Každému řádku přirážky přidělte vlastní pořadí, aby bylo jednoznačné, které přirážky vstupují do základu dalších"
+    },
+    "percentage_within_band": {
+      "fail": "\"{markup}\" má jako řádek kategorie {category} hodnotu {percentage}%, mimo přiměřené rozpětí 0 až {ceiling}%",
+      "suggestion": "Zkontrolujte desetinnou čárku. Řádek se v každém případě oceňuje přesně podle zadání"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "\"{markup}\" se vztahuje na \"{apply_to}\", ale žádný řádek mu nepředchází, takže se počítá pouze z přímých nákladů",
+      "suggestion": "Přesuňte jej za řádky, které mají vstoupit do jeho základu, nebo jej počítejte z přímých nákladů"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" nabízí {percentage}% oproti sazebníku, což je mimo věrohodné pásmo plus/minus {band}%",
+      "duplicate": "\"{markup}\" je druhá přirážka nebo sleva z nabídky na stejný rozsah jako \"{other}\", takže se obě sčítají",
+      "suggestion": "Ponechte u každého rozpočtu nebo oddílu jednu přirážku nebo slevu a zkontrolujte znaménko i desetinnou čárku. Položka se v každém případě ocení přesně podle zadání"
+    }
+  },
+  "common": {
+    "ok": "V pořádku"
+  },
+  "export": {
+    "generated": "Vygenerováno",
+    "content_digest": "Kontrolní otisk obsahu"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Pracovník {worker} má na tento den vykázáno {hours} h, což překračuje limit {max} h",
+      "suggestion": "Před odesláním přiřaďte hodiny ke správnému dni nebo pracovníkovi"
+    },
+    "line_complete": {
+      "fail": "Řádek {line} není úplný: {reason}",
+      "labour_xor_plant": "musí být vykázána buď práce, nebo stroj, nikoli obojí ani žádná z možností",
+      "hours_positive": "počet hodin musí být větší než nula",
+      "cost_code_required": "je vyžadován nákladový kód",
+      "suggestion": "Před odesláním výkazu práce doplňte řádek"
+    },
+    "cost_code_resolves": {
+      "fail": "Kód '{code}' na řádku {line} neodpovídá žádné položce soupisu prací ani WBS v tomto projektu",
+      "suggestion": "Vyberte nákladový kód nebo WBS, který existuje v projektovém soupisu prací"
+    },
+    "daywork_needs_variation": {
+      "fail": "Řádek práce v režii {line} není propojen s otevřenou změnou",
+      "suggestion": "Propojte práci v režii se změnou, na jejímž základě byla zadána"
+    },
+    "plant_needs_equipment": {
+      "fail": "Řádek stroje {line} neuvádí žádné zařízení",
+      "suggestion": "Přiřaďte stroj, aby bylo možné ocenit strojohodiny"
+    },
+    "approved_immutable": {
+      "fail": "Tento výkaz práce má stav {status} a nelze jej upravovat",
+      "suggestion": "Pro opravu schválených hodin zaúčtujte storno výkaz práce"
+    },
+    "offline_clock_plausible": {
+      "fail": "Zařízení, které tento den zaznamenalo, mělo čas o {minutes} minut napřed oproti serveru",
+      "suggestion": "Nastavte čas zařízení, aby bylo možné záznamy seřadit správně"
+    },
+    "offline_sync_delay": {
+      "fail": "Práce proběhla dne {date}, ale do kanceláře se údaje dostaly až o {days} dní později",
+      "suggestion": "Před schválením ověřte hodiny podle skutečného pracovního dne; vyúčtování již může být uzavřeno"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Řádek {line} eviduje práci od {start} do {end} dne {date}, tedy v rámci polední zákazu práce venku od {ban_from} do {ban_to}",
+      "suggestion": "Pokud se práce konala venku na přímém slunci, přesuňte ji mimo hodiny zákazu; práce v interiéru a vyňaté sektory se to netýká"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} se přihlásil v {time} {distance} m mimo oplocení staveniště a žádný vedoucí to neschválil",
+      "suggestion": "Požádejte vedoucího, aby hodinový záznam schválil nebo zamítl s uvedením důvodu"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} má překrývající se směny začínající v {first} a {second}",
+      "suggestion": "Opravte časy příchodu nebo odchodu tak, aby se směny nepřekrývaly"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} se přihlásil v {time} a nikdy se neodhlásil",
+      "suggestion": "Zaznamenejte čas odchodu nebo zadejte směnu do výkazu práce ručně"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} návrhů výměr stále čeká na kontrolu a zde se neoceňuje",
+      "suggestion": "Projděte frontu ke kontrole, aby potvrzené výměry odpovídaly výkresu"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Položka {ordinal} nesmí mít nulové nebo chybějící množství",
+      "suggestion": "Zadejte množství větší než 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Položka {ordinal} by měla mít přiřazenou jednotkovou cenu",
+      "suggestion": "Přiřaďte cenu z cenové databáze"
+    },
+    "position_has_description": {
+      "fail": "Položka {ordinal} nesmí mít prázdný popis"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Duplicitní číslo '{ordinal}' bylo nalezeno u {count} položek"
+    },
+    "unit_rate_in_range": {
+      "fail": "Položka {ordinal}: cena {rate} je >{threshold} (5násobek mediánu)",
+      "suggestion": "Ověřte tuto jednotkovou cenu – je neobvykle vysoká"
+    },
+    "negative_values": {
+      "fail": "Položka {ordinal} má záporné hodnoty: {details}",
+      "suggestion": "Opravte záporné hodnoty – použijte kladná čísla"
+    },
+    "unrealistic_rate": {
+      "fail": "Položka {ordinal}: podrobnosti: {details}",
+      "suggestion": "Ověřte tuto hodnotu – zdá se nereálně vysoká",
+      "not_assessed_no_currency": "{count} položek nebylo posouzeno: soupis prací neuvádí měnu, takže peněžní limity (uvedené v {reference}) nebylo možné přepočítat do jeho měny",
+      "not_assessed_no_currency_suggestion": "Nastavte měnu projektu nebo u položek uveďte měnu",
+      "not_assessed_no_rate": "{count} položek v {currency} nebylo posouzeno: není uložen kurz z {reference} do {currency}, takže peněžní limity nebylo možné přepočítat pro tento soupis prací",
+      "not_assessed_no_rate_suggestion": "Přidejte kurz z {reference} do {currency} do kurzovního lístku nebo projektových směnných kurzů"
+    },
+    "total_mismatch": {
+      "fail": "Položka {ordinal}: vypočteno {computed} != uloženo {stored} (rozdíl={diff})",
+      "suggestion": "Přepočítejte celkovou cenu = množství × jednotková cena"
+    },
+    "resource_split_mismatch": {
+      "fail": "Položka {ordinal}: mezisoučet zdrojů {subtotal} se liší od jednotkové ceny {rate} o {diff}",
+      "suggestion": "Zkontrolujte množství a ceny zdrojů – jejich součet na jednotku musí odpovídat jednotkové ceně položky"
+    },
+    "empty_unit": {
+      "fail": "Položka {ordinal} má prázdnou nebo chybějící měrnou jednotku",
+      "suggestion": "Přiřaďte měrnou jednotku (m, m2, m3, kg, ks, soubor apod.)"
+    },
+    "section_without_items": {
+      "fail": "Oddíl {ordinal} ({title}) neobsahuje podřízené položky",
+      "suggestion": "Přidejte položky do tohoto oddílu nebo prázdný oddíl odstraňte"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Položka {ordinal}: jednotková cena {rate}/{unit} překračuje referenční limit {threshold}/{unit} – může být nereálná",
+      "suggestion": "Ověřte cenu – obvyklé ceny pro {unit} by měly být pod {threshold}. Zkontrolujte jednotky a desetinná místa.",
+      "not_assessed_no_currency": "{count} položek nebylo posouzeno: soupis prací neuvádí měnu, takže referenční limity (uvedené v {reference}) nebylo možné přepočítat do jeho měny",
+      "not_assessed_no_currency_suggestion": "Nastavte měnu projektu nebo u položek uveďte měnu",
+      "not_assessed_no_rate": "{count} položek v {currency} nebylo posouzeno: není uložen kurz z {reference} do {currency}, takže referenční limity nebylo možné přepočítat pro tento soupis prací",
+      "not_assessed_no_rate_suggestion": "Přidejte kurz z {reference} do {currency} do kurzovního lístku nebo projektových směnných kurzů"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} z {total_count} položek ({percent}) používá paušální cenu – překročen limit {threshold}",
+      "suggestion": "Pro přesnější kalkulaci rozepište paušální položky na měřitelné množství (m, m2, m3, kg, ks)"
+    },
+    "cost_concentration": {
+      "fail": "Položka {ordinal} tvoří {share} celkové ceny soupisu prací ({value} z {grand_total}) – překročen limit {threshold}",
+      "suggestion": "Rozdělte položku na menší části nebo ověřte cenu – jedna položka by neměla dominovat rozpočtu"
+    },
+    "currency_consistency": {
+      "fail": "Nalezeny různé měny: {currencies}",
+      "suggestion": "V celém soupisu prací používejte jednu měnu"
+    },
+    "measurement_consistency": {
+      "fail": "Soupis prací kombinuje metrické a imperiální jednotky – používejte jednotný systém",
+      "suggestion": "Převeďte všechna množství buď na metrické, nebo na imperiální jednotky"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Cenový dopad revize ve výši {amount} dosud není zachycen jako změna",
+      "suggestion": "Z tohoto porovnání revizí vytvořte návrh žádosti o změnu, abyste mohli sledovat cenový dopad"
+    },
+    "base_date_readable": {
+      "fail": "Základní datum '{base_date}' není platné datum, proto se soupis prací daní dnešní sazbou místo sazby platné k jeho datu",
+      "suggestion": "Uveďte cenovou základnu jako den, měsíc, čtvrtletí nebo rok ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Daňové datum '{tax_date}' není platné datum, proto se soupis prací daní dnešní sazbou místo sazby platné k jeho datu",
+      "suggestion": "Uveďte daňové datum jako den, měsíc, čtvrtletí nebo rok ({shapes}), nebo jej vymažte pro použití základního data soupisu prací"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Import z {format}: položka {ordinal}, pole {field} nedorazilo nepoškozené (soubor: {original}, výkaz: {written})",
+      "fail_export": "Export do {format}: položka {ordinal}, pole {field} nebylo vypsáno nepoškozené (výkaz: {original}, soubor: {written})",
+      "suggestion": "Otevřete zprávu o výměně dat tohoto souboru, opravte řádek nebo zdroj a výměnu zopakujte"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Položce {ordinal} chybí nákladová skupina DIN 276 KG",
+      "suggestion": "Přiřaďte třímístnou nákladovou skupinu DIN 276 (např. 330 pro stěny)"
+    },
+    "valid_cost_group": {
+      "fail": "Neplatný kód DIN 276 '{code}' u položky {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Položka {ordinal}: KG {child} nespadá pod nadřazenou KG {parent} (očekávaná předpona '{prefix}')",
+      "suggestion": "Přesuňte položku pod správnou nadřazenou položku nebo upravte kód KG podle hierarchie ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "V soupisu prací chybí skupina KG {group} – {group_name}",
+      "suggestion": "Pro úplné pokrytí doplňte položky pro KG {group} ({group_name})"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Číslo položky '{ordinal}' neodpovídá masce GAEB OZ-Maske tohoto souboru",
+      "suggestion": "Použijte OZ-Maske souboru, např. 001.001.0010 nebo 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Položka {ordinal}: koncová položka nemá nadřazený oddíl – hierarchie GAEB LV vyžaduje nadřazenou Leistungsgruppe",
+      "suggestion": "Přiřaďte položku k nadřazenému oddílu (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Položka {ordinal}: jednotková cena (Einheitspreis) {rate} je záporná (jednotka='{unit}') – zápornou cenu nelze přenést v GAEB",
+      "zero": "Položka {ordinal}: jednotková cena (Einheitspreis) je 0.00 (jednotka='{unit}') – potvrďte, že jde o nabídnutou nulovou cenu, nikoli o chybějící cenu",
+      "suggestion": "Zadejte kladnou jednotkovou cenu (Einheitspreis) nebo označte položku jako Bedarfsposition (volitelné práce) či paušál (jednotka='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Hlavnímu oddílu '{ordinal}' chybí kód GAEB Leistungsbereich (očekáván třímístný kód oboru, např. '012')",
+      "suggestion": "Doplňte třímístný kód oboru (Leistungsbereich) do oddílu – např. '012' pro zemní práce, '013' pro zednické práce"
+    },
+    "quantity_decimals": {
+      "fail": "Položka {ordinal}: množství {quantity} má {decimals} desetinných míst – konvence GAEB X83 povoluje nejvýše 3",
+      "suggestion": "Zaokrouhlete množství nejvýše na 3 desetinná místa podle GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Položka {ordinal} je položka dle potřeby bez součtu: částka {total} se zobrazuje, ale nezapočítává se do žádného součtu",
+      "suggestion": "Při odvolání ji zadejte zvlášť; podle GAEB zůstává mimo nabídkovou cenu"
+    },
+    "ordinal_changed": {
+      "fail": "Položka {ordinal}: OZ změněno oproti zdrojovému souboru ({source}); zadavatel páruje nabídku podle OZ",
+      "suggestion": "Obnovte původní OZ, aby nabídka a odkazy zadavatele souhlasily"
+    },
+    "unit_exportable": {
+      "fail": "Položka {ordinal}: jednotka '{unit}' se nevejde do 4znakového pole GAEB QU a při exportu by byla zkrácena",
+      "suggestion": "Použijte kód jednotky GAEB s nejvýše 4 znaky (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Položka {ordinal}: krátký text má {length} znaků; export GAEB jej zkrátí na 70",
+      "suggestion": "Zkraťte krátký text na 70 znaků a podrobnosti ponechte v dlouhém textu"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Položce {ordinal} chybí kód prvku NRM",
+      "suggestion": "Přiřaďte kód prvku NRM 1/2 (např. 2.6.1 pro obvodové stěny)"
+    },
+    "valid_element": {
+      "fail": "Neplatný kód NRM '{code}' u položky {ordinal}"
+    },
+    "completeness": {
+      "fail": "V soupisu prací chybí skupina NRM {group} – {group_name}",
+      "suggestion": "Doplňte položky pro skupinu NRM {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Nákladový plán neuvádí základní datum, ke kterému platí jeho ceny",
+      "suggestion": "Zaznamenejte základní datum do soupisu prací. Bez něj nelze určit, zda je cena zastaralá nebo jakou inflaci je ještě nutné započítat"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Nákladový plán neuvádí, pro jakou fázi projektování byl sestaven",
+      "suggestion": "Zaznamenejte fázi. Očekávaná přesnost nákladového plánu závisí na fázi jeho zpracování; neuvedená fáze vyvolává nesprávná očekávání"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Nákladový plán neobsahuje náklady hlavního dodavatele na zařízení a provoz staveniště ani ve skupině {group}, ani jako přirážku",
+      "overheads_and_profit": "Nákladový plán neobsahuje režii a zisk hlavního dodavatele ani ve skupině {group}, ani jako přirážku",
+      "suggestion": "Přidejte tyto náklady jako prvek skupiny NRM nebo jako přirážku k vyměřeným pracím. Oba postupy jsou správné; bez nich jsou náklady stavby neúplné"
+    },
+    "risk_allowance_present": {
+      "fail": "Nákladový plán neobsahuje rezervu na rizika",
+      "suggestion": "Přidejte rezervu na rizika jako skupinu NRM 13 nebo jako rizikovou přirážku. Plán bez rezervy předkládá jedinou částku, jako by byla jistá"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Položce {ordinal} chybí kód MasterFormat",
+      "suggestion": "Přiřaďte kód MasterFormat (např. 03 30 00 pro monolitický beton)"
+    },
+    "valid_division": {
+      "fail": "Neplatný kód MasterFormat '{code}' u položky {ordinal}",
+      "suggestion": "Použijte šestimístný formát MasterFormat: XX XX XX (např. 03 30 00)"
+    },
+    "completeness": {
+      "fail": "V soupisu prací chybí oddíl {division} – {division_name}",
+      "suggestion": "Doplňte položky pro oddíl {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí kód SINAPI",
+      "suggestion": "Přiřaďte kód skladby SINAPI (např. 87878 pro beton C30)"
+    },
+    "valid_code": {
+      "fail": "Neplatný kód SINAPI '{code}' u položky {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Položce {ordinal} chybí oddíl NBR 12721",
+      "suggestion": "Označte položku oddílem NBR 12721 (S1 = preliminares, S2 = infra-estrutura, ..., S11 = serviços complementares)"
+    },
+    "valid_section": {
+      "fail": "Oddíl NBR 12721 '{code}' u položky {ordinal} není jedním z S1..S11",
+      "suggestion": "Použijte kódy S1 až S11 (např. S3 pro supra-estrutura)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí kód ГЭСН/ФЕР",
+      "suggestion": "Přiřaďte kód ГЭСН (např. 06-01-001-01 pro beton)"
+    },
+    "valid_code": {
+      "fail": "Kód ГЭСН '{code}' neodpovídá formátu XX-XX-XXX-XX",
+      "suggestion": "Použijte formát NN-NN-NNN-NN (např. 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Položka {ordinal} odkazuje na normu {code}, ale neobsahuje rozpad zdrojů",
+      "suggestion": "Importujte normované množství práce, strojů a materiálů nebo uveďte důvod odchylky této položky"
+    },
+    "labour_hours_present": {
+      "fail": "Položka {ordinal} ({code}) má rozpad zdrojů bez pracovních hodin",
+      "suggestion": "Doplňte normované člověkohodiny; režie a kalkulovaný zisk se normují z mezd a bez nich je nelze vypočítat"
+    },
+    "price_level_declared": {
+      "fail": "Rozpočet neuvádí cenovou úroveň svých částek",
+      "suggestion": "Uveďte cenovou úroveň (datum) a použitý přepočtový index, aby kontrolující mohl dospět ke stejnému součtu"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Položka {ordinal} není přiřazena k žádnému Lot technique",
+      "suggestion": "Přiřaďte technický oddíl (Lot technique), např. Lot 01 Gros Œuvre"
+    },
+    "pricing_complete": {
+      "fail": "Oceněno je pouze {priced}/{total} položek ({percent}) – pod hranicí 80%",
+      "suggestion": "Před odevzdáním DPGF oceňte všechny položky"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Číslo položky '{ordinal}' neodpovídá formátu ÖNORM XX.XX.XXXXA",
+      "suggestion": "Použijte formát ÖNORM B 2063 (např. 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Položka {ordinal}: popis je příliš krátký ({length} znaků, minimum 20)",
+      "suggestion": "Doplňte podrobnosti do popisu položky podle ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí kód GB/T 50500",
+      "suggestion": "Přiřaďte devítimístný kód GB/T 50500 (např. 010101001)"
+    },
+    "valid_code": {
+      "fail": "Neplatný kód GB/T 50500 '{code}' – očekáváno 9 nebo 12 číslic nebo doplňkový kód jako 01B001"
+    },
+    "code_unique": {
+      "fail": "Kód položky '{code}' je v jednom dílčím objektu použit vícekrát"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí kód CPWD/DSR",
+      "suggestion": "Přiřaďte odkaz na položku CPWD DSR (např. 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Jednotka '{unit}' u položky {ordinal} není standardní podle IS 1200",
+      "suggestion": "Použijte standardní jednotky IS 1200: m, m2, m3, kg, nos, rm apod."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Položka {ordinal} nemá maďarský kód položky",
+      "invalid": "Kód '{code}' u položky {ordinal} neodpovídá ani jednomu ze dvou číselníků položek",
+      "suggestion": "Pro pozemní stavby se používá MA-CC-SS-II (kapitoly 01 až 17), pro infrastrukturu šesti- nebo sedmimístné číslo položky z projektového číselníku"
+    },
+    "chapter_recognised": {
+      "fail": "Kapitola {chapter} u položky {ordinal} není jednou ze sedmnácti kapitol číselníku položek"
+    },
+    "material_fee_split": {
+      "fail": "Položka {ordinal}: materiál {material} plus cena práce {fee} se nerovná ceně {rate}",
+      "suggestion": "Opravte jednotkové ceny materiálu a práce nebo výslednou cenu, aby rozdělení souhlasilo"
+    },
+    "item_number_unique": {
+      "fail": "Číslo {number} je použito u {count} položek, ale musí označovat jedinou",
+      "suggestion": "Před předáním soupisu prací objednateli přidělte každé položce vlastní projektové číslo"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Kód '{code}' u položky {ordinal} neuvádí, z jakého ceníku pochází",
+      "suggestion": "Oficiální kód voce začíná regionem a rokem vydání ceníku, například TOS25_01.A03.001.001 (Toscana 2025). Zkopírujte kód přesně podle regionálního ceníku, importujte položku z ceníku nebo novou cenu označte NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Položka {ordinal} neodkazuje na žádnou položku prezzario",
+      "suggestion": "Vyberte položku z importovaného regionálního ceníku nebo ji označte jako nuovo prezzo (NP) doložené cenovou kalkulací"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Soupis prací neobsahuje samostatný řádek bezpečnostních nákladů, na které se nevztahuje nabídková sleva",
+      "suggestion": "Přidejte oneri della sicurezza jako samostatný oddíl nebo přirážku, oceněnou podle bezpečnostní kapitoly ceníku nebo plánu bezpečnosti"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Položka {ordinal} ({code}) neuvádí podíl mzdových nákladů",
+      "suggestion": "Převezměte incidenza della manodopera z ceníku nebo přidejte pracovní zdroj, aby bylo možné mzdové náklady v nabídce uvést samostatně"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Ceny regionálního ceníku již zahrnují režii (13–17%) a zisk (10%). Jejich opětovné přidání zvyšuje celkovou cenu přibližně o {percent}%.",
+      "suggestion": "Odstraňte ze soupisu prací přirážky režie a zisku nebo je ponechte pouze u položek oceněných vlastní kalkulací (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Položka {ordinal} neuvádí kapitolu deviz general",
+      "suggestion": "Zařaďte řádek do příslušné kapitoly a podkapitoly HG 907/2016, například 4.1 pro stavební a montážní práce nebo 5.1 pro zařízení staveniště"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Kód deviz '{code}' u položky {ordinal} není kapitolou ani podkapitolou deviz general",
+      "suggestion": "Použijte kód z kapitol 1 až 6 deviz general podle HG 907/2016, například 1.2, 2, 3.5, 4.1, 5.1 nebo 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Položka {ordinal} neobsahuje položku jednotného ceníku (ΝΕΤ)",
+      "suggestion": "Uveďte položku ΝΕΤ, podle které je řádek oceněn, například ΟΙΚ 32.01.06, nebo ΝΑΟΙΚ pro novou položku"
+    },
+    "net_article_valid": {
+      "invalid": "Položka '{code}' na řádku {ordinal} nemá formát položky ΝΕΤ",
+      "chapter": "Položka '{code}' na řádku {ordinal} začíná kapitolou {chapter}, kterou ceník pozemních staveb neobsahuje",
+      "suggestion": "Uveďte předponu ceníku a číslo položky, například ΟΙΚ 38.20.02, ΟΔΟ Α-2 nebo ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Položka {ordinal} neuvádí kapitolu souhrnného rozpočtu",
+      "suggestion": "Zařaďte řádek do příslušné kapitoly зведений кошторисний розрахунок, 1 až 12; stavební práce hlavního objektu patří do kapitoly 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Kapitola {chapter} u položky {ordinal} není jednou z dvanácti kapitol souhrnného rozpočtu",
+      "suggestion": "Použijte číslo kapitoly od 1 do 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí číslo birim fiyat poz",
+      "suggestion": "Přiřaďte číslo Bayındırlık poz (např. 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Poz '{code}' není ani aktuálním číslem jednotkového ceníku (XX.XXX.XXXX), ani starším číslem (XX.XXX/X)",
+      "suggestion": "Použijte číslo z ceníku, např. 15.140.1002, nebo 04.013/1 u starší smlouvy; vlastní kalkulované položky číslujte jako ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' na položce {ordinal} začíná číslem {chapter}, které není kapitolou žádného ceníku jednotkových cen, který tato kontrola zná",
+      "suggestion": "Kniha ministerstva čísluje pozemní stavby 15, strojní instalace 25 a elektroinstalace 35, ceny zdrojů pod 10 a analýzy strojů pod 19. Ověřte číslo podle ceníku, ze kterého bylo převzato, nebo očíslujte vlastní položku ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Jednotka '{unit}' na položce {ordinal} není jednotkou, ve které ceníky jednotkových cen měří",
+      "suggestion": "Použijte jednotku, kterou ceník u položky uvádí, například m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' se v tomto rozpočtu měří v {count} různých jednotkách ({units})",
+      "suggestion": "Číslo poz je definováno v jedné jednotce. Převeďte řádky na jednotku ceníku nebo dejte odlišné práci vlastní číslo"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' je v tomto rozpočtu oceněno {count} různými jednotkovými cenami ({rates})",
+      "suggestion": "Jedno číslo poz má v rozpočtu jednu jednotkovou cenu. Použijte jednu cenu nebo odlišnou položku očíslujte zvlášť jako vlastní položku"
+    },
+    "own_item_analysed": {
+      "fail": "Vlastní položka '{code}' na položce {ordinal} nemá kalkulaci ceny",
+      "suggestion": "Položka, kterou ceník nemá, se oceňuje vlastní kalkulací. Přidejte pod řádek zdroje práce, materiálu a strojů nebo napište kalkulaci do poznámky"
+    },
+    "profit_overhead_once": {
+      "fail": "Zisk a režie zhotovitele jsou uplatněny na {count} řádcích, dohromady {total} procent, nad jednorázových {limit} procent",
+      "suggestion": "Těch 25 procent se přičítá jednou. Ponechte jeden řádek a zcela jej odstraňte, jsou-li sazby zveřejněné jednotkové ceny, které je již obsahují"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Výkaz výměr je oceněn zveřejněnými jednotkovými cenami, které již obsahují zisk zhotovitele a režijní náklady, přesto jsou přidány znovu ({percent} procent)",
+      "suggestion": "Odstraňte z výkazu výměr řádek zisku a režií, nebo vypněte nastavení „Ceny jsou zveřejněné jednotkové ceny“, pokud jsou vaše sazby bez nich"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Poz '{code}' na položce {ordinal} je měřen v '{unit}', ale nainstalovaný jednotkový ceník jej definuje v '{book_unit}'",
+      "suggestion": "Číslo poz je definováno v jedné jednotce. Změřte řádek v jednotce ceníku, nebo odlišnou práci očíslujte jako vlastní položku (ÖZEL-1)",
+      "not_installed": "Národní báze jednotkových cen ({region}) není nainstalována, a proto nebyly jednotky a ceny {count} čísel poz porovnány s vydaným ceníkem. Načtěte ji ze stránky importu nákladové databáze",
+      "unavailable": "Národní bázi jednotkových cen ({region}) se nepodařilo přečíst, a proto nebyly jednotky a ceny {count} čísel poz porovnány s vydaným ceníkem"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' na položce {ordinal}: cena {rate} je o {percent} procent nižší než vydaná cena {published} v nainstalovaném jednotkovém ceníku",
+      "above": "Poz '{code}' na položce {ordinal}: cena {rate} je o {percent} procent vyšší než vydaná cena {published} v nainstalovaném jednotkovém ceníku",
+      "fail": "To je více než {limit} procent nastavených pro tuto kontrolu",
+      "suggestion": "Porovnání používá zde nainstalovanou bázi jednotkových cen, která neeviduje rok svého ceníku. Vydané ceny stavebních, strojních a elektrických oddílů již obsahují {markup} procent zisku zhotovitele a režie. Cena pod vydanou cenou je po slevě z výběrového řízení obvyklá; ověřte, zda je rozdíl záměrný",
+      "repriced": "Národní báze jednotkových cen ({region}) je převedena na jiný trh nebo měnu, a proto nebyly ceny porovnány s vydanými cenami. Pro spuštění této kontroly vraťte bázi na její domácí trh",
+      "currency_differs": "Ceny na {count} řádcích jsou v {currency}, zatímco jednotkový ceník je v {book_currency}, a proto nebyly porovnány s vydanými cenami",
+      "currency_unknown": "Měna {count} řádků není zaznamenána, a proto jejich ceny nebyly porovnány s vydanými cenami v {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Daňový řádek '{line}' účtuje KDV sazbou {rate} procent, což není sazba stanovená tureckým právem; KDV činí 20, 10 nebo 1 procento",
+      "fail_superseded": "Daňový řádek '{line}' účtuje KDV sazbou {rate} procent, která byla nahrazena 10. července 2023; KDV nyní činí 20, 10 nebo 1 procento",
+      "suggestion": "Nastavte řádek KDV na 20 procent, případně na 10 nebo 1 procento, pokud dodávka splňuje podmínky, nebo na 0 u osvobozené dodávky"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí kód 積算",
+      "suggestion": "Přiřaďte kód položky 積算基準"
+    },
+    "metric_units": {
+      "fail": "Jednotka '{unit}' u položky {ordinal} není standardní",
+      "suggestion": "Použijte standardní metrické jednotky: m, m2, m3, kg, t, 式 apod."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Položce {ordinal} chybí kód konceptu FIEBDC-3",
+      "suggestion": "Přiřaďte kód FIEBDC-3 (např. E04CM040 nebo 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Neplatný kód FIEBDC-3 '{code}' u položky {ordinal}",
+      "suggestion": "Použijte alfanumerický formát FIEBDC-3 (např. E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Položka {ordinal} má neúplnou kalkulaci APU; chybějí nákladové složky: {missing}",
+      "suggestion": "Doplňte chybějící složky přímých nákladů (práce, materiály, stroje) do kalkulace jednotkové ceny"
+    },
+    "iva_rate_valid": {
+      "fail": "Položka {ordinal} má neplatnou sazbu IVA {rate}; mexická IVA činí 16, 8 (pohraniční oblast) nebo 0 procent",
+      "suggestion": "Nastavte sazbu IVA na 16 procent (základní), 8 procent (pohraniční oblast) nebo 0 procent"
+    },
+    "subcontract_retencion": {
+      "fail": "Subdodavatelská položka {ordinal} neuvádí, zda se uplatňují daňové srážky IVA/ISR",
+      "suggestion": "Zaznamenejte srážky IVA a ISR u subdodavatelské položky nebo uveďte, že se neuplatňují"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Údaje vystavitele CFDI nejsou úplné pro export nabídky; chybí: {missing}",
+      "invalid_rfc": "RFC '{rfc}' není platné CFDI RFC (12 znaků pro společnost, 13 pro fyzickou osobu)",
+      "suggestion": "V projektovém profilu nastavte RFC vystavitele, regimen fiscal a uso CFDI pro fakturaci CFDI 4.0"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Uzly s vedlejšími účinky nemají kontrolní bránu: {nodes}",
+      "suggestion": "Před publikováním přidejte validační bránu nebo bránu lidského schválení na každou cestu od spouštěcího/AI uzlu ke každému zapisujícímu uzlu."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Developerský projekt vyžaduje aktivní vázaný účet podle regulátora '{regulator}'",
+      "suggestion": "Otevřete vázaný účet u banky s licencí regulátora v části Soulad s předpisy → Vázané účty"
+    },
+    "escrow_iban_valid": {
+      "fail": "Vázaný účet {account}: IBAN '{iban}' nevyhovuje strukturální kontrole ISO 13616",
+      "suggestion": "Opravte IBAN: kód země, délka a kontrolní součet musí odpovídat ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Vázaný účet {account}: účetní zůstatek {ledger} se liší o {drift} od součtu transakcí {transactions}",
+      "suggestion": "Odsouhlaste vázaný účet – prověřte nezaúčtované příjmy nebo chybějící debety"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Smlouva {contract}: vlastnické podíly dávají součet {total}% (musí být přesně 100%)",
+      "suggestion": "Upravte procentní podíly stran tak, aby jejich součet byl 100.00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Smlouva {contract}: součet splátek {instalments} se liší od hodnoty smlouvy {contract_value} (rozdíl {drift})",
+      "suggestion": "Upravte platební kalendář tak, aby součet splátek odpovídal celkové hodnotě smlouvy"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Rezervace {reservation}: expires_at {expires} není v budoucnosti",
+      "suggestion": "Prodlužte rezervaci nebo změňte její stav na vypršela/zrušena"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Provizní smlouva {agreement}: problém: {issue}",
+      "suggestion": "Použijte sazbu od 0.1% do 15%, pevnou částku nebo neprázdnou stupnici pásem"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Cenová matice {matrix}: násobitel {multiplier} pravidla '{factor}' je mimo [-0.50, 2.00]",
+      "suggestion": "Omezte úpravy na -50% až +200%, abyste předešli nereálným cenám pozemků"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Escrow účet {account}: uvolněno {released} překračuje limit {cap} (certifikovaný postup {progress}% vybraných prostředků)",
+      "suggestion": "Další uvolnění pozdržte do dalšího certifikátu postupu, nebo zaznamenejte certifikát, který postup zvyšuje"
+    },
+    "broker_licence_default_label": "makléřská licence",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Makléř {broker} k datu {date} pro {deal} neměl platnou {label}",
+      "suggestion": "Zaznamenejte licenci pokrývající datum obchodu, nebo převeďte obchod na licencovaného makléře"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{label} makléře {broker} končí {date}, za {days} dní",
+      "suggestion": "Obnovte licenci před jejím koncem a aktualizujte záznam o licenci"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Položka {ordinal} „{description}“ ({amount}) je v rozpočtu naceněna, ale žádná činnost ji nenese, takže její náklady nejsou v harmonogramu",
+      "suggestion": "Zadejte položce množství nebo ji propojte s činností a poté harmonogram vygenerujte znovu."
+    },
+    "cost_reconciliation": {
+      "fail": "Harmonogram nese {planned} z {bill} rozpočtu: {difference} naceněných prací není v žádné činnosti",
+      "suggestion": "Zkontrolujte položky, které uvádí kontrola pokrytí, a poté harmonogram vygenerujte znovu."
+    },
+    "duration_vs_norm": {
+      "fail": "Činnost '{activity}' trvá {duration} pracovních dní, zatímco normy práce a strojů dávají {norm}",
+      "suggestion": "Zkontrolujte množství, četu a normohodiny položky, nebo ručně změněnou dobu trvání."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Činnost '{activity}' nemá vazbu typu {ends} (otevřený konec / nepropojená činnost)",
+      "both": "předchůdce ani následník",
+      "predecessor": "předchůdce",
+      "successor": "následník",
+      "suggestion": "Zapojte činnost do sítě vazbou na předchůdce i následníka nebo ji označte jako počáteční/koncový milník"
+    },
+    "negative_lag": {
+      "fail": "Vazba {predecessor} -> {successor} používá záporný odstup ({lag} dní), tedy předstih, který zkresluje kritickou cestu",
+      "suggestion": "Nahraďte předstih samostatnou činností nebo vazbou SS/FF, aby posloupnost zůstala obhajitelná"
+    },
+    "excessive_lag": {
+      "fail": "Vazba {predecessor} -> {successor} má odstup {lag} dní, nad limitem {threshold} dní",
+      "suggestion": "Modelujte čekání jako samostatnou činnost (nákup, zrání, schválení), aby bylo možné sledovat její stav a vyrovnávat zdroje"
+    },
+    "hard_constraints": {
+      "fail": "Činnost '{activity}' má pevné datumové omezení ({constraint}), které přebíjí logiku sítě",
+      "suggestion": "Použijte měkké omezení (zahájení nejdříve) nebo určete datum pomocí vazeb, aby se činnost mohla posunout při zpoždění předchůdců"
+    },
+    "negative_float": {
+      "fail": "Činnost '{activity}' má zápornou celkovou časovou rezervu ({float} dní), takže harmonogram nelze splnit při daných vazbách",
+      "suggestion": "Změňte pořadí prací, zmírněte pevné omezení nebo přidejte doložený plán nápravy, aby rezerva byla nulová či kladná"
+    },
+    "high_float": {
+      "fail": "Činnost '{activity}' má velmi vysokou celkovou časovou rezervu ({float} dní), nad limitem {threshold} dní",
+      "suggestion": "Zkontrolujte chybějící vazbu na následníka – vysoká rezerva obvykle znamená slabé propojení činnosti se sítí"
+    },
+    "missing_duration": {
+      "fail": "Činnost '{activity}' má neplatné trvání ({duration} dní) pro úkol, který není milníkem",
+      "suggestion": "Zadejte kladné trvání v pracovních dnech nebo řádek označte jako milník, pokud skutečně jde o událost s nulovým trváním"
+    },
+    "duration_on_project_week": {
+      "fail": "Činnost '{activity}' je uložena jako {stored} pracovních dní, spočítaných od pondělí do pátku mezi {start} a {end}; podle projektového týdne {calendar} tyto termíny zahrnují {expected}",
+      "suggestion": "Znovu uložte termíny činnosti, aby se trvání přepočítalo podle pracovního týdne projektu, nebo trvání zadejte záměrně"
+    },
+    "dates_match_source": {
+      "fail": "Činnost {activity} končí o {days} dní jinak než konec v importovaném souboru ({source}).",
+      "suggestion": "Porovnejte přepočtená data se zdrojovým souborem a pak je přijměte, nebo obnovte data ze zdroje."
+    },
+    "constraint_date_missing": {
+      "fail": "Činnost '{activity}' má omezení {constraint}, ale žádné datum omezení, proto se omezení ignoruje.",
+      "suggestion": "Zadejte datum omezení nebo omezení odstraňte."
+    },
+    "constraint_conflict": {
+      "fail": "Činnost '{activity}' je omezena {constraint} na {date}, ale její předchůdci to umožňují až o {days} dní později.",
+      "suggestion": "Posuňte datum omezení, zkraťte řetězec předchůdců nebo přijměte zápornou rezervu."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} byla dimenzována pro množství {planned}, rozpočet nyní obsahuje {current}.",
+      "suggestion": "Znovu uložte položku pro přepočet doby trvání, nebo dobu zadejte ručně a tím ji zafixujte."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Výkres {sheet} je uveden v seznamu výkresů, ale chybí v nahrané sadě",
+      "suggestion": "Nahrajte chybějící výkres nebo potvrďte jeho stažení z vydání"
+    },
+    "extra": {
+      "fail": "Výkres {sheet} je v nahrané sadě, ale není v seznamu výkresů",
+      "suggestion": "Přidejte jej do seznamu nebo evidence vydání, případně odstraňte nadbytečný výkres"
+    },
+    "revision_mismatch": {
+      "fail": "Výkres {sheet} má revizi {actual_rev}, ale seznam očekává {expected_rev}",
+      "suggestion": "Vydejte očekávanou revizi nebo aktualizujte seznam na aktuální revizi"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Objednávka neobsahuje řádky, takže její závazná částka není zohledněna",
+      "suggestion": "Před schválením objednávky přidejte objednané položky"
+    },
+    "po_line_amount": {
+      "fail": "Řádek {line} má cenu {actual}, ale množství krát jednotková cena je {expected}",
+      "suggestion": "Opravte množství, jednotkovou cenu nebo cenu řádku, aby všechny tři údaje souhlasily"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Mezisoučet je {actual}, ale součet řádků činí {expected}",
+      "suggestion": "Přepočítejte mezisoučet z aktuálních řádků"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Celková cena je {actual}, ale mezisoučet plus daň činí {expected}",
+      "suggestion": "Přepočítejte celkovou cenu tak, aby odpovídala mezisoučtu a dani"
+    },
+    "po_no_negative_line": {
+      "fail": "Řádek {line} má nekladné množství nebo zápornou jednotkovou cenu",
+      "suggestion": "Pro storno vystavte dobropis místo záporného řádku"
+    },
+    "po_currency_set": {
+      "fail": "Objednávka nemá měnu, takže její částku nelze souhrnně vykázat ani zaplatit",
+      "suggestion": "Nastavte měnu, obvykle tu, kterou používá projekt"
+    },
+    "po_vendor_assigned": {
+      "fail": "Objednávka neuvádí dodavatele",
+      "suggestion": "Před schválením závazku vyberte dodavatele"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Zádržné {percent}% je mimo přiměřené rozpětí 0 až {max}%",
+      "suggestion": "Zadejte zádržné v procentech, například 5 pro pět procent"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Dodání je nastaveno na {delivery}, před datum vystavení {issue}",
+      "suggestion": "Posuňte datum dodání na datum vystavení nebo později"
+    },
+    "po_line_cost_coded": {
+      "fail": "Řádek {line} nemá WBS, nákladovou kategorii ani nákladový řádek, takže se neobjeví v nákladovém rozpadu",
+      "suggestion": "Přiřaďte nákladový kód, aby byl závazek vykazován vůči rozpočtu"
+    },
+    "invoice_within_order": {
+      "fail": "Faktura {invoice} převyšuje zbývající částku {remaining} objednávky {po} o {excess}",
+      "suggestion": "Porovnejte fakturu s objednávkou; pokud byl příplatek dohodnut, zaznamenejte jej před schválením jako změnu objednávky"
+    },
+    "invoice_quantity_received": {
+      "fail": "Řádek {line} by byl celkem fakturován v množství {invoiced}, ale přijato bylo pouze {received}",
+      "suggestion": "Před schválením tohoto množství vyčkejte na dodací list nebo potvrďte příjem zboží"
+    },
+    "invoice_value_received": {
+      "fail": "Faktury objednávky {po} by celkem činily {invoiced}, ale přijaté zboží má v objednávkových cenách hodnotu jen {received}",
+      "suggestion": "Před schválením této částky vyčkejte na dodací list nebo potvrďte příjem zboží"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Řádek {line} žádá {quantity}, ale řádek požadavku na materiál musí mít množství větší než nula",
+      "suggestion": "Zadejte potřebné množství nebo řádek odstraňte"
+    },
+    "requisition_source_unit": {
+      "fail": "Řádek {line} je v {unit}, ale jeden z jeho zdrojů BOQ je v {source_unit}",
+      "suggestion": "Použijte jednotku zdroje BOQ, nebo řádek rozdělte tak, aby každá jednotka měla vlastní řádek"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Datum potřeby {date} už uplynulo (dnes je {today})",
+      "suggestion": "Nastavte datum, kdy je materiál na stavbě skutečně potřeba"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Dodavatel {vendor} není v adresáři dodavatelů",
+      "suggestion": "Vyberte dodavatele z adresáře dodavatelů"
+    },
+    "requisition_vendor_active": {
+      "fail": "Dodavatel {vendor} není v adresáři dodavatelů aktivní, proto u něj nelze nic objednat",
+      "suggestion": "Vyberte aktivního dodavatele, nebo tohoto nejdřív znovu aktivujte v adresáři dodavatelů"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Požadavek na materiál {req} neuvádí dodavatele, a objednávka ho potřebuje",
+      "suggestion": "Před převodem vyberte dodavatele z adresáře dodavatelů"
+    },
+    "requisition_single_currency": {
+      "fail": "Požadavek na materiál {req} má řádky oceněné v {currencies}, ale jedna objednávka má jednu měnu",
+      "suggestion": "Oceňte všechny řádky v jedné měně, nebo řádky rozdělte do samostatných požadavků"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Řádek {line} není propojen s nákladovou položkou, takže jeho objednávka se nezobrazí jako závazek vůči rozpočtu",
+      "suggestion": "Vytvořte řádek z BOQ, nebo ho před objednáním propojte s nákladovou položkou"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Řádek {line} je oceněn v {currency}, ale hodnotové prahy schvalování jsou nastaveny v {band_currency}, takže jeho hodnota nemůže určit schvalovatele",
+      "suggestion": "Oceňte řádek v měně prahů nebo jej přesuňte do samostatného požadavku"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Řádek {line} nemá cenu, a proto se počítá jako nula v hodnotě, která určuje schvalovatele tohoto požadavku",
+      "suggestion": "Před odesláním zadejte jednotkovou cenu řádku"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Řádek {line} navrhuje dodavatele {vendor}, který není v adresáři dodavatelů",
+      "suggestion": "Vyberte navrhovaného dodavatele z adresáře dodavatelů, nebo návrh smažte"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Řádek {line} navrhuje dodavatele {vendor}, který není v adresáři dodavatelů aktivní",
+      "suggestion": "Navrhněte aktivního dodavatele, nebo nechte výběr na nákupčím"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "Zdroje BOQ řádku {line} navrhují různé dodavatele: {count}",
+      "suggestion": "Vyberte pro řádek jednoho dodavatele, nebo řádek rozdělte, aby každý dodavatel měl svůj řádek"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Řádek {line} navrhuje dodavatele {vendor}, ale poptávka se má objednat u jiného dodavatele",
+      "suggestion": "Ověřte, zda vybraný dodavatel tento řádek dodá, nebo jej objednejte zvlášť"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Řádek {line} je potřeba do {date}, což je datum, které už uplynulo (dnes je {today})",
+      "suggestion": "Zadejte datum, kdy je materiál na stavbě skutečně potřeba"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Řádek {line} byl naplánován pro činnost začínající {anchor}, ale činnost nyní začíná {start}",
+      "suggestion": "Porovnejte datum potřeby řádku s aktuálním harmonogramem a v případě potřeby ho změňte"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Osoba, která založila požadavek {req}, je zároveň jeho určeným schvalovatelem číslo {step}",
+      "suggestion": "Určete pro tento krok jiného schvalovatele, aby rozhodoval někdo jiný než zadavatel"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Řádek {line} má v objednávkách {ordered} {unit}, což je více než požadovaných {requested} {unit}",
+      "suggestion": "Ověřte, zda je množství navíc záměrné, nebo řádek objednávky snižte"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Objednávka {order} obsahuje řádek {line} v {unit}, které nelze převést na jednotku řádku {line_unit}",
+      "suggestion": "Opravte jednotku na řádku objednávky, aby se jeho množství započítalo jako objednané"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Řádek {line} žádá {quantity} {unit}, ale jeho zdroje BOQ činí dohromady {sources} {unit}",
+      "suggestion": "Nastavte množství rovné součtu jeho zdrojů, nebo odeberte zdroje, které řádek nepokrývá"
+    },
+    "requisition_over_allocated": {
+      "fail": "Řádek {line} uplatňuje o {excess} {unit} více, než BOQ potřebuje ({demand} {unit} celkem, z toho {covered} {unit} už drží jiné požadavky)",
+      "suggestion": "Snižte množství, nebo na řádku uveďte důvod, pokud je navíc záměrné"
+    },
+    "receipt_certificate_present": {
+      "fail": "Položka {line} byla objednána s {required}, ale dodávka obsahuje {delivered}",
+      "suggestion": "Připojte certifikát požadovaný objednávkou, nebo položku odmítněte, dokud dodavatel certifikát nepošle"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Certifikát {certificate} k položce {line} se vztahuje na šarži {certificate_batch}, ale dodána byla šarže {batch}",
+      "suggestion": "Zkontrolujte číslo šarže nebo tavby na materiálu a vyžádejte si od dodavatele certifikát pro dodanou šarži"
+    },
+    "receipt_route_approved": {
+      "fail": "Příjemka {receipt} k objednávce {po} je ve schvalovacím procesu a zatím není schválena",
+      "suggestion": "Před uvolněním platby počkejte, až schvalovací proces příjemky skončí"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Vstupní kontrola příjemky {receipt} k objednávce {po} zatím nebyla úspěšně dokončena",
+      "suggestion": "Dokončete kontrolu, nebo zaznamenejte, z jakého důvodu smí být materiál zaplacen dříve"
+    },
+    "po_line_budget_line": {
+      "fail": "Řádek {line} není přiřazen k rozpočtové položce (kód a druh nákladu)",
+      "suggestion": "Vyberte rozpočtovou položku, kterou tento řádek zavazuje"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Řádek {line} je přiřazen k rozpočtové položce s kategorií \"{category}\", která není druhem nákladu",
+      "suggestion": "Přiřaďte řádek k rozpočtové položce typu práce, materiál, stroje, subdodávka nebo ostatní"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Smlouva nemá pracovní balíčky, takže žádost o platbu nemá podklad pro vyúčtování",
+      "suggestion": "Před aktivací smlouvy rozdělte sjednaný rozsah prací do pracovních balíčků"
+    },
+    "package_scope_described": {
+      "fail": "Pracovní balíček {package} má název, ale chybí popis prací, které zahrnuje",
+      "suggestion": "Popište obsah balíčku, aby bylo z čeho vycházet při pozdějším sporu o změny"
+    },
+    "agreement_value_positive": {
+      "fail": "Hodnota smlouvy je {value}, takže zádržné a rozpis smluvní ceny nemají výpočtový základ",
+      "suggestion": "Před aktivací smlouvy zadejte sjednanou smluvní cenu"
+    },
+    "packages_within_value": {
+      "fail": "Pracovní balíčky mají hodnotu {planned}, ale smlouva činí {total}",
+      "suggestion": "Přeceňte balíčky nebo zvyšte smluvní cenu tak, aby smlouva pokryla vlastní rozsah prací"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Smlouva končí {end}, dříve než začíná {start}",
+      "suggestion": "Opravte počáteční nebo koncové datum, aby smluvní období běželo dopředu"
+    },
+    "agreement_currency_set": {
+      "fail": "Smlouva nemá měnu, takže její platby nelze souhrnně vykázat ani uhradit",
+      "suggestion": "Nastavte měnu, obvykle tu, kterou používá projekt"
+    },
+    "retention_within_bounds": {
+      "fail": "Zádržné {percent}% je mimo přiměřené rozpětí 0 až {max}%",
+      "suggestion": "Zadejte zádržné jako procento z každé platby, nikoli jako částku"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Pojištění subdodavatele skončilo {expiry}, před zahájením prací dne {reference}",
+      "suggestion": "Před vstupem subdodavatele na staveniště si vyžádejte platné potvrzení o pojištění"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Subdodavatelská dohoda {agreement} a smlouva {contract} zřejmě představují tutéž subdodávku, takže finance ji mohou započítat dvakrát",
+      "suggestion": "Propojte je, pokud jde o stejnou subdodávku, nebo je označte jako odlišné"
+    },
+    "contact_linked": {
+      "fail": "Kontaktní osoba {contact} není propojena s adresářem kontaktů, takže stejná osoba může být evidována dvakrát",
+      "suggestion": "Doplňte kontaktní osobě e-mailovou adresu, aby ji bylo možné spárovat s adresářem"
+    },
+    "change_owner_linked": {
+      "fail": "Změna subdodávky {code} je back-to-back, ale neuvádí žádné vícepráce ani změnový list investora",
+      "suggestion": "Propojte změnu investora, kterou předává dál, nebo zrušte příznak back-to-back"
+    },
+    "change_amount_set": {
+      "fail": "Změna subdodávky {code} nemá částku",
+      "suggestion": "Zadejte dohodnutou cenu změny, u méněprací zápornou"
+    },
+    "change_within_owner_value": {
+      "fail": "Změny subdodávky pro {code} činí celkem {sub_total}, více než hodnota změny investora {owner_value}",
+      "suggestion": "Zkontrolujte ceny subdodavatele nebo před schválením vymáhejte rozdíl od investora"
+    },
+    "change_owner_approved": {
+      "fail": "Změna subdodávky {code} je typu back-to-back, ale změna investora ještě není schválena (stav: {status})",
+      "suggestion": "Počkejte na schválení změny investorem, než schválíte změnu subdodávky"
+    },
+    "change_time_within_owner": {
+      "fail": "Časové dopady subdodávek u {code} činí celkem {sub_days} dní, více než {owner_days} dní přiznaných investorem",
+      "suggestion": "Zkontrolujte nároky subdodavatelů na čas nebo požádejte investora o odpovídající prodloužení"
+    },
+    "pay_app_over_complete": {
+      "fail": "Položka {line} dosáhne po tomto období {percent} % plánované hodnoty ({completed} z {scheduled})",
+      "suggestion": "Snižte částku tohoto období nebo uveďte důvod fakturace nad plánovanou hodnotu"
+    },
+    "pay_app_line_negative": {
+      "fail": "Položka {line} by k dnešku činila {completed}, tedy méně než nula"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Žádosti o platbu celkem činí {billed}, tedy více než hodnota smlouvy navýšená o schválené změny ve výši {limit}"
+    },
+    "pay_app_correct": {
+      "suggestion": "Opravte částky v této žádosti o platbu nebo zvyšte hodnotu smlouvy schválenou změnou"
+    },
+    "required_documents": {
+      "fail": "Požadovaný dokument: {document} ({state})",
+      "suggestion": "Přiložte dokument, podepsaný a platný, ke smlouvě se subdodavatelem",
+      "states": {
+        "missing": "chybí",
+        "unsigned": "nepodepsáno",
+        "expired": "vypršelo"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Obchodní podmínky",
+      "safety_agreement": "Dohoda o bezpečnosti",
+      "safety_plan": "Bezpečnostní plán",
+      "insurance": "Pojištění",
+      "method_statement": "Technologický postup",
+      "other": "Jiný dokument"
+    },
+    "levies_reconcile": {
+      "fail": "Hodnota prací po odečtení poplatků a zádržného je {expected}, ale částka k úhradě je {payable}",
+      "suggestion": "Přepočítejte vyúčtování z podmínek subdodavatelské smlouvy místo ruční úpravy částek."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Skonto činí {discount}, ale sjednaná sazba z částky k úhradě dává {expected}",
+      "suggestion": "Přepočítejte skonto ze sjednané sazby a částky k úhradě."
+    },
+    "agreement_budget_line": {
+      "fail": "Smlouva není přiřazena k rozpočtové položce se známým druhem nákladu",
+      "suggestion": "Vyberte rozpočtovou položku, kterou tato subdodávka zavazuje"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Předkládaná dokumentace neuvádí kontrolujícího, takže není předána nikomu odpovědnému za odpověď",
+      "suggestion": "Před odesláním přiřaďte kontrolujícího, který má odpovědět"
+    },
+    "required_date_present": {
+      "fail": "Předkládaná dokumentace nemá požadovaný termín, takže ji nikdy nelze vykázat jako opožděnou",
+      "suggestion": "Nastavte požadovaný termín kontroly podle prací, které dokumentace umožní zahájit"
+    },
+    "required_date_after_submitted": {
+      "fail": "Kontrola má být hotova {required}, před předložením dokumentace dne {submitted}",
+      "suggestion": "Posuňte požadovaný termín na pracovní den po předložení"
+    },
+    "review_window_sufficient": {
+      "fail": "Kontrolující má {days} dní, méně než {minimum} dní obvykle potřebných ke kontrole",
+      "suggestion": "Poskytněte obvyklou lhůtu pro kontrolu nebo kratší lhůtu nejprve dohodněte s kontrolujícím"
+    },
+    "spec_section_present": {
+      "fail": "Předkládaná dokumentace neuvádí oddíl specifikace, takže ji evidence nemůže zařadit",
+      "suggestion": "Zadejte oddíl specifikace, ke kterému se dokumentace vztahuje"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Stejná osoba ({person}) je kontrolujícím i schvalujícím, takže chybí nezávislá druhá kontrola",
+      "suggestion": "Přiřaďte jiného schvalujícího než kontrolujícího"
+    },
+    "linked_scope_present": {
+      "fail": "Předkládaná dokumentace není propojena s žádnou položkou rozsahu prací, takže se nezahrne do žádného balíčku",
+      "suggestion": "Propojte položky soupisu prací, kterých se dokumentace týká"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Poptávka neobsahuje rozsah prací ani popis, takže dodavatel nemá co ocenit",
+      "suggestion": "Před zveřejněním popište rozsah prací, aby byly nabídky porovnatelné"
+    },
+    "deadline_present": {
+      "fail": "Poptávka neuvádí lhůtu pro podání nabídek, takže příjem nabídek nikdy neskončí",
+      "suggestion": "Nastavte datum a čas, do kdy musí být nabídky doručeny"
+    },
+    "deadline_parseable": {
+      "fail": "Lhůta pro podání {value} není datum, které systém dokáže přečíst, a všechny nabídky budou odmítnuty",
+      "suggestion": "Zadejte lhůtu jako datum, například 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Lhůta pro podání {deadline} již k dnešku {today} uplynula, takže poptávka přichází uzavřená",
+      "suggestion": "Před zveřejněním posuňte lhůtu na budoucí datum"
+    },
+    "has_recipients": {
+      "fail": "Poptávka není adresována žádnému dodavateli, takže zveřejnění nikoho neupozorní",
+      "suggestion": "Přidejte dodavatele, kterým má být poptávka odeslána"
+    },
+    "currency_set": {
+      "fail": "Poptávka neuvádí měnu, takže nabídky nelze vzájemně seřadit",
+      "suggestion": "Nastavte měnu, ve které mají být nabídky oceněny"
+    },
+    "bid_currency_matches": {
+      "fail": "Nabídka {bid} je oceněna v {bid_currency}, ale poptávka je v {rfq_currency}",
+      "suggestion": "Požádejte uchazeče o cenu v měně poptávky nebo zaznamenejte dohodnutý přepočet"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Nabídka {bid} má částku {value}, která není číslem použitelným pro porovnání",
+      "suggestion": "Před zadáním zakázky opravte nabídkovou částku"
+    },
+    "bids_still_valid": {
+      "fail": "Platnost nabídky {bid} skončila {expired} a dnes je {today}, takže její cena již není závazná",
+      "suggestion": "Před zadáním zakázky požádejte uchazeče o potvrzení ceny"
+    },
+    "award_has_competition": {
+      "fail": "Zadání vychází z {count} nabídek, méně než {minimum} potřebných pro soutěžní porovnání",
+      "suggestion": "Zaznamenejte důvod zadání jedinému dodavateli nebo oslovte další uchazeče"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Zdroj nebyl nalezen",
+    "project_not_found": "Projekt nebyl nalezen",
+    "vendor_not_found": "Dodavatel nebyl nalezen",
+    "template_not_found": "Šablona nebyla nalezena",
+    "position_not_found": "Položka nebyla nalezena",
+    "boq_not_found": "Soupis prací nebyl nalezen",
+    "session_not_found": "Relace nebyla nalezena",
+    "document_not_found": "Dokument nebyl nalezen",
+    "documents_batch_delete_referenced": "Jiné záznamy stále odkazují na dokumenty v této dávce. Zkontrolujte, které vazby odstranění přeruší, a potvrďte pomocí acknowledge_references.",
+    "invitation_not_found": "Pozvánka nebyla nalezena",
+    "agreement_not_found": "Dohoda nebyla nalezena",
+    "rejection_not_found": "Zamítnutí nebylo nalezeno",
+    "claim_not_found": "Žádost o průběžnou platbu nebyla nalezena",
+    "gaeb_x89_final_account_unsupported": "Konečné ani dílčí konečné vyúčtování zatím nelze exportovat jako GAEB X89. Musí účtovat kumulované práce po odečtení dřívějších plateb, zatímco ze žádosti o platbu vzniká pouze průběžná faktura za jedno období. Exportujte žádost jako průběžnou fakturu.",
+    "xpwe_native_file_refused": "Toto je vlastní projektový soubor rozpočtového programu, který dokáže otevřít pouze tento program. Exportujte rozpočet ze svého programu do XPWE a nahrajte soubor .xpwe.",
+    "xpwe_unreadable": "Tento soubor nelze načíst jako XPWE. Může být poškozený nebo jiného typu. Exportujte rozpočet znovu jako XPWE a nahrajte soubor .xpwe.",
+    "plot_not_found": "Pozemek nebyl nalezen",
+    "survey_not_found": "Zaměření dronem nebylo nalezeno",
+    "diary_video_not_found": "Video stavebního deníku nebylo nalezeno",
+    "diary_photo_not_found": "Fotografie stavebního deníku nebyla nalezena",
+    "bidder_not_found": "Uchazeč nebyl nalezen",
+    "webhook_not_found": "Webhook nebyl nalezen",
+    "submission_not_found": "Podání nebylo nalezeno",
+    "measurement_not_found": "Staveništní měření nebylo nalezeno",
+    "salescontract_not_found": "Prodejní smlouva nebyla nalezena",
+    "prompt_not_found": "Šablona zadání nebyla nalezena",
+    "prequalification_not_found": "Předkvalifikace nebyla nalezena",
+    "purchase_requisition_not_found": "Požadavek na nákup nebyl nalezen",
+    "purchase_order_not_found": "Objednávka nebyla nalezena",
+    "group_not_found": "Skupina nebyla nalezena",
+    "final_account_not_found": "Konečné vyúčtování nebylo nalezeno",
+    "estimate_job_not_found": "Úloha rozpočtu nebyla nalezena",
+    "escrow_not_found": "Transakce vázaného účtu nebyla nalezena",
+    "commission_accrual_not_found": "Časově rozlišená provize nebyla nalezena",
+    "baseline_not_found": "Výchozí plán nebyl nalezen",
+    "fx_rate_set_locked": "Kurzy ECB pro {date} jsou uzamčeny, takže je tato aktualizace nepřepsala. Pokud se má použít nové zveřejnění, nejprve tuto sadu kurzů odemkněte.",
+    "boq_locked": "Soupis prací je uzamčen a nelze jej měnit. Pro změny vytvořte revizi.",
+    "boq_link_owner_locked": "Kód '{code}' definuje řádek v uzamčeném soupisu prací '{bill}' a propojení na něj by tento soupis změnilo. Nejprve soupis odemkněte nebo řádek zadejte pod novým kódem.",
+    "boq_budget_nothing_budgetable": "Ve výkazu výměr nebyly nalezeny žádné položky k rozpočtování.",
+    "boq_fix_position_id_required": "Pro tuto opravu je vyžadováno position_id",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' musí být neprázdný seznam",
+    "boq_budget_requires_lock": "Výkaz výměr musí být před vytvořením rozpočtu uzamčen. Nejprve uzamkněte odhad.",
+    "boq_not_locked": "Výkaz výměr není uzamčen.",
+    "boq_fix_unit_required": "Je vyžadován neprázdný parametr 'unit'",
+    "project_access_denied": "K tomuto projektu nemáte přístup",
+    "boq_costmodel_budget_failed": "Nepodařilo se vytvořit řádky rozpočtu nákladového modelu. Modul nákladového modelu možná není dostupný.",
+    "boq_unlock_role": "Výkaz výměr může odemknout jen správce nebo manažer.",
+    "boq_bulk_all_failed": "Všech {count} položek neprošlo validací. První chyba: {error}",
+    "boq_position_not_in_boq": "Položka {position_id} nebyla ve výkazu výměr {boq_id} nalezena",
+    "boq_already_locked": "Výkaz výměr je již uzamčen.",
+    "boq_budget_failed": "Nepodařilo se vytvořit řádky rozpočtu. Modul financí možná není dostupný.",
+    "boq_bulk_items_required": "Seznam 'items' je povinný a nesmí být prázdný",
+    "boq_classification_unavailable": "Služba klasifikace není dostupná",
+    "boq_budget_no_positions": "Výkaz výměr nemá žádné položky: není co rozpočtovat.",
+    "boq_fix_unit_rate_required": "Je vyžadován nezáporný parametr 'unit_rate'",
+    "levy_code_taken": "Poplatek s tímto kódem už v katalogu je.",
+    "role_required": "Tato akce vyžaduje roli {role} nebo vyšší"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Řádek {line} v soupisu této změny nemá původ v žádném řádku rozpisu smluvní ceny ani v rozpočtové položce",
+      "suggestion": "Uveďte smluvní řádek, který změna ovlivňuje, nebo rozpočtovou položku, ze které rozsah prací vychází, aby bylo možné částku obhájit"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Souhrnný odhad této žádosti je {estimate}, ale oceněný soupis prací má celkem {priced}",
+      "suggestion": "Převezměte oceněnou celkovou částku do žádosti nebo opravte soupis, aby platil jeden údaj"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Řádek {line} je označen jako vypuštěné práce, ale má kladné množství {quantity} – méněpráce se ze smlouvy odečítají záporným množstvím",
+      "added_negative": "Řádek {line} je označen jako přidané práce, ale má záporné množství {quantity} – práce odečítané ze smlouvy jsou vypuštěné, nikoli přidané",
+      "removed_needs_contract_line": "Řádek {line} je označen jako vypuštěné práce, ale neodkazuje na řádek rozpisu smluvní ceny, takže neexistuje smluvní položka k odebrání",
+      "modified_needs_contract_line": "Řádek {line} je označen jako upravené práce, ale neodkazuje na řádek rozpisu smluvní ceny, takže neexistuje smluvní položka k úpravě",
+      "suggestion": "Opravte druh změny nebo množství ve vazbě řádku, případně uveďte smluvní řádek, kterého se změna týká"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Tento příklad zatím nemá žádné kroky, takže čtenář nemá podle čeho postupovat.",
+      "suggestion": "Přidejte alespoň jeden krok s názvem obrazovky, kterou otevřít, a popisem činnosti."
+    },
+    "step_titled": {
+      "fail": "{count} krokům chybí název nebo obrazovka k otevření.",
+      "suggestion": "Každému kroku dejte stručný název a vyberte obrazovku, kterou otevře."
+    },
+    "step_purpose": {
+      "fail": "{count} z {total} kroků neuvádí svůj účel, takže příklad působí jako seznam kliknutí místo vysvětlení.",
+      "suggestion": "Ke každému kroku přidejte jednu větu o jeho účelu; tu nový uživatel potřebuje."
+    },
+    "distinct_screens": {
+      "fail": "{count} kroků otevírá stejnou obrazovku jako předchozí krok, takže čtenář nevidí změnu a nedokáže je rozlišit.",
+      "suggestion": "Sloučte je do jednoho kroku nebo druhý nasměrujte na obrazovku, kde práce skutečně pokračuje."
+    },
+    "duration_plausible": {
+      "fail": "Příklad uvádí {minutes} minut na {steps} kroků. Čtenář, který nestíhá, přestane věřit zbytku časového odhadu.",
+      "suggestion": "Zvyšte odhad alespoň na {minimum} minut nebo některé kroky odeberte."
+    },
+    "described": {
+      "fail": "Příklad nemá shrnutí, takže seznam zobrazuje jen název.",
+      "suggestion": "Přidejte jednu větu o tom, co bude mít čtenář na konci hotovo."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Rozpočet neuvádí smluvní formu, podle které je oceněn",
+      "suggestion": "Zaznamenejte smluvní formu. Náklady zařízení staveniště, rizika a platební podmínky se u různých forem oceňují odlišně, takže bez ní částka mnoho neříká"
+    },
+    "payment_regime_declared": {
+      "fail": "Platební mechanismus není úplný: není zaznamenáno {missing}",
+      "suggestion": "Zaznamenejte oba termíny. Stavební smlouva, která je nestanoví, se jim nevyhne; oba určuje Scheme for Construction Contracts a strany pak najdou platební podmínky v právním předpisu místo v podepsané smlouvě"
+    },
+    "retention_declared": {
+      "fail": "Rozpočet neuvádí, jaké zádržné se uplatňuje",
+      "suggestion": "Zaznamenejte procento zádržného a jeho uvolnění nebo uveďte, že se zádržné neuplatňuje. Jde o peníze, které dodavatel vydělal, ale nemůže je čerpat; rozpočet bez tohoto údaje opomíjí potřebu pracovního kapitálu"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Nejsou zaznamenány odpovědné osoby podle CDM 2015: chybí {missing}",
+      "suggestion": "Zaznamenejte jmenování. Pokud na projektu pracuje více dodavatelů, objednatel musí písemně jmenovat principal designer a principal contractor; pokud tak neučiní, nese tyto povinnosti sám"
+    },
+    "hrb_regime_declared": {
+      "fail": "Otázka budovy s vyšším rizikem není vyřešena: {reason}",
+      "unanswered": "rozpočet neuvádí, zda jde o budovu s vyšším rizikem",
+      "disagrees": "rozpočet uvádí vyšší riziko jako {declared}, ale jeho vlastní rozměry dávají {derived}",
+      "suggestion": "Budova má vyšší riziko, pokud je vysoká alespoň 18 m nebo má alespoň 7 podlaží A ZÁROVEŇ obsahuje alespoň dvě bytové jednotky. Musí platit obě části: vysoká budova bez bytů nemá vyšší riziko a takové zařazení by vyvolalo zbytečný program kontrolních bran"
+    },
+    "vat_treatment_declared": {
+      "fail": "Rozpočet neuvádí způsob uplatnění DPH",
+      "suggestion": "Zaznamenejte režim: základní sazbu, sníženou nebo nulovou sazbu, pokud práce splňují podmínky, nebo tuzemské přenesení daňové povinnosti u příslušných plnění. Přenesení přesouvá DPH na odběratele a mění částku, kterou smí dodavatel fakturovat"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Projekt neuvádí zemi, takže nelze určit cenovou základnu, daňovou sazbu ani pracovní kalendář",
+      "suggestion": "Nastavte zemi projektu v jeho nastavení. Země určuje regionální balíček, daň a kalendář, podle kterých se údaje posuzují"
+    },
+    "currency_set": {
+      "fail": "Projekt neuvádí měnu, takže nelze sčítat jeho soupisy prací, přirážky ani smlouvy",
+      "suggestion": "Vyberte měnu projektu v nastavení. V ní se oceňuje každý soupis prací a smlouva a v ní se čtou všechny součty"
+    },
+    "currency_matches_bill": {
+      "fail": "Projekt je oceněn v {project_currency}, ale řádky tohoto soupisu jsou v {bill_currencies}",
+      "suggestion": "Převeďte řádky do měny projektu uvedeným kurzem nebo zaznamenejte směnný kurz v projektu, aby soupis měl jednu celkovou částku"
+    },
+    "priced_bill_present": {
+      "fail": "Projekt nemá soupis prací s položkami, takže chybí podklad pro rozpočet",
+      "suggestion": "Vytvořte soupis prací a doplňte položky nebo jej importujte z CAD modelu, tabulky či výměnného souboru"
+    },
+    "bill_base_date_set": {
+      "fail": "Soupis prací \"{bill}\" neuvádí základní datum platnosti cen",
+      "suggestion": "Zaznamenejte základní datum do soupisu. Bez něj nelze ceny indexovat, zdanit sazbou k jejich datu ani porovnat s jiným rozpočtem"
+    },
+    "classification_standard_set": {
+      "fail": "Projekt nemá klasifikační standard, takže kódy jeho položek nelze ověřit",
+      "suggestion": "Vyberte klasifikační standard používaný v projektu. Určuje také, která národní pravidla validace použije"
+    },
+    "planned_dates_set": {
+      "both_missing": "Projekt nemá plánované datum zahájení ani ukončení",
+      "start_missing": "Projekt má plánované datum ukončení, ale nemá plánované datum zahájení",
+      "end_missing": "Projekt má plánované datum zahájení, ale nemá plánované datum ukončení",
+      "unreadable": "Plánované datum \"{value}\" nelze přečíst jako datum",
+      "suggestion": "Zadejte plánované datum zahájení a ukončení projektu jako data. Časově závislé náklady, cenový růst a harmonogram se oceňují pro období mezi nimi"
+    },
+    "planned_dates_ordered": {
+      "fail": "Projekt má začít {start} a skončit {end}, tedy před zahájením",
+      "suggestion": "Prohoďte nebo opravte plánované termíny tak, aby zahájení předcházelo ukončení"
+    },
+    "client_recorded": {
+      "fail": "Projekt neuvádí klienta a žádná smlouva neuvádí objednatele",
+      "suggestion": "Zaznamenejte klienta do projektu nebo přidejte objednatele jako smluvní stranu, aby rozpočet měl adresáta"
+    },
+    "procurement_started": {
+      "fail": "Projekt je ve fázi {phase}, ale nemá smlouvu ani zadávací balíček",
+      "suggestion": "Vytvořte zadávací balíček ze soupisu, zaznamenejte smlouvu nebo vraťte fázi na rozpočtování, ve kterém projekt skutečně je"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Položka {ordinal}: řádky zdrojů nelze použít k ocenění položky, takže z nich nebyla znovu odvozena jednotková cena",
+      "fallback_allowance": "Položka {ordinal}: řádky zdrojů jsou odhadovaným rozdělením nákladů s množstvím celé položky, takže z nich nebyla znovu odvozena jednotková cena",
+      "assumed_norm": "Položka {ordinal}: řádky zdrojů obsahují normy, které katalog nikdy neuvedl, takže z nich nebyla znovu odvozena jednotková cena",
+      "norm_collapsed": "Položka {ordinal}: řádky zdrojů ztratily katalogovou normu a místo ní obsahují množství položky, takže z nich nebyla znovu odvozena jednotková cena",
+      "whole_position_quantities": "Položka {ordinal}: řádky zdrojů obsahují množství celé položky místo norem na jednotku, takže z nich nebyla znovu odvozena jednotková cena",
+      "suggestion": "Zkontrolujte kalkulaci – znovu odvoďte položku z katalogu prostřednictvím kontroly norem zdrojů nebo řádky opravte ručně"
+    },
+    "aligned_rate_kept": {
+      "fail": "Položka {ordinal}: ceny zdrojů byly sladěny s ceníkem, ale jednotková cena zůstala, protože řádky zdrojů ji nedokážou znovu odvodit",
+      "suggestion": "Zkontrolujte řádky zdrojů položky a nastavte jednotkovou cenu ručně, nebo opravte kalkulaci a přepočítejte ceny."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Položka {ordinal} neodkazuje na tabulku katalogu KNR",
+      "suggestion": "V poli podstawa uveďte katalogovou tabulku, ze které normy pocházejí, například KNR 2-02 0201-01, nebo napište kalkulacja indywidualna pro položku oceněnou vlastní kalkulací"
+    },
+    "knr_reference_recognised": {
+      "fail": "Odkaz '{code}' u položky {ordinal} neuvádí rodinu katalogů KNR",
+      "suggestion": "Začněte odkaz rodinou katalogů, například KNR, KNNR, KNR-W nebo KSNR, nebo položku označte jako kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Podmínky na vlastnosti musí u každé vlastnosti uvést požadovanou hodnotu.",
+    "unknown_operator": "Podmínka pro \"{prop}\" používá porovnání, které tato verze nezná. Vyberte jedno ze seznamu.",
+    "value_not_allowed": "Podmínka pro \"{prop}\" kontroluje, zda je vlastnost prázdná, a hodnotu nepřijímá.",
+    "value_required": "Podmínka pro \"{prop}\" vyžaduje hodnotu.",
+    "value_too_long": "Hodnota podmínky pro \"{prop}\" je příliš dlouhá, nejvýše 500 znaků.",
+    "value_not_number": "Podmínka pro \"{prop}\" porovnává čísla a \"{value}\" není číslo. Zadejte číslo, případně s jednotkou, např. mm, m, m2, m3 nebo kg.",
+    "group_not_found": "Uložená skupina nebo Smart View, ze které toto pravidlo bere prvky, v tomto projektu není. Vyberte jinou nebo pole vyprázdněte."
+  },
+  "bim_versions": {
+    "parent_not_found": "Model, jehož novou verzí má toto nahrání být, v tomto projektu není. Vyberte jiný, nebo nahrajte soubor jako samostatný model.",
+    "parent_not_ready": "Import modelu \"{name}\" ještě neskončil, proto zatím nemůže přijmout novou verzi. Počkejte, až bude hotový, nebo nahrajte tento soubor jako samostatný model.",
+    "parent_superseded": "Model \"{name}\" už má novější verzi, {version}. Nahrajte tento soubor raději jako novou verzi nejnovějšího modelu."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Smlouva {code} má hodnotu {amount}, ale nemá žádné položky rozpisu, takže její peníze nejsou na žádné nákladové položce.",
+      "suggestion": "Přiřaďte smlouvě účet v nákladové kontrole nebo doplňte její položky."
+    },
+    "contract_sum_differs": {
+      "fail": "Smlouva {code} má hodnotu {total}, ale její položky dávají dohromady {lines} (rozdíl {difference}).",
+      "suggestion": "Opravte hodnotu smlouvy nebo položky tak, aby si odpovídaly."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Vícepráce {code} jsou schváleny bez dohodnuté částky.",
+      "suggestion": "Zapište částku dohodnutou se zhotovitelem, než vícepráce schválíte."
+    },
+    "change_without_approval_date": {
+      "fail": "Vícepráce {code} jsou schváleny bez data schválení.",
+      "suggestion": "Zapište, kdy byly vícepráce schváleny."
+    },
+    "billed_before_approval": {
+      "fail": "Na smlouvu {contract} je za vícepráce {code} vyfakturováno {amount}, ale ty mají stav {status} a nejsou schváleny.",
+      "suggestion": "Nejprve vícepráce schvalte, nebo fakturaci z výzvy k platbě odeberte."
+    },
+    "contract_over_target": {
+      "fail": "Smlouva {code} zavazuje {committed}, tedy o {difference} více než {target} z výkazu výměr, podle kterého byla zadána (více než {tolerance} %).",
+      "suggestion": "Porovnejte zadání a jeho vícepráce s výkazem výměr a zapište, proč práce stojí více."
+    },
+    "account_over_plan": {
+      "fail": "Účet {code} nese závazky {committed}, o {difference} nad plánem {planned} (více než {tolerance} %).",
+      "suggestion": "Zkontrolujte závazky na tomto účtu nebo plán aktualizujte s odůvodněním."
+    },
+    "quantity_overrun": {
+      "fail": "Položka {code} smlouvy {contract} je zaměřena na {measured} {unit} oproti smluvním {contracted} {unit}, tedy o {over} % více (povoleno {tolerance} %).",
+      "suggestion": "Zkontrolujte zaměření, nebo dohodněte navíc množství jako vícepráce."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Smlouva {code} je zaměřena na {measured}, o {difference} více než její hodnota se schválenými změnami {committed}.",
+      "suggestion": "Schvalte vícepráce, které kryjí práci navíc, nebo zkontrolujte zaměření."
+    },
+    "invoice_without_contract": {
+      "fail": "Faktura dodavatele {number} na {amount} nepatří k žádné smlouvě ani objednávce.",
+      "suggestion": "Propojte její řádky se smlouvou nebo ji zaúčtujte jako přímý náklad na jednom účtu."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Faktura {number} ke smlouvě {contract} uvádí k dnešku {net}, tedy méně než {previous} na předchozí faktuře {previous_number}, ačkoli se smlouva fakturuje kumulativně.",
+      "suggestion": "Pokud faktura účtuje jen nové práce, smlouva se fakturuje přírůstkově; pokud snižuje celkovou částku, zadejte ji jako dobropis."
+    },
+    "invoice_after_final": {
+      "fail": "Faktura {number} ke smlouvě {contract} následuje po konečné faktuře {final}.",
+      "suggestion": "Pozdější práce zadejte jako práce v režii nebo dobropis, případně označte správnou fakturu jako konečnou."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Faktura {number} ke smlouvě {contract} vznikla z nároku a účtuje jedno období, ale smlouva se fakturuje kumulativně.",
+      "suggestion": "Používejte u smlouvy jeden způsob fakturace: přepněte smlouvu na přírůstkovou fakturaci, nebo zadejte kumulativní faktury zhotovitele."
+    },
+    "release_differs": {
+      "fail": "Potvrzené uvolnění k fakturě {number} ke smlouvě {contract} činí {stored}, ale podle podmínek smlouvy vychází dnes {computed}.",
+      "suggestion": "Zkontrolujte, co se od uvolnění změnilo (podmínky, částky faktury, srážky), pak uvolnění znovu otevřete a potvrďte."
+    },
+    "rounding_out_of_range": {
+      "fail": "Faktura {number} je zaokrouhlena o {rounding}, mimo dohodnutý krok zaokrouhlení {step}.",
+      "suggestion": "Zaokrouhlení snižuje uvolňovanou částku o méně než jeden krok; zapněte zaokrouhlení v platebních podmínkách, nebo uvolnění znovu otevřete."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Konečná faktura {number} ke smlouvě {contract} zadržuje zádržné {amount}, ale není dohodnuto záruční zádržné.",
+      "suggestion": "Dohodněte záruční zádržné v platebních podmínkách, nebo uvolnění znovu otevřete, aby se veškeré zádržné vyplatilo s konečnou fakturou."
+    },
+    "posting_exceeds_held": {
+      "fail": "Ke smlouvě {contract} bylo vráceno více zádržného, než se drží: o {amount} více.",
+      "suggestion": "Stornujte příliš vysoký zápis zádržného a zaúčtujte skutečně zadržovanou částku."
+    },
+    "posting_before_event": {
+      "fail": "Zádržné {amount} ke smlouvě {contract} bylo vráceno dne {posted}, před nastáním události uvolnění, která měla nastat {due}.",
+      "suggestion": "Zkontrolujte datum události uvolnění, nebo uvolnění zaúčtujte až po jejím nastání."
+    },
+    "posting_without_event_date": {
+      "fail": "Zádržné {amount} ke smlouvě {contract} bylo vráceno, ale datum události uvolnění není zadáno.",
+      "suggestion": "Zadejte datum, kdy nastala událost uvolnění, aby bylo možné platbu s ním porovnat."
+    },
+    "retention_still_held": {
+      "fail": "Smlouva {contract} je dokončena a stále drží zádržné {amount}.",
+      "suggestion": "Uvolněte zádržné při jeho události v registru zádržného, nebo je ponechte zadržené po dobu záruky."
+    },
+    "discount_not_agreed": {
+      "fail": "Uvolnění faktury {number} ke smlouvě {contract} uplatňuje skonto {amount}, ale smlouva žádné neumožňuje.",
+      "suggestion": "Zapněte skonto v platebních podmínkách, nebo uvolnění znovu otevřete bez něj."
+    },
+    "discount_after_deadline": {
+      "fail": "U faktury {number} bylo skonto {amount} zadrženo, ale platba dne {paid_on} přišla po datu skonta {until}.",
+      "suggestion": "Doplaťte i částku skonta, nebo zaznamenejte, proč zhotovitel pozdní skonto přijal."
+    },
+    "invoiced_over_measured": {
+      "fail": "Smlouva {contract} je vyfakturována na {invoiced}, tedy o {difference} nad naměřených {measured} (množství krát cena).",
+      "suggestion": "Před uvolněním dalších peněz zkontrolujte výměry, nebo rozdíl zadržte při příštím uvolnění."
+    },
+    "invoiced_over_contract": {
+      "fail": "Smlouva {contract} je vyfakturována na {invoiced}, tedy o {difference} nad její hodnotu {value}, a nic na ní není naměřeno.",
+      "suggestion": "Před uvolněním dalších peněz zaznamenejte výměry nebo změnu, která extra částku pokrývá."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Faktura {number} je v režimu přenesené daňové povinnosti, ale obsahuje DPH {vat}.",
+      "suggestion": "Faktura s přenesenou daňovou povinností neobsahuje DPH; opravte částku DPH nebo kategorii DPH jejích položek."
+    },
+    "line_without_vat_rate": {
+      "fail": "Faktura {number} obsahuje DPH, ale {count} jejích položek nemá uvedenu sazbu DPH.",
+      "suggestion": "Zadejte sazbu DPH u každé položky, aby srážky a exporty počítaly se správnou daní."
+    },
+    "duplicate_number": {
+      "fail": "Číslo faktury {number} od stejného zhotovitele je zadáno {count}krát.",
+      "suggestion": "Zrušte kopii, nebo opravte číslo faktury, pokud jde o různé faktury."
+    },
+    "possible_duplicate": {
+      "fail": "Faktura {number} má stejného zhotovitele, částku ({amount}) i datum ({on}) jako faktura {other}.",
+      "suggestion": "Ověřte, že nejde o tutéž fakturu zadanou dvakrát pod jiným číslem."
+    },
+    "certificate_missing": {
+      "fail": "Faktura {number} ke smlouvě {contract}: příjemce k {on} nemá platný doklad ({certificate}), který {reference} vyžaduje před uvolněním platby.",
+      "suggestion": "Zaznamenejte doklad u záznamu subdodavatele příjemce, nebo platbu zadržte, dokud nebude předložen."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Faktura {number} obsahuje stavební práce nebo jiné zboží podléhající split payment a překračuje {threshold}, ale nemá poznámku «{annotation}».",
+      "suggestion": "Požádejte dodavatele o opravenou fakturu s poznámkou a v každém případě ji zaplaťte přes split payment: povinnost platit tímto způsobem na poznámce nezávisí."
+    },
+    "split_payment_not_used": {
+      "fail": "Faktura {number} podléhá split payment, ale její úhrada byla zaznamenána jiným způsobem. Odběratel navíc ručí za {sanction}, 30 procent její DPH.",
+      "suggestion": "Takové faktury hraďte z účtu DPH přes split payment a způsob zaznamenejte u platby jako split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Faktura {number} překračuje {threshold} a není zaznamenáno, zda obsahuje zboží nebo služby z přílohy split payment.",
+      "suggestion": "Zaznamenejte na faktuře, zda obsahuje zboží nebo služby z přílohy (annex_15), nebo jejich kódy (pkwiu_codes), aby šlo ověřit způsob platby."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Faktura {number} účtuje {rate} procent DPH z celé ceny, ale byt má {area_m2} m2 užitné plochy a snížená sazba platí do {limit_m2} m2 ({reference}).",
+      "suggestion": "Účtujte sníženou sazbu z {reduced_share_percent} procent ceny a základní sazbu ze zbytku."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Faktura {number} účtuje sníženou sazbu pro bydlení {rate} procent, ale projekt nezaznamenává, o jaký byt jde ani jeho užitnou plochu ({reference}).",
+      "suggestion": "Zaznamenejte u projektu druh bytu a užitnou plochu (vat_housing), aby šlo ověřit sazbu a její limit plochy."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Faktura {number} účtuje sníženou sazbu pro bydlení {rate} procent u {object}, což na ni nemá nárok ({reference}).",
+      "suggestion": "Účtujte základní sazbu, nebo opravte byt zaznamenaný u projektu."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Faktura {number} uplatňuje přenesenou daňovou povinnost na {count} položek, ale tuzemské přenesení daňové povinnosti u stavebních prací v této zemi skončilo.",
+      "suggestion": "Pokud dodavatel nemá sídlo v zahraničí, požádejte o fakturu s DPH; takové faktury se platí přes split payment."
+    },
+    "payment_term_over_cap": {
+      "fail": "Smlouva {contract} sjednává splatnost {days} dní, delší než {cap} dní, které zákon o pozdních platbách mezi podnikateli dovoluje.",
+      "suggestion": "Zkraťte splatnost na {cap} dní, nebo zaznamenejte, proč byla delší lhůta výslovně sjednána a není vůči subdodavateli hrubě nespravedlivá."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: předpověď {forecast} je nižší než {owed} již smluvně zavázaných nebo požadovaných v nevyřízených změnách (o {difference} méně) a nic to nevysvětluje.",
+      "suggestion": "Přiložte dokument, který nižší částku dokládá (dobropis, vyrovnání, zápis), nebo u položky uveďte, proč její metoda dává méně."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: předpověď se od posledního zmrazeného snímku změnila z {previous} na {current} ({delta}), nad prahem projektu, a nemá zatím komentář ani doklad.",
+      "suggestion": "Napište, proč se částka změnila, a propojte dokument nebo zápis, který ji dokládá, dřív než snímek zmrazíte."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} se předpovídá metodou {method} místo metody projektu ({project_method}) a žádný komentář neříká proč.",
+      "suggestion": "Doplňte krátký komentář k metodě položky, nebo vraťte položku na metodu projektu."
+    },
+    "method": {
+      "best_available": "nejlepší dostupný zdroj",
+      "maximum": "maximální hodnota",
+      "evm_cpi": "nákladová výkonnost (CPI)",
+      "manual": "ruční částka"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "potvrzení o bezdlužnosti vůči sociálnímu pojištění",
+    "construction_tax_exemption": "potvrzení o osvobození od stavební daně",
+    "employers_liability_clearance": "potvrzení o bezdlužnosti u odpovědnosti zaměstnavatelů",
+    "insurance": "pojistný certifikát",
+    "license": "oprávnění zhotovitele"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Export s prodejními cenami se liší od součtu v editoru o {gap}, více než tolerance {tolerance}",
+      "suggestion": "Zkontrolujte zaokrouhlení v náhledu exportu nebo zvyšte toleranci pro tento rozpočet"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Položka {ordinal} nemá klasifikační kód, a proto ji nelze zařadit do třídy prací, do které patří",
+      "suggestion": "Přiřaďte položce klasifikační kód (pro Pákistán je výchozí MasterFormat), aby se množství sčítala podle třídy prací"
+    },
+    "sales_tax_line_present": {
+      "fail": "Účet neobsahuje řádek s daní z prodeje",
+      "suggestion": "Přidejte daň z prodeje jako samostatný řádek za mezisoučet: provinční daň ze služeb u stavební smlouvy, nebo federální daň z prodeje zboží u dodávky"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Řádek daně z prodeje účtuje {percent} procent, což není sazba platná pro stavebnictví v Pákistánu",
+      "suggestion": "Ověřte sazbu podle provincie a plátce, například 16 procent v Paňdžábu nebo 15 procent v Sindhu, sníženou sazbu pro státní stavební práce, nebo 18 procent federální daň z prodeje zboží"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Ceník nebyl nalezen",
+    "catalog_item_not_found": "Položka katalogu nebyla nalezena",
+    "entry_not_found": "Zvolená cena dodavatele neexistuje",
+    "entry_other_vendor": "Zvolená cena patří do ceníku jiného dodavatele",
+    "price_list_expired": "Ceník \"{name}\" vypršel {valid_to}. Importujte aktuální ceník nebo zadejte dohodnutou cenu ručně.",
+    "import_unreadable": "Soubor nelze přečíst jako ceník ({reason})",
+    "import_needs_price_column": "Vyberte sloupec s cenou",
+    "duplicate_vendor_sku": "Tato čísla položek dodavatele se v souboru vyskytují vícekrát: {skus}",
+    "valid_to_before_valid_from": "Datum konce je před datem začátku",
+    "category_not_found": "Kategorie položky nebyla nalezena",
+    "net_above_gross": "Čistá cena {net} je vyšší než katalogová cena {gross}",
+    "discount_not_found": "Slevová dohoda nebyla nalezena",
+    "discount_basis": "Zadejte buď procento slevy, nebo pevnou čistou cenu (pevná čistá cena vyžaduje položku)",
+    "attachment_not_found": "Příloha nebyla nalezena",
+    "price_missing": "Pro řádek \"{line}\" není platná cena: zadejte jednotkovou cenu nebo importujte ceník dodavatele"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Položka {ordinal}: {count} měření výkazu výměr udává množství, ale neuvádí revizi výkresu",
+      "suggestion": "Nastavte revizi výkresu v Projektových souborech a měření znovu pořiďte nebo přesuňte tak, aby se uložil list a revize"
+    },
+    "superseded_revision": {
+      "fail": "Položka {ordinal}: množství bylo odečteno z výkresu {drawing} rev. {revision}, ale nyní platí rev. {current}",
+      "suggestion": "Porovnejte obě revize a upravte množství, nebo vystavte změnový příkaz na rozdíl"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Položka {ordinal}: výkres {drawing} je zadán bez revize",
+      "suggestion": "Doplňte revizi výkresu, ze kterého bylo množství oceněno"
+    },
+    "carried_unconfirmed": {
+      "fail": "Položka {ordinal}: {count} měření bylo převzato z dřívější revize výkresu a dosud není potvrzeno",
+      "suggestion": "Zkontrolujte každé převzaté měření na nové revizi a potvrďte je, nebo je změřte znovu"
+    },
+    "low_confidence_pending": {
+      "fail": "Položka {ordinal}: {count} převzatých měření bylo umístěno na novou revizi s nízkou spolehlivostí a čeká na kontrolu",
+      "suggestion": "Otevřete kontrolu převzatých měření, zkontrolujte každé měření s nízkou spolehlivostí na novém výkresu a poté je potvrďte nebo znovu změřte"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Tento záznam je starý {days} dní, což přesahuje limit {limit} dní pro synchronizaci ze zařízení",
+      "suggestion": "Zadejte jej znovu v aplikaci online, aby nesl dnešní datum"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Pole '{field}' bylo změněno na zařízení i na serveru a nemá zvolené řešení",
+      "suggestion": "Vyberte pro toto pole svou, serverovou nebo ruční hodnotu a sloučení odešlete znovu"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Řádek {row}: žádná činnost tohoto harmonogramu nemá ID {ref}.",
+      "duplicate": "Řádek {row}: činnost {ref} se v listu vyskytuje více než jednou.",
+      "suggestion": "Exportujte nový list a nepřidávejte, nekopírujte ani nepřeřazujte řádky."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Řádek {row}: % dokončení není číslo.",
+      "actual_start_not_a_date": "Řádek {row}: skutečný začátek není datum.",
+      "actual_finish_not_a_date": "Řádek {row}: skutečný konec není datum.",
+      "remaining_not_a_whole_number": "Řádek {row}: zbývající trvání není celé číslo dnů.",
+      "percent_out_of_range": "Řádek {row}: % dokončení je {value}, musí být mezi 0 a 100.",
+      "remaining_negative": "Řádek {row}: zbývající trvání je {value}, nesmí být záporné.",
+      "suggestion": "Zadejte % dokončení od 0 do 100, data jako data a zbývající trvání v celých pracovních dnech."
+    },
+    "date_logic": {
+      "finish_before_start": "Řádek {row}: skutečný konec {finish} je před skutečným začátkem {start}.",
+      "finish_without_start": "Řádek {row}: je zadán skutečný konec {finish} bez skutečného začátku.",
+      "after_status_date": "Řádek {row}: skutečné datum {value} je po datu stavu {status_date}.",
+      "finish_needs_complete": "Řádek {row}: je zadán skutečný konec, ale činnost je dokončena jen z {percent}%.",
+      "suggestion": "Skutečná data musí být ve správném pořadí, ne později než datum stavu, a skutečný konec znamená 100% dokončení."
+    },
+    "unchanged_since_export": {
+      "fail": "Řádek {row}: {activity} byla po exportu listu změněna v aplikaci.",
+      "suggestion": "Před použitím tohoto řádku zkontrolujte aktuální hodnoty, nebo exportujte nový list."
+    },
+    "plausibility": {
+      "progress_decreased": "Řádek {row}: postup klesá z {old}% na {new}%.",
+      "complete_without_finish": "Řádek {row}: 100% dokončení bez skutečného konce; jako konec se použije datum stavu.",
+      "started_without_start": "Řádek {row}: je zadán postup bez skutečného začátku.",
+      "suggestion": "Před použitím řádek ověřte na stavbě."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Větev je otevřená {days} dní a hlavní rozpočet se od jejího vytvoření změnil v {changes} položkách",
+      "suggestion": "Přeneste změny hlavního rozpočtu do větve, větev sloučte, nebo ji archivujte"
+    },
+    "unresolved_conflicts": {
+      "fail": "Položka {ordinal} „{description}“ byla změněna ve větvi i v hlavním rozpočtu",
+      "suggestion": "Otevřete dialog sloučení a rozhodněte, kterou verzi položky ponechat"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Zůstatek v {period} klesne na mínus {amount}, což překročí limit financování {threshold}.",
+      "suggestion": "Zajistěte financování před {period}, uhraďte příjmy dříve nebo odsuňte platby."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: částka {amount} byla splatná {due} a je stále nezaplacena (po splatnosti {days} dní).",
+      "suggestion": "Urgujte platbu u klienta nebo upravte očekávané datum v předpovědi."
+    },
+    "forecast_missing": {
+      "fail": "{project} je aktivní, ale nemá smlouvu, fakturu, objednávku, subdodávku ani plán, ze kterého by šly předpovídat peněžní toky.",
+      "suggestion": "Zadejte smlouvu s klientem včetně platebního kalendáře nebo plánovaný cash flow v nákladovém modelu."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Rozpočet neobsahuje řádek IGV",
+      "suggestion": "Přidejte IGV jako samostatný řádek za mezisoučet, sazbou 18 procent (16 procent IGV plus 2 procenta obecní propagační daň)"
+    },
+    "igv_rate_18": {
+      "fail": "Řádek IGV účtuje {percent} procent, nikoli zákonných 18 procent",
+      "suggestion": "Nastavte řádek IGV na 18 procent, nebo v smlouvě potvrďte, že práce jsou osvobozeny nebo zdaněny jinak"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Rozpočet nemá tyto položky jako samostatné řádky: {missing}",
+      "suggestion": "Přidejte gastos generales a utilidad jako samostatné řádky mezi přímé náklady a IGV, tak jak je uvádí veřejná zakázka"
+    },
+    "partida_numbering": {
+      "fail": "Pozice {ordinal} není očíslována jako partida (dvě číslice na úroveň, například 03.02 nebo 03.02.01)",
+      "suggestion": "Očíslujte každý oceněný řádek podle kapitoly a položky, jak peruánský presupuesto uvádí své partidy, například 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: doplněný rozsah činí {plug_total} z vyrovnaného součtu {leveled_total} ({share} %, limit {threshold} %)",
+      "suggestion": "Požádejte uchazeče o ocenění chybějících položek, než se spolehnete na vyrovnaný součet"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} chybějících nebo vyloučených položek nemá doplňkovou hodnotu (plug)",
+      "suggestion": "Nastavte plug podle ceny z rozpočtu, ostatních nabídek nebo ručně pro každou mezeru"
+    },
+    "award_leveled": {
+      "fail": "Balíček {package} se zadává bez vypočteného vyrovnání nabídek",
+      "suggestion": "Vypočtěte vyrovnání, aby byl chybějící rozsah před zadáním oceněn"
+    },
+    "linked_tender_awarded": {
+      "fail": "Balíček {package} je propojen s výběrovým řízením hlavní smlouvy {tender} a dosud nebyl zadán, proto toto řízení nemá smlouvu",
+      "suggestion": "Zadejte balíček (vytvoří se smlouva) nebo řízení odpojte, aby si vytvořilo vlastní"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Prohraná nabídka {bid} nemá vítěznou cenu",
+      "suggestion": "Zadejte vítěznou cenu, aby šlo změřit rozdíl"
+    },
+    "won_matches_price": {
+      "fail": "Vyhraná nabídka {bid}: vítězná cena {winning} se liší od naší ceny {ours}",
+      "suggestion": "U vyhrané nabídky je vítězná cena naše; opravte jednu z nich"
+    },
+    "second_above_winner": {
+      "fail": "Nabídka {bid}: druhá cena {second} je nižší než vítězná cena {winning}",
+      "suggestion": "Druhá cena nemůže být nižší než cena vítěze; zkontrolujte obě"
+    },
+    "competitors_recorded": {
+      "fail": "Rozhodnutá nabídka {bid} nemá počet konkurentů",
+      "suggestion": "Zadejte, kolik dalších uchazečů se zúčastnilo"
+    },
+    "lost_reason_recorded": {
+      "fail": "Prohraná nabídka {bid} nemá důvod",
+      "suggestion": "Vyberte hlavní důvod, aby se z něj příští nabídka mohla poučit"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Váhy dávají součet {total}, ne 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Kritérium {criterion} není ohodnoceno."
+    },
+    "override_has_reason": {
+      "fail": "Rozhodnutí se liší od doporučení; uveďte důvod."
+    },
+    "low_rating_has_note": {
+      "fail": "Kritérium {criterion} má hodnocení 1 bez poznámky."
+    },
+    "criteria": {
+      "capacity": "Kapacita",
+      "client": "Klient",
+      "competition": "Konkurence",
+      "margin": "Marže",
+      "risk": "Riziko"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Strana {page} nemá čitelné číslo výkresu",
+      "suggestion": "Zadejte číslo výkresu z rohového razítka; bez něj nelze výkres navrstvit na dřívější revize"
+    },
+    "number_unique_in_set": {
+      "fail": "Výkres {sheet} revize {revision} se objevuje na stranách {first_page} a {page} stejného nahrání",
+      "suggestion": "Zkontrolujte razítka obou stran a opravte číslo nebo revizi jedné z nich"
+    },
+    "revision_not_lower": {
+      "fail": "Výkres {sheet} je v revizi {revision}, ale aktuální výkres je již v {current_revision}",
+      "suggestion": "Potvrďte načtení jen tehdy, jde-li skutečně o pozdější vydání; jinak opravte revizi nebo výkres zahoďte"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Výkres {sheet} byl načten s jistotou {confidence} a není potvrzen",
+      "suggestion": "Porovnejte pole s razítkem a potvrďte je nebo opravte"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Řádek {row}: buňka ID položky začíná znakem vzorce a nebyla importována",
+      "suggestion": "Ponechte sloupec ID položky tak, jak byl exportován, nebo buňku vymažte pro přidání nové položky"
+    },
+    "unknown_id": {
+      "fail": "Řádek {row}: ID položky nepatří do tohoto výkazu, proto byl řádek zpracován jako nová položka",
+      "suggestion": "Před úpravou výkaz znovu exportujte, nebo vymažte buňku ID položky, má-li být řádek nový"
+    },
+    "duplicate_id": {
+      "fail": "Řádek {row}: ID položky používá dřívější řádek, proto byl tento řádek zpracován jako nová položka",
+      "suggestion": "Vymažte ID položky u zkopírovaných řádků, nebo kopie smažte"
+    },
+    "stale_row": {
+      "fail": "Řádek {row}: položka {ordinal} byla v aplikaci změněna po exportu tohoto listu",
+      "suggestion": "Ponechte hodnotu z aplikace, nebo pro tento řádek zvolte hodnotu z Excelu a přepište ji"
+    },
+    "locked_boq": {
+      "fail": "Tento výkaz je uzamčen, změny z Excelu proto nelze použít",
+      "suggestion": "Nejprve výkaz odemkněte, nebo list uložte na později"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Spusťte analýzu nákladových rizik znovu a použijte rezervu znovu, nebo řádek ponechte a poznamenejte důvod",
+      "fail": "Řádek rezervy \"{markup}\" byl použit na P{percentile} dne {applied_at}, ale jeho zdroj ({source}) se od té doby změnil"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Spusťte analýzu nákladových rizik znovu a použijte rezervu znovu, nebo řádek ponechte a poznamenejte důvod",
+      "fail": "Rizikový příplatek \"{markup}\" činí {amount}, tedy méně než aktuální odhad P50 {p50}"
+    },
+    "source": {
+      "positions": "součty řádků výkazu výměr",
+      "register": "registr rizik"
+    },
+    "contingency_double_count": {
+      "suggestion": "Vypněte jeden ze dvou řádků, nebo poznamenejte, proč jsou potřeba oba",
+      "fail": "Řádek rezervy \"{markup}\" je aktivní vedle rizikové rezervy \"{risk_markup}\"; stejná nejistota může být rezervována dvakrát"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Položka {ref} má zaúčtováno {hours} h mezi {date_from} a {date_to}, ale žádný změřený postup",
+      "suggestion": "Zaznamenejte pro položku měření nebo postup, nebo přesuňte hodiny na položku, na které se skutečně pracovalo"
+    },
+    "factor_implausible": {
+      "fail": "Faktor produktivity {factor} položky {ref} je mimo věrohodné pásmo {low} až {high}",
+      "suggestion": "Zkontrolujte zaúčtované hodiny, zabudované množství a jednotku odhadní normy"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Činnost {activity} ({project}) zatěžuje práci, ale neuvádí profesi, takže její poptávku nelze nikomu přiřadit",
+      "suggestion": "Nastavte profesi u pracovního zdroje činnosti"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Uložená odpověď necituje žádný dokument projektu, takže ji nic nepodporuje.",
+      "suggestion": "Ptejte se znovu, dokud odpověď necituje dokument, nebo text označte jako vlastní poznámku."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Koncept agenta '{title}' čeká na posouzení {days} dní (limit {limit}).",
+      "suggestion": "Koncept přijměte nebo zamítněte, nebo agenta vypněte, pokud se jeho koncepty nepoužívají."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Zadejte den, kdy byla stavba přeletěna.",
+      "fail": "Datum pořízení {captured_on} je v budoucnosti."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Vyberte činnost z harmonogramu tohoto projektu.",
+      "fail": "Činnost nepatří k tomuto projektu."
+    },
+    "georeferenced": {
+      "suggestion": "Exportujte ortofoto jako GeoTIFF se souřadnicovým systémem.",
+      "fail": "Ortofoto nemá souřadnicový systém ani hranice, proto ho nelze umístit na glóbus."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Leťte níže nebo exportujte v plném rozlišení pro kontrolu množství.",
+      "fail": "Rozlišení na zemi je {gsd_cm} cm na pixel, příliš hrubé pro kontrolu množství."
+    },
+    "observed_pct_range": {
+      "suggestion": "Zadejte procento mezi 0 a 100.",
+      "fail": "Pozorovaný postup {observed_pct} je mimo rozsah 0 až 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Zkontrolujte datum letu nebo data zahájení a ukončení projektu.",
+      "fail": "Datum pořízení {captured_on} je více než 30 dní mimo data projektu."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Zkontrolujte souřadnicový systém exportu nebo kotvu projektu.",
+      "fail": "Ortofoto leží {distance_km} km od kotvy projektu."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Strany tohoto přesunu se musí na dvou nebo více různých nákladových položkách sečíst na nulu (rozdíl: {difference}).",
+      "suggestion": "Odečtěte stejnou částku z jedné nákladové položky a přičtěte ji k jiné."
+    },
+    "below_committed": {
+      "fail": "Položce {line} by zůstal rozpočet {budget}, méně než již zavázaných {committed}.",
+      "suggestion": "Přesuňte menší částku, nebo nejprve uvolněte závazky na nákladové položce."
+    },
+    "approved_immutable": {
+      "fail": "{code} je rozhodnut a už ho nelze měnit ani mazat.",
+      "suggestion": "Zadejte nový přesun nebo změnu rozpočtu, která ho opraví."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Pouze {coverage} % rozpočtu leží na prvcích propojených s úkoly (limit {limit} %); zbytek nelze zobrazit vedle modelu.",
+        "suggestion": "Propojte více prvků s úkoly s nákladovým zatížením nebo zkontrolujte pravidla propojení EAC."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Součet {label} {stated} se neshoduje se součtem jeho řádků {expected}.",
+      "suggestion": "Přepočítejte součet z řádků nebo opravte chybný řádek."
+    },
+    "value_in_range": {
+      "fail": "Hodnota {value} pole {field} je mimo povolený rozsah {low} až {high}.",
+      "suggestion": "Zkontrolujte číslo a jednotku; obvyklou příčinou je posunutá desetinná čárka."
+    },
+    "currency_present": {
+      "fail": "Není uvedena měna.",
+      "suggestion": "Nastavte měnu záznamu dříve, než se spolehnete na jeho částky."
+    },
+    "currency_consistent": {
+      "fail": "Záznam míchá měny ({currencies}).",
+      "suggestion": "Používejte všude jednu měnu, nebo částky nejprve přepočtěte."
+    },
+    "reference_present": {
+      "fail": "Chybí povinný odkaz {field}.",
+      "suggestion": "Propojte záznam s projektem, smlouvou nebo stranou."
+    },
+    "status_transition": {
+      "fail": "Stav nelze změnit z {from_status} na {to_status}.",
+      "suggestion": "Dodržte pořadí postupu; pokud se má záznam vrátit, nejprve jej znovu otevřete."
+    },
+    "dates_ordered": {
+      "fail": "Data {earlier} a {later} jsou v nesprávném pořadí nebo mimo období.",
+      "suggestion": "Opravte data tak, aby dřívější šlo první a každý záznam spadal do období."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Stav je {state}, ale chybí {field}.",
+      "suggestion": "Doplňte chybějící pole nebo vraťte záznam do dřívějšího stavu."
+    },
+    "overdue": {
+      "fail": "Stále {status}, ačkoli termín byl {date}.",
+      "suggestion": "Dokončete nebo přeplánujte, případně uzavřete s uvedením důvodu."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Výsledek je {result}, ale nevyhovělo bodů kontrolního seznamu: {count}.",
+      "suggestion": "Opravte výsledek nebo zkontrolujte nevyhovující body."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "Položka {label} je uvedena vícekrát, a proto se počítá dvakrát.",
+      "suggestion": "Ponechte jeden řádek se sečtenými množstvími nebo duplicitu odstraňte."
+    },
+    "burden_high": {
+      "fail": "Procentní příplatky dávají dohromady {percent} % základní mzdy, tedy více než obvyklých {limit} %.",
+      "suggestion": "Zkontrolujte řádky sociálních odvodů, pojištění a dovolené, zda nemají posunutou čárku nebo dvakrát započtenou sazbu."
+    },
+    "empty_assembly": {
+      "fail": "Sestava {code} nemá žádné složky nebo má nulovou cenu, položka by byla oceněna nulou.",
+      "suggestion": "Před použitím sestavy v rozpočtu doplňte oceněné složky."
+    },
+    "unit_mismatch": {
+      "fail": "Jednotka {unit} k tomuto měření nesedí: délka se udává v délkových jednotkách, plocha v plošných, počet v kusech.",
+      "suggestion": "Opravte jednotku nebo typ značky dříve, než množství půjde do rozpočtu."
+    },
+    "link_without_measurement": {
+      "fail": "Tato značka nemá naměřenou hodnotu, takže není co navázat na položku rozpočtu.",
+      "suggestion": "Prvek změřte značkou délky, plochy nebo počtu a pak ji navažte."
+    },
+    "scale_unit_not_length": {
+      "fail": "Měřítko je zkalibrováno v {unit}, což není délka.",
+      "suggestion": "Kalibrujte podle známé vzdálenosti, například v metrech."
+    },
+    "measurement_without_scale": {
+      "fail": "Tato strana nemá zkalibrované měřítko, naměřená hodnota proto není spolehlivá.",
+      "suggestion": "Zkalibrujte měřítko strany podle známé vzdálenosti."
+    },
+    "unallocated_share": {
+      "fail": "{share} % přímých nákladů ({count} položek) nemá použitelný prvek NRM 1.",
+      "suggestion": "Přiřaďte tyto položky k prvku NRM 1, aby bylo členění podle prvků úplné."
+    },
+    "gifa_missing": {
+      "fail": "Není uvedena hrubá podlahová plocha, proto nelze zobrazit náklady na m2.",
+      "suggestion": "Zadejte plochu v projektu nebo pro toto zobrazení."
+    },
+    "markup_load": {
+      "fail": "Přirážky dávají dohromady {percent} % přímých nákladů.",
+      "suggestion": "Zkontrolujte řádky režie, zisku, rizika a valorizace, zda procento nebylo zadáno jako částka nebo započteno dvakrát."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Datum {value} v poli {field} v kalendáři neexistuje.",
+      "suggestion": "Zadejte existující kalendářní datum."
+    },
+    "checklist_open": {
+      "fail": "Otevřených položek kontrolního seznamu: {count} z {total}.",
+      "suggestion": "Před dokončením úkolu otevřené položky odškrtněte nebo odstraňte."
+    },
+    "decision_unrecorded": {
+      "fail": "Rozhodovací úkol je dokončen, ale rozhodnutí není zaznamenáno.",
+      "suggestion": "Zapište rozhodnutí do výsledku, aby se jím mohl řídit tým na stavbě."
+    },
+    "owner_missing": {
+      "fail": "Není určena žádná odpovědná osoba.",
+      "suggestion": "Před zahájením prací určete odpovědnou osobu nebo kontakt."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Změnu s úrovní rizika {risk_level} nelze schválit bez opatření ke snížení rizika.",
+      "suggestion": "Zaznamenejte opatření na řádku dopadu a poté změnu schvalte."
+    },
+    "decline_reason_missing": {
+      "fail": "Změna je zamítnuta bez uvedení důvodu.",
+      "suggestion": "Zaznamenejte důvod zamítnutí, aby ho mohli sledovat navrhovatel i auditní stopa."
+    },
+    "mitigation_missing": {
+      "fail": "Riziko má stav {status}, ale není zaznamenána žádná strategie ani akce ke snížení.",
+      "suggestion": "Popište snížení rizika, než riziko přesunete do tohoto stavu."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Náklady na reakci {response} jsou vyšší než plný dopad {impact}.",
+      "suggestion": "Zkontrolujte obě částky, nebo riziko přijměte, místo abyste na jeho řešení vydali víc, než může stát."
+    },
+    "closed_unaddressed": {
+      "fail": "Riziko se závažností {level} bylo uzavřeno, aniž by bylo sníženo nebo nastalo.",
+      "suggestion": "Nejprve ho snižte, nebo uveďte, proč už neplatí."
+    },
+    "progress_regression": {
+      "fail": "Hodnota {new} % je nižší než předchozí hodnota {previous} %.",
+      "suggestion": "Jde-li o opravu, uveďte důvod; jinak zkontrolujte záznam."
+    },
+    "completion_unevidenced": {
+      "fail": "Je hlášeno 100 % bez fotografie či poznámky jako dokladu.",
+      "suggestion": "Přiložte fotografii nebo poznámku, aby bylo možné dokončení ověřit."
+    },
+    "geo_incomplete": {
+      "fail": "Je zadána jen zeměpisná šířka nebo jen délka.",
+      "suggestion": "Zadejte obě souřadnice, nebo nechte polohu prázdnou."
+    },
+    "plan_order": {
+      "fail": "Plánovaných {pct} % na {period} odporuje {other_pct} % plánovaným na {other}; kumulativní plán nikdy neklesá.",
+      "suggestion": "Opravte plánovaná procenta tak, aby od období k období rostla."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Čísla položek {numbers} se v tomto předávacím listu opakují."
+    },
+    "item_identifies_document": {
+      "fail": "Položka {numbers} neuvádí dokument, revizi ani popis."
+    },
+    "recipient_identified": {
+      "fail": "{count} příjemců bez organizace, uživatele, jména nebo e-mailové adresy."
+    },
+    "action_needs_deadline": {
+      "fail": "Od {count} příjemců se požaduje akce, ale není stanoven termín odpovědi."
+    },
+    "suggestion": "Přečíslujte položky, uveďte každý odesílaný dokument a každého příjemce a před vydáním stanovte termín odpovědi."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Dopis je zaznamenán jako přijatý {received}, tedy před odesláním {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Odpověď je splatná {due}, před datem dopisu {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Oznámení neodkazuje na žádné ustanovení smlouvy, a nemusí tak platit jako oznámení podle smlouvy."
+    },
+    "suggestion": "Opravte data a uveďte ustanovení smlouvy, na jehož základě se oznámení podává."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Návrh kategorie {category} vyžaduje určeného nezávislého kontrolora, než se označí jako zkontrolovaný."
+    },
+    "checker_is_designer": {
+      "fail": "Kontrolor {name} je zároveň projektantem; návrh kategorie 2 nebo 3 vyžaduje nezávislou kontrolu."
+    },
+    "coordinator_assigned": {
+      "fail": "Není určen koordinátor provizorních konstrukcí, ačkoli je prvek schválen k zatížení nebo je v provozu."
+    },
+    "strike_before_load": {
+      "fail": "Datum odbednění/demontáže {strike} je dřívější než datum zatížení {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Návrh je splatný {due}, po požadovaném datu zatížení {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Povolení vyprší {end}, před začátkem platnosti {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Povolení je uzavřeno {closed}, před vydáním {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Platné povolení k zatížení vyžaduje zaznamenanou, přijatou kontrolu návrhu."
+    },
+    "inspection_not_passed": {
+      "fail": "Platné povolení k zatížení vyžaduje zaznamenanou, úspěšnou inspekci."
+    },
+    "suggestion": "Určete nezávislého kontrolora a koordinátora, opravte data a před povolením zatížení zaznamenejte kontrolu návrhu a inspekci."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Závada je uzavřena bez zaznamenaného řešení."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Zkoušky nelze označit za dokončené, dokud jsou funkční zkoušky otevřené nebo je nevyřešená kritická závada."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} předběžných kontrol tohoto systému selhalo."
+    },
+    "prefunctional_open": {
+      "fail": "{count} předběžných kontrol tohoto systému je stále otevřených."
+    },
+    "failed_test_needs_note": {
+      "fail": "Neúspěšná zkouška nemá poznámku popisující zjištěný stav."
+    },
+    "suggestion": "Zaznamenejte řešení nebo zjištění a před uzavřením dokončete předběžné kontroly a funkční zkoušky."
+  },
+  "site": {
+    "future_date": "Datum {field} ({value}) leží v budoucnosti.",
+    "contradiction": "{field} ({value}) je v rozporu s {other_field} ({other_value}).",
+    "required_when": "{field} je nutné uvést, pokud {other_field} je {other_value}.",
+    "limit_exceeded": "{field} ({value}) překračuje limit {limit} daný položkou {limit_field}.",
+    "suggestion": "Zkontrolujte záznam a před uložením opravte chybnou hodnotu nebo datum."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Konec {end} nenásleduje po začátku {start}.",
+      "suggestion": "Opravte data tak, aby konec následoval po začátku."
+    },
+    "period_outside_stay": {
+      "fail": "Fakturované období {start} až {end} leží mimo pobyt {stay_start} až {stay_end}.",
+      "suggestion": "Porovnejte fakturační období s daty rezervace."
+    },
+    "currency_missing": {
+      "fail": "Částka {amount} je uvedena bez měny.",
+      "suggestion": "Nastavte měnu u záznamu, sazby pokoje nebo projektu."
+    },
+    "capacity_exceeded": {
+      "fail": "Pokoje dávají dohromady {total} lůžek, více než jmenovitá kapacita {capacity}.",
+      "suggestion": "Zvyšte jmenovitou kapacitu nebo zkontrolujte kapacity pokojů."
+    },
+    "camp_room_charged": {
+      "fail": "Pokoj {label} v ubytovně pro dělníky má sazbu {rate}.",
+      "suggestion": "Ubytování v táboře bývá pro četu zdarma; potvrďte, že sazba je záměrná."
+    },
+    "nothing_recorded": {
+      "fail": "Stav je {state}, ale hlášení neobsahuje žádné práce, prostoje, poznámky ani pracovníky.",
+      "suggestion": "Popište den před odesláním, nebo nechte hlášení jako koncept."
+    },
+    "delay_unexplained": {
+      "fail": "Je zapsáno {hours} h prostoje bez uvedené příčiny.",
+      "suggestion": "Popište příčinu prostoje, například počasí, pozdní dodávka, přístup."
+    },
+    "date_in_future": {
+      "fail": "Záznam je datován {date}, což ještě nenastalo.",
+      "suggestion": "Opravte datum nebo záznam zadejte po skončení dne."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} h na osobu nebo stroj za den, více než 24 hodin dne.",
+      "suggestion": "Zkontrolujte, zda nebyl součet čety zadán jako hodiny na osobu, nebo zda nejde o chybu jednotek."
+    },
+    "hours_without_crew": {
+      "fail": "Je zapsáno {hours} h práce, ale počet pracovníků je nula.",
+      "suggestion": "Zadejte, kolik lidí bylo na stavbě."
+    },
+    "incident_undescribed": {
+      "fail": "Událost je zapsána bez popisu.",
+      "suggestion": "Popište, co se stalo, kdo byl zapojen a co bylo uděláno."
+    },
+    "delay_undescribed": {
+      "fail": "Prostoj {hours} h je zapsán bez důvodu.",
+      "suggestion": "Doplňte příčinu prostoje."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} h je zapsáno v okně pouhých {span} h.",
+      "suggestion": "Opravte hodiny nebo čas začátku a konce."
+    },
+    "crew_without_record": {
+      "fail": "Na stavbě byla četa {headcount} lidí, ale není zapsána práce, kontrola ani prostoj.",
+      "suggestion": "Doplňte, co četa dělala, nebo prostoj, který práci zastavil."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Položka {code} není aktivní položkou rámcové smlouvy {agreement}; zapište ji jako vícepráce.",
+      "suggestion": "Položku odeberte z objednávky a práci zapište jako vícepráci k objednávce."
+    },
+    "rate_deviates": {
+      "fail": "Cena {rate} položky {code} se liší od smluvní ceny {expected}.",
+      "suggestion": "Ceny v objednávce vycházejí z rámcové smlouvy; položku přeoceňte podle ceníku."
+    },
+    "order_outside_validity": {
+      "fail": "Datum objednávky {date} je mimo platnost smlouvy {from} až {to}.",
+      "suggestion": "Objednávku datujte v rámci platnosti, nebo nejprve prodlužte smlouvu."
+    },
+    "rate_period_gap": {
+      "fail": "Žádné cenové období nepokrývá {date}.",
+      "suggestion": "Na záložce Ceny a indexace přidejte cenové období pro toto datum."
+    },
+    "escalation_unresolved": {
+      "fail": "Index {series} nemá hodnotu pro {period}; cenu nelze upravit.",
+      "suggestion": "Zadejte hodnotu indexu za tento měsíc v cenovém indexu a objednávku přepočítejte."
+    },
+    "cap_exceeded": {
+      "fail": "Tato objednávka dostane smlouvu na {total} z limitu {cap}; zbývá {headroom}.",
+      "suggestion": "Snižte objednávku na zbývající částku, nebo ji vystavte s odůvodněnou výjimkou."
+    },
+    "cap_threshold": {
+      "fail": "Čerpání smlouvy dosáhlo {pct} % limitu.",
+      "suggestion": "Včas informujte klienta, aby bylo možné připravit navazující smlouvu."
+    },
+    "item_max_qty": {
+      "fail": "Položka {code}: dosud objednáno {qty}, což překračuje uvedené maximum {max}.",
+      "suggestion": "Navýšení množství projednejte s klientem před další objednávkou."
+    },
+    "min_at_risk": {
+      "fail": "Zbývá {days} dní a objednáno je {pct} % garantovaného minima.",
+      "suggestion": "Nedostatek projednejte s klientem, dokud ještě lze objednávat."
+    },
+    "currency_mismatch": {
+      "fail": "Měna objednávky {cur} se liší od měny smlouvy {agr}.",
+      "suggestion": "Objednávky se oceňují v měně smlouvy."
+    },
+    "adjustment_unknown": {
+      "fail": "Podmínka {tag} nemá v této smlouvě žádnou úpravu.",
+      "suggestion": "Doplňte úpravu na záložce Podmínky, nebo podmínku z objednávky odeberte."
+    },
+    "direct_claim": {
+      "fail": "Nároky se uplatňují na objednávkách, ne na rámcové smlouvě.",
+      "suggestion": "Otevřete objednávku, pod kterou byla práce provedena, a nárok uplatněte tam."
+    },
+    "duplicate_item": {
+      "fail": "Kód položky {code} se v cenovém období {period} objevuje dvakrát.",
+      "suggestion": "Před uložením ceníku ponechte jeden řádek na každý kód položky."
+    },
+    "measured_over_ordered": {
+      "fail": "Naměřeno {m} přesahuje objednané {o} u řádku {code}; zvažte vícepráci.",
+      "suggestion": "Navýšení zapište jako změnu objednávky."
+    },
+    "term_over_legal_max": {
+      "fail": "Délka {years} let překračuje limit {max} let podle {source} (balíček).",
+      "suggestion": "Délku ověřte s klientem; limit uvádí balíček, ale nevynucuje ho."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Otisk nesouhlasí: záznam dává {actual}, pečeť uvádí {sealed}. Považujte záznam za změněný."
+    },
+    "arc_total_mismatch": {
+      "fail": "Zapečetěný součet {seal} se liší od zakázky {award} o {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} položek nemá rozpad na zdroje; jejich ceny nepůjde později doložit."
+    },
+    "arc_no_markups": {
+      "fail": "Rozpočet nemá žádné přirážky k zapečetění."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Zapečetěno {days} dní po podpisu smlouvy."
+    },
+    "arc_no_receipt": {
+      "fail": "Protistrana zatím otisk nepotvrdila."
+    },
+    "arc_open_not_closed": {
+      "fail": "Otevření {id} trvá {days} dní bez zápisu."
+    },
+    "arc_open_no_reason": {
+      "fail": "Otevření vyžaduje důvod a odkaz."
+    },
+    "arc_open_one_party": {
+      "fail": "Uvedena je jen jedna strana; zaznamenejte, proč druhá chybí."
+    },
+    "var_basis_no_seal": {
+      "fail": "Položka {code} je oceněna podle původního základu, ale zapečetěný rozpočet neexistuje."
+    },
+    "var_basis_deviation": {
+      "fail": "Položka {code}: {field} změněno z {old} na {new} bez poznámky."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Nový zdroj {res} nemá datum ceny ani odkaz na nabídku."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Položka {code} uplatňuje přirážku {m}, která v pečeti není."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Převzatý náklad {c} se od srovnávací hodnoty liší o {pct} %."
+    },
+    "arc_mutation_refused": {
+      "fail": "Zapečetěný rozpočet nelze změnit ani smazat. Zapečeťte novou verzi, která jej nahradí."
+    },
+    "contents_locked": "Obsah zůstává zapečetěn, dokud nezačne formální otevření.",
+    "market_off": "Zapečetěné rozpočty nejsou součástí tržního profilu tohoto projektu.",
+    "contract_required": "Před zapečetěním rozpočtu jako základu smlouvy je nutná smlouva s klientem."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Revize {label} je stále upravitelná, přestože mezitím vznikla {later}; změny provedené zde se nepřenesou",
+      "suggestion": "Uzamkněte {label}, nebo pokračujte v nejnovější revizi"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Tento harmonogram má více než jeden schválený směrný plán ({baselines}).",
+      "suggestion": "Schvalte směrný plán, který má platit; schválením jednoho se schválení ostatních ruší."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Sazba {code} nemá jednotku.",
+      "suggestion": "Zadejte jednotku, ke které se cena vztahuje, například m2, m3 nebo h."
+    },
+    "duplicate_code": {
+      "fail": "Kód {code} používá v tomto projektu více než jedna sazba.",
+      "suggestion": "Ponechte jednu sazbu na kód, nebo dejte variantě vlastní kód."
+    },
+    "currency_differs": {
+      "fail": "Sazba {code} je v {currency}, ale projekt se oceňuje v {project_currency}.",
+      "suggestion": "Přepočtěte sazbu na měnu projektu, nebo potvrďte, že cizí měna je záměrná."
+    },
+    "override_far": {
+      "fail": "Místní sazba {code} se od zdrojové sazby {source_rate} liší o {percent} %.",
+      "suggestion": "Zkontrolujte posunutou desetinnou čárku, nebo poznamenejte, proč projekt potřebuje jinou cenu."
+    },
+    "source_changed": {
+      "fail": "Zdrojová sazba {code} se od zkopírování do projektu změnila z {old} na {new}.",
+      "suggestion": "Převezměte novou zdrojovou sazbu, nebo vědomě ponechte místní sazbu."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Úkol {ref} „{name}“ nemá datum zahájení ani dokončení.",
+      "finish_before_start": "Úkol {ref} „{name}“ končí ({finish}) dříve, než začne ({start}).",
+      "suggestion": "Opravte termíny ve zdrojovém harmonogramu a znovu jej exportujte. Termíny se při importu nikdy neodhadují."
+    },
+    "unique_ids": {
+      "duplicate_uid": "ID úkolu {ref} se vyskytuje vícekrát; ponechán je jen první úkol.",
+      "suggestion": "Přidělte ve zdrojovém harmonogramu každému úkolu jedinečné ID."
+    },
+    "links_resolve": {
+      "dangling_link": "Úkol {ref} „{name}“: předchůdce {predecessor} v souboru není, vazba se přeskočí.",
+      "duplicate_link": "Úkol {ref} \"{name}\": druhá vazba od předchůdce {predecessor} je vynechána, pro dvojici zůstává jedna vazba.",
+      "self_link": "Úkol {ref} „{name}“ je propojen sám se sebou, vazba se přeskočí.",
+      "unknown_link_type": "Úkol {ref} „{name}“: typ vazby {type} je neznámý a čte se jako konec-začátek.",
+      "suggestion": "Zkontrolujte logické vazby ve zdrojovém harmonogramu."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Úkol {ref} „{name}“: {value} % dokončení je mimo rozsah 0-100 a je omezeno.",
+      "outline_gap": "Úkol {ref} „{name}“ přeskakuje úroveň osnovy ({level}); je zařazen pod nejbližší souhrnný úkol nad ním.",
+      "suggestion": "Zkontrolujte % dokončení a odsazení ve zdrojovém harmonogramu."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Kalendář {calendar} nemá žádný pracovní den.",
+      "suggestion": "Vyznačte ve zdrojovém harmonogramu pracovní dny tohoto kalendáře."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF nemá textovou vrstvu, tabulku nelze přečíst.",
+      "suggestion": "Exportujte harmonogram jako MS Project XML, XER nebo Excel a importujte tento soubor."
+    },
+    "dates_parsed": {
+      "fail": "Řádek {row}: začátek nebo konec není datum.",
+      "suggestion": "Zkontrolujte sloupce dat a pořadí den/měsíc, nebo opravte datum ve zdroji."
+    },
+    "finish_before_start": {
+      "fail": "Řádek {row}: konec je před začátkem.",
+      "suggestion": "Opravte data ve zdrojovém harmonogramu."
+    },
+    "duration_mismatch": {
+      "fail": "Řádek {row}: vytištěná doba trvání se liší od pracovních dnů mezi začátkem a koncem.",
+      "suggestion": "Data zůstávají; zkontrolujte sloupec doby trvání a kalendář projektu."
+    },
+    "unique_ids": {
+      "fail": "Řádek {row}: ID činnosti používá jiný řádek.",
+      "suggestion": "Přidělte každé činnosti ve zdrojovém harmonogramu jedinečné ID."
+    },
+    "links_resolve": {
+      "fail": "Řádek {row}: předchůdce není činností tabulky.",
+      "suggestion": "Zkontrolujte sloupec předchůdců; nevyřešené vazby se přeskočí."
+    }
+  },
+  "commercial_control": {
+    "ok": "Zkontrolováno, bez nálezů",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} z {total} oceněných položek nemá cílovou cenu a je rozpočtováno prodejní cenou (např. {sample})",
+        "suggestion": "Zadejte u těchto položek cílovou nákladovou cenu, aby rozpočet odpovídal nákladům, ze kterých se stavba hodnotí"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} nemá WBS ani nákladový kód: zavázáno {committed}, skutečnost {actual}",
+        "suggestion": "Přiřaďte řádek objednávky, subdodávku nebo fakturu k prvku WBS, aby ji CVR mohl zařadit"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} je {total}, ale vlastní řádky a podřízené prvky dávají {parts}",
+        "suggestion": "Obnovte výkaz ze struktury nákladů nebo zkontrolujte řádky přiřazené k prvku WBS mimo projekt"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Položka {ordinal} je přezávazkovaná: objednáno {committed_qty} z {budget_qty}, {committed_value} při rozpočtu {budget_value}",
+        "suggestion": "Zkontrolujte dvojí objednávku nebo zadejte změnu či přesun rozpočtu, než zavážete víc"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Částky od {low} do {high} nedojdou k žádnému schvalovateli (krok {step})",
+          "suggestion": "Rozšiřte sousední pásmo nebo přidejte krok, aby každá částka měla schvalovatele"
+        },
+        "overlap": {
+          "fail": "Krok {step} se překrývá s nižším pásmem od {low} do {high}; tyto částky podepisují oba schvalovatelé",
+          "suggestion": "Ať každé pásmo začíná tam, kde předchozí končí, pokud nemají podepsat oba"
+        },
+        "empty": {
+          "fail": "Krok {step} má pásmo od {low} do {high}, které neobsahuje žádnou částku",
+          "suggestion": "Nastavte minimum pod maximum, nebo nechte maximum prázdné bez stropu"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Řádek {line}: posouzené množství {assessed} je vyšší než předložené {submitted}",
+        "suggestion": "Posuzujte nejvýše předložené množství, vícepráce evidujte jako změnu"
+      },
+      "certified_within_assessed": {
+        "fail": "Řádek {line}: certifikované množství {certified} je vyšší než posouzené {assessed}",
+        "suggestion": "Certifikujte nejvýše posouzené množství, nebo řádek nejprve znovu posuďte"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Položka {line}: kumulativní stav {cumulative} je pod předchozím {prior} bez poznámky",
+        "suggestion": "Doplňte poznámku vysvětlující přeměření nebo opravu"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Řádek {ordinal} neuvádí kód normy {base}. Rozpočet podle norem uvádí normu na každém řádku.",
+      "suggestion": "Zadejte kód normy v klasifikaci {classification} tohoto řádku."
+    },
+    "code_shape": {
+      "fail": "„{code}“ na řádku {ordinal} není kód {base}. Očekává se kód jako {example}."
+    },
+    "legacy_prefix": {
+      "fail": "„{code}“ na řádku {ordinal} používá zrušenou předponu {old}. Platný kód je {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Řádek normy {code} nemá hodiny práce nebo průměrnou tarifní třídu.",
+      "suggestion": "Doplňte pracovní zdroj s hodinami na jednotku a průměrnou tarifní třídou normy."
+    },
+    "grade_range": {
+      "fail": "Tarifní třída {grade} na řádku {ordinal} je mimo rozsah {min} až {max} nebo není po krocích {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} činí {percent} %, strop je {cap} % přímých nákladů ({source}).",
+      "suggestion": "Snižte přirážku na strop, nebo nastavte soukromé financování, pokud práce neplatí veřejné prostředky."
+    },
+    "investor_exact": {
+      "fail": "Rozpočet objednatele z prostředků {funding}: {markup} má činit přesně {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: materiál {material} na řádku {ordinal} má {count} z {required} cenových nabídek a žádnou analýzu cen.",
+      "suggestion": "Zaznamenejte nabídky dodavatelů k materiálu nebo připojte zprávu o analýze cen."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} je {percent} %; základní sazba DPH v {country} je {rate} %.",
+      "suggestion": "Nastavte daňový řádek na základní sazbu, nebo v rozpočtu uveďte, proč platí jiná sazba či osvobození."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Sada bodů {name} nemá souřadnicový systém: zadejte EPSG nebo místní síť před výpočtem kubatur nebo parcel.",
+      "suggestion": "Nastavte souřadnicový systém projektu a pak určete, v jakém systému byl soubor měřen."
+    },
+    "crs_unconfirmed": {
+      "fail": "Souřadnicový systém rozpoznán automaticky (spolehlivost {confidence}); před použitím potvrďte.",
+      "suggestion": "Otevřete Nastavit souřadnicový systém projektu a potvrďte rozpoznaný systém nebo zvolte jiný."
+    },
+    "duplicate_point": {
+      "fail": "Duplicitní číslo bodu {point_id} s rozdílnými souřadnicemi.",
+      "suggestion": "Ponechte jedno měření: smažte sadu bodů s chybným a importujte ji znovu."
+    },
+    "traverse_misclosure": {
+      "fail": "Polygonový pořad {name} se uzavírá 1:{r}, pod minimem profilu 1:{min}.",
+      "suggestion": "Zkontrolujte strany na hrubou chybu, přeměřte nejslabší stranu nebo potvrďte hodnotu profilu."
+    },
+    "level_misclosure": {
+      "fail": "Uzávěr nivelace {f} mm překračuje k·√km při k = {k} mm.",
+      "suggestion": "Opakujte nivelaci nebo zkontrolujte výšky použitých nivelačních bodů."
+    },
+    "cogo_parallel": {
+      "fail": "Přímky jsou rovnoběžné: žádný průsečík.",
+      "suggestion": "Zkontrolujte směrníky nebo zvolte dvě přímky, které se protínají."
+    },
+    "cogo_two_solutions": {
+      "fail": "Protínání z délek má dvě řešení; vyberte jedno.",
+      "suggestion": "Ponechte bod na správné straně základny."
+    },
+    "angular_misclosure": {
+      "fail": "Úhlová odchylka {a}\" překračuje {k}\" × √{n}.",
+      "suggestion": "Zkontrolujte úhly kvůli hrubým chybám, změřte je znovu nebo potvrďte třídu přesnosti."
+    },
+    "level_arithmetic": {
+      "fail": "Nivelační zápisník {name}: početní kontrola nesouhlasí, ΣZ − ΣP = {d}, ale poslední výška − první = {r}.",
+      "suggestion": "Znovu zkontrolujte čtení a výpočet každého řádku."
+    },
+    "geoid_missing": {
+      "fail": "Výškový systém {v} vyžaduje mřížku geoidu {g}, která není nainstalována; výšky zůstávají podle měření.",
+      "suggestion": "Požádejte správce o instalaci mřížky do datové složky PROJ, nebo ponechte naměřené výšky."
+    },
+    "legacy_grid": {
+      "fail": "Souřadnicový systém {epsg} je v zemi {country} starší systém; hlavní systém je {p}.",
+      "suggestion": "Ponechte jej, pokud ho výkresy používají; nové práce obvykle v hlavním systému."
+    },
+    "local_grid_points": {
+      "fail": "Místní síť vyžaduje alespoň 2 identické body.",
+      "suggestion": "Přidejte body známé v síti stavby i ve státní síti."
+    },
+    "local_grid_residual": {
+      "fail": "Odchylka {r} mm na bodě {id} přesahuje {t} mm.",
+      "suggestion": "Zkontrolujte bod v obou seznamech, nebo jej použijte jen jako kontrolní."
+    },
+    "local_grid_scale": {
+      "fail": "Měřítko {s} ppm se liší od 1 o více než {t} ppm; zkontrolujte jednotky (stopy nebo metry).",
+      "suggestion": "Ověřte, že oba seznamy souřadnic mají stejnou jednotku."
+    },
+    "ground_grid": {
+      "fail": "Vzdálenosti ve vytyčovacím protokolu jsou v síti; rozdíl terén/síť na {d} m je {mm} mm.",
+      "suggestion": "Vzdálenosti měřené na stavbě jsou terénní: vydělte vzdálenosti v síti kombinovaným měřítkovým faktorem."
+    },
+    "gsi_unit": {
+      "fail": "Slovo GSI {wi} má neznámý kód jednotky {u}.",
+      "suggestion": "Exportujte soubor znovu v metrech nebo stopách."
+    },
+    "foot_definition": {
+      "fail": "Soubor je ve stopách, ale projekt v metrech; zvolte definici stopy.",
+      "suggestion": "Zvolte mezinárodní stopu (0,3048 m) nebo americkou zeměměřickou stopu (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "Přeskočeno {n} surových měření bez redukovaných souřadnic.",
+      "suggestion": "Zredukujte měření v kontroléru a exportujte souřadnice."
+    },
+    "export_crs": {
+      "fail": "Souřadnicový systém exportu {a} se liší od systému projektu {b}; souřadnice transformovány.",
+      "suggestion": "Ověřte, že cílový software očekává systém exportu."
+    },
+    "control_check": {
+      "fail": "Bod bodového pole {id}: kontrolní měření se liší o {r} mm, více než tolerance {t} mm.",
+      "suggestion": "Bod znovu zaměřte; pokud se posunul, nevytyčujte z něj, dokud nebude obnoven."
+    },
+    "lsq_global_test": {
+      "fail": "Globální test vyrovnání nevyhověl: sigma0 {s}, vážený součet čtverců oprav {v} je mimo [{lo}, {hi}].",
+      "suggestion": "Porovnejte apriorní směrodatné odchylky s použitým přístrojem a pak hledejte hrubou chybu v označeném měření."
+    },
+    "lsq_outlier": {
+      "fail": "Měření na {obs} má normovanou opravu {w}, nad kritickou hodnotou 3,29.",
+      "suggestion": "Zkontrolujte zápis měření nebo jej opakujte, než vyrovnání přijmete."
+    },
+    "code_unknown": {
+      "fail": "Kód {code} není v knihovně kódů ({count} bodů).",
+      "suggestion": "Přidejte kód do knihovny nebo opravte kódy bodů."
+    },
+    "string_short": {
+      "fail": "Řetězec {name} má jediný bod, proto se nekreslí čára.",
+      "suggestion": "Zakódujte druhý bod řetězce nebo opravte číslo řetězce."
+    },
+    "string_short_closed": {
+      "fail": "Řetězec {name} je uzavřený, ale má jen {count} bodů.",
+      "suggestion": "Uzavřený řetězec potřebuje alespoň tři body."
+    },
+    "ring_open": {
+      "fail": "Nakreslený polygon má méně než tři různé vrcholy.",
+      "suggestion": "Přidejte vrcholy nebo polygon smažte."
+    },
+    "ring_crosses": {
+      "fail": "Nakreslený polygon se protíná u E {e}, N {n}.",
+      "suggestion": "Posuňte nebo smažte vrchol, aby se hrany již neprotínaly."
+    },
+    "code_duplicate": {
+      "fail": "Knihovna kódů obsahuje kód {code} vícekrát.",
+      "suggestion": "Ponechte jeden záznam pro každý kód."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Obě plochy se překrývají jen na {p} % území: objem nemá smysl.",
+      "suggestion": "Zkontrolujte, že obě plochy jsou ve stejném souřadnicovém systému a pokrývají stejný terén."
+    },
+    "low_coverage": {
+      "fail": "Jen {c} % území má data v obou plochách (minimum {min} %).",
+      "suggestion": "Doplňte body tam, kde plocha chybí, nebo zužte hranici na pokryté území."
+    },
+    "coarse_scan": {
+      "fail": "Tento objem vychází z hrubého skenu (LOA10) bez uvedeného důvodu.",
+      "suggestion": "Použijte sken geodetické přesnosti nebo uveďte, proč tento sken stačí."
+    },
+    "bank_volume": {
+      "fail": "Množství je objem v rostlém stavu (v zemi); součinitel nakypření není použit.",
+      "suggestion": "Pokud se položka rozpočtu měří v nakypřeném stavu, odešlete raději nakypřený výkop."
+    },
+    "no_ground_class": {
+      "fail": "Mračno bodů nemá body terénu (třída 2); pro povrch {code} byly použity všechny body.",
+      "suggestion": "Klasifikujte mračno ve skenovacím softwaru, nebo ověřte, že vegetace a stroje nejsou v povrchu."
+    },
+    "breakline_missed": {
+      "fail": "{n} úseků povinných hran povrchu {code} se nepodařilo zachovat jako hrany trojúhelníků.",
+      "suggestion": "Ověřte, že se povinné hrany nekříží a leží uvnitř povrchu."
+    },
+    "no_factors": {
+      "fail": "Pro {material} chybí součinitele nakypření a zhutnění: zobrazují se jen objemy v rostlém stavu.",
+      "suggestion": "Zadejte součinitele pro tento materiál z geotechnického průzkumu."
+    },
+    "pad_ring_open": {
+      "fail": "Obrys plošiny {name} není uzavřený prstenec s plochou.",
+      "suggestion": "Nakreslete alespoň tři rohy a uzavřete prstenec."
+    },
+    "pad_self_intersects": {
+      "fail": "Obrys plošiny {name} sám sebe protíná ({n}).",
+      "suggestion": "Posuňte rohy tak, aby se strany nekřížily."
+    },
+    "pad_no_level": {
+      "fail": "Plošina {name} nemá výšku.",
+      "suggestion": "Zadejte projektovanou výšku plošiny v metrech."
+    },
+    "pad_batter_open": {
+      "fail": "{n} rohů svahu plošiny {name} nedosáhlo terénu.",
+      "suggestion": "Rozšiřte povrch terénu kolem plošiny nebo zmenšete svah."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Bod {id} je odchýlen o {d} mm, tolerance {t} mm",
+      "suggestion": "Vytyčte bod znovu a zapište měření, nebo vytvořte koncept NCR."
+    },
+    "record_untraceable": {
+      "fail": "Záznam vytyčení {id} nemá přístroj ani body bodového pole.",
+      "suggestion": "Zadejte přístroj a body, na kterých stálo stanovisko."
+    },
+    "sheet": {
+      "title": "Protokol vytyčení",
+      "project": "Projekt",
+      "crs": "Souřadnicový systém",
+      "request": "Požadavek",
+      "tolerance": "Přípustná odchylka",
+      "element": "Prvek",
+      "generated": "Vytvořeno",
+      "point": "Bod",
+      "design_e": "Návrh E",
+      "design_n": "Návrh N",
+      "design_z": "Návrh Z",
+      "measured_e": "Měřeno E",
+      "measured_n": "Měřeno N",
+      "verdict": "Výsledek",
+      "by": "Změřil",
+      "verdict_pass": "V toleranci",
+      "verdict_fail": "Mimo toleranci",
+      "verdict_open": "Otevřeno",
+      "verdict_no_tolerance": "Bez profilu",
+      "counts": "V toleranci: {passed} · Mimo toleranci: {failed} · Otevřeno: {open}",
+      "findings": "Zjištění",
+      "no_profile": "Bez profilu, nastavte jej",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Síť / terén",
+      "scale_line": "KMF {csf} (k {k}, h {h} m): {grid} m v síti = {ground} m v terénu"
+    },
+    "profile_uncovered": {
+      "fail": "Podélný profil nepokrývá staničení {c}.",
+      "suggestion": "Prodlužte profil nebo omezte vytyčovací seznam na jeho rozsah."
+    },
+    "spiral_skipped": {
+      "fail": "Chybí parametr klotoidy; prvek {n} vynechán.",
+      "suggestion": "Exportujte osu znovu s délkou klotoidy a oběma poloměry."
+    },
+    "stake_unresolved": {
+      "fail": "Vytyčovací bod {id} je mimo toleranci a nemá NCR ani přijatou odchylku.",
+      "suggestion": "Vytvořte koncept NCR nebo přijměte odchylku s uvedením důvodu."
+    },
+    "radius_below_min": {
+      "fail": "Poloměr {r} m v {ip} je menší než minimum {rmin} m pro {v} km/h.",
+      "suggestion": "Zvětšete poloměr nebo snižte návrhovou rychlost a zapište důvod."
+    },
+    "curves_overlap": {
+      "fail": "Oblouky {a} a {b} se překrývají: potřebují {need} m přímé dlouhé {have} m.",
+      "suggestion": "Zmenšete jeden z poloměrů nebo posuňte vrchol."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Parcela {id}: vypočtená výměra {a} m2 se liší od katastrální {l} m2 o více než toleranci ({t}).",
+      "suggestion": "Porovnejte lomové body s výpisem z registru, nebo poznamenejte, proč se výměry liší."
+    },
+    "ring_invalid": {
+      "fail": "Parcela {id}: obvod není uzavřen nebo protíná sám sebe.",
+      "suggestion": "Opravte lomové body, aby obíhaly parcelu jednou bez křížení."
+    },
+    "zone_not_acquired": {
+      "fail": "Pracovní zóna zasahuje do dosud nenabyté parcely {id} ({area} m2).",
+      "suggestion": "Nabyjte parcelu nebo dohodněte přístup před zahájením prací, nebo posuňte pracovní zónu."
+    },
+    "overlap": {
+      "fail": "Parcely {a} a {b} se překrývají o {area} m2.",
+      "suggestion": "Opravte společnou hranici, aby obě parcely používaly stejné body."
+    },
+    "gap": {
+      "fail": "Mezera {gap} m mezi parcelami {a} a {b}.",
+      "suggestion": "Ať obě parcely používají stejné lomové body, nebo potvrďte, že pás patří jiné parcele."
+    },
+    "id_format": {
+      "fail": "Číslo {id} neodpovídá formátu {label} (například {example}).",
+      "suggestion": "Opište číslo přesně tak, jak je uvádí registr."
+    },
+    "pdf": {
+      "title": "Soupis parcel",
+      "project": "Projekt",
+      "crs": "Souřadnicový systém",
+      "method": "Metoda",
+      "method_value": "Výměra ze souřadnic hranice (Gaussův vzorec), zaokrouhleno na {decimals} desetinná místa, m2",
+      "printed": "Vytiskl",
+      "legal": "Výměra v katastru (m2)",
+      "computed": "Vypočtená (m2)",
+      "diff": "Rozdíl (m2)",
+      "status": "Stav",
+      "rights": "Práva",
+      "cost": "Náklady",
+      "findings": "Nálezy",
+      "total": "Celkem, parcely: {count}",
+      "acquired_of": "Nabyto {acquired} z {total}",
+      "findings_title": "Nálezy",
+      "no_findings": "Žádné nálezy.",
+      "disclaimer": "Vlastníci a práva jsou uvedeni tak, jak jsou zapsáni v tomto projektu. Soupis není právní posudek ani výpis z registru.",
+      "status_needed": "Potřeba",
+      "status_negotiating": "Jednání",
+      "status_acquired": "Nabyto",
+      "status_expropriation": "Vyvlastnění"
+    },
+    "subdivision_area": {
+      "fail": "Výměry dílů {a} + {b} se liší od původní parcely {p} (rozdíl {d} m²).",
+      "suggestion": "Zkontrolujte dělicí čáru: díly musí dát dohromady původní parcelu."
+    },
+    "corner_rpp": {
+      "fail": "Přesnost lomového bodu {id} {r} m překračuje {limit} m.",
+      "suggestion": "Změřte bod znovu nebo zkontrolujte přiřazenou třídu přesnosti."
+    },
+    "setback": {
+      "fail": "Půdorys {f} je {d} m od hranice {b}; požadovaný odstup {s} m.",
+      "suggestion": "Zkontrolujte polohu půdorysu vůči požadovanému odstupu."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Bod {id}: posun {d} mm nebo rychlost {r} mm/day překročil úroveň {level}",
+      "suggestion": "Zkontrolujte bod a konstrukci, poté potvrďte upozornění poznámkou."
+    },
+    "level": {
+      "ok": "V pořádku",
+      "alert": "Výstraha",
+      "action": "Zásah",
+      "alarm": "Poplach"
+    },
+    "risk": {
+      "title": "Monitorovací bod {id} na úrovni {level}",
+      "description": "Posun {d} mm, rychlost {r} mm/day vůči {profile}. Koncept otevřel monitoring: prohlédněte ho a určete odpovědnou osobu."
+    },
+    "report": {
+      "title": "Hlášení poplachů monitoringu",
+      "project": "Projekt",
+      "crs": "Souřadnicový systém",
+      "profile": "Profil prahových hodnot",
+      "generated": "Vygenerováno",
+      "point": "Bod",
+      "baseline": "Výchozí hodnota (m)",
+      "latest": "Poslední hodnota (m)",
+      "displacement": "Posun (mm)",
+      "rate": "Rychlost (mm/day)",
+      "level": "Úroveň",
+      "acknowledged": "Potvrzeno",
+      "counts": "Poplach: {alarm} · Zásah: {action} · Výstraha: {alert} · V pořádku: {ok}",
+      "findings": "Zjištění",
+      "no_profile": "Chybí profil, nastavte jej",
+      "ack_yes": "Ano",
+      "ack_no": "Ne"
+    },
+    "forecast": {
+      "fail": "Podle prognózy bod {id} dosáhne úrovně {level} za {d} dní.",
+      "suggestion": "Naplánujte další měření a posuďte trend dříve, než bude dosažen limit."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Hustota je předpokládaná, ne změřená: tuny jsou tak spolehlivé jako tento odhad.",
+      "suggestion": "Zvažte vzorek nebo převezměte hustotu z dodacích listů dodavatele."
+    },
+    "variance_high": {
+      "fail": "Zaměření se liší od účetního stavu o {v} %, nad tolerancí {t} %.",
+      "suggestion": "Zkontrolujte hustotu a základní plochu, pak navrhněte korekci a potvrďte ji, je-li rozdíl skutečný."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Plnění za období {c} % je mimo pásmo {lo}-{hi} %.",
+      "suggestion": "Zkontrolujte plán a zaměření a před nárokem vysvětlete rozdíl v poznámce k období."
+    },
+    "truck_differs": {
+      "fail": "Tuny podle počtu jízd se liší od zaměřených tun o {v} %, tedy nad kontrolou {t} %.",
+      "suggestion": "Zkontrolujte užitečné zatížení jedné jízdy a hustotu a poté znovu porovnejte oba povrchy."
+    },
+    "material_unassigned": {
+      "fail": "Polygony materiálu pokrývají jen {p} % jednotky; zbytek nemá hustotu ani tuny."
+    },
+    "overbreak": {
+      "fail": "Nadvýlom díla {o} % ({n} profilů pod projektem) překračuje kontrolu {t} %."
+    },
+    "profile_outside": {
+      "fail": "Profil ve staničení {c} m leží mimo projektové staničení díla."
+    },
+    "hole_collar": {
+      "fail": "Vrt {id}: ústí je {v} m od projektu, nad tolerancí {t} m."
+    },
+    "hole_depth": {
+      "fail": "Vrt {id}: hloubka se liší o {v} m od projektu, nad tolerancí {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Na smlouvu se vztahuje Cap. 652 (Security of Payment): odpověď do 30 dnů, platba do 60 dnů od nároku"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Soukromá smlouva spadá pod Cap. 652 jen u nové budovy nebo prací se schválením Building Authority: potvrďte rozsah"
+    },
+    "sopo_response_late": {
+      "fail": "Do {date} nebyla doručena odpověď na nárok: částka je sporná a může jít k adjudikaci"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Lhůta splatnosti {n} dnů překračuje 60 dnů povolených Cap. 652"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Lhůta odpovědi {n} dnů překračuje 30 dnů povolených Cap. 652"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Vznikl platební spor: doručte oznámení o adjudikaci do {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Doložka pay-when-paid: Cap. 652 činí podmíněnou platbu nevymahatelnou"
+    },
+    "levy_missing": {
+      "fail": "Práce přesahují HK$3,000,000, ale rozpočet nemá poplatek CIC (0,5 %) nebo poplatek CWR (0,03 %)"
+    },
+    "levy_below_threshold": {
+      "fail": "Práce nepřesahují HK$3,000,000: poplatky CIC a CWR se neplatí"
+    },
+    "tax_nonzero": {
+      "fail": "Je účtován řádek DPH nebo GST, ale Hongkong takovou daň nemá: nastavte nulu"
+    },
+    "retention_over_limit": {
+      "fail": "Zádržné {x} překračuje smluvní limit {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Částka prime cost nemá položky zisku a obsluhy"
+    },
+    "index_attribution": {
+      "fail": "Cenový index ArchSD neuvádí zdroj: uveďte Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Firma je {distance} km od stavby, mimo okruh hledání {radius} km",
+      "suggestion": "Ponechte firmu, pokud v této oblasti působí, nebo zvětšete okruh."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Skonto {discount} použito, ale ve smlouvě nesjednáno (VOB/B 16 (5) 2)",
+      "suggestion": "Zapište sazbu a lhůtu skonta do subdodavatelské smlouvy, nebo plaťte bez skonta."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Zádržné {rate} % z platby je nad {maximum} % (VOB/B 17 (6) 1)",
+      "suggestion": "Snižte zádržné z platby na maximum VOB/B."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Položka {code} nemá podíl projektu {project}; náklady nelze rozdělit.",
+      "suggestion": "Zadejte množství projektu, nebo 0, pokud tuto položku nebere."
+    },
+    "share_sum_mismatch": {
+      "fail": "Podíly položky {code} dávají součet {sum}, množství položky je {qty}.",
+      "suggestion": "Opravte podíly nebo množství, aby se přesně shodovaly."
+    },
+    "share_cost_line_missing": {
+      "fail": "Podíl {project} na položce {code} nemá nákladovou položku; nezobrazí se v nákladové zprávě.",
+      "suggestion": "Vyberte nákladovou položku projektu pro tento podíl."
+    },
+    "entity_missing": {
+      "fail": "Projekt {project} nemá právnickou osobu; smlouva nemůže uvést kupujícího.",
+      "suggestion": "Přiřaďte projekt v nastavení projektu ke společnosti skupiny."
+    },
+    "project_over_budget": {
+      "fail": "{project}: zadání {net} překračuje rozpočet {budget} o {delta}.",
+      "suggestion": "Zkontrolujte rozpočet projektu nebo odsouhlaste překročení před zadáním."
+    },
+    "award_split_unreconciled": {
+      "fail": "Podíly projektů dávají součet {sum}, zadání je {total}.",
+      "suggestion": "Přepočítejte rozdělení; haléř ze zaokrouhlení jde největšímu projektu."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Projekt {project} není součástí tohoto sdruženého nákupu.",
+      "suggestion": "Objednávejte jen pro projekty sdruženého nákupu."
+    },
+    "calloff_over_share": {
+      "fail": "{project} odvolal {used} z {share} {unit} na položce {code}.",
+      "suggestion": "Zvyšte podíl projektu nebo nejdřív odsouhlaste dodatečné množství."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} je v registru subdodavatelů blokován a nelze mu zakázku zadat.",
+      "suggestion": "Zrušte blokaci v registru nebo zadejte jiné firmě."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Položka {ordinal} nemá text",
+      "suggestion": "Doplňte položce krátký popis; podle něj příjemce čte rozpočet"
+    },
+    "unit_specified_per_item": {
+      "fail": "Položka {ordinal} nemá jednotku",
+      "suggestion": "Doplňte měrnou jednotku položky (m, m2, m3, ks, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Položka {ordinal} nemá množství",
+      "suggestion": "Zadejte množství, které mají uchazeči ocenit"
+    },
+    "unit_price_present_x84": {
+      "fail": "Položka {ordinal} nemá jednotkovou cenu",
+      "suggestion": "Ocenit každou položku dříve, než soubor odejde"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Položka {ordinal}: celková cena {total} není množství × jednotková cena ({expected})",
+      "suggestion": "Přepočítejte celkovou cenu položky"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Číslo položky {ordinal} je použito víckrát",
+      "suggestion": "Přiřaďte každé položce vlastní číslo"
+    },
+    "oz_format_valid": {
+      "fail": "Číslo položky '{ordinal}' neodpovídá formátu GAEB",
+      "suggestion": "Použijte nejvýše pět úrovní, každou až se 14 písmeny nebo číslicemi, např. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Výměna neuvádí měnu",
+      "suggestion": "Nastavte měnu projektu, aby ji soubor uváděl"
+    },
+    "xml_schema_valid": {
+      "fail": "Soubor není platný GAEB DA XML 3.3 ({reason})",
+      "suggestion": "Soubor znovu exportujte z odesílacího programu jako GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "Soubor {phase} nemá strukturu své fáze: {problems}",
+      "suggestion": "Zkontrolujte, zda je soubor správné fáze a je úplný"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Soubor neuvádí uchazeče",
+      "suggestion": "Doplňte název firmy do údajů o uchazeči v souboru"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % bodů skenu nad {surface} leží mimo toleranci ±{tol} mm; limit je {limit} %.",
+      "suggestion": "Otevřete teplotní mapu, zkontrolujte na stavbě červené a modré oblasti a opravte je nebo je znovu zaměřte, než se množství použije."
+    },
+    "low_coverage": {
+      "fail": "Sken pokrývá {share} % projektové plochy {surface}; očekává se alespoň {floor} %.",
+      "suggestion": "Naskenujte chybějící oblasti, nebo čtěte statistiku jen pro naskenovanou část."
+    },
+    "no_overlap": {
+      "fail": "Žádný bod skenu neleží nad projektovou plochou {surface}.",
+      "suggestion": "Zkontrolujte, že sken a projekt jsou ve stejném souřadnicovém systému a že je zvolena správná plocha."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Sken proti projektu",
+    "scan": "Sken",
+    "design": "Projektová plocha",
+    "tolerance": "Přípustná odchylka",
+    "points": "Bodů porovnáno / načteno",
+    "mean": "Průměrná odchylka",
+    "rms": "Střední kvadratická odchylka",
+    "p95": "P95 absolutní odchylky",
+    "within": "V toleranci",
+    "high": "Nad projektem",
+    "low": "Pod projektem",
+    "coverage": "Pokrytá plocha projektu",
+    "findings": "Zjištění",
+    "map": "Mapa odchylek (nejhorší buňka v bloku)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Položka '{position}' nemá jednotkovou cenu, proto ji odhad nákladů návrhu vynechává.",
+      "suggestion": "Zadejte jednotkovou cenu nebo vyberte nákladovou položku."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Revize modelu {number} čeká na převzetí již {days} dní.",
+      "suggestion": "Revizi přijměte nebo zamítněte, aby odhad nákladů odpovídal aktuálnímu modelu."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Položka '{position}' nemá množství z modelu nebo některé její prvky nemají změřené množství.",
+      "suggestion": "Zkontrolujte, zda vybrané prvky mají změřené množství, nebo zadejte množství ručně."
+    },
+    "brief_plausible": {
+      "unknown_type": "Typ budovy '{value}' není znám.",
+      "gfa_invalid": "Hrubá podlahová plocha musí být kladné číslo.",
+      "storeys_invalid": "Počet podlaží musí být celé číslo alespoň 1.",
+      "storeys_over_type_max": "Tento typ budovy se navrhuje nejvýše s {max} podlažími.",
+      "quality_invalid": "Kvalita musí být úsporná, standardní nebo vysoká.",
+      "height_over_limit": "Podlaží dosahují {height} m, nad výškový limit {limit} m.",
+      "clear_height_below_minimum": "Světlá výška {clear} m je pod minimem země {minimum} m.",
+      "storey_too_small": "Každé podlaží by mělo {footprint} m2, méně než minimum {minimum} m2.",
+      "footprint_over_plot": "Zastavěná plocha {footprint} m2 je větší než pozemek {plot} m2.",
+      "fx_invalid": "Směnný kurz musí být kladné číslo.",
+      "source_missing": "Pro tento typ budovy žádný zdroj neuvádí '{field}'; zadejte jej v zadání.",
+      "wwr_invalid": "Podíl oken musí být mezi 0 a 1.",
+      "value_invalid": "'{field}' musí být kladné číslo v rozumném rozsahu."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {count} prvků typu {element_type} není propojeno s žádnou položkou rozpočtu.",
+      "suggestion": "Propojte prvky v prohlížeči BIM nebo dejte položce jednotku, kterou model měří (m, m2, m3, kg, ks)."
+    },
+    "position_no_elements": {
+      "fail": "Položka {ordinal} je vázána na model {model}, ale žádný prvek tohoto modelu s ní není propojen.",
+      "suggestion": "Propojte prvky v prohlížeči BIM nebo dejte položce jednotku, kterou model měří (m, m2, m3, kg, ks)."
+    },
+    "unit_no_quantity": {
+      "fail": "Položka {ordinal} v {unit} nedostává množství z {count} propojených prvků: model pro ně nemá hodnotu tohoto rozměru.",
+      "suggestion": "Propojte prvky v prohlížeči BIM nebo dejte položce jednotku, kterou model měří (m, m2, m3, kg, ks)."
+    },
+    "suggestion": "Propojte prvky v prohlížeči BIM nebo dejte položce jednotku, kterou model měří (m, m2, m3, kg, ks)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} nemá žádné zdroje, proto celý rozpočet šel do Ostatní",
+      "suggestion": "Doplňte zdroje položky nebo přesuňte částku na správný druh nákladu"
+    },
+    "resources_unpriced": {
+      "fail": "{line} má zdroje oceněné v měně bez směnného kurzu k měně projektu, proto se nezapočítaly do rozdělení: {resources}",
+      "suggestion": "Doplňte směnný kurz v nastavení měny projektu a pak rozpočet vygenerujte znovu"
+    },
+    "unknown_type": {
+      "fail": "{line} má kategorii \"{category}\", která není druhem nákladu",
+      "suggestion": "Nastavte řádek na práci, materiál, stroje, subdodávku nebo ostatní"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Faktura {invoice} převyšuje o {excess} částku {remaining}, která zbývá na {commitment}",
+      "suggestion": "Schvalte změnu, která navýší závazek, nebo opravte částku faktury"
+    },
+    "commitment_currency": {
+      "fail": "Faktura {invoice} je v {invoice_currency}, ale {commitment} je v {commitment_currency}",
+      "suggestion": "Zadejte fakturu v měně její objednávky nebo subdodávky"
+    },
+    "commitment_retention": {
+      "fail": "Faktura {invoice} zadržuje {retention}, méně než zádržné {expected} sjednané na {commitment} ({percent}%)",
+      "suggestion": "Zadržte sjednanou částku nebo poznamenejte, proč se nepoužije"
+    },
+    "duplicate_number": {
+      "fail": "Číslo faktury {invoice} od tohoto dodavatele již bylo zadáno",
+      "fail_other_project": "Číslo faktury {invoice} od tohoto dodavatele již bylo zadáno v jiném projektu",
+      "suggestion": "Otevřete dřívější fakturu; tuto zrušte, pokud jde o stejný doklad"
+    },
+    "possible_duplicate": {
+      "fail": "Faktura {invoice} má stejného dodavatele, částku ({amount}) a datum ({on}) jako faktura {other}",
+      "suggestion": "Ověřte, že nejde o stejnou fakturu zadanou dvakrát pod jiným číslem"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Platba je naplánována na {scheduled}, před datem faktury {invoice_date}",
+      "suggestion": "Naplánujte platbu na datum faktury nebo později"
+    },
+    "unallocated_change_order": {
+      "fail": "Změny nezapočtené v {commitment}, dokud nejsou rozděleny: {count}",
+      "suggestion": "Rozdělte tuto změnu: zadejte podíl každé dotčené objednávky nebo subdodávky"
+    },
+    "po_line_within_balance": {
+      "fail": "Řádek {line} faktury {invoice} překračuje zbývající zůstatek {balance} o {excess}",
+      "suggestion": "Schvalte změnu, která překročení pokryje, nebo opravte částku řádku"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Faktura {invoice} byla splatná {scheduled} a nebyla předána účetnictví",
+      "suggestion": "Zařaďte ji do exportu účetních zápisů, nebo posuňte plánované datum platby"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Rozdělení změny {code} dává {allocated}, ne její částku {amount}",
+      "suggestion": "Upravte rozdělení tak, aby dávalo částku změny"
+    },
+    "missing": {
+      "fail": "Změna {code} se týká závazků: {count} a není rozdělena",
+      "suggestion": "Rozdělte tuto změnu: zadejte částku pro každou objednávku nebo subdodávku"
+    }
+  }
+}

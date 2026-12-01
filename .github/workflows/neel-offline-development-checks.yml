@@ -1,0 +1,123 @@
+name: NEEL Offline Development Checks
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'scripts/neel_independent_developer_execution_proof.py'
+      - 'scripts/neel_sandbox_namespace_diagnostics.py'
+      - '.github/workflows/neel-offline-development-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-offline-checks-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Compile sources and tests
+        run: python -m compileall -q src tests scripts
+
+      - name: Install local package without dependencies
+        run: python -m pip install --no-deps -e .
+
+      - name: Run complete offline unit test suite
+        run: |
+          set -o pipefail
+          mkdir -p neel-offline-evidence
+          python -m unittest discover -s tests -v 2>&1 | tee neel-offline-evidence/unit-tests.log
+
+      - name: Verify provider remains fail-closed when unconfigured
+        run: |
+          python - <<'PY'
+          import os
+          from neel_core.independent_developer import ModelUnavailable, OpenAICompatibleProvider
+          for key in ("NEEL_MODEL_ENDPOINT", "NEEL_MODEL_API_KEY", "NEEL_MODEL_NAME"):
+              os.environ.pop(key, None)
+          try:
+              OpenAICompatibleProvider.from_env()
+          except ModelUnavailable:
+              print("PASS: missing model configuration is explicitly unavailable; no fake AI fallback.")
+          else:
+              raise SystemExit("FAIL: unconfigured provider unexpectedly became available")
+          PY
+
+      - name: Diagnose host sandbox capability without unsafe fallback
+        continue-on-error: true
+        run: |
+          mkdir -p neel-offline-evidence
+          python - <<'PY' | tee neel-offline-evidence/sandbox-host-diagnostic.txt
+          import shutil, subprocess
+          bwrap = shutil.which("bwrap")
+          prlimit = shutil.which("prlimit")
+          print(f"bubblewrap_present={bool(bwrap)}")
+          print(f"prlimit_present={bool(prlimit)}")
+          if not bwrap or not prlimit:
+              print("sandbox_status=BLOCKED: required host tools unavailable")
+              raise SystemExit(0)
+          probe = subprocess.run(["unshare", "-Ur", "true"], capture_output=True, text=True)
+          print(f"user_namespace_probe_returncode={probe.returncode}")
+          if probe.returncode:
+              print("sandbox_status=BLOCKED: host denies user namespaces; generated code must not execute")
+          else:
+              print("sandbox_status=HOST_PREREQUISITE_PRESENT: full Bubblewrap preflight still required")
+          PY
+
+      - name: Probe Bubblewrap namespace combinations
+        continue-on-error: true
+        run: python scripts/neel_sandbox_namespace_diagnostics.py
+
+      - name: Create offline evidence summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path("neel-offline-evidence")
+          p.mkdir(exist_ok=True)
+          report = {
+            "mode": "offline_validation_only",
+            "model_api_used": False,
+            "model_development_claimed": False,
+            "git_write": False,
+            "merge": False,
+            "deploy": False,
+            "unit_test_log_present": (p / "unit-tests.log").exists(),
+            "sandbox_diagnostic_present": (p / "sandbox-host-diagnostic.txt").exists(),
+            "limitations": [
+              "This workflow validates offline foundations; it does not pretend to be an LLM coding agent.",
+              "A real model provider is still required for model-generated repository patches.",
+              "Generated code execution remains blocked unless Bubblewrap containment preflight succeeds on the host."
+            ]
+          }
+          (p / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload review-only offline evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-offline-evidence-${{ github.run_id }}
+          path: neel-offline-evidence/
+          if-no-files-found: warn
+          retention-days: 7

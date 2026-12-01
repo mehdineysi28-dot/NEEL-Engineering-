@@ -1,0 +1,213 @@
+name: NEEL Hybrid Night Development Shift
+
+on:
+  # Manual-only: automatic push/PR night runs are disabled.
+  workflow_dispatch:
+    inputs:
+      run_docker_proof:
+        description: "Run the deterministic Docker sandbox proof (no model/API use)"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-hybrid-night-shift-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-development-shift:
+    name: Offline development and evidence shift (maximum 6 hours)
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout approved feature branch without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Prepare evidence and record immutable baseline
+        id: baseline
+        run: |
+          mkdir -p neel-night-shift-evidence
+          git rev-parse HEAD | tee neel-night-shift-evidence/baseline-sha.txt
+          git status --short | tee neel-night-shift-evidence/checkout-status.txt
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          paths = subprocess.run(
+              ["git", "ls-files"], check=True, capture_output=True, text=True
+          ).stdout.splitlines()
+          report = {
+              "branch": subprocess.run(
+                  ["git", "branch", "--show-current"], check=True,
+                  capture_output=True, text=True
+              ).stdout.strip(),
+              "tracked_file_count": len(paths),
+              "python_source_count": sum(p.startswith("src/") and p.endswith(".py") for p in paths),
+              "test_file_count": sum(p.startswith("tests/") and p.endswith(".py") for p in paths),
+              "workflow_count": sum(p.startswith(".github/workflows/") for p in paths),
+              "review_only": True,
+          }
+          Path("neel-night-shift-evidence/repository-inventory.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Phase 1 — compile all Python sources, tests and scripts
+        id: compile
+        continue-on-error: true
+        run: |
+          python -m compileall -q src tests scripts
+          python -m pip install --no-deps -e .
+
+      - name: Phase 2 — run complete deterministic Python test suite
+        id: python-tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -v 2>&1 | tee neel-night-shift-evidence/python-tests.log
+
+      - name: Phase 3 — validate PWA JavaScript and required assets
+        id: pwa
+        continue-on-error: true
+        run: |
+          node --check mobile/pwa/app.js
+          test -s mobile/pwa/index.html
+          test -s mobile/pwa/app.js
+          test -s mobile/pwa/styles.css
+          test -s mobile/pwa/sw.js
+          test -s mobile/pwa/manifest.webmanifest
+          printf '%s\n' "PWA static validation passed" > neel-night-shift-evidence/pwa-validation.txt
+
+      - name: Phase 4 — deterministic Docker sandbox and network-isolation proof
+        id: docker-proof
+        if: github.event_name != 'workflow_dispatch' || inputs.run_docker_proof
+        continue-on-error: true
+        run: |
+          # Pull the explicitly configured public sandbox image on the host
+          # before the sandbox's --pull=never preflight. Generated code still
+          # runs only inside the network-disabled container.
+          docker pull python:3.12-slim
+          python scripts/neel_independent_developer_execution_proof.py \
+            --output neel-night-shift-evidence/docker-proof
+          test -s neel-night-shift-evidence/docker-proof/report.json
+
+      - name: Phase 5 — execute tracked repository tests in isolated Docker
+        id: repository-runner
+        run: |
+          set -o pipefail
+          python scripts/neel_repository_test_runner_proof.py \
+            | tee neel-night-shift-evidence/repository-test-runner-proof.json
+          test -s neel-night-shift-evidence/repository-test-runner-proof.json
+
+      - name: Phase 5 — provider availability preflight only (no request, no activation)
+        id: provider-preflight
+        continue-on-error: true
+        env:
+          NEEL_MODEL_ENDPOINT: ${{ secrets.NEEL_MODEL_ENDPOINT }}
+          NEEL_MODEL_API_KEY: ${{ secrets.NEEL_MODEL_API_KEY }}
+          NEEL_MODEL_NAME: ${{ secrets.NEEL_MODEL_NAME }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          required = ("NEEL_MODEL_ENDPOINT", "NEEL_MODEL_API_KEY", "NEEL_MODEL_NAME")
+          present = {key: bool(os.environ.get(key)) for key in required}
+          configured = all(present.values())
+          report = {
+              "status": "configured_not_invoked" if configured else "blocked_provider_unconfigured",
+              "required_settings_present": present,
+              "secret_values_exposed": False,
+              "network_request_made": False,
+              "provider_activated": False,
+              "billing_or_purchase_enabled": False,
+          }
+          Path("neel-night-shift-evidence/provider-preflight.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Phase 6 — collect statuses, limitations and safety attestations
+        id: summary
+        if: always()
+        env:
+          COMPILE_OUTCOME: ${{ steps.compile.outcome }}
+          PYTHON_TESTS_OUTCOME: ${{ steps.python-tests.outcome }}
+          PWA_OUTCOME: ${{ steps.pwa.outcome }}
+          DOCKER_PROOF_OUTCOME: ${{ steps.docker-proof.outcome }}
+          PROVIDER_PREFLIGHT_OUTCOME: ${{ steps.provider-preflight.outcome }}
+          REPOSITORY_RUNNER_OUTCOME: ${{ steps.repository-runner.outcome }}
+          RUN_DOCKER_PROOF: ${{ github.event_name != 'workflow_dispatch' || inputs.run_docker_proof }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          root = Path("neel-night-shift-evidence")
+          outcomes = {
+              "compile_and_install": os.environ.get("COMPILE_OUTCOME", "unknown"),
+              "python_tests": os.environ.get("PYTHON_TESTS_OUTCOME", "unknown"),
+              "pwa": os.environ.get("PWA_OUTCOME", "unknown"),
+              "docker_proof": (
+                  os.environ.get("DOCKER_PROOF_OUTCOME", "unknown")
+                  if os.environ.get("RUN_DOCKER_PROOF", "false").lower() == "true"
+                  else "not_requested"
+              ),
+              "provider_preflight": os.environ.get("PROVIDER_PREFLIGHT_OUTCOME", "unknown"),
+              "repository_test_runner": os.environ.get("REPOSITORY_RUNNER_OUTCOME", "unknown"),
+          }
+          hashes = {}
+          for path in sorted(root.rglob("*")):
+              if path.is_file() and path.name != "sha256-manifest.json":
+                  hashes[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+          report = {
+              "schema_version": 1,
+              "workflow": "NEEL Hybrid Night Development Shift",
+              "execution_mode": "offline_first_hybrid",
+              "phase_outcomes": outcomes,
+              "max_job_minutes": 360,
+              "artificial_wait_or_sleep": False,
+              "provider_request_made": False,
+              "generated_code_execution": "only deterministic Docker proof when requested and preflight passes",
+              "runtime_git_write": False,
+              "commit_or_push_by_agent": False,
+              "merge": False,
+              "deploy": False,
+              "limitations": [
+                  "Six hours is a hard upper bound, not a promise to waste remaining time after the defined work is complete.",
+                  "GitHub Actions validates and runs bounded deterministic tasks; it is not itself an autonomous software developer.",
+                  "A configured provider is only detected, never invoked or activated by this workflow.",
+                  "The Docker proof uses a deterministic offline fixture and is not evidence of a real model round-trip.",
+                  "No generated repository patch is applied to the checkout."
+              ],
+              "sha256": hashes,
+          }
+          (root / "shift-report.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          summary = ["## NEEL Hybrid Night Shift", "", "| Phase | Outcome |", "|---|---|"]
+          summary.extend(f"| {key} | {value} |" for key, value in outcomes.items())
+          summary += ["", "**Safety:** read-only token; no provider request; no Git write; no merge; no deploy."]
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary) + "\n")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Upload review-only shift evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-hybrid-night-shift-${{ github.run_id }}
+          path: neel-night-shift-evidence/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Preuzete obveze nisu dodijeljene nijednoj troškovnoj stavci.",
+      "suggestion": "Povežite stavke ugovora ili narudžbe s troškovnim stavkama kako bi se novac prikazao na pravom mjestu."
+    },
+    "certified_over_committed": {
+      "fail": "Ovjereni radovi premašuju ugovoreno uz odobrene izmjene.",
+      "suggestion": "Odobrite izmjenu koja pokriva dodatne radove ili provjerite zahtjev za plaćanje."
+    },
+    "forecast_over_plan": {
+      "fail": "Prognoza je iznad planiranog iznosa.",
+      "suggestion": "Provjerite izvor prognoze; ako očekujete uštede, unesite ručnu prognozu s razlogom."
+    },
+    "forecast_over_target": {
+      "fail": "Prognoza je iznad ciljnog troška stavki ove troškovne linije.",
+      "suggestion": "Usporedite narudžbe i podugovore s ciljnim cijenama; unesite ručnu prognozu s obrazloženjem ako cilj više ne vrijedi."
+    },
+    "partly_awarded": {
+      "fail": "Ugovoren je samo dio planiranog iznosa; u prognozi možda nedostaju radovi koje tek treba ugovoriti.",
+      "suggestion": "Ako na ovoj stavci tek treba ugovoriti radove, unesite ručnu prognozu."
+    },
+    "pending_changes": {
+      "fail": "Izmjene naloga čekaju odluku.",
+      "suggestion": "Odlučite o izmjenama koje čekaju; prognoza ih još ne uključuje."
+    },
+    "snapshot_stale": {
+      "fail": "Više od mjesec dana nije spremljena nijedna prognoza.",
+      "suggestion": "Spremite snimku prognoze kako bi povijest troškova ostala čitljiva."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Šifra konta {code} pojavljuje se više puta u troškovnoj strukturi.",
+      "suggestion": "Zadržite jedno konto po šifri i premjestite na njega njegove troškovne stavke."
+    },
+    "mixed_standard": {
+      "fail": "Troškovna struktura miješa klasifikacije: {standards}.",
+      "suggestion": "Izgradite strukturu iz jedne klasifikacije; ostale šifre mapirajte na nju."
+    },
+    "account_parent_cycle": {
+      "fail": "Konto {code} je vlastiti predak preko {count} konta.",
+      "suggestion": "Dodijelite jednom od ovih konta nadređeno konto izvan petlje."
+    },
+    "account_too_deep": {
+      "fail": "Konto {code} je na razini {level}, dublje od {max} razina njegove klasifikacije.",
+      "suggestion": "Pridružite konto nadređenom kontu unutar dubine klasifikacije."
+    },
+    "no_account": {
+      "fail": "{count} troškovnih stavki vrijednih {amount} nije ni na jednom kontu (prva: {code}).",
+      "suggestion": "Dodijelite ovim stavkama troškovnika šifru iz klasifikacije strukture ili pridružite troškovne stavke kontu."
+    },
+    "invalid_account": {
+      "fail": "{count} troškovnih stavki vrijednih {amount} je na zatvorenom kontu ili kontu koji ne prima knjiženja (prva: {code}).",
+      "suggestion": "Premjestite troškovne stavke na otvoreni konto koji prima knjiženja."
+    },
+    "own_amount_on_parent": {
+      "fail": "Konto {code} ima podkonta i uz to vlastiti iznos od {amount}.",
+      "suggestion": "Premjestite vlastiti iznos na podkonto ili ga zadržite kao namjernu pričuvu."
+    },
+    "rollup_mismatch": {
+      "fail": "Zbroj strukture {reported} razlikuje se od zbroja njezinih dijelova {expected} za {difference}.",
+      "suggestion": "Ponovno učitajte strukturu; ako razlika ostane, provjerite konta bez nadređenog konta."
+    },
+    "allocation_incomplete": {
+      "fail": "Udjeli stavke {ordinal} zbrajaju se u {total}{unit} umjesto {expected}{unit}.",
+      "suggestion": "Prilagodite udjele tako da je cijela stavka raspoređena, ni više ni manje."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Stavka {ordinal} podijeljena je djelomično postotno, a djelomično po količini.",
+      "suggestion": "Podijelite stavku samo na jedan način."
+    },
+    "vector_not_inherited": {
+      "fail": "Stavka ugovora {code} je na troškovnoj stavci kojoj njezina stavka troškovnika nije dodijeljena.",
+      "suggestion": "Vratite stavku na troškovne stavke njezine stavke troškovnika ili zabilježite odstupanje s razlogom."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Pričuva „{markup}” računa se na osnovicu koja već uključuje stavku dobiti „{profit}”, pa se marža obračunava na novac izdvojen za rizik",
+      "suggestion": "Primijenite ovu stavku na izravni trošak, osim ako standardna tržišna metoda namjerno smješta rizik nakon općih troškova i dobiti"
+    },
+    "order_is_declared": {
+      "fail": "Redno mjesto {order} zauzima više dodataka: {markups}",
+      "suggestion": "Svakom dodatku dodijelite zasebno mjesto kako redoslijed njihovih obračuna ne bi bio prepušten slučaju"
+    },
+    "percentage_within_band": {
+      "fail": "„{markup}” iznosi {percentage}% kao stavka vrste {category}, izvan prihvatljivog raspona od 0 do {ceiling}%",
+      "suggestion": "Provjerite decimalni zarez. Stavka se u svakom slučaju obračunava točno prema unesenoj vrijednosti"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "„{markup}” primjenjuje se na „{apply_to}”, ali joj ništa ne prethodi, pa se računa samo na izravni trošak",
+      "suggestion": "Premjestite je iza stavki na koje se treba nadovezati ili je primijenite na izravni trošak"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" nudi {percentage}% u odnosu na cjenik, izvan prihvatljivog raspona od plus/minus {band}%",
+      "duplicate": "\"{markup}\" je druga premija ili popust na ponudu za isti opseg kao \"{other}\", pa se oba zbrajaju",
+      "suggestion": "Zadržite jednu premiju ili popust po troškovniku ili razdjelu i provjerite predznak i decimalnu točku. Stavka se u svakom slučaju cijeni točno onako kako je unesena"
+    }
+  },
+  "common": {
+    "ok": "U redu"
+  },
+  "export": {
+    "generated": "Generirano",
+    "content_digest": "Sažetak sadržaja"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Radniku {worker} za ovaj je dan evidentirano {hours} h, iznad ograničenja od {max} h",
+      "suggestion": "Prije predaje rasporedite sate na ispravan dan ili radnika"
+    },
+    "line_complete": {
+      "fail": "Redak {line} nije potpun: {reason}",
+      "labour_xor_plant": "mora se evidentirati ili radna snaga ili mehanizacija, ne oboje niti izostaviti oboje",
+      "hours_positive": "broj sati mora biti veći od nule",
+      "cost_code_required": "potrebna je šifra troška",
+      "suggestion": "Dopunite redak prije predaje evidencije radnog vremena"
+    },
+    "cost_code_resolves": {
+      "fail": "Šifra '{code}' u retku {line} ne odgovara nijednoj stavci troškovnika ili WBS-u ovog projekta",
+      "suggestion": "Odaberite šifru troška ili WBS koji postoji u troškovniku projekta"
+    },
+    "daywork_needs_variation": {
+      "fail": "Režijski rad u retku {line} nije povezan s otvorenom izmjenom",
+      "suggestion": "Povežite režijski rad s izmjenom na temelju koje je naložen"
+    },
+    "plant_needs_equipment": {
+      "fail": "Redak mehanizacije {line} ne navodi opremu",
+      "suggestion": "Pridružite stroj kako bi se mogli obračunati strojni sati"
+    },
+    "approved_immutable": {
+      "fail": "Ova evidencija radnog vremena ima status {status} i ne može se uređivati",
+      "suggestion": "Za ispravak odobrenih sati unesite storno evidenciju radnog vremena"
+    },
+    "offline_clock_plausible": {
+      "fail": "Sat uređaja koji je zabilježio ovaj dan bio je {minutes} minuta ispred sata poslužitelja",
+      "suggestion": "Podesite sat uređaja kako bi zabilježena vremena bila čitljiva ispravnim redoslijedom"
+    },
+    "offline_sync_delay": {
+      "fail": "Rad je obavljen {date}, a podaci su stigli u ured tek {days} dana kasnije",
+      "suggestion": "Prije odobrenja usporedite sate s podacima za taj dan; obračunsko razdoblje možda je već zatvoreno"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Redak {line} bilježi rad od {start} do {end} dana {date}, unutar podnevne zabrane rada na otvorenom od {ban_from} do {ban_to}",
+      "suggestion": "Ako se rad odvijao na otvorenom na izravnom suncu, premjestite ga izvan sati zabrane; rad u zatvorenom i izuzeti sektori nisu obuhvaćeni"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} prijavio se u {time} {distance} m izvan ograde gradilišta, a nijedan nadzornik to nije odobrio",
+      "suggestion": "Zamolite nadzornika da odobri ili odbije prijavu uz obrazloženje"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} ima preklapajuće smjene koje počinju u {first} i {second}",
+      "suggestion": "Ispravite vrijeme prijave ili odjave tako da se smjene ne preklapaju"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} prijavio se u {time} i nikada se nije odjavio",
+      "suggestion": "Upišite vrijeme odjave ili ručno unesite smjenu u evidenciju radnih sati"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} prijedloga izmjere još čeka pregled i ovdje nisu cjenovno obračunati",
+      "suggestion": "Obradite red čekanja za pregled kako bi potvrđene količine odgovarale nacrtu"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Stavka {ordinal} ne smije imati nultu ili nedostajuću količinu",
+      "suggestion": "Postavite količinu veću od 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Stavci {ordinal} treba dodijeliti jediničnu cijenu",
+      "suggestion": "Dodijelite cijenu iz baze podataka troškova"
+    },
+    "position_has_description": {
+      "fail": "Stavka {ordinal} ne smije imati prazan opis"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Redni broj '{ordinal}' ponavlja se u {count} stavki"
+    },
+    "unit_rate_in_range": {
+      "fail": "Stavka {ordinal}: cijena {rate} je >{threshold} (5 puta medijan)",
+      "suggestion": "Provjerite ovu jediničnu cijenu; neuobičajeno je visoka"
+    },
+    "negative_values": {
+      "fail": "Stavka {ordinal} ima negativne vrijednosti: {details}",
+      "suggestion": "Ispravite negativne vrijednosti; koristite pozitivne brojeve"
+    },
+    "unrealistic_rate": {
+      "fail": "Stavka {ordinal}: {details}",
+      "suggestion": "Provjerite ovu vrijednost; djeluje nerealno visoko",
+      "not_assessed_no_currency": "{count} stavki nije procijenjeno: troškovnik ne navodi valutu, pa se novčani pragovi izraženi u {reference} nisu mogli preračunati u nju",
+      "not_assessed_no_currency_suggestion": "Postavite valutu projekta ili zabilježite valutu na stavkama",
+      "not_assessed_no_rate": "{count} stavki u valuti {currency} nije procijenjeno: nije evidentiran tečaj iz {reference} u {currency}, pa se novčani pragovi nisu mogli prilagoditi ovom troškovniku",
+      "not_assessed_no_rate_suggestion": "Dodajte tečaj valute {reference} za {currency} u registar deviznih tečajeva ili u tečajeve projekta"
+    },
+    "total_mismatch": {
+      "fail": "Stavka {ordinal}: izračunato {computed} != spremljeno {stored} (razlika={diff})",
+      "suggestion": "Ponovno izračunajte ukupno = količina × jedinična cijena"
+    },
+    "resource_split_mismatch": {
+      "fail": "Stavka {ordinal}: međuzbroj resursa {subtotal} razlikuje se od jedinične cijene {rate} za {diff}",
+      "suggestion": "Provjerite količine i cijene resursa; njihov zbroj po jedinici treba odgovarati jediničnoj cijeni stavke"
+    },
+    "empty_unit": {
+      "fail": "Stavka {ordinal} ima praznu ili nedostajuću jedinicu",
+      "suggestion": "Dodijelite mjernu jedinicu (m, m2, m3, kg, kom, paušal itd.)"
+    },
+    "section_without_items": {
+      "fail": "Odjeljak {ordinal} ({title}) nema podređenih stavki",
+      "suggestion": "Dodajte stavke u ovaj odjeljak ili uklonite prazan odjeljak"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Stavka {ordinal}: jedinična cijena {rate}/{unit} prelazi referentni prag {threshold}/{unit} i može biti nerealna",
+      "suggestion": "Provjerite ovu cijenu; uobičajene cijene za {unit} trebaju biti ispod {threshold}. Provjerite pogreške jedinice ili decimalnog zareza.",
+      "not_assessed_no_currency": "{count} stavki nije procijenjeno: troškovnik ne navodi valutu, pa se referentni pragovi izraženi u {reference} nisu mogli preračunati u nju",
+      "not_assessed_no_currency_suggestion": "Postavite valutu projekta ili zabilježite valutu na stavkama",
+      "not_assessed_no_rate": "{count} stavki u valuti {currency} nije procijenjeno: nije evidentiran tečaj iz {reference} u {currency}, pa se referentni pragovi nisu mogli prilagoditi ovom troškovniku",
+      "not_assessed_no_rate_suggestion": "Dodajte tečaj valute {reference} za {currency} u registar deviznih tečajeva ili u tečajeve projekta"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} od {total_count} stavki ({percent}) ima paušalnu cijenu, što prelazi prag {threshold}",
+      "suggestion": "Razradite paušalne stavke na mjerene količine (m, m2, m3, kg, kom) radi točnije procjene"
+    },
+    "cost_concentration": {
+      "fail": "Stavka {ordinal} čini {share} ukupnog troška troškovnika ({value} od {grand_total}), što prelazi prag {threshold}",
+      "suggestion": "Razdijelite stavku na manje ili provjerite trošak; jedna stavka ne bi trebala dominirati procjenom"
+    },
+    "currency_consistency": {
+      "fail": "Pronađene su različite valute: {currencies}",
+      "suggestion": "Koristite jednu valutu u cijelom troškovniku"
+    },
+    "measurement_consistency": {
+      "fail": "Troškovnik miješa metričke i imperijalne jedinice; dosljedno koristite jedan sustav",
+      "suggestion": "Pretvorite sve količine u metričke ili imperijalne jedinice"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Troškovni učinak revizije od {amount} još nije evidentiran kao izmjena",
+      "suggestion": "Iz ove usporedbe revizija izradite nacrt zahtjeva za izmjenu radi praćenja promjene troška"
+    },
+    "base_date_readable": {
+      "fail": "Bazni datum '{base_date}' nije valjan datum, pa se troškovnik oporezuje današnjom stopom umjesto stopom svojeg datuma",
+      "suggestion": "Navedite cjenovnu osnovu kao dan, mjesec, tromjesečje ili godinu ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Porezni datum '{tax_date}' nije valjan datum, pa se troškovnik oporezuje današnjom stopom umjesto stopom svojeg datuma",
+      "suggestion": "Navedite porezni datum kao dan, mjesec, tromjesečje ili godinu ({shapes}) ili ga izbrišite za oporezivanje prema baznom datumu troškovnika"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Uvoz iz {format}: pozicija {ordinal}, {field} nije stigla neoštećena (datoteka: {original}, troškovnik: {written})",
+      "fail_export": "Izvoz u {format}: pozicija {ordinal}, {field} nije izašla neoštećena (troškovnik: {original}, datoteka: {written})",
+      "suggestion": "Otvorite izvješće o razmjeni ove datoteke, ispravite redak ili izvor i ponovite razmjenu"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Stavci {ordinal} nedostaje DIN 276 KG",
+      "suggestion": "Dodijelite troznamenkastu troškovnu grupu DIN 276 (npr. 330 za zidove)"
+    },
+    "valid_cost_group": {
+      "fail": "Nevaljana šifra DIN 276 '{code}' u stavci {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Stavka {ordinal}: KG {child} nije pod nadređenom KG {parent} (očekivani prefiks '{prefix}')",
+      "suggestion": "Premjestite stavku pod ispravnu nadređenu grupu ili prilagodite šifru KG njezinoj hijerarhiji ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "Grupa KG {group} - {group_name} nedostaje u troškovniku",
+      "suggestion": "Dodajte stavke za KG {group} ({group_name}) radi potpune pokrivenosti"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Redni broj '{ordinal}' ne odgovara GAEB OZ-Maske ove datoteke",
+      "suggestion": "Koristite OZ-Maske datoteke, npr. 001.001.0010 ili 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Stavka {ordinal}: krajnja stavka nema nadređeni odjeljak; hijerarhija GAEB LV zahtijeva nadređenu Leistungsgruppe",
+      "suggestion": "Dodijelite stavku nadređenom odjeljku (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Stavka {ordinal}: Einheitspreis {rate} je negativna (jedinica='{unit}'); negativna cijena ne može se prenijeti putem GAEB-a",
+      "zero": "Stavka {ordinal}: Einheitspreis je 0.00 (jedinica='{unit}'); potvrdite da je ponuđena nulta cijena, a ne da cijena nedostaje",
+      "suggestion": "Unesite pozitivnu Einheitspreis ili označite stavku kao Bedarfsposition (neobvezni opseg) ili paušal (jedinica='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Odjeljak najviše razine '{ordinal}' nema šifru GAEB Leistungsbereich (očekuje se troznamenkasta šifra vrste radova, npr. '012')",
+      "suggestion": "Dodajte odjeljku troznamenkastu šifru vrste radova (Leistungsbereich), npr. '012' za zemljane radove, '013' za zidarske radove"
+    },
+    "quantity_decimals": {
+      "fail": "Stavka {ordinal}: količina {quantity} ima {decimals} decimalnih mjesta; pravilo GAEB X83 dopušta najviše 3",
+      "suggestion": "Zaokružite količinu na najviše 3 decimalna mjesta prema GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Stavka {ordinal} je stavka po potrebi bez ukupnog iznosa: iznos {total} je prikazan, ali ne ulazi ni u jedan zbroj",
+      "suggestion": "Ugovorite je zasebno ako je naručitelj aktivira; prema GAEB-u ostaje izvan iznosa ponude"
+    },
+    "ordinal_changed": {
+      "fail": "Stavka {ordinal}: OZ promijenjen u odnosu na izvornu datoteku ({source}); naručitelj sparuje ponudu po OZ-u",
+      "suggestion": "Vratite izvorni OZ kako bi se ponuda i naručiteljeve reference podudarale"
+    },
+    "unit_exportable": {
+      "fail": "Stavka {ordinal}: jedinica '{unit}' ne stane u GAEB polje QU od 4 znaka i bit će skraćena pri izvozu",
+      "suggestion": "Koristite GAEB oznaku jedinice od najviše 4 znaka (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Stavka {ordinal}: kratki tekst ima {length} znakova; GAEB izvoz skraćuje ga na 70",
+      "suggestion": "Skratite kratki tekst na 70 znakova, a pojedinosti ostavite u dugom tekstu"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra elementa NRM",
+      "suggestion": "Dodijelite šifru elementa NRM 1/2 (npr. 2.6.1 za vanjske zidove)"
+    },
+    "valid_element": {
+      "fail": "Nevaljana šifra NRM '{code}' u stavci {ordinal}"
+    },
+    "completeness": {
+      "fail": "Grupa NRM {group} - {group_name} nedostaje u troškovniku",
+      "suggestion": "Dodajte stavke za grupu NRM {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Plan troškova ne navodi bazni datum na koji vrijede njegove cijene",
+      "suggestion": "Zabilježite bazni datum na troškovniku. Bez njega se ne može utvrditi je li cijena zastarjela ni koju inflaciju još treba dodati"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Plan troškova ne navodi za koju je fazu projektiranja izrađen",
+      "suggestion": "Zabilježite fazu. Očekivana točnost plana troškova ovisi o fazi izrade; prešućivanje faze stvara pogrešna očekivanja"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Plan troškova ne sadrži gradilišne opće troškove glavnog izvođača, ni kao grupu {group} ni kao dodatak",
+      "overheads_and_profit": "Plan troškova ne sadrži opće troškove i dobit glavnog izvođača, ni kao grupu {group} ni kao dodatak",
+      "suggestion": "Dodajte ih kao element grupe NRM ili kao dodatak na izmjerene radove. Oba su pristupa ispravna; izostavljanje podcjenjuje trošak radova"
+    },
+    "risk_allowance_present": {
+      "fail": "Plan troškova nema pričuvu za rizik",
+      "suggestion": "Dodajte pričuvu za rizik kao grupu NRM 13 ili kao stavku nepredviđenih troškova. Plan bez pričuve prikazuje pojedinačnu procjenu kao siguran iznos"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra MasterFormat",
+      "suggestion": "Dodijelite šifru MasterFormat (npr. 03 30 00 za beton ugrađen na mjestu)"
+    },
+    "valid_division": {
+      "fail": "Nevaljana šifra MasterFormat '{code}' u stavci {ordinal}",
+      "suggestion": "Koristite šesteroznamenkasti oblik MasterFormat: XX XX XX (npr. 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Odjeljak {division} - {division_name} nedostaje u troškovniku",
+      "suggestion": "Dodajte stavke za odjeljak {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra SINAPI",
+      "suggestion": "Dodijelite šifru analize SINAPI (npr. 87878 za beton C30)"
+    },
+    "valid_code": {
+      "fail": "Nevaljana šifra SINAPI '{code}' u stavci {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Stavci {ordinal} nedostaje odjeljak NBR 12721",
+      "suggestion": "Označite stavku odjeljkom NBR 12721 (S1 = pripremni radovi, S2 = donji ustroj, ..., S11 = dopunski radovi)"
+    },
+    "valid_section": {
+      "fail": "Odjeljak NBR 12721 '{code}' u stavci {ordinal} nije jedan od S1..S11",
+      "suggestion": "Koristite šifre od S1 do S11 (npr. S3 za gornji ustroj)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra ГЭСН/ФЕР",
+      "suggestion": "Dodijelite šifru ГЭСН (npr. 06-01-001-01 za beton)"
+    },
+    "valid_code": {
+      "fail": "Šifra ГЭСН '{code}' ne odgovara obliku XX-XX-XXX-XX",
+      "suggestion": "Koristite oblik NN-NN-NNN-NN (npr. 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Stavka {ordinal} navodi normativ {code}, ali nema analizu resursa",
+      "suggestion": "Uvezite količine rada, mehanizacije i materijala iz normativa ili navedite razlog odstupanja ove stavke"
+    },
+    "labour_hours_present": {
+      "fail": "Stavka {ordinal} ({code}) ima analizu resursa bez radnih sati",
+      "suggestion": "Dodajte čovjek-sate koje normativ zahtijeva; opći troškovi i procijenjena dobit normiraju se na trošak plaća i bez njih se ne mogu izračunati"
+    },
+    "price_level_declared": {
+      "fail": "Procjena ne navodi cjenovnu razinu svojih iznosa",
+      "suggestion": "Navedite cjenovnu razinu (datum) i primijenjeni indeks pretvorbe kako bi pregledavatelj mogao dobiti isti ukupan iznos"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Stavka {ordinal} nije dodijeljena tehničkoj grupi radova (Lot technique)",
+      "suggestion": "Dodijelite tehničku grupu radova (npr. Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Samo {priced}/{total} stavki ({percent}) ima cijene, ispod praga od 80%",
+      "suggestion": "Dovršite određivanje cijena svih stavki prije predaje DPGF-a"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Redni broj '{ordinal}' ne odgovara obliku ÖNORM XX.XX.XXXXA",
+      "suggestion": "Koristite oblik ÖNORM B 2063 (npr. 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Stavka {ordinal}: opis je prekratak ({length} znakova, najmanje 20)",
+      "suggestion": "Dodajte pojedinosti opisu stavke prema ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra GB/T 50500",
+      "suggestion": "Dodijelite deveteroznamenkastu šifru GB/T 50500 (npr. 010101001)"
+    },
+    "valid_code": {
+      "fail": "Nevaljana šifra GB/T 50500 '{code}'; očekuje se 9 ili 12 znamenki ili dopunska šifra poput 01B001"
+    },
+    "code_unique": {
+      "fail": "Šifra stavke '{code}' koristi se više puta u istom potprojektu"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra CPWD/DSR",
+      "suggestion": "Dodijelite referencu stavke CPWD DSR (npr. 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Jedinica '{unit}' u stavci {ordinal} nije standardna prema IS 1200",
+      "suggestion": "Koristite standardne jedinice IS 1200: m, m2, m3, kg, nos, rm itd."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Stavka {ordinal} nema mađarsku šifru stavke",
+      "invalid": "Šifra '{code}' u stavci {ordinal} ne odgovara nijednom sustavu poretka stavki",
+      "suggestion": "Za zgradarstvo se koristi MA-CC-SS-II (poglavlja 01 do 17), a za infrastrukturne radove šesteroznamenkasti ili sedmeroznamenkasti broj iz projektnog šifrarnika"
+    },
+    "chapter_recognised": {
+      "fail": "Poglavlje {chapter} u stavci {ordinal} nije jedno od sedamnaest u poretku stavki"
+    },
+    "material_fee_split": {
+      "fail": "Stavka {ordinal}: materijal {material} i naknada {fee} ne daju zbroj jednak cijeni {rate}",
+      "suggestion": "Ispravite jedinične cijene materijala i naknade ili ukupnu cijenu kako bi se raščlamba uskladila"
+    },
+    "item_number_unique": {
+      "fail": "Broj stavke {number} koristi se u {count} stavki, a mora označavati samo jednu",
+      "suggestion": "Dodijelite svakoj stavci vlastiti projektni broj prije slanja troškovnika klijentu"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Šifra '{code}' u stavci {ordinal} ne pokazuje iz kojeg cjenika potječe",
+      "suggestion": "Službena šifra voce počinje regijom i godinom izdanja cjenika, primjerice TOS25_01.A03.001.001 (Toscana 2025). Kopirajte šifru točno iz regionalnog cjenika, uvezite stavku ili novu cijenu označite NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Stavka {ordinal} ne navodi prezzario voce",
+      "suggestion": "Odaberite stavku iz uvezenog regionalnog cjenika ili je označite kao nuovo prezzo (NP) potkrijepljen analizom cijene"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Troškovnik nema zasebnu stavku za troškove sigurnosti koji ne podliježu ponudbenom popustu",
+      "suggestion": "Dodajte oneri della sicurezza kao zaseban odjeljak ili dodatak, s cijenama iz poglavlja sigurnosti cjenika ili plana sigurnosti"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Stavka {ordinal} ({code}) ne navodi udio rada",
+      "suggestion": "Preuzmite incidenza della manodopera iz cjenika ili dodajte radni resurs kako bi se trošak rada mogao zasebno iskazati u ponudi"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Cijene regionalnog cjenika već uključuju opće troškove (13–17%) i dobit (10%). Ponovna primjena povećava ukupan iznos za približno {percent}%.",
+      "suggestion": "Uklonite dodatke za opće troškove i dobit iz ovog troškovnika ili ih zadržite samo na stavkama s vlastitom analizom cijene (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Stavka {ordinal} ne navodi poglavlje deviz general",
+      "suggestion": "Razvrstajte stavku u poglavlje i potpoglavlje prema HG 907/2016, primjerice 4.1 za građevinske i instalaterske radove ili 5.1 za organizaciju gradilišta"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Šifra deviz '{code}' u stavci {ordinal} nije poglavlje ni potpoglavlje deviz general",
+      "suggestion": "Koristite šifru iz poglavlja 1 do 6 deviz general prema HG 907/2016, poput 1.2, 2, 3.5, 4.1, 5.1 ili 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Stavka {ordinal} nema članak jedinstvenog cjenika (ΝΕΤ)",
+      "suggestion": "Navedite članak ΝΕΤ na kojem se cijena temelji, primjerice ΟΙΚ 32.01.06 ili ΝΑΟΙΚ za novi članak"
+    },
+    "net_article_valid": {
+      "invalid": "Članak '{code}' u stavci {ordinal} nema oblik članka ΝΕΤ",
+      "chapter": "Članak '{code}' u stavci {ordinal} počinje poglavljem {chapter}, koje cjenik zgradarstva nema",
+      "suggestion": "Napišite prefiks cjenika i broj članka, primjerice ΟΙΚ 38.20.02, ΟΔΟ Α-2 ili ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Stavka {ordinal} ne navodi poglavlje zbirnog troškovnika",
+      "suggestion": "Razvrstajte stavku u njezino poglavlje зведений кошторисний розрахунок, od 1 do 12; građevinski radovi glavnog objekta pripadaju poglavlju 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Poglavlje {chapter} u stavci {ordinal} nije jedno od dvanaest poglavlja zbirnog troškovnika",
+      "suggestion": "Koristite broj poglavlja od 1 do 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje broj poz birim fiyat",
+      "suggestion": "Dodijelite broj poz Bayındırlık (npr. 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Poz '{code}' nije broj iz važeće knjige jediničnih cijena (XX.XXX.XXXX) ni iz starije (XX.XXX/X)",
+      "suggestion": "Koristite broj iz knjige, npr. 15.140.1002 ili 04.013/1 za stariji ugovor; vlastite analizirane stavke označite ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' na stavci {ordinal} počinje s {chapter}, što nije poglavlje nijednog cjenika jediničnih cijena koji ova provjera poznaje",
+      "suggestion": "Knjiga Ministarstva numerira građevinske radove 15, strojarske instalacije 25 i elektroinstalacije 35, cijene resursa ispod 10 i analize strojeva ispod 19. Provjerite broj prema cjeniku iz kojeg je preuzet ili numerirajte vlastitu stavku ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Jedinica '{unit}' na stavci {ordinal} nije jedinica u kojoj cjenici jediničnih cijena mjere",
+      "suggestion": "Upotrijebite jedinicu koju cjenik navodi za stavku, na primjer m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' se u ovom troškovniku mjeri u {count} različitih jedinica ({units})",
+      "suggestion": "Broj poz definiran je u jednoj jedinici. Svedite retke na jedinicu iz cjenika ili dajte drukčijem radu vlastiti broj"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' je u ovom troškovniku obračunat po {count} različitih jediničnih cijena ({rates})",
+      "suggestion": "Jedan broj poz ima u troškovniku jednu jediničnu cijenu. Upotrijebite jednu cijenu ili drukčiju stavku numerirajte zasebno kao vlastitu stavku"
+    },
+    "own_item_analysed": {
+      "fail": "Vlastita stavka '{code}' na stavci {ordinal} nema analizu cijene",
+      "suggestion": "Stavka koje nema u cjeniku cijeni se vlastitom analizom. Dodajte resurse rada, materijala i strojeva ispod retka ili upišite analizu u napomenu"
+    },
+    "profit_overhead_once": {
+      "fail": "Dobit i opći troškovi izvođača primijenjeni su na {count} redaka, ukupno {total} posto, iznad jednokratnih {limit} posto",
+      "suggestion": "Tih 25 posto dodaje se jednom. Zadržite jedan redak i potpuno ga uklonite kad su cijene objavljene jedinične cijene koje ga već sadrže"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Troškovnik je obračunat objavljenim jediničnim cijenama, koje već sadrže dobit izvođača i opće troškove, a ipak se ponovno dodaju ({percent} posto)",
+      "suggestion": "Uklonite redak dobiti i općih troškova iz ovog troškovnika ili isključite postavku „Cijene su objavljene jedinične cijene“ ako su vaše stope bez njih"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Poz '{code}' na stavci {ordinal} mjeren je u '{unit}', ali instalirana knjiga jediničnih cijena definira ga u '{book_unit}'",
+      "suggestion": "Broj poz definiran je u jednoj jedinici. Izmjerite redak u jedinici iz knjige ili označite drukčiji rad kao vlastitu stavku (ÖZEL-1)",
+      "not_installed": "Nacionalna baza jediničnih cijena ({region}) nije instalirana, pa jedinice i cijene {count} brojeva poz nisu provjerene prema objavljenoj knjizi. Učitajte je sa stranice za uvoz baze troškova",
+      "unavailable": "Nacionalnu bazu jediničnih cijena ({region}) nije bilo moguće pročitati, pa jedinice i cijene {count} brojeva poz nisu provjerene prema objavljenoj knjizi"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' na stavci {ordinal}: cijena {rate} je {percent} posto ispod objavljene cijene {published} u instaliranoj knjizi jediničnih cijena",
+      "above": "Poz '{code}' na stavci {ordinal}: cijena {rate} je {percent} posto iznad objavljene cijene {published} u instaliranoj knjizi jediničnih cijena",
+      "fail": "To je više od {limit} posto postavljenih za ovu provjeru",
+      "suggestion": "Usporedba koristi ovdje instaliranu bazu jediničnih cijena, koja ne bilježi godinu svoje knjige. Objavljene cijene građevinskih, strojarskih i elektro poglavlja već sadrže {markup} posto dobiti izvođača i općih troškova. Cijena ispod objavljene uobičajena je nakon popusta na natječaju; provjerite je li razlika namjerna",
+      "repriced": "Nacionalna baza jediničnih cijena ({region}) prebačena je na drugo tržište ili valutu, pa cijene nisu uspoređene s objavljenima. Vratite bazu na njezino domaće tržište da biste pokrenuli ovu provjeru",
+      "currency_differs": "Cijene u {count} redaka su u {currency}, a knjiga jediničnih cijena je u {book_currency}, pa nisu uspoređene s objavljenim cijenama",
+      "currency_unknown": "Valuta {count} redaka nije zabilježena, pa njihove cijene nisu uspoređene s objavljenim cijenama u {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Porezni redak '{line}' obračunava KDV po stopi od {rate} posto, što nije stopa propisana turskim pravom; KDV iznosi 20, 10 ili 1 posto",
+      "fail_superseded": "Porezni redak '{line}' obračunava KDV po stopi od {rate} posto, koja je zamijenjena 10. srpnja 2023.; KDV sada iznosi 20, 10 ili 1 posto",
+      "suggestion": "Postavite redak KDV na 20 posto, ili na 10 ili 1 posto ako isporuka ispunjava uvjete, ili na 0 za oslobođenu isporuku"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra 積算",
+      "suggestion": "Dodijelite šifru stavke 積算基準"
+    },
+    "metric_units": {
+      "fail": "Jedinica '{unit}' u stavci {ordinal} nije standardna",
+      "suggestion": "Koristite standardne metričke jedinice: m, m2, m3, kg, t, 式 itd."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Stavci {ordinal} nedostaje šifra koncepta FIEBDC-3",
+      "suggestion": "Dodijelite šifru FIEBDC-3 (npr. E04CM040 ili 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Nevaljana šifra FIEBDC-3 '{code}' u stavci {ordinal}",
+      "suggestion": "Koristite alfanumerički oblik FIEBDC-3 (npr. E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Stavka {ordinal} ima nepotpun APU; nedostaju komponente troška: {missing}",
+      "suggestion": "Dodajte u analizu jedinične cijene nedostajuće komponente izravnog troška (costo directo: rad, materijal, mehanizacija)"
+    },
+    "iva_rate_valid": {
+      "fail": "Stavka {ordinal} ima nevaljanu stopu IVA {rate}; meksički IVA iznosi 16, 8 (pogranično područje) ili 0 posto",
+      "suggestion": "Postavite stopu IVA na 16 posto (standardna), 8 posto (pogranično područje) ili 0 posto"
+    },
+    "subcontract_retencion": {
+      "fail": "Podizvođačka stavka {ordinal} ne bilježi primjenjuju li se obustave IVA/ISR",
+      "suggestion": "Zabilježite obustave IVA i ISR za podizvođačku stavku ili označite da se ne primjenjuju"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Podaci izdavatelja CFDI nisu potpuni za izvoz ponude; nedostaje: {missing}",
+      "invalid_rfc": "RFC '{rfc}' nije valjan CFDI RFC (12 znakova za tvrtku, 13 za fizičku osobu)",
+      "suggestion": "Za izdavanje računa CFDI 4.0 postavite izdavateljev RFC, regimen fiscal i uso CFDI u profilu projekta"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Čvorovi koji mijenjaju podatke bez kontrolne točke: {nodes}",
+      "suggestion": "Prije objave dodajte kontrolu validacije ili ljudsko odobrenje na svaki put od okidačkog/AI čvora do svakog čvora koji zapisuje podatke."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Razvoj nekretnine zahtijeva aktivan escrow račun za regulatora '{regulator}'",
+      "suggestion": "Otvorite escrow račun u banci s licencijom regulatora pod Usklađenost → Escrow računi"
+    },
+    "escrow_iban_valid": {
+      "fail": "Escrow račun {account}: IBAN '{iban}' ne prolazi strukturnu provjeru ISO 13616",
+      "suggestion": "Ispravite IBAN: oznaka države, duljina i kontrolni zbroj moraju odgovarati ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Escrow račun {account}: saldo glavne knjige {ledger} odstupa za {drift} od zbroja transakcija {transactions}",
+      "suggestion": "Uskladite escrow račun; istražite neevidentirane uplate ili nedostajuća terećenja"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Ugovor {contract}: zbroj vlasničkih udjela iznosi {total}% (mora biti točno 100%)",
+      "suggestion": "Prilagodite postotke stranaka tako da zbroj bude 100.00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Ugovor {contract}: zbroj obroka {instalments} razlikuje se od ugovorne vrijednosti {contract_value} (razlika {drift})",
+      "suggestion": "Uravnotežite plan plaćanja tako da zbroj obroka odgovara ukupnoj ugovornoj vrijednosti"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Rezervacija {reservation}: datum isteka {expires} nije u budućnosti",
+      "suggestion": "Produljite rezervaciju ili promijenite status u istekla/otkazana"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Ugovor o proviziji {agreement}: {issue}",
+      "suggestion": "Koristite postotnu stopu između 0.1% i 15%, fiksni iznos ili nepraznu stupnjevitu ljestvicu"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Matrica cijena {matrix}: množitelj {multiplier} pravila '{factor}' je izvan [-0.50, 2.00]",
+      "suggestion": "Ograničite korekcije na -50% do +200% kako biste izbjegli nerealne cijene parcela"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Escrow račun {account}: oslobođeno {released} premašuje gornju granicu {cap} (ovjereni napredak {progress}% prikupljenog novca)",
+      "suggestion": "Zadržite daljnja oslobađanja do sljedeće potvrde napretka ili evidentirajte potvrdu koja povećava napredak"
+    },
+    "broker_licence_default_label": "licenca posrednika za nekretnine",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Posrednik {broker} na dan {date} za {deal} nije imao važeću {label}",
+      "suggestion": "Evidentirajte licencu koja pokriva datum posla ili prenesite posao na licenciranog posrednika"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{label} posrednika {broker} završava {date}, za {days} dana",
+      "suggestion": "Obnovite licencu prije isteka i ažurirajte evidenciju licence"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Stavka {ordinal} '{description}' ({amount}) ocijenjena je u troškovniku, ali je nijedna aktivnost ne nosi, pa njezin trošak nije u terminskom planu",
+      "suggestion": "Stavci zadajte količinu ili je povežite s aktivnošću, pa ponovno generirajte terminski plan."
+    },
+    "cost_reconciliation": {
+      "fail": "Terminski plan nosi {planned} od {bill} troškovnika: {difference} ocijenjenih radova nije ni na jednoj aktivnosti",
+      "suggestion": "Provjerite stavke koje navodi provjera pokrivenosti, pa ponovno generirajte terminski plan."
+    },
+    "duration_vs_norm": {
+      "fail": "Aktivnost '{activity}' traje {duration} radnih dana, dok norme rada i strojeva daju {norm}",
+      "suggestion": "Provjerite količinu, ekipu i normirane sate stavke ili ručno promijenjeno trajanje."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Aktivnosti '{activity}' nedostaje veza tipa {ends} (otvoreni kraj / nepovezana aktivnost)",
+      "both": "prethodnik ili sljedbenik",
+      "predecessor": "prethodnik",
+      "successor": "sljedbenik",
+      "suggestion": "Povežite aktivnost s mrežom vezom prema prethodniku i sljedbeniku ili je označite kao početnu/završnu prekretnicu"
+    },
+    "negative_lag": {
+      "fail": "Veza {predecessor} -> {successor} koristi negativan odmak ({lag} dana), odnosno preklapanje koje iskrivljuje kritični put",
+      "suggestion": "Zamijenite preklapanje zasebnom aktivnošću ili vezom SS/FF kako bi redoslijed ostao obrazloživ"
+    },
+    "excessive_lag": {
+      "fail": "Veza {predecessor} -> {successor} ima odmak {lag} dana, iznad praga od {threshold} dana",
+      "suggestion": "Modelirajte čekanje kao zasebnu aktivnost (nabava, njegovanje betona, odobrenje) kako bi mogla imati status i sudjelovati u izravnavanju resursa"
+    },
+    "hard_constraints": {
+      "fail": "Aktivnost '{activity}' ima čvrsto datumsko ograničenje ({constraint}) koje nadjačava mrežnu logiku",
+      "suggestion": "Koristite mekše ograničenje (početak ne prije) ili odredite datum logikom veza kako bi se aktivnost mogla pomaknuti kad prethodnici kasne"
+    },
+    "negative_float": {
+      "fail": "Aktivnost '{activity}' ima negativnu ukupnu vremensku rezervu ({float} dana), pa raspored nije ostvariv s postojećim vezama",
+      "suggestion": "Promijenite redoslijed radova, ublažite čvrsto ograničenje ili dodajte dokumentiran plan nadoknade kako bi rezerva bila nula ili veća"
+    },
+    "high_float": {
+      "fail": "Aktivnost '{activity}' ima vrlo veliku ukupnu vremensku rezervu ({float} dana), iznad praga od {threshold} dana",
+      "suggestion": "Provjerite nedostaje li veza sa sljedbenikom; velika rezerva obično znači da je aktivnost slabo povezana s mrežom"
+    },
+    "missing_duration": {
+      "fail": "Aktivnost '{activity}' ima nevaljano trajanje ({duration} dana) za zadatak koji nije prekretnica",
+      "suggestion": "Postavite pozitivno trajanje u radnim danima ili označite redak kao prekretnicu ako je doista događaj bez trajanja"
+    },
+    "duration_on_project_week": {
+      "fail": "Aktivnost '{activity}' spremljena je s {stored} radnih dana, brojanjem od ponedjeljka do petka između {start} i {end}; prema projektnom tjednu {calendar} isti datumi daju {expected}",
+      "suggestion": "Ponovno spremite datume aktivnosti kako bi se trajanje izračunalo prema radnom tjednu projekta ili trajanje unesite namjerno"
+    },
+    "dates_match_source": {
+      "fail": "{activity} završava s odstupanjem od {days} dana u odnosu na završetak u uvezenoj datoteci ({source}).",
+      "suggestion": "Usporedite ponovno izračunane datume s izvornom datotekom, zatim ih prihvatite ili vratite izvorne datume."
+    },
+    "constraint_date_missing": {
+      "fail": "Aktivnost '{activity}' ima ograničenje {constraint}, ali nema datum ograničenja pa se ograničenje zanemaruje.",
+      "suggestion": "Unesite datum ograničenja ili uklonite ograničenje."
+    },
+    "constraint_conflict": {
+      "fail": "Aktivnost '{activity}' ograničena je s {constraint} na {date}, ali je prethodnici dopuštaju tek {days} dana kasnije.",
+      "suggestion": "Pomaknite datum ograničenja, skratite lanac prethodnika ili prihvatite negativnu zalihu."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} je dimenzionirana za količinu {planned}, troškovnik sada sadrži {current}.",
+      "suggestion": "Ponovno spremite stavku za preračun trajanja ili upišite trajanje da ga zaključate."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "List {sheet} nalazi se u popisu nacrta, ali ne u učitanom kompletu",
+      "suggestion": "Učitajte nedostajući list ili potvrdite da je povučen iz izdanja"
+    },
+    "extra": {
+      "fail": "List {sheet} nalazi se u učitanom kompletu, ali ne u popisu nacrta",
+      "suggestion": "Dodajte ga u popis ili registar izdanja ili uklonite suvišan list"
+    },
+    "revision_mismatch": {
+      "fail": "List {sheet} ima reviziju {actual_rev}, ali popis očekuje {expected_rev}",
+      "suggestion": "Izdajte očekivanu reviziju ili ažurirajte popis na aktualnu reviziju"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Ova narudžbenica nema stavki, pa njezin preuzeti iznos nije obračunat",
+      "suggestion": "Dodajte naručene stavke prije odobrenja narudžbenice"
+    },
+    "po_line_amount": {
+      "fail": "Redak {line} ukupno iznosi {actual}, ali količina puta jedinična cijena daje {expected}",
+      "suggestion": "Ispravite količinu, jediničnu cijenu ili iznos retka kako bi se sva tri podatka slagala"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Međuzbroj je {actual}, ali zbroj stavki je {expected}",
+      "suggestion": "Ponovno izračunajte međuzbroj iz trenutačnih stavki"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Ukupno je {actual}, ali međuzbroj i porez daju {expected}",
+      "suggestion": "Ponovno izračunajte ukupan iznos tako da odgovara međuzbroju i porezu"
+    },
+    "po_no_negative_line": {
+      "fail": "Redak {line} ima količinu koja nije pozitivna ili negativnu jediničnu cijenu",
+      "suggestion": "Za storno izdajte knjižno odobrenje umjesto negativne stavke"
+    },
+    "po_currency_set": {
+      "fail": "Ova narudžbenica nema valutu, pa se njezin iznos ne može zbrajati ni platiti",
+      "suggestion": "Postavite valutu, obično onu koju koristi projekt"
+    },
+    "po_vendor_assigned": {
+      "fail": "Ova narudžbenica ne navodi dobavljača",
+      "suggestion": "Odaberite dobavljača prije odobrenja obveze"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Postotak zadržanog iznosa od {percent}% je izvan prihvatljivog raspona od 0 do {max}%",
+      "suggestion": "Unesite zadržavanje kao postotak, primjerice 5 za pet posto"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Isporuka je određena za {delivery}, prije datuma izdavanja {issue}",
+      "suggestion": "Pomaknite isporuku na datum izdavanja ili kasnije"
+    },
+    "po_line_cost_coded": {
+      "fail": "Redak {line} nema WBS, kategoriju troška ni troškovnu stavku, pa se neće prikazati u analizi troškova",
+      "suggestion": "Dodijelite šifru troška kako bi se obveza prikazivala prema proračunu"
+    },
+    "invoice_within_order": {
+      "fail": "Račun {invoice} premašuje preostali otvoreni iznos {remaining} narudžbe {po} za {excess}",
+      "suggestion": "Usporedite račun s narudžbom; ako je dodatak dogovoren, evidentirajte ga kao izmjenu narudžbe prije odobrenja"
+    },
+    "invoice_quantity_received": {
+      "fail": "Redak {line} bio bi fakturiran ukupno za {invoiced}, ali primljeno je samo {received}",
+      "suggestion": "Pričekajte otpremnicu ili potvrdite primitak robe prije odobrenja ove količine"
+    },
+    "invoice_value_received": {
+      "fail": "Računi po narudžbi {po} iznosili bi ukupno {invoiced}, ali primljena roba vrijedi samo {received} prema cijenama narudžbe",
+      "suggestion": "Pričekajte otpremnicu ili potvrdite primitak robe prije odobrenja ovog iznosa"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Stavka {line} traži {quantity}, ali stavka zahtjeva za nabavu mora imati količinu veću od nule",
+      "suggestion": "Unesite potrebnu količinu ili uklonite stavku"
+    },
+    "requisition_source_unit": {
+      "fail": "Stavka {line} je u {unit}, ali je jedan od njezinih BOQ izvora u {source_unit}",
+      "suggestion": "Koristite jedinicu BOQ resursa ili podijelite stavku tako da svaka jedinica bude zasebno"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Datum potrebe {date} već je prošao (danas je {today})",
+      "suggestion": "Postavite datum kada je materijal stvarno potreban na gradilištu"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Dobavljač {vendor} nije u imeniku dobavljača",
+      "suggestion": "Odaberite dobavljača iz imenika dobavljača"
+    },
+    "requisition_vendor_active": {
+      "fail": "Dobavljač {vendor} nije aktivan u imeniku dobavljača, pa se kod njega ne može ništa naručiti",
+      "suggestion": "Odaberite aktivnog dobavljača ili ovoga najprije ponovno aktivirajte u imeniku dobavljača"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Zahtjev za nabavu {req} ne navodi dobavljača, a narudžbenica ga traži",
+      "suggestion": "Prije pretvorbe odaberite dobavljača iz imenika dobavljača"
+    },
+    "requisition_single_currency": {
+      "fail": "Zahtjev za nabavu {req} ima stavke s cijenama u {currencies}, a jedna narudžbenica nosi jednu valutu",
+      "suggestion": "Sve stavke iskažite u jednoj valuti ili ih podijelite na zasebne zahtjeve"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Stavka {line} nije povezana s troškovnom stavkom, pa se njezina narudžba neće prikazati kao preuzeta obveza prema proračunu",
+      "suggestion": "Izradite stavku iz BOQ-a ili je prije naručivanja povežite s troškovnom stavkom"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Stavka {line} je vrednovana u {currency}, ali su vrijednosni pragovi odobrenja postavljeni u {band_currency}, pa njezina vrijednost ne može odrediti odobravatelje",
+      "suggestion": "Vrednujte stavku u valuti pragova ili je premjestite u zaseban zahtjev"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Stavka {line} nema cijenu pa se računa kao nula u vrijednosti koja određuje tko odobrava ovaj zahtjev",
+      "suggestion": "Unesite jediničnu cijenu stavke prije slanja"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Stavka {line} predlaže dobavljača {vendor}, koji nije u imeniku dobavljača",
+      "suggestion": "Odaberite predloženog dobavljača iz imenika dobavljača ili obrišite prijedlog"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Stavka {line} predlaže {vendor}, dobavljača koji nije aktivan u imeniku dobavljača",
+      "suggestion": "Predložite aktivnog dobavljača ili prepustite izbor nabavi"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "BOQ izvori stavke {line} predlažu različite dobavljače: {count}",
+      "suggestion": "Odaberite jednog dobavljača za stavku ili je podijelite tako da svaki dobavljač ima svoju stavku"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Stavka {line} predlaže {vendor}, ali se zahtjev za nabavu namjerava naručiti od drugog dobavljača",
+      "suggestion": "Provjerite može li odabrani dobavljač isporučiti ovu stavku ili je naručite zasebno"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Stavka {line} potrebna je do {date}, a taj je datum već prošao (danas je {today})",
+      "suggestion": "Unesite datum kada je materijal doista potreban na gradilištu"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Stavka {line} planirana je za aktivnost koja počinje {anchor}, ali aktivnost sada počinje {start}",
+      "suggestion": "Usporedite datum potrebe stavke s trenutnim planom i po potrebi ga promijenite"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Osoba koja je podnijela zahtjev {req} ujedno je i njegov određeni odobravatelj broj {step}",
+      "suggestion": "Odredite drugog odobravatelja za taj korak, kako bi odlučivao netko drugi, a ne podnositelj zahtjeva"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Stavka {line} ima {ordered} {unit} u narudžbama, više od traženih {requested} {unit}",
+      "suggestion": "Provjerite je li dodatna količina namjerna ili smanjite stavku narudžbe"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Narudžba {order} sadrži stavku {line} u {unit}, što se ne može pretvoriti u jedinicu stavke {line_unit}",
+      "suggestion": "Ispravite jedinicu na stavci narudžbe kako bi se njezina količina računala kao naručena"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Stavka {line} traži {quantity} {unit}, ali njezini BOQ izvori zbrojeni iznose {sources} {unit}",
+      "suggestion": "Postavite količinu na zbroj njezinih izvora ili uklonite izvore koje stavka ne pokriva"
+    },
+    "requisition_over_allocated": {
+      "fail": "Stavka {line} potražuje {excess} {unit} više nego što BOQ traži ({demand} {unit} ukupno, od čega je {covered} {unit} već zauzeto drugim zahtjevima za nabavu)",
+      "suggestion": "Smanjite količinu ili na stavci navedite razlog ako je višak namjeran"
+    },
+    "receipt_certificate_present": {
+      "fail": "Stavka {line} naručena je s {required}, ali isporuka sadrži {delivered}",
+      "suggestion": "Priložite certifikat koji narudžbenica traži ili odbijte stavku dok dobavljač ne pošalje certifikat"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Certifikat {certificate} za stavku {line} odnosi se na šaržu {certificate_batch}, ali je isporučena šarža {batch}",
+      "suggestion": "Provjerite broj šarže ili taline na materijalu i zatražite od dobavljača certifikat za šaržu koja je stigla"
+    },
+    "receipt_route_approved": {
+      "fail": "Primka {receipt} za narudžbu {po} upućena je na odobrenje i još nije odobrena",
+      "suggestion": "Pričekajte da završi odobravanje primke prije nego što odobrite plaćanje"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Ulazna kontrola primke {receipt} za narudžbu {po} još nije uspješno prošla",
+      "suggestion": "Dovršite kontrolu ili zabilježite zašto se materijal smije platiti prije nje"
+    },
+    "po_line_budget_line": {
+      "fail": "Stavka {line} nije knjižena na proračunsku stavku (šifra i vrsta troška)",
+      "suggestion": "Odaberite proračunsku stavku koju ova stavka obvezuje"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Stavka {line} knjižena je na proračunsku stavku s kategorijom \"{category}\", koja nije vrsta troška",
+      "suggestion": "Knjižite stavku na proračunsku stavku vrste rad, materijal, oprema, podugovor ili ostalo"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Ovaj ugovor nema radnih paketa, pa zahtjev za plaćanje nema osnovu na koju bi se pozvao",
+      "suggestion": "Razradite ugovoreni opseg na radne pakete prije aktiviranja ugovora"
+    },
+    "package_scope_described": {
+      "fail": "Radni paket {package} ima naziv, ali ne i opis radova koje obuhvaća",
+      "suggestion": "Zapišite sadržaj paketa kako bi kasniji spor o izmjenama imao polazište"
+    },
+    "agreement_value_positive": {
+      "fail": "Ugovorna vrijednost je {value}, pa zadržavanje i razrada ugovornih vrijednosti nemaju osnovicu",
+      "suggestion": "Unesite dogovorenu ugovornu vrijednost prije aktiviranja ugovora"
+    },
+    "packages_within_value": {
+      "fail": "Radni paketi vrijede {planned}, ali ugovor iznosi {total}",
+      "suggestion": "Ponovno odredite cijene paketa ili povećajte ugovornu vrijednost kako bi ugovor pokrivao vlastiti opseg"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Ugovor završava {end}, prije nego što počinje {start}",
+      "suggestion": "Ispravite početni ili završni datum kako bi ugovorno razdoblje teklo unaprijed"
+    },
+    "agreement_currency_set": {
+      "fail": "Ovaj ugovor nema valutu, pa se njegova plaćanja ne mogu zbrajati ni izvršiti",
+      "suggestion": "Postavite valutu, obično onu koju koristi projekt"
+    },
+    "retention_within_bounds": {
+      "fail": "Postotak zadržanog iznosa od {percent}% je izvan prihvatljivog raspona od 0 do {max}%",
+      "suggestion": "Unesite zadržavanje kao postotak svakog plaćanja, a ne kao novčani iznos"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Osiguranje podizvođača isteklo je {expiry}, prije početka radova {reference}",
+      "suggestion": "Pribavite važeću potvrdu prije nego što podizvođaču dopustite ulazak na gradilište"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Podugovor {agreement} i ugovor {contract} izgledaju kao isti podugovor, pa ga financije mogu obračunati dvaput",
+      "suggestion": "Povežite ih ako je riječ o istom podugovoru ili ih označite kao različite"
+    },
+    "contact_linked": {
+      "fail": "Kontakt osoba {contact} nije povezana s imenikom kontakata, pa ista osoba može biti upisana dvaput",
+      "suggestion": "Dodajte kontakt osobi e-adresu kako bi se mogla uskladiti s imenikom"
+    },
+    "change_owner_linked": {
+      "fail": "Izmjena podugovora {code} je back-to-back, ali ne navodi nikakav dodatni rad ni nalog za izmjenu naručitelja",
+      "suggestion": "Povežite izmjenu naručitelja koja se prenosi ili uklonite oznaku back-to-back"
+    },
+    "change_amount_set": {
+      "fail": "Izmjena podugovora {code} nema iznos",
+      "suggestion": "Unesite dogovorenu cijenu izmjene, negativnu za izostavljene radove"
+    },
+    "change_within_owner_value": {
+      "fail": "Izmjene podugovora za {code} iznose ukupno {sub_total}, više od vrijednosti izmjene naručitelja {owner_value}",
+      "suggestion": "Provjerite cijene podizvođača ili naplatite razliku od naručitelja prije odobrenja"
+    },
+    "change_owner_approved": {
+      "fail": "Izmjena podugovora {code} je back-to-back, ali izmjena naručitelja još nije odobrena (status: {status})",
+      "suggestion": "Pričekajte da naručitelj odobri izmjenu prije odobravanja izmjene podugovora"
+    },
+    "change_time_within_owner": {
+      "fail": "Vremenski utjecaji podugovora za {code} ukupno iznose {sub_days} dana, više od {owner_days} dana koje je odobrio naručitelj",
+      "suggestion": "Provjerite zahtjeve podizvođača za vrijeme ili od naručitelja zatražite odgovarajuće produljenje"
+    },
+    "pay_app_over_complete": {
+      "fail": "Stavka {line} nakon ovog razdoblja doseže {percent} % planirane vrijednosti ({completed} od {scheduled})",
+      "suggestion": "Smanjite iznos ovog razdoblja ili zabilježite razlog naplate iznad planirane vrijednosti"
+    },
+    "pay_app_line_negative": {
+      "fail": "Stavka {line} do danas bi iznosila {completed}, dakle manje od nule"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Zahtjevi za plaćanje zajedno iznose {billed}, više od vrijednosti ugovora uvećane za odobrene izmjene od {limit}"
+    },
+    "pay_app_correct": {
+      "suggestion": "Ispravite iznose ovog zahtjeva za plaćanje ili povećajte vrijednost ugovora odobrenom izmjenom"
+    },
+    "required_documents": {
+      "fail": "Potreban dokument: {document} ({state})",
+      "suggestion": "Priložite dokument, potpisan i važeći, ugovoru s podizvođačem",
+      "states": {
+        "missing": "nedostaje",
+        "unsigned": "nije potpisan",
+        "expired": "istekao"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Uvjeti poslovanja",
+      "safety_agreement": "Sporazum o sigurnosti",
+      "safety_plan": "Plan sigurnosti",
+      "insurance": "Osiguranje",
+      "method_statement": "Opis metode rada",
+      "other": "Ostali dokument"
+    },
+    "levies_reconcile": {
+      "fail": "Vrijednost radova umanjena za naknade i zadržavanje iznosi {expected}, ali iznos za plaćanje je {payable}",
+      "suggestion": "Ponovno izračunajte obračun iz uvjeta podugovora umjesto ručnog mijenjanja iznosa."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Popust za plaćanje iznosi {discount}, ali dogovorena stopa od iznosa za plaćanje daje {expected}",
+      "suggestion": "Ponovno izračunajte popust iz dogovorene stope i iznosa za plaćanje."
+    },
+    "agreement_budget_line": {
+      "fail": "Ugovor nije knjižen na proračunsku stavku s poznatom vrstom troška",
+      "suggestion": "Odaberite proračunsku stavku koju ovaj podugovor obvezuje"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Ovaj podnesak ne navodi pregledavatelja, pa nije dodijeljen nikome na postupanje",
+      "suggestion": "Prije predaje dodijelite pregledavatelja koji treba odgovoriti"
+    },
+    "required_date_present": {
+      "fail": "Ovaj podnesak nema traženi datum, pa se nikad ne može iskazati kao zakašnjeli",
+      "suggestion": "Postavite datum do kojeg je pregled potreban prema radovima koje ovaj podnesak omogućuje"
+    },
+    "required_date_after_submitted": {
+      "fail": "Pregled je potreban {required}, prije nego što je podnesak predan {submitted}",
+      "suggestion": "Pomaknite traženi datum na radni dan nakon predaje"
+    },
+    "review_window_sufficient": {
+      "fail": "Pregledavatelj ima {days} dana, manje od {minimum} dana koliko pregled obično zahtijeva",
+      "suggestion": "Omogućite uobičajeni rok pregleda ili najprije dogovorite kraći rok s pregledavateljem"
+    },
+    "spec_section_present": {
+      "fail": "Ovaj podnesak ne navodi odjeljak specifikacije, pa ga registar ne može razvrstati",
+      "suggestion": "Unesite odjeljak specifikacije na koji podnesak odgovara"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Ista osoba ({person}) pregledava i odobrava, pa ne postoji drugi neovisni pregled",
+      "suggestion": "Dodijelite odobravatelja koji nije pregledavatelj"
+    },
+    "linked_scope_present": {
+      "fail": "Ovaj podnesak nije povezan ni s jednom stavkom opsega, pa se ne objedinjuje ni u jedan paket",
+      "suggestion": "Povežite stavke troškovnika koje ovaj podnesak pokriva"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Ovaj upit nema opseg radova ni opis, pa dobavljač nema što ponuditi",
+      "suggestion": "Opišite opseg prije objave kako bi primljene ponude bile usporedive"
+    },
+    "deadline_present": {
+      "fail": "Ovaj upit ne navodi rok predaje, pa se nadmetanje nikad ne zatvara",
+      "suggestion": "Odredite datum i vrijeme do kojih ponude moraju stići"
+    },
+    "deadline_parseable": {
+      "fail": "Rok predaje {value} nije datum koji sustav može pročitati i svaka će ponuda biti odbijena",
+      "suggestion": "Unesite rok kao datum, primjerice 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Rok predaje {deadline} već je prošao na današnji dan {today}, pa upit stiže zatvoren",
+      "suggestion": "Prije objave pomaknite rok na budući datum"
+    },
+    "has_recipients": {
+      "fail": "Ovaj upit nije upućen nijednom dobavljaču, pa objava nikoga ne obavještava",
+      "suggestion": "Dodajte dobavljače kojima se upit šalje"
+    },
+    "currency_set": {
+      "fail": "Ovaj upit ne navodi valutu, pa se ponude ne mogu međusobno rangirati",
+      "suggestion": "Postavite valutu u kojoj se ponude trebaju iskazati"
+    },
+    "bid_currency_matches": {
+      "fail": "Ponuda {bid} iskazana je u {bid_currency}, a upit u {rfq_currency}",
+      "suggestion": "Zatražite novu ponudu u valuti upita ili evidentirajte dogovorenu konverziju"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Ponuda {bid} ima iznos {value}, koji nije broj pogodan za rangiranje",
+      "suggestion": "Ispravite iznos ponude prije dodjele"
+    },
+    "bids_still_valid": {
+      "fail": "Ponuda {bid} istekla je {expired}, a danas je {today}, pa njezina cijena više nije obvezujuća",
+      "suggestion": "Zatražite od ponuditelja potvrdu cijene prije dodjele"
+    },
+    "award_has_competition": {
+      "fail": "Ova dodjela temelji se na {count} ponuda, manje od {minimum} potrebnih za konkurentnu usporedbu",
+      "suggestion": "Zabilježite zašto je opravdana dodjela jednom izvoru ili pozovite više ponuditelja"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Resurs nije pronađen",
+    "project_not_found": "Projekt nije pronađen",
+    "vendor_not_found": "Dobavljač nije pronađen",
+    "template_not_found": "Predložak nije pronađen",
+    "position_not_found": "Stavka nije pronađena",
+    "boq_not_found": "Troškovnik nije pronađen",
+    "session_not_found": "Sesija nije pronađena",
+    "document_not_found": "Dokument nije pronađen",
+    "documents_batch_delete_referenced": "Zapisi na drugim mjestima i dalje upućuju na dokumente iz ove skupine. Pregledajte koje veze brisanje prekida i potvrdite s acknowledge_references.",
+    "invitation_not_found": "Pozivnica nije pronađena",
+    "agreement_not_found": "Sporazum nije pronađen",
+    "rejection_not_found": "Odbijanje nije pronađeno",
+    "claim_not_found": "Zahtjev za privremeno plaćanje nije pronađen",
+    "gaeb_x89_final_account_unsupported": "Okončani ili djelomično okončani obračun još se ne može izvesti kao GAEB X89. Mora obračunati kumulativne radove umanjene za prethodna plaćanja, a iz zahtjeva se izrađuje samo privremeni račun jednog razdoblja. Izvezite zahtjev kao privremeni račun.",
+    "xpwe_native_file_refused": "Ovo je vlastita projektna datoteka programa za troškovnike koju može otvoriti samo taj program. Izvezite troškovnik iz svojeg programa kao XPWE i učitajte .xpwe datoteku.",
+    "xpwe_unreadable": "Ova se datoteka ne može pročitati kao XPWE. Možda je oštećena ili je drugog tipa. Ponovno izvezite troškovnik kao XPWE i prenesite datoteku .xpwe.",
+    "plot_not_found": "Parcela nije pronađena",
+    "survey_not_found": "Snimanje dronom nije pronađeno",
+    "diary_video_not_found": "Video dnevnika nije pronađen",
+    "diary_photo_not_found": "Fotografija dnevnika nije pronađena",
+    "bidder_not_found": "Ponuditelj nije pronađen",
+    "webhook_not_found": "Webhook nije pronađen",
+    "submission_not_found": "Predaja nije pronađena",
+    "measurement_not_found": "Gradilišna izmjera nije pronađena",
+    "salescontract_not_found": "Kupoprodajni ugovor nije pronađen",
+    "prompt_not_found": "Predložak upita nije pronađen",
+    "prequalification_not_found": "Pretkvalifikacija nije pronađena",
+    "purchase_requisition_not_found": "Zahtjev za nabavu nije pronađen",
+    "purchase_order_not_found": "Narudžbenica nije pronađena",
+    "group_not_found": "Grupa nije pronađena",
+    "final_account_not_found": "Okončani obračun nije pronađen",
+    "estimate_job_not_found": "Zadatak procjene nije pronađen",
+    "escrow_not_found": "Transakcija escrow računa nije pronađena",
+    "commission_accrual_not_found": "Obračun provizije nije pronađen",
+    "baseline_not_found": "Polazni plan nije pronađen",
+    "fx_rate_set_locked": "Tečajevi ESB-a za {date} su zaključani, pa ih ovo osvježavanje nije prebrisalo. Prvo otključajte taj skup tečajeva ako treba preuzeti novu objavu.",
+    "boq_locked": "Troškovnik je zaključan i ne može se mijenjati. Izradite reviziju za promjene.",
+    "boq_link_owner_locked": "Šifru '{code}' definira stavka u zaključanom troškovniku '{bill}', a povezivanje s njom promijenilo bi taj troškovnik. Prvo ga otključajte ili unesite stavku pod novom šifrom.",
+    "boq_budget_nothing_budgetable": "U troškovniku nisu pronađene stavke koje se mogu budžetirati.",
+    "boq_fix_position_id_required": "position_id je obavezan za ovaj ispravak",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' mora biti neprazan popis",
+    "boq_budget_requires_lock": "Troškovnik mora biti zaključan prije izrade proračuna. Prvo zaključajte procjenu.",
+    "boq_not_locked": "Troškovnik nije zaključan.",
+    "boq_fix_unit_required": "Obavezan je neprazan parametar 'unit'",
+    "project_access_denied": "Nemate pristup ovom projektu",
+    "boq_costmodel_budget_failed": "Izrada proračunskih redaka modela troškova nije uspjela. Modul modela troškova možda nije dostupan.",
+    "boq_unlock_role": "Troškovnik može otključati samo administrator ili voditelj.",
+    "boq_bulk_all_failed": "Svih {count} stavki nije prošlo validaciju. Prva pogreška: {error}",
+    "boq_position_not_in_boq": "Stavka {position_id} nije pronađena u troškovniku {boq_id}",
+    "boq_already_locked": "Troškovnik je već zaključan.",
+    "boq_budget_failed": "Izrada proračunskih redaka nije uspjela. Financijski modul možda nije dostupan.",
+    "boq_bulk_items_required": "Popis 'items' je obavezan i ne smije biti prazan",
+    "boq_classification_unavailable": "Usluga klasifikacije nije dostupna",
+    "boq_budget_no_positions": "Troškovnik nema stavki: nema što budžetirati.",
+    "boq_fix_unit_rate_required": "Obavezan je nenegativan parametar 'unit_rate'",
+    "levy_code_taken": "Naknada s ovom šifrom već je u katalogu.",
+    "role_required": "Ova radnja zahtijeva ulogu {role} ili višu"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Redak {line} u troškovniku ove izmjene nema izvor, ni u razradi ugovornih vrijednosti ni u stavci procjene",
+      "suggestion": "Navedite ugovornu stavku na koju izmjena utječe ili stavku procjene iz koje je preuzet opseg kako bi se iznos mogao obrazložiti"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Glavna procjena ovog zahtjeva je {estimate}, ali njegov cjenovno razrađen troškovnik ukupno iznosi {priced}",
+      "suggestion": "Prenesite cjenovno razrađen ukupan iznos na zahtjev ili ispravite troškovnik tako da postoji jedan iznos"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Redak {line} označen je kao izostavljeni opseg, ali ima pozitivnu količinu {quantity}; izostavljanje se od ugovora odbija negativnom količinom",
+      "added_negative": "Redak {line} označen je kao dodani opseg, ali ima negativnu količinu {quantity}; opseg koji se odbija od ugovora jest izostavljeni, a ne dodani",
+      "removed_needs_contract_line": "Redak {line} označen je kao izostavljeni opseg, ali nema vezu s razradom ugovornih vrijednosti, pa ne postoji ugovorena stavka koju bi uklonio",
+      "modified_needs_contract_line": "Redak {line} označen je kao promijenjeni opseg, ali nema vezu s razradom ugovornih vrijednosti, pa ne postoji ugovorena stavka koju bi izmijenio",
+      "suggestion": "Ispravite vrstu izmjene ili količinu u izvornoj vezi retka ili navedite ugovornu stavku na koju izmjena utječe"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Ovaj primjer još nema koraka, pa čitatelj nema što slijediti.",
+      "suggestion": "Dodajte barem jedan korak s nazivom zaslona koji treba otvoriti i radnjom koju treba izvršiti."
+    },
+    "step_titled": {
+      "fail": "Za {count} koraka nedostaje naslov ili zaslon koji treba otvoriti.",
+      "suggestion": "Dajte svakom koraku kratak naslov i odaberite zaslon koji otvara."
+    },
+    "step_purpose": {
+      "fail": "{count} od {total} koraka ne objašnjava svoju svrhu, pa primjer izgleda kao popis klikova umjesto objašnjenja.",
+      "suggestion": "Dodajte svakom koraku jednu rečenicu o njegovoj svrsi; to treba novom korisniku."
+    },
+    "distinct_screens": {
+      "fail": "{count} koraka otvara isti zaslon kao prethodni korak, pa čitatelj ne vidi promjenu i ne može razlikovati korake.",
+      "suggestion": "Spojite ih u jedan korak ili usmjerite drugi na zaslon na kojem se posao stvarno nastavlja."
+    },
+    "duration_plausible": {
+      "fail": "Ovaj primjer predviđa {minutes} minuta za {steps} koraka. Čitatelj koji ne može pratiti tempo prestaje vjerovati ostatku procjene.",
+      "suggestion": "Povećajte procjenu na najmanje {minimum} minuta ili uklonite neke korake."
+    },
+    "described": {
+      "fail": "Ovaj primjer nema sažetak, pa popis prikazuje samo naslov.",
+      "suggestion": "Dodajte jednu rečenicu o tome što će čitatelj završiti do kraja."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Procjena ne navodi oblik ugovora prema kojem je određena cijena",
+      "suggestion": "Zabilježite oblik ugovora. Gradilišni opći troškovi, rizik i uvjeti plaćanja različito se vrednuju ovisno o obliku, pa bez njega iznos malo govori"
+    },
+    "payment_regime_declared": {
+      "fail": "Mehanizam plaćanja nije potpun: {missing} nije zabilježeno",
+      "suggestion": "Zabilježite oba datuma. Ugovor o građenju koji ne određuje nijedan nije ih oslobođen: Scheme for Construction Contracts određuje oba, pa uvjeti plaćanja proizlaze iz propisa umjesto iz onoga što su stranke potpisale"
+    },
+    "retention_declared": {
+      "fail": "Procjena ne navodi koje se zadržavanje primjenjuje",
+      "suggestion": "Zabilježite postotak zadržavanja i njegovo oslobađanje ili navedite da se ne primjenjuje. Zadržani iznos je novac koji je izvođač zaradio, ali ne može povući; procjena koja o tome šuti ne govori ni o obrtnom kapitalu"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Nositelji obveza prema CDM 2015 nisu evidentirani: nedostaje {missing}",
+      "suggestion": "Zabilježite imenovanja. Kada na projektu radi više od jednog izvođača, naručitelj mora pisano imenovati glavnog projektanta i glavnog izvođača; ako to ne učini, sam preuzima te obveze"
+    },
+    "hrb_regime_declared": {
+      "fail": "Pitanje zgrade višeg rizika nije razriješeno: {reason}",
+      "unanswered": "procjena ne navodi je li riječ o zgradi višeg rizika",
+      "disagrees": "procjena navodi viši rizik kao {declared}, a njezine dimenzije daju {derived}",
+      "suggestion": "Zgrada je višeg rizika ako je visoka najmanje 18 m ili ima najmanje 7 etaža I sadrži najmanje dvije stambene jedinice. Oba uvjeta su važna: visoka zgrada bez stanova nije višeg rizika, a takvo postupanje uvodi nepotreban program faznih odobrenja"
+    },
+    "vat_treatment_declared": {
+      "fail": "Procjena ne navodi način obračuna PDV-a",
+      "suggestion": "Zabilježite postupanje: standardna stopa, snižena ili nulta ako radovi ispunjavaju uvjete ili domaći prijenos porezne obveze ako isporuka potpada pod njega. Prijenos porezne obveze prebacuje PDV na kupca i mijenja ono što izvođač smije fakturirati"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Projekt ne navodi državu, pa se ne mogu odrediti cjenovna osnova, porezna stopa ni radni kalendar",
+      "suggestion": "Postavite državu u postavkama projekta. Država određuje regionalni paket, porez i kalendar prema kojima se tumači svaki iznos"
+    },
+    "currency_set": {
+      "fail": "Projekt ne navodi valutu, pa se njegovi troškovnici, dodaci i ugovori ne mogu zbrajati",
+      "suggestion": "Odaberite valutu projekta u postavkama. Svaki troškovnik i ugovor iskazuje se u njoj, kao i svaki ukupan iznos"
+    },
+    "currency_matches_bill": {
+      "fail": "Projekt je iskazan u {project_currency}, ali redci ovog troškovnika u {bill_currencies}",
+      "suggestion": "Pretvorite retke u valutu projekta po navedenom tečaju ili zabilježite tečaj na projektu kako bi ukupan iznos troškovnika bio jedan broj"
+    },
+    "priced_bill_present": {
+      "fail": "Projekt nema troškovnik sa stavkama, pa ne postoji osnova za procjenu",
+      "suggestion": "Izradite troškovnik i dodajte stavke ili ga uvezite iz CAD modela, proračunske tablice ili razmjenske datoteke"
+    },
+    "bill_base_date_set": {
+      "fail": "Troškovnik „{bill}” ne navodi bazni datum na koji vrijede njegove cijene",
+      "suggestion": "Zabilježite bazni datum na troškovniku. Bez njega se cijene ne mogu indeksirati, oporezovati prema vlastitom datumu ni usporediti s drugom procjenom"
+    },
+    "classification_standard_set": {
+      "fail": "Projekt nema klasifikacijsku normu, pa njegove stavke nose šifre koje nitko ne može provjeriti",
+      "suggestion": "Odaberite klasifikacijsku normu prema kojoj je projekt kodiran. Ona određuje i koje nacionalne skupove pravila validacija primjenjuje"
+    },
+    "planned_dates_set": {
+      "both_missing": "Projekt nema planirani datum početka ni završetka",
+      "start_missing": "Projekt ima planirani datum završetka, ali ne i početka",
+      "end_missing": "Projekt ima planirani datum početka, ali ne i završetka",
+      "unreadable": "Planirani datum „{value}” nije moguće pročitati kao datum",
+      "suggestion": "Unesite planirane datume početka i završetka projekta kao datume. Vremenski ovisni troškovi, rast cijena i terminski plan obračunavaju se između njih"
+    },
+    "planned_dates_ordered": {
+      "fail": "Projekt je planiran s početkom {start} i završetkom {end}, koji prethodi početku",
+      "suggestion": "Zamijenite ili ispravite planirane datume tako da početak bude prije završetka"
+    },
+    "client_recorded": {
+      "fail": "Projekt nema zabilježenog klijenta i nijedan ugovor ne navodi naručitelja",
+      "suggestion": "Zabilježite klijenta na projektu ili dodajte naručitelja kao ugovornu stranku kako bi procjena imala adresata"
+    },
+    "procurement_started": {
+      "fail": "Projekt je u fazi {phase}, ali nema ugovor ni natječajni paket",
+      "suggestion": "Izradite natječajni paket iz troškovnika, evidentirajte ugovor ili vratite fazu na fazu procjene u kojoj se projekt stvarno nalazi"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Stavka {ordinal}: redci resursa ne mogu odrediti cijenu stavke, pa jedinična cijena nije ponovno izvedena iz njih",
+      "fallback_allowance": "Stavka {ordinal}: redci resursa predstavljaju procijenjenu raspodjelu pričuve s količinom cijele stavke, pa jedinična cijena nije ponovno izvedena iz njih",
+      "assumed_norm": "Stavka {ordinal}: redci resursa sadrže normative koje katalog nikad nije naveo, pa jedinična cijena nije ponovno izvedena iz njih",
+      "norm_collapsed": "Stavka {ordinal}: redci resursa izgubili su kataloški normativ i umjesto njega sadrže količinu stavke, pa jedinična cijena nije ponovno izvedena iz njih",
+      "whole_position_quantities": "Stavka {ordinal}: redci resursa sadrže količine cijele stavke umjesto normativa po jedinici, pa jedinična cijena nije ponovno izvedena iz njih",
+      "suggestion": "Pregledajte analizu; ponovno izvedite stavku iz kataloga kroz pregled normativa resursa ili ručno ispravite retke"
+    },
+    "aligned_rate_kept": {
+      "fail": "Stavka {ordinal}: cijene resursa usklađene su s cjenikom, ali jedinična cijena je zadržana jer je redovi resursa ne mogu ponovno izvesti",
+      "suggestion": "Provjerite redove resursa stavke i ručno postavite jediničnu cijenu ili ispravite kalkulaciju i ponovno izračunajte cijene."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Stavka {ordinal} ne navodi tablicu kataloga KNR",
+      "suggestion": "U polju podstawa navedite katalošku tablicu iz koje potječu normativi, primjerice KNR 2-02 0201-01, ili napišite kalkulacja indywidualna za stavku s vlastitim izračunom"
+    },
+    "knr_reference_recognised": {
+      "fail": "Referenca '{code}' u stavci {ordinal} ne navodi obitelj kataloga KNR",
+      "suggestion": "Započnite referencu obitelji kataloga, kao što su KNR, KNNR, KNR-W ili KSNR, ili označite stavku kao kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Uvjeti za svojstva moraju navesti svako svojstvo s vrijednošću koja mu treba.",
+    "unknown_operator": "Uvjet za \"{prop}\" koristi usporedbu koju ova verzija ne poznaje. Odaberite jednu s popisa.",
+    "value_not_allowed": "Uvjet za \"{prop}\" provjerava je li svojstvo prazno i ne prima vrijednost.",
+    "value_required": "Uvjet za \"{prop}\" zahtijeva vrijednost.",
+    "value_too_long": "Vrijednost uvjeta za \"{prop}\" je preduga, najviše 500 znakova.",
+    "value_not_number": "Uvjet za \"{prop}\" uspoređuje brojeve, a \"{value}\" nije broj. Upišite broj, po potrebi s jedinicom kao što su mm, m, m2, m3 ili kg.",
+    "group_not_found": "Spremljena grupa ili Smart View iz koje ovo pravilo uzima elemente nije u ovom projektu. Odaberite drugu ili očistite polje."
+  },
+  "bim_versions": {
+    "parent_not_found": "Model čija bi nova verzija trebala biti ovaj prijenos nije u ovom projektu. Odaberite drugi ili ga prenesite kao zaseban model.",
+    "parent_not_ready": "Uvoz modela \"{name}\" još nije završen pa još ne može primiti novu verziju. Pričekajte da bude spreman ili prenesite ovu datoteku kao zaseban model.",
+    "parent_superseded": "Model \"{name}\" već ima noviju verziju, {version}. Umjesto toga prenesite ovu datoteku kao novu verziju najnovije."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Ugovor {code} vrijedi {amount}, ali nema stavki troškovnika, pa njegov novac nije ni na jednoj stavci troška.",
+      "suggestion": "Dodijelite ugovoru račun u kontroli troškova ili dodajte njegove stavke."
+    },
+    "contract_sum_differs": {
+      "fail": "Ugovor {code} vrijedi {total}, ali njegove stavke zbrajaju {lines} (razlika {difference}).",
+      "suggestion": "Ispravite vrijednost ugovora ili stavke da se podudaraju."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Izmjena {code} odobrena je bez dogovorenog iznosa.",
+      "suggestion": "Upišite iznos dogovoren s izvođačem prije odobrenja izmjene."
+    },
+    "change_without_approval_date": {
+      "fail": "Izmjena {code} odobrena je bez datuma odobrenja.",
+      "suggestion": "Upišite kada je izmjena odobrena."
+    },
+    "billed_before_approval": {
+      "fail": "Na ugovor {contract} fakturirano je {amount} za izmjenu {code}, koja je u statusu {status} i nije odobrena.",
+      "suggestion": "Prvo odobrite izmjenu ili uklonite fakturiranje iz situacije."
+    },
+    "contract_over_target": {
+      "fail": "Ugovor {code} obvezuje {committed}, to je {difference} više od {target} troškovnika iz kojeg je ugovoren (više od {tolerance} %).",
+      "suggestion": "Usporedite ugovaranje i njegove izmjene s troškovnikom i zapišite zašto radovi koštaju više."
+    },
+    "account_over_plan": {
+      "fail": "Račun {code} nosi obveze od {committed}, {difference} iznad plana od {planned} (više od {tolerance} %).",
+      "suggestion": "Provjerite obveze na ovom računu ili ažurirajte plan uz razlog."
+    },
+    "quantity_overrun": {
+      "fail": "Stavka {code} ugovora {contract} izmjerena je na {measured} {unit} prema ugovorenih {contracted} {unit}, to je {over} % više (dopušteno {tolerance} %).",
+      "suggestion": "Provjerite izmjeru ili dogovorite dodatnu količinu kao izmjenu."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Ugovor {code} izmjeren je na {measured}, to je {difference} više od njegove vrijednosti s odobrenim izmjenama od {committed}.",
+      "suggestion": "Odobrite izmjenu koja pokriva dodatne radove ili provjerite izmjeru."
+    },
+    "invoice_without_contract": {
+      "fail": "Račun dobavljača {number} na {amount} ne pripada nijednom ugovoru ni narudžbi.",
+      "suggestion": "Povežite njegove stavke s ugovorom ili ga knjižite kao izravni trošak na jednom računu."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Račun {number} na ugovoru {contract} navodi {net} do danas, manje od {previous} s prethodnog računa {previous_number}, iako se ugovor fakturira kumulativno.",
+      "suggestion": "Ako račun naplaćuje samo nove radove, ugovor se fakturira inkrementalno; ako smanjuje ukupni iznos, unesite ga kao odobrenje (knjižno odobrenje)."
+    },
+    "invoice_after_final": {
+      "fail": "Račun {number} na ugovoru {contract} slijedi nakon završnog računa {final}.",
+      "suggestion": "Naknadne radove unesite kao radove u režiji ili odobrenje, ili označite ispravan račun kao završni."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Račun {number} na ugovoru {contract} nastao je iz zahtjeva i naplaćuje jedno razdoblje, ali se ugovor fakturira kumulativno.",
+      "suggestion": "Koristite jedan način fakturiranja po ugovoru: prebacite ugovor na inkrementalno fakturiranje ili umjesto toga unesite kumulativne račune izvođača."
+    },
+    "release_differs": {
+      "fail": "Potvrđeno puštanje u isplatu za račun {number} na ugovoru {contract} iznosi {stored}, ali uvjeti ugovora danas daju {computed}.",
+      "suggestion": "Provjerite što se promijenilo od puštanja (uvjeti, iznosi računa, odbici), zatim ponovno otvorite puštanje i potvrdite ga."
+    },
+    "rounding_out_of_range": {
+      "fail": "Račun {number} zaokružen je za {rounding}, izvan dogovorenog koraka zaokruživanja od {step}.",
+      "suggestion": "Zaokruživanje smanjuje isplatu za manje od jednog koraka; uključite zaokruživanje u uvjetima plaćanja ili ponovno otvorite puštanje."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Završni račun {number} na ugovoru {contract} zadržava {amount} zadržanog iznosa, ali jamstveni zadržani iznos nije dogovoren.",
+      "suggestion": "Dogovorite jamstveni zadržani iznos u uvjetima plaćanja ili ponovno otvorite puštanje kako bi se sav zadržani iznos isplatio sa završnim računom."
+    },
+    "posting_exceeds_held": {
+      "fail": "Na ugovoru {contract} vraćeno je više zadržanog iznosa nego što se drži: {amount} previše.",
+      "suggestion": "Stornirajte preveliko knjiženje zadržanog iznosa i proknjižite iznos koji se stvarno drži."
+    },
+    "posting_before_event": {
+      "fail": "Zadržani iznos od {amount} na ugovoru {contract} vraćen je {posted}, prije događaja otpuštanja koji je dospijevao {due}.",
+      "suggestion": "Provjerite datum događaja otpuštanja ili proknjižite otpuštanje nakon što se događaj dogodi."
+    },
+    "posting_without_event_date": {
+      "fail": "Zadržani iznos od {amount} na ugovoru {contract} vraćen je, ali datum događaja otpuštanja nije unesen.",
+      "suggestion": "Unesite datum kada je događaj otpuštanja nastupio kako bi se isplata mogla provjeriti prema njemu."
+    },
+    "retention_still_held": {
+      "fail": "Ugovor {contract} je dovršen i još drži zadržani iznos od {amount}.",
+      "suggestion": "Otpustite zadržani iznos na njegovom događaju u registru zadržanih iznosa ili ga zadržite za jamstveno razdoblje."
+    },
+    "discount_not_agreed": {
+      "fail": "Puštanje računa {number} na ugovoru {contract} koristi popust za rano plaćanje od {amount}, ali ugovor ne dopušta nikakav.",
+      "suggestion": "Uključite popust za rano plaćanje u uvjetima plaćanja ili ponovno otvorite puštanje bez njega."
+    },
+    "discount_after_deadline": {
+      "fail": "Na računu {number} zadržan je popust od {amount}, ali je plaćanje dana {paid_on} stiglo nakon datuma popusta {until}.",
+      "suggestion": "Platite i iznos popusta ili zabilježite zašto je izvođač prihvatio kasni popust."
+    },
+    "invoiced_over_measured": {
+      "fail": "Ugovor {contract} fakturiran je na {invoiced}, {difference} iznad izmjerenih {measured} (količina puta cijena).",
+      "suggestion": "Provjerite obračun količina prije puštanja još novca ili zadržite razliku kod sljedećeg puštanja."
+    },
+    "invoiced_over_contract": {
+      "fail": "Ugovor {contract} fakturiran je na {invoiced}, {difference} iznad svoje vrijednosti od {value}, a na njemu nije ništa izmjereno.",
+      "suggestion": "Unesite obračun količina ili izmjenu koja pokriva dodatni iznos prije puštanja još novca."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Račun {number} je u prijenosu porezne obveze, ali sadrži PDV od {vat}.",
+      "suggestion": "Račun u prijenosu porezne obveze ne sadrži PDV; ispravite iznos PDV-a ili kategoriju PDV-a na njegovim stavkama."
+    },
+    "line_without_vat_rate": {
+      "fail": "Račun {number} sadrži PDV, ali {count} njegovih stavki nema navedenu stopu PDV-a.",
+      "suggestion": "Unesite stopu PDV-a na svaku stavku kako bi odbici i izvozi uzeli ispravan porez."
+    },
+    "duplicate_number": {
+      "fail": "Broj računa {number} istog izvođača unesen je {count} puta.",
+      "suggestion": "Stornirajte kopiju ili ispravite broj računa ako je riječ o različitim računima."
+    },
+    "possible_duplicate": {
+      "fail": "Račun {number} ima istog izvođača, iznos ({amount}) i datum ({on}) kao račun {other}.",
+      "suggestion": "Provjerite da nije riječ o istom računu unesenom dvaput pod drugim brojem."
+    },
+    "certificate_missing": {
+      "fail": "Račun {number} uz ugovor {contract}: primatelj na dan {on} nema valjan dokument ({certificate}) koji {reference} traži prije isplate.",
+      "suggestion": "Evidentirajte dokument u zapisu podizvođača primatelja ili zadržite isplatu dok se ne predoči."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Račun {number} sadrži građevinske radove ili druge robe pod split paymentom i premašuje {threshold}, ali nema napomenu «{annotation}».",
+      "suggestion": "Zatražite od dobavljača ispravljen račun s napomenom i u svakom slučaju ga platite split paymentom: obveza plaćanja na taj način ne ovisi o napomeni."
+    },
+    "split_payment_not_used": {
+      "fail": "Račun {number} podliježe split paymentu, ali je njegovo plaćanje evidentirano drugom metodom. Kupac dodatno odgovara za {sanction}, 30 posto njegova PDV-a.",
+      "suggestion": "Takve račune plaćajte s PDV računa split paymentom, a metodu na plaćanju evidentirajte kao split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Račun {number} premašuje {threshold}, a nije evidentirano sadrži li robu ili usluge iz priloga split paymenta.",
+      "suggestion": "Evidentirajte na računu sadrži li robu ili usluge iz priloga (annex_15) ili njihove šifre (pkwiu_codes) kako bi se način plaćanja mogao provjeriti."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Račun {number} obračunava {rate} posto PDV-a na cijelu cijenu, ali stan ima {area_m2} m2 korisne površine, a snižena stopa vrijedi do {limit_m2} m2 ({reference}).",
+      "suggestion": "Obračunajte sniženu stopu na {reduced_share_percent} posto cijene, a opću stopu na ostatak."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Račun {number} obračunava sniženu stambenu stopu od {rate} posto, ali projekt ne evidentira za koji je stan niti njegovu korisnu površinu ({reference}).",
+      "suggestion": "Evidentirajte na projektu vrstu stana i korisnu površinu (vat_housing) kako bi se stopa i njezino ograničenje površine mogli provjeriti."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Račun {number} obračunava sniženu stambenu stopu od {rate} posto na {object}, što na nju nema pravo ({reference}).",
+      "suggestion": "Obračunajte opću stopu ili ispravite stan evidentiran na projektu."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Račun {number} primjenjuje prijenos porezne obveze na {count} stavki, ali je domaći prijenos porezne obveze za građevinske usluge u ovoj zemlji ukinut.",
+      "suggestion": "Osim ako je dobavljač sa sjedištem u inozemstvu, zatražite račun s PDV-om; takvi se računi plaćaju split paymentom."
+    },
+    "payment_term_over_cap": {
+      "fail": "Ugovor {contract} dogovara rok plaćanja od {days} dana, dulji od {cap} dana koje zakon o kašnjenju s plaćanjem dopušta među poduzetnicima.",
+      "suggestion": "Skratite rok na {cap} dana ili evidentirajte zašto je dulji rok izričito dogovoren i nije grubo nepravedan prema podizvođaču."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: prognoza od {forecast} niža je od {owed} koji su već ugovoreni ili traženi u izmjenama na čekanju (za {difference}), a ništa to ne objašnjava.",
+      "suggestion": "Priložite dokument koji stoji iza nižeg iznosa (odobrenje, nagodba, zapisnik) ili na stavci navedite zašto njezina metoda daje manje."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: prognoza se od zadnjeg zamrznutog snimka promijenila s {previous} na {current} ({delta}), iznad praga projekta, a još nema komentara ni dokaznog dokumenta.",
+      "suggestion": "Napišite zašto se iznos promijenio i povežite dokument ili zapisnik koji ga potvrđuje prije zamrzavanja snimka."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} se prognozira metodom {method} umjesto metodom projekta ({project_method}), a nijedan komentar ne kaže zašto.",
+      "suggestion": "Dodajte kratak komentar uz metodu stavke ili vratite stavku na metodu projekta."
+    },
+    "method": {
+      "best_available": "najbolji dostupni izvor",
+      "maximum": "najveća vrijednost",
+      "evm_cpi": "učinkovitost troškova (CPI)",
+      "manual": "ručni iznos"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "potvrda o podmirenim obvezama socijalnog osiguranja",
+    "construction_tax_exemption": "potvrda o oslobođenju od poreza na gradnju",
+    "employers_liability_clearance": "potvrda o ispunjenju odgovornosti poslodavaca",
+    "insurance": "potvrda o osiguranju",
+    "license": "licenca izvođača"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Izvoz s prodajnim cijenama razlikuje se od zbroja u uređivaču za {gap}, više od tolerancije {tolerance}",
+      "suggestion": "Provjerite zaokruživanje u pregledu izvoza ili povećajte toleranciju za ovaj troškovnik"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Stavci {ordinal} nedostaje klasifikacijska šifra, pa se ne može grupirati u radnu klasu kojoj pripada",
+      "suggestion": "Dodijelite stavci klasifikacijsku šifru (za Pakistan je zadani MasterFormat) kako bi se količine zbrajale po radnoj klasi"
+    },
+    "sales_tax_line_present": {
+      "fail": "Račun ne sadrži redak poreza na promet",
+      "suggestion": "Dodajte porez na promet kao zasebni redak nakon međuzbroja: pokrajinski porez na usluge za građevinski ugovor ili savezni porez na promet robe za isporuku"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Redak poreza na promet obračunava {percent} posto, što nije stopa važeća za građevinarstvo u Pakistanu",
+      "suggestion": "Provjerite stopu prema pokrajini i platitelju, na primjer 16 posto u Pandžabu ili 15 posto u Sindhu, sniženu stopu za državne građevinske radove ili 18 posto savezni porez na promet robe"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Cjenik nije pronađen",
+    "catalog_item_not_found": "Stavka kataloga nije pronađena",
+    "entry_not_found": "Odabrana cijena dobavljača ne postoji",
+    "entry_other_vendor": "Odabrana cijena pripada cjeniku drugog dobavljača",
+    "price_list_expired": "Cjenik \"{name}\" istekao je {valid_to}. Uvezite aktualni cjenik ili ručno unesite dogovorenu cijenu.",
+    "import_unreadable": "Datoteku nije moguće pročitati kao cjenik ({reason})",
+    "import_needs_price_column": "Odaberite stupac s cijenom",
+    "duplicate_vendor_sku": "Ove šifre artikala dobavljača pojavljuju se u datoteci više puta: {skus}",
+    "valid_to_before_valid_from": "Datum završetka je prije datuma početka",
+    "category_not_found": "Kategorija artikla nije pronađena",
+    "net_above_gross": "Neto cijena {net} viša je od cjenikove cijene {gross}",
+    "discount_not_found": "Ugovor o popustu nije pronađen",
+    "discount_basis": "Navedite postotak popusta ili fiksnu neto cijenu (fiksna neto cijena zahtijeva artikl)",
+    "attachment_not_found": "Privitak nije pronađen",
+    "price_missing": "Nema važeće cijene za stavku \"{line}\": unesite jediničnu cijenu ili uvezite cjenik dobavljača"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Stavka {ordinal}: {count} mjerenje(a) daju količinu, ali ne bilježe reviziju nacrta",
+      "suggestion": "Postavite reviziju nacrta u Projektnim datotekama, zatim ponovo izmjerite ili premjestite mjerenje kako bi se zabilježili list i revizija"
+    },
+    "superseded_revision": {
+      "fail": "Stavka {ordinal}: količina je uzeta iz nacrta {drawing} rev. {revision}, ali je sada važeća rev. {current}",
+      "suggestion": "Usporedite dvije revizije i ažurirajte količinu ili pokrenite nalog za promjenu za razliku"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Stavka {ordinal}: nacrt {drawing} unesen je bez revizije",
+      "suggestion": "Dodajte reviziju nacrta na temelju kojeg je količina obračunata"
+    },
+    "carried_unconfirmed": {
+      "fail": "Stavka {ordinal}: {count} mjerenja preneseno je iz ranije revizije nacrta i još nije potvrđeno",
+      "suggestion": "Provjerite svako preneseno mjerenje na novoj reviziji i potvrdite ga ili ponovno izmjerite"
+    },
+    "low_confidence_pending": {
+      "fail": "Stavka {ordinal}: {count} prenesenih izmjera postavljeno je na novu reviziju s niskom pouzdanošću i čeka pregled",
+      "suggestion": "Otvorite pregled prenesenih izmjera, provjerite svaku izmjeru niske pouzdanosti na novom nacrtu, a zatim je potvrdite ili ponovno izmjerite"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Ovaj je zapis star {days} dana, više od ograničenja od {limit} dana za sinkronizaciju s uređaja",
+      "suggestion": "Unesite ga ponovno u aplikaciji na mreži kako bi nosio današnji datum"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Polje '{field}' promijenjeno je i na uređaju i na poslužitelju i nema odabrano rješenje",
+      "suggestion": "Odaberite svoju, poslužiteljsku ili ručnu vrijednost za to polje i ponovno pošaljite spajanje"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Redak {row}: nijedna aktivnost ovog plana nema ID {ref}.",
+      "duplicate": "Redak {row}: aktivnost {ref} pojavljuje se više puta u listu.",
+      "suggestion": "Izvezite novi list i nemojte dodavati, kopirati ni preslagati retke."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Redak {row}: % dovršenosti nije broj.",
+      "actual_start_not_a_date": "Redak {row}: stvarni početak nije datum.",
+      "actual_finish_not_a_date": "Redak {row}: stvarni završetak nije datum.",
+      "remaining_not_a_whole_number": "Redak {row}: preostalo trajanje nije cijeli broj dana.",
+      "percent_out_of_range": "Redak {row}: % dovršenosti je {value}, mora biti između 0 i 100.",
+      "remaining_negative": "Redak {row}: preostalo trajanje je {value}, ne može biti negativno.",
+      "suggestion": "Unesite % dovršenosti od 0 do 100, datume kao datume i preostalo trajanje u cijelim radnim danima."
+    },
+    "date_logic": {
+      "finish_before_start": "Redak {row}: stvarni završetak {finish} je prije stvarnog početka {start}.",
+      "finish_without_start": "Redak {row}: unesen je stvarni završetak {finish} bez stvarnog početka.",
+      "after_status_date": "Redak {row}: stvarni datum {value} je nakon datuma statusa {status_date}.",
+      "finish_needs_complete": "Redak {row}: unesen je stvarni završetak, ali je aktivnost dovršena tek {percent}%.",
+      "suggestion": "Stvarni datumi moraju biti u redoslijedu, ne kasniji od datuma statusa, a stvarni završetak znači 100% dovršenosti."
+    },
+    "unchanged_since_export": {
+      "fail": "Redak {row}: {activity} promijenjena je u aplikaciji nakon izvoza lista.",
+      "suggestion": "Provjerite trenutne vrijednosti prije primjene ovog retka ili izvezite novi list."
+    },
+    "plausibility": {
+      "progress_decreased": "Redak {row}: napredak pada s {old}% na {new}%.",
+      "complete_without_finish": "Redak {row}: 100% dovršenosti bez stvarnog završetka; datum statusa bit će korišten kao završetak.",
+      "started_without_start": "Redak {row}: unesen je napredak bez stvarnog početka.",
+      "suggestion": "Provjerite redak s gradilištem prije primjene."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Grana je otvorena {days} dana, a glavni troškovnik se od njezina nastanka promijenio u {changes} stavki",
+      "suggestion": "Prenesite promjene glavnog troškovnika u granu, spojite granu ili je arhivirajte"
+    },
+    "unresolved_conflicts": {
+      "fail": "Stavka {ordinal} „{description}” promijenjena je i u ovoj grani i u glavnom troškovniku",
+      "suggestion": "Otvorite prozor za spajanje i odlučite koju verziju stavke zadržati"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Novčana pozicija pada na minus {amount} u {period}, ispod praga financiranja od {threshold}.",
+      "suggestion": "Osigurajte financiranje prije {period}, naplatite ranije ili odgodite plaćanja."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} dospjelo je {due} i još je otvoreno ({days} dana kašnjenja).",
+      "suggestion": "Podsjetite klijenta na plaćanje ili promijenite očekivani datum u prognozi."
+    },
+    "forecast_missing": {
+      "fail": "{project} je aktivan, ali nema ugovor, račun, narudžbu, podugovor niti plan iz kojeg bi se mogao prognozirati novčani tok.",
+      "suggestion": "Unesite ugovor s klijentom s planom plaćanja ili planirani novčani tok u modelu troškova."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Proračun nema stavku IGV-a",
+      "suggestion": "Dodajte IGV kao zasebnu stavku nakon međuzbroja, po stopi od 18 posto (16 posto IGV-a plus 2 posto općinskog poreza na promidžbu)"
+    },
+    "igv_rate_18": {
+      "fail": "Stavka IGV-a obračunava {percent} posto, a ne zakonskih 18 posto",
+      "suggestion": "Postavite stavku IGV-a na 18 posto ili u ugovoru potvrdite da su radovi oslobođeni ili oporezovani drugačije"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Proračun nema zasebne stavke za sljedeće: {missing}",
+      "suggestion": "Dodajte gastos generales i utilidad kao zasebne stavke između izravnih troškova i IGV-a, kako ih navodi javni natječaj"
+    },
+    "partida_numbering": {
+      "fail": "Pozicija {ordinal} nije označena kao partida (po dvije znamenke na svakoj razini, npr. 03.02 ili 03.02.01)",
+      "suggestion": "Označite svaku stavku s cijenom brojem poglavlja i stavke, kako je navedeno u peruanskom presupuestu, npr. 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: nadopunjeni opseg je {plug_total} od izjednačenog ukupnog iznosa {leveled_total} ({share} %, prag {threshold} %)",
+      "suggestion": "Zatražite od ponuditelja da procijeni stavke koje nedostaju prije nego se oslonite na izjednačeni iznos"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} stavki koje nedostaju ili su isključene nema nadomjesnu vrijednost (plug)",
+      "suggestion": "Postavite plug prema cijeni iz troškovnika, drugim ponudama ili ručnoj vrijednosti za svaki propust"
+    },
+    "award_leveled": {
+      "fail": "Paket {package} dodjeljuje se bez izračunatog izjednačavanja ponuda",
+      "suggestion": "Izračunajte izjednačavanje kako bi opseg koji nedostaje bio procijenjen prije dodjele"
+    },
+    "linked_tender_awarded": {
+      "fail": "Paket {package} povezan je s natječajem glavnog ugovora {tender} i još nije dodijeljen pa taj natječaj nema ugovor",
+      "suggestion": "Dodijelite paket (time se stvara ugovor) ili odvojite natječaj kako bi izradio vlastiti"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Izgubljena ponuda {bid} nema pobjedničku cijenu",
+      "suggestion": "Unesite pobjedničku cijenu da biste izmjerili razliku"
+    },
+    "won_matches_price": {
+      "fail": "Dobivena ponuda {bid}: pobjednička cijena {winning} razlikuje se od naše cijene {ours}",
+      "suggestion": "Kod dobivene ponude pobjednička cijena je naša; ispravite jednu od njih"
+    },
+    "second_above_winner": {
+      "fail": "Ponuda {bid}: druga cijena {second} niža je od pobjedničke cijene {winning}",
+      "suggestion": "Druga cijena ne može biti niža od cijene pobjednika; provjerite obje"
+    },
+    "competitors_recorded": {
+      "fail": "Odlučena ponuda {bid} nema broj konkurenata",
+      "suggestion": "Unesite koliko je drugih ponuditelja sudjelovalo"
+    },
+    "lost_reason_recorded": {
+      "fail": "Izgubljena ponuda {bid} nema razlog",
+      "suggestion": "Odaberite glavni razlog kako bi iz njega mogla učiti sljedeća ponuda"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Težine zbrajaju {total}, a ne 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Kriterij {criterion} nije ocijenjen."
+    },
+    "override_has_reason": {
+      "fail": "Odluka se razlikuje od preporuke; navedite razlog."
+    },
+    "low_rating_has_note": {
+      "fail": "Kriterij {criterion} ocijenjen je s 1 bez bilješke."
+    },
+    "criteria": {
+      "capacity": "Kapacitet",
+      "client": "Naručitelj",
+      "competition": "Konkurencija",
+      "margin": "Marža",
+      "risk": "Rizik"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Stranica {page} nema čitljiv broj nacrta",
+      "suggestion": "Unesite broj nacrta iz zaglavlja; bez njega se nacrt ne može položiti preko ranijih revizija"
+    },
+    "number_unique_in_set": {
+      "fail": "Nacrt {sheet} revizija {revision} pojavljuje se na stranicama {first_page} i {page} istog učitavanja",
+      "suggestion": "Provjerite zaglavlja obiju stranica i ispravite broj ili reviziju jedne od njih"
+    },
+    "revision_not_lower": {
+      "fail": "Nacrt {sheet} je na reviziji {revision}, ali je trenutni nacrt već na {current_revision}",
+      "suggestion": "Potvrdite očitanje samo ako je doista novije izdanje; inače ispravite reviziju ili odbacite nacrt"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Nacrt {sheet} očitan je s pouzdanošću {confidence} i nije potvrđen",
+      "suggestion": "Usporedite polja sa zaglavljem te ih potvrdite ili ispravite"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Redak {row}: ćelija ID-a stavke počinje znakom formule i nije uvezena",
+      "suggestion": "Ostavite stupac ID-a stavke kako je izvezen ili očistite ćeliju za dodavanje nove stavke"
+    },
+    "unknown_id": {
+      "fail": "Redak {row}: ID stavke ne pripada ovom troškovniku pa je redak obrađen kao nova stavka",
+      "suggestion": "Ponovno izvezite troškovnik prije uređivanja ili očistite ćeliju ID-a stavke ako redak treba biti nov"
+    },
+    "duplicate_id": {
+      "fail": "Redak {row}: ID stavke koristi raniji redak pa je ovaj redak obrađen kao nova stavka",
+      "suggestion": "Očistite ID stavke u kopiranim retcima ili izbrišite kopije"
+    },
+    "stale_row": {
+      "fail": "Redak {row}: stavka {ordinal} promijenjena je u aplikaciji nakon izvoza ovog lista",
+      "suggestion": "Zadržite vrijednost iz aplikacije ili za ovaj redak odaberite vrijednost iz Excela kako biste je prepisali"
+    },
+    "locked_boq": {
+      "fail": "Ovaj troškovnik je zaključan pa se promjene iz Excela ne mogu primijeniti",
+      "suggestion": "Prvo otključajte troškovnik ili spremite list za kasnije"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Ponovno pokrenite analizu troškovnih rizika i ponovno primijenite pričuvu ili zadržite redak i zabilježite razlog",
+      "fail": "Redak pričuve \"{markup}\" primijenjen je na P{percentile} dana {applied_at}, ali se njegov izvor ({source}) od tada promijenio"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Ponovno pokrenite analizu troškovnih rizika i ponovno primijenite pričuvu ili zadržite redak i zabilježite razlog",
+      "fail": "Pričuva za rizike \"{markup}\" iznosi {amount}, manje od trenutne P50 procjene od {p50}"
+    },
+    "source": {
+      "positions": "zbrojevi redaka troškovnika",
+      "register": "registar rizika"
+    },
+    "contingency_double_count": {
+      "suggestion": "Deaktivirajte jedan od dva retka ili zabilježite zašto su potrebna oba",
+      "fail": "Redak pričuve \"{markup}\" aktivan je uz pričuvu za rizike \"{risk_markup}\"; ista nesigurnost možda je rezervirana dvaput"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Stavka {ref} ima {hours} h evidentiranih između {date_from} i {date_to}, ali nema izmjerenog napretka",
+      "suggestion": "Upišite mjerenje ili napredak za stavku ili premjestite sate na stavku na kojoj se stvarno radilo"
+    },
+    "factor_implausible": {
+      "fail": "Faktor produktivnosti {factor} stavke {ref} izvan je vjerojatnog raspona od {low} do {high}",
+      "suggestion": "Provjerite evidentirane sate, ugrađenu količinu i jedinicu norme procjene"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Aktivnost {activity} ({project}) opterećuje radnu snagu, ali ne navodi struku pa se njezina potražnja ne može nikome pridružiti",
+      "suggestion": "Postavite struku na resursu radne snage aktivnosti"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Spremljeni odgovor ne navodi nijedan dokument projekta pa ga ništa ne potkrepljuje.",
+      "suggestion": "Pitajte ponovno dok odgovor ne navede dokument ili označite tekst kao vlastitu bilješku."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Nacrt agenta '{title}' čeka pregled {days} dana (ograničenje {limit}).",
+      "suggestion": "Prihvatite ili odbijte nacrt ili isključite agenta ako se njegovi nacrti ne koriste."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Unesite dan kada je gradilište preletjeno.",
+      "fail": "Datum snimanja {captured_on} je u budućnosti."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Odaberite aktivnost iz plana ovog projekta.",
+      "fail": "Aktivnost ne pripada ovom projektu."
+    },
+    "georeferenced": {
+      "suggestion": "Izvezite ortofoto kao GeoTIFF s njegovim koordinatnim sustavom.",
+      "fail": "Ortofoto nema koordinatni sustav ni granice pa se ne može postaviti na globus."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Letite niže ili izvezite u punoj rezoluciji radi provjere količina.",
+      "fail": "Razlučivost na tlu je {gsd_cm} cm po pikselu, pregruba za provjeru količina."
+    },
+    "observed_pct_range": {
+      "suggestion": "Unesite postotak između 0 i 100.",
+      "fail": "Uočeni napredak {observed_pct} izvan je raspona od 0 do 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Provjerite datum leta ili datume početka i završetka projekta.",
+      "fail": "Datum snimanja {captured_on} više je od 30 dana izvan datuma projekta."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Provjerite koordinatni sustav izvoza ili sidro projekta.",
+      "fail": "Ortofoto se nalazi {distance_km} km od sidra projekta."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Stavke ovog prijenosa moraju na dvije ili više različitih troškovnih stavki dati zbroj nula (razlika: {difference}).",
+      "suggestion": "Oduzmite isti iznos s jedne troškovne stavke i dodajte ga na drugu."
+    },
+    "below_committed": {
+      "fail": "Stavci {line} ostao bi proračun od {budget}, manji od već ugovorenih {committed}.",
+      "suggestion": "Prenesite manji iznos ili prvo oslobodite obveze na troškovnoj stavki."
+    },
+    "approved_immutable": {
+      "fail": "{code} je odlučen i više se ne može mijenjati ni brisati.",
+      "suggestion": "Unesite novi prijenos ili izmjenu proračuna koja ga ispravlja."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Samo {coverage} % proračuna nalazi se na elementima povezanima sa zadacima (granica {limit} %); ostatak se ne može prikazati uz model.",
+        "suggestion": "Povežite više elemenata sa zadacima s troškovima ili provjerite EAC pravila povezivanja."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Zbroj {label} {stated} ne odgovara zbroju njegovih stavki {expected}.",
+      "suggestion": "Ponovno izračunajte zbroj iz stavki ili ispravite pogrešnu stavku."
+    },
+    "value_in_range": {
+      "fail": "Vrijednost {value} polja {field} izvan je dopuštenog raspona od {low} do {high}.",
+      "suggestion": "Provjerite broj i jedinicu; uobičajeni uzrok je pomaknuta decimalna točka."
+    },
+    "currency_present": {
+      "fail": "Valuta nije navedena.",
+      "suggestion": "Postavite valutu zapisa prije nego se oslonite na njegove iznose."
+    },
+    "currency_consistent": {
+      "fail": "Zapis miješa valute ({currencies}).",
+      "suggestion": "Koristite jednu valutu u cijelom zapisu ili najprije preračunajte iznose."
+    },
+    "reference_present": {
+      "fail": "Nedostaje obvezna referenca {field}.",
+      "suggestion": "Povežite zapis s njegovim projektom, ugovorom ili stranom."
+    },
+    "status_transition": {
+      "fail": "Status se ne može promijeniti iz {from_status} u {to_status}.",
+      "suggestion": "Slijedite redoslijed tijeka rada; ako se zapis mora vratiti, najprije ga ponovno otvorite."
+    },
+    "dates_ordered": {
+      "fail": "Datumi {earlier} i {later} nisu u ispravnom redoslijedu ili su izvan razdoblja.",
+      "suggestion": "Ispravite datume tako da raniji dođe prvi i da svaki unos bude unutar razdoblja."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Status je {state}, ali nedostaje {field}.",
+      "suggestion": "Popunite polje koje nedostaje ili vratite zapis na raniji status."
+    },
+    "overdue": {
+      "fail": "Još uvijek {status}, iako je rok bio {date}.",
+      "suggestion": "Dovršite ili ponovno zakažite, ili zatvorite uz razlog."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Rezultat je {result}, ali nije prošlo stavki kontrolnog popisa: {count}.",
+      "suggestion": "Ispravite rezultat ili pregledajte stavke koje nisu prošle."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "Stavka {label} navedena je više puta pa se računa dvaput.",
+      "suggestion": "Zadržite jedan redak zbrajanjem količina ili uklonite duplikat."
+    },
+    "burden_high": {
+      "fail": "Postotni dodaci zbrajaju se na {percent} % osnovne plaće, iznad uobičajenih {limit} %.",
+      "suggestion": "Provjerite retke doprinosa, osiguranja i godišnjeg odmora zbog pomaknutog zareza ili dodatka obračunatog dvaput."
+    },
+    "empty_assembly": {
+      "fail": "Sastavnica {code} nema komponenti ili ima nultu cijenu pa bi stavka bila procijenjena na nulu.",
+      "suggestion": "Dodajte komponente s cijenom prije primjene sastavnice u troškovniku."
+    },
+    "unit_mismatch": {
+      "fail": "Jedinica {unit} ne odgovara ovom mjerenju: udaljenost se izražava u jedinicama duljine, površina u jedinicama površine, broj u komadima.",
+      "suggestion": "Ispravite jedinicu ili vrstu oznake prije nego količina ode u troškovnik."
+    },
+    "link_without_measurement": {
+      "fail": "Ova oznaka nema izmjerenu vrijednost pa nema količine koju bi se povezalo sa stavkom.",
+      "suggestion": "Izmjerite element oznakom udaljenosti, površine ili broja pa je povežite."
+    },
+    "scale_unit_not_length": {
+      "fail": "Mjerilo je kalibrirano u {unit}, što nije duljina.",
+      "suggestion": "Kalibrirajte prema poznatoj udaljenosti, na primjer u metrima."
+    },
+    "measurement_without_scale": {
+      "fail": "Ova stranica nema kalibrirano mjerilo pa izmjerena vrijednost nije pouzdana.",
+      "suggestion": "Kalibrirajte mjerilo stranice prema poznatoj udaljenosti."
+    },
+    "unallocated_share": {
+      "fail": "{share} % izravnih troškova ({count} stavki) nema upotrebljiv element NRM 1.",
+      "suggestion": "Dodijelite te stavke elementu NRM 1 kako bi podjela po elementima bila potpuna."
+    },
+    "gifa_missing": {
+      "fail": "Nije navedena bruto površina pa se trošak po m2 ne može prikazati.",
+      "suggestion": "Unesite površinu na projektu ili za ovaj prikaz."
+    },
+    "markup_load": {
+      "fail": "Dodaci se zbrajaju na {percent} % izravnih troškova.",
+      "suggestion": "Provjerite retke općih troškova, dobiti, rizika i poskupljenja zbog postotka unesenog kao iznos ili obračunatog dvaput."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Datum {value} u polju {field} ne postoji u kalendaru.",
+      "suggestion": "Unesite postojeći kalendarski datum."
+    },
+    "checklist_open": {
+      "fail": "Otvorenih stavki kontrolnog popisa: {count} od {total}.",
+      "suggestion": "Označite ili uklonite otvorene stavke prije dovršetka zadatka."
+    },
+    "decision_unrecorded": {
+      "fail": "Zadatak odluke je dovršen, ali odluka nije zabilježena.",
+      "suggestion": "Upišite odluku u rezultat kako bi ekipa na gradilištu mogla postupiti prema njoj."
+    },
+    "owner_missing": {
+      "fail": "Nije imenovana odgovorna osoba.",
+      "suggestion": "Imenujte odgovornu osobu ili kontakt prije početka radova."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Promjena s razinom rizika {risk_level} ne može se prihvatiti bez mjere za ublažavanje rizika.",
+      "suggestion": "Zabilježite mjeru u retku utjecaja, a zatim prihvatite promjenu."
+    },
+    "decline_reason_missing": {
+      "fail": "Promjena je odbijena bez obrazloženja.",
+      "suggestion": "Zabilježite zašto je odbijena kako bi predlagatelj i revizijski trag to mogli pratiti."
+    },
+    "mitigation_missing": {
+      "fail": "Rizik je u statusu {status}, ali nije zabilježena strategija ni radnja ublažavanja.",
+      "suggestion": "Opišite ublažavanje prije nego rizik prebacite u ovaj status."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Trošak odgovora {response} veći je od punog utjecaja {impact}.",
+      "suggestion": "Provjerite oba iznosa ili prihvatite rizik umjesto da za njegovo rješavanje trošite više nego što može stajati."
+    },
+    "closed_unaddressed": {
+      "fail": "Rizik ozbiljnosti {level} zatvoren je a da nije ublažen niti se dogodio.",
+      "suggestion": "Najprije ga ublažite ili zabilježite zašto više ne vrijedi."
+    },
+    "progress_regression": {
+      "fail": "Očitanje {new} % niže je od prethodnog očitanja {previous} %.",
+      "suggestion": "Ako je riječ o ispravku, navedite razlog; inače provjerite unos."
+    },
+    "completion_unevidenced": {
+      "fail": "Prijavljeno je 100 % bez fotografije ili bilješke kao dokaza.",
+      "suggestion": "Priložite fotografiju ili dodajte bilješku kako bi se dovršetak mogao provjeriti."
+    },
+    "geo_incomplete": {
+      "fail": "Navedena je samo zemljopisna širina ili samo dužina.",
+      "suggestion": "Navedite obje koordinate ili ostavite lokaciju praznom."
+    },
+    "plan_order": {
+      "fail": "Planiranih {pct} % za {period} proturječi s {other_pct} % planiranih za {other}; kumulativni plan nikada ne pada.",
+      "suggestion": "Ispravite planirane postotke tako da rastu od razdoblja do razdoblja."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Brojevi stavki {numbers} ponavljaju se u ovoj dostavnici."
+    },
+    "item_identifies_document": {
+      "fail": "Stavka {numbers} ne navodi dokument, reviziju ni opis."
+    },
+    "recipient_identified": {
+      "fail": "{count} primatelja bez organizacije, korisnika, imena ili adrese e-pošte."
+    },
+    "action_needs_deadline": {
+      "fail": "Od {count} primatelja traži se radnja, ali rok za odgovor nije određen."
+    },
+    "suggestion": "Ponovno numerirajte stavke, navedite svaki poslani dokument i svakog primatelja te odredite rok za odgovor prije izdavanja."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Dopis je evidentiran kao primljen {received}, prije slanja {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Odgovor dospijeva {due}, prije datuma dopisa {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Obavijest ne navodi nijednu odredbu ugovora pa možda ne vrijedi kao obavijest prema ugovoru."
+    },
+    "suggestion": "Ispravite datume i navedite odredbu ugovora na temelju koje se obavijest daje."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Projekt kategorije {category} zahtijeva imenovanog neovisnog kontrolora prije nego se označi kao kontroliran."
+    },
+    "checker_is_designer": {
+      "fail": "Kontrolor {name} ujedno je projektant; projekt kategorije 2 ili 3 zahtijeva neovisnu kontrolu."
+    },
+    "coordinator_assigned": {
+      "fail": "Nije imenovan koordinator privremenih konstrukcija, iako je element odobren za opterećenje ili je u uporabi."
+    },
+    "strike_before_load": {
+      "fail": "Datum skidanja oplate/demontaže {strike} prije je datuma opterećenja {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Projekt dospijeva {due}, nakon traženog datuma opterećenja {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Dopuštenje istječe {end}, prije početka {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Dopuštenje je zatvoreno {closed}, prije izdavanja {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Važeće dopuštenje za opterećenje zahtijeva evidentiranu, prihvaćenu kontrolu projekta."
+    },
+    "inspection_not_passed": {
+      "fail": "Važeće dopuštenje za opterećenje zahtijeva evidentiran, uspješan pregled."
+    },
+    "suggestion": "Imenujte neovisnog kontrolora i koordinatora, ispravite datume te evidentirajte kontrolu projekta i pregled prije odobrenja opterećenja."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Nedostatak je zatvoren bez evidentiranog rješenja."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Ispitivanja se ne mogu označiti završenima dok su funkcionalna ispitivanja otvorena ili je kritični nedostatak neriješen."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} prethodnih provjera ovog sustava nije uspjelo."
+    },
+    "prefunctional_open": {
+      "fail": "{count} prethodnih provjera ovog sustava još je otvoreno."
+    },
+    "failed_test_needs_note": {
+      "fail": "Neuspjelo ispitivanje nema bilješku s opisom utvrđenog stanja."
+    },
+    "suggestion": "Evidentirajte rješenje ili zapažanje te završite prethodne provjere i funkcionalna ispitivanja prije zatvaranja."
+  },
+  "site": {
+    "future_date": "Datum {field} ({value}) nalazi se u budućnosti.",
+    "contradiction": "{field} ({value}) proturječi polju {other_field} ({other_value}).",
+    "required_when": "{field} treba navesti kada je {other_field} {other_value}.",
+    "limit_exceeded": "{field} ({value}) premašuje granicu {limit} koju određuje {limit_field}.",
+    "suggestion": "Provjerite zapis i prije spremanja ispravite pogrešnu vrijednost ili datum."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Kraj {end} nije nakon početka {start}.",
+      "suggestion": "Ispravite datume tako da kraj slijedi nakon početka."
+    },
+    "period_outside_stay": {
+      "fail": "Razdoblje obračuna {start} do {end} izvan je boravka {stay_start} do {stay_end}.",
+      "suggestion": "Usporedite razdoblje obračuna s datumima rezervacije."
+    },
+    "currency_missing": {
+      "fail": "Iznos {amount} naveden je bez valute.",
+      "suggestion": "Postavite valutu na zapisu, cijeni sobe ili projektu."
+    },
+    "capacity_exceeded": {
+      "fail": "Sobe zbrojeno imaju {total} ležajeva, više od nazivnog kapaciteta {capacity}.",
+      "suggestion": "Povećajte nazivni kapacitet ili provjerite kapacitete soba."
+    },
+    "camp_room_charged": {
+      "fail": "Soba {label} u radničkom kampu ima cijenu {rate}.",
+      "suggestion": "Smještaj u kampu obično je za ekipu besplatan; potvrdite da je cijena namjerna."
+    },
+    "nothing_recorded": {
+      "fail": "Status je {state}, ali izvješće ne sadrži radove, zastoje, bilješke ni radnu snagu.",
+      "suggestion": "Opišite dan prije predaje ili ostavite izvješće kao skicu."
+    },
+    "delay_unexplained": {
+      "fail": "Zapisano je {hours} sati zastoja bez navedenog uzroka.",
+      "suggestion": "Opišite uzrok zastoja, primjerice vrijeme, kasna isporuka, pristup."
+    },
+    "date_in_future": {
+      "fail": "Zapis je datiran {date}, što se još nije dogodilo.",
+      "suggestion": "Ispravite datum ili unesite zapis nakon završetka dana."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} sati po osobi ili stroju u jednom danu, više od 24 sata koliko dan ima.",
+      "suggestion": "Provjerite je li zbroj ekipe unesen kao sati po osobi ili je pogreška u jedinicama."
+    },
+    "hours_without_crew": {
+      "fail": "Zapisano je {hours} radnih sati, ali broj radnika je nula.",
+      "suggestion": "Unesite koliko je ljudi bilo na gradilištu."
+    },
+    "incident_undescribed": {
+      "fail": "Incident je zabilježen bez opisa.",
+      "suggestion": "Opišite što se dogodilo, tko je sudjelovao i što je učinjeno."
+    },
+    "delay_undescribed": {
+      "fail": "Zastoj od {hours} h zabilježen je bez razloga.",
+      "suggestion": "Dodajte uzrok zastoja."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} sati zapisano je u rasponu od samo {span} sati.",
+      "suggestion": "Ispravite sate ili vrijeme početka i završetka."
+    },
+    "crew_without_record": {
+      "fail": "Na gradilištu je bila ekipa od {headcount}, ali nisu zabilježeni radovi, pregled ni zastoj.",
+      "suggestion": "Dodajte što je ekipa radila ili zastoj koji je zaustavio radove."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Stavka {code} nije aktivna stavka okvirnog sporazuma {agreement}; evidentirajte je kao dodatne radove.",
+      "suggestion": "Uklonite stavku iz narudžbe i evidentirajte rad kao dodatni rad na narudžbi."
+    },
+    "rate_deviates": {
+      "fail": "Cijena {rate} stavke {code} razlikuje se od cijene iz sporazuma {expected}.",
+      "suggestion": "Cijene narudžbe dolaze iz okvirnog sporazuma; ponovno obračunajte stavku prema cjeniku."
+    },
+    "order_outside_validity": {
+      "fail": "Datum narudžbe {date} izvan je roka sporazuma od {from} do {to}.",
+      "suggestion": "Datirajte narudžbu unutar roka ili prvo produljite sporazum."
+    },
+    "rate_period_gap": {
+      "fail": "Nijedno razdoblje cijena ne obuhvaća {date}.",
+      "suggestion": "Dodajte razdoblje cijena koje obuhvaća ovaj datum na kartici Cijene i indeksacija."
+    },
+    "escalation_unresolved": {
+      "fail": "Indeks {series} nema vrijednost za {period}; cijenu nije moguće prilagoditi.",
+      "suggestion": "Unesite vrijednost indeksa za taj mjesec u Indeks cijena, pa ponovno izračunajte narudžbu."
+    },
+    "cap_exceeded": {
+      "fail": "Ova narudžba podiže sporazum na {total} od ograničenja {cap}; preostalo {headroom}.",
+      "suggestion": "Smanjite narudžbu na preostali iznos ili je izdajte uz obrazloženu iznimku."
+    },
+    "cap_threshold": {
+      "fail": "Korištenje sporazuma dosegnulo je {pct} % ograničenja.",
+      "suggestion": "Javite naručitelju na vrijeme kako bi se pripremio sljedeći sporazum."
+    },
+    "item_max_qty": {
+      "fail": "Stavka {code}: dosad naručeno {qty}, što premašuje navedeni maksimum {max}.",
+      "suggestion": "Dogovorite dodatnu količinu s naručiteljem prije sljedeće narudžbe."
+    },
+    "min_at_risk": {
+      "fail": "Preostalo je {days} dana, a naručeno je {pct} % zajamčenog minimuma.",
+      "suggestion": "Otvorite manjak s naručiteljem dok još ima vremena za narudžbu."
+    },
+    "currency_mismatch": {
+      "fail": "Valuta narudžbe {cur} razlikuje se od valute sporazuma {agr}.",
+      "suggestion": "Narudžbe se obračunavaju u valuti sporazuma."
+    },
+    "adjustment_unknown": {
+      "fail": "Uvjet {tag} nema prilagodbu u ovom sporazumu.",
+      "suggestion": "Dodajte prilagodbu na kartici Uvjeti ili uklonite uvjet iz narudžbe."
+    },
+    "direct_claim": {
+      "fail": "Zahtjevi se podnose na narudžbama, a ne na okvirnom sporazumu.",
+      "suggestion": "Otvorite narudžbu u sklopu koje je rad obavljen i podnesite zahtjev tamo."
+    },
+    "duplicate_item": {
+      "fail": "Šifra stavke {code} pojavljuje se dvaput u razdoblju cijena {period}.",
+      "suggestion": "Prije spremanja cjenika zadržite jedan redak po šifri stavke."
+    },
+    "measured_over_ordered": {
+      "fail": "Izmjereno {m} premašuje naručeno {o} na stavci {code}; razmotrite dodatni rad.",
+      "suggestion": "Unesite dodatnu količinu kao izmjenu narudžbe."
+    },
+    "term_over_legal_max": {
+      "fail": "Trajanje od {years} godina premašuje ograničenje od {max} godina prema {source} (paket).",
+      "suggestion": "Provjerite trajanje s naručiteljem; ograničenje navodi paket, ali se ne provodi."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Otisak se ne podudara: zapis daje {actual}, pečat navodi {sealed}. Smatrajte zapis izmijenjenim."
+    },
+    "arc_total_mismatch": {
+      "fail": "Zapečaćeni zbroj {seal} razlikuje se od ugovora {award} za {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} stavki nema raščlambu resursa; njihove cijene kasnije se ne mogu pratiti."
+    },
+    "arc_no_markups": {
+      "fail": "Troškovnik nema dodataka za pečaćenje."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Zapečaćeno {days} dana nakon potpisa ugovora."
+    },
+    "arc_no_receipt": {
+      "fail": "Druga strana još nije potvrdila otisak."
+    },
+    "arc_open_not_closed": {
+      "fail": "Otvaranje {id} otvoreno je {days} dana bez zapisnika."
+    },
+    "arc_open_no_reason": {
+      "fail": "Otvaranje zahtijeva razlog i referencu."
+    },
+    "arc_open_one_party": {
+      "fail": "Navedena je samo jedna strana; zabilježite zašto nedostaje druga."
+    },
+    "var_basis_no_seal": {
+      "fail": "Stavka {code} vrednovana je na izvornoj osnovi, ali zapečaćeni troškovnik ne postoji."
+    },
+    "var_basis_deviation": {
+      "fail": "Stavka {code}: {field} promijenjeno s {old} na {new} bez napomene."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Novi resurs {res} nema datum cijene ni referencu ponude."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Stavka {code} primjenjuje dodatak {m} kojeg nema u pečatu."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Preneseni trošak {c} odstupa {pct} % od referentne vrijednosti."
+    },
+    "arc_mutation_refused": {
+      "fail": "Zapečaćeni troškovnik ne može se mijenjati ni brisati. Zapečatite novu verziju koja ga zamjenjuje."
+    },
+    "contents_locked": "Sadržaj ostaje zapečaćen dok ne počne službeno otvaranje.",
+    "market_off": "Zapečaćeni troškovnici nisu dio tržišnog profila ovog projekta.",
+    "contract_required": "Prije pečaćenja procjene kao osnove ugovora potreban je ugovor s klijentom."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Revizija {label} još se može uređivati iako je u međuvremenu izrađena {later}; ovdje napravljene izmjene ne prenose se",
+      "suggestion": "Zaključajte {label} ili nastavite rad u najnovijoj reviziji"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Ovaj plan ima više od jednog odobrenog osnovnog plana ({baselines}).",
+      "suggestion": "Odobrite osnovni plan koji treba vrijediti; odobrenje jednog povlači odobrenje ostalih."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Cijena {code} nema jedinicu mjere.",
+      "suggestion": "Unesite jedinicu na koju se cijena odnosi, na primjer m2, m3 ili h."
+    },
+    "duplicate_code": {
+      "fail": "Šifru {code} u ovom projektu koristi više od jedne cijene.",
+      "suggestion": "Zadržite jednu cijenu po šifri ili varijanti dodijelite vlastitu šifru."
+    },
+    "currency_differs": {
+      "fail": "Cijena {code} je u {currency}, a projekt se procjenjuje u {project_currency}.",
+      "suggestion": "Preračunajte cijenu u valutu projekta ili potvrdite da je strana valuta namjerna."
+    },
+    "override_far": {
+      "fail": "Lokalna cijena za {code} odstupa {percent} % od izvorne cijene {source_rate}.",
+      "suggestion": "Provjerite je li decimalni zarez pomaknut ili zabilježite zašto projektu treba druga cijena."
+    },
+    "source_changed": {
+      "fail": "Izvorna cijena za {code} promijenila se s {old} na {new} otkako ju je projekt preuzeo.",
+      "suggestion": "Preuzmite novu izvornu cijenu ili svjesno zadržite lokalnu."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Zadatak {ref} „{name}” nema datum početka ili završetka.",
+      "finish_before_start": "Zadatak {ref} „{name}” završava ({finish}) prije nego što počinje ({start}).",
+      "suggestion": "Ispravite datume u izvornom planu i ponovno ga izvezite. Datumi se pri uvozu nikada ne pogađaju."
+    },
+    "unique_ids": {
+      "duplicate_uid": "ID zadatka {ref} pojavljuje se više puta; zadržava se samo prvi zadatak.",
+      "suggestion": "Dodijelite svakom zadatku jedinstveni ID u izvornom planu."
+    },
+    "links_resolve": {
+      "dangling_link": "Zadatak {ref} „{name}”: prethodnik {predecessor} nije u datoteci, veza se preskače.",
+      "duplicate_link": "Zadatak {ref} \"{name}\": druga veza od prethodnika {predecessor} je preskočena, za par ostaje jedna veza.",
+      "self_link": "Zadatak {ref} „{name}” povezan je sam sa sobom, veza se preskače.",
+      "unknown_link_type": "Zadatak {ref} „{name}”: vrsta veze {type} nije poznata i čita se kao završetak-početak.",
+      "suggestion": "Provjerite logičke veze u izvornom planu."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Zadatak {ref} „{name}”: {value}% dovršenosti izvan je raspona 0-100 i ograničava se.",
+      "outline_gap": "Zadatak {ref} „{name}” preskače razinu strukture ({level}); smješta se pod najbliži sažeti zadatak iznad.",
+      "suggestion": "Provjerite % dovršenosti i uvlake u izvornom planu."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Kalendar {calendar} nema nijedan radni dan.",
+      "suggestion": "Označite radne dane ovog kalendara u izvornom planu."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF nema tekstualni sloj, tablica se ne može pročitati.",
+      "suggestion": "Izvezite terminski plan kao MS Project XML, XER ili Excel i uvezite tu datoteku."
+    },
+    "dates_parsed": {
+      "fail": "Redak {row}: početak ili završetak nije datum.",
+      "suggestion": "Provjerite stupce datuma i redoslijed dan/mjesec ili ispravite datum u izvoru."
+    },
+    "finish_before_start": {
+      "fail": "Redak {row}: završetak je prije početka.",
+      "suggestion": "Ispravite datume u izvornom planu."
+    },
+    "duration_mismatch": {
+      "fail": "Redak {row}: ispisano trajanje razlikuje se od radnih dana između početka i završetka.",
+      "suggestion": "Datumi se zadržavaju; provjerite stupac trajanja i kalendar projekta."
+    },
+    "unique_ids": {
+      "fail": "Redak {row}: ID aktivnosti koristi drugi redak.",
+      "suggestion": "Dodijelite svakoj aktivnosti jedinstveni ID u izvornom planu."
+    },
+    "links_resolve": {
+      "fail": "Redak {row}: prethodnik nije aktivnost iz tablice.",
+      "suggestion": "Provjerite stupac prethodnika; neriješene veze se preskaču."
+    }
+  },
+  "commercial_control": {
+    "ok": "Provjereno, bez primjedbi",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} od {total} cijenjenih stavki nema ciljanu cijenu i budžetirane su po prodajnoj cijeni (npr. {sample})",
+        "suggestion": "Unesite ciljani trošak na tim stavkama kako bi budžet bio trošak kojem se gradilište drži"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} nema WBS ni šifru troška: ugovoreno {committed}, stvarno {actual}",
+        "suggestion": "Knjižite stavku narudžbe, podugovor ili račun na element WBS-a kako bi ga CVR mogao smjestiti"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} iznosi {total}, a vlastite stavke i podređeni elementi daju {parts}",
+        "suggestion": "Osvježite izvješće iz strukture troškova ili provjerite stavke vezane uz WBS element izvan projekta"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Stavka {ordinal} je preugovorena: naručeno {committed_qty} od {budget_qty}, {committed_value} prema budžetu od {budget_value}",
+        "suggestion": "Provjerite dvostruku narudžbu ili evidentirajte izmjenu ili prijenos budžeta prije novih obveza"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Iznosi od {low} do {high} ne dolaze ni do jednog odobravatelja (korak {step})",
+          "suggestion": "Proširite susjedni raspon ili dodajte korak kako bi svaki iznos imao odobravatelja"
+        },
+        "overlap": {
+          "fail": "Korak {step} preklapa se s nižim rasponom od {low} do {high}; te iznose potpisuju oba odobravatelja",
+          "suggestion": "Neka svaki raspon počinje gdje prethodni završava, osim ako trebaju potpisati oba"
+        },
+        "empty": {
+          "fail": "Korak {step} ima raspon od {low} do {high} koji ne sadrži nijedan iznos",
+          "suggestion": "Postavite minimum ispod maksimuma ili ostavite maksimum prazan za bez gornje granice"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Redak {line}: procijenjena količina {assessed} veća je od podnesene {submitted}",
+        "suggestion": "Procjenjujte najviše podneseno, a dodatne radove evidentirajte kao izmjenu"
+      },
+      "certified_within_assessed": {
+        "fail": "Redak {line}: ovjerena količina {certified} veća je od procijenjene {assessed}",
+        "suggestion": "Ovjerite najviše procijenjeno ili najprije ponovno procijenite redak"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Stavka {line}: kumulativ {cumulative} niži je od prethodnog {prior} bez napomene",
+        "suggestion": "Dodajte napomenu koja objašnjava ponovnu izmjeru ili ispravak"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Stavka {ordinal} ne navodi šifru norme {base}. Troškovnik prema normama navodi normu u svakoj stavci.",
+      "suggestion": "Upišite šifru norme u klasifikaciju {classification} stavke."
+    },
+    "code_shape": {
+      "fail": "„{code}” u stavci {ordinal} nije šifra {base}. Očekuje se šifra poput {example}."
+    },
+    "legacy_prefix": {
+      "fail": "„{code}” u stavci {ordinal} koristi ukinuti prefiks {old}. Važeća šifra je {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Stavka norme {code} nema radne sate ili prosječni razred.",
+      "suggestion": "Dodajte resurs rada sa satima po jedinici i prosječnim razredom norme."
+    },
+    "grade_range": {
+      "fail": "Razred {grade} u stavci {ordinal} je izvan raspona {min}–{max} ili nije u koracima od {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} iznosi {percent} %, gornja granica je {cap} % izravnih troškova ({source}).",
+      "suggestion": "Smanjite dodatak na gornju granicu ili postavite privatno financiranje ako radove ne plaćaju javna sredstva."
+    },
+    "investor_exact": {
+      "fail": "Troškovnik naručitelja iz {funding}: {markup} treba iznositi točno {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: materijal {material} u stavci {ordinal} ima {count} od {required} ponuda cijena i nema analize cijena.",
+      "suggestion": "Zabilježite ponude dobavljača za materijal ili priložite izvješće o analizi cijena."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} iznosi {percent} %; opća stopa PDV-a u {country} je {rate} %.",
+      "suggestion": "Postavite poreznu stavku na opću stopu ili u troškovniku navedite zašto vrijedi druga stopa ili oslobođenje."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Skup točaka {name} nema koordinatni sustav: zadajte EPSG ili lokalnu mrežu prije obujma ili čestica.",
+      "suggestion": "Postavite koordinatni sustav projekta, zatim navedite u kojem je sustavu datoteka izmjerena."
+    },
+    "crs_unconfirmed": {
+      "fail": "Koordinatni sustav prepoznat automatski (pouzdanost {confidence}); potvrdite prije uporabe.",
+      "suggestion": "Otvorite postavljanje koordinatnog sustava projekta i potvrdite prepoznati sustav ili odaberite drugi."
+    },
+    "duplicate_point": {
+      "fail": "Dvostruka oznaka točke {point_id} s različitim koordinatama.",
+      "suggestion": "Zadržite jedno mjerenje: izbrišite skup s pogrešnim i ponovno ga uvezite."
+    },
+    "traverse_misclosure": {
+      "fail": "Poligonski vlak {name} zatvara se s 1:{r}, ispod minimuma profila 1:{min}.",
+      "suggestion": "Provjerite strane zbog grube pogreške, ponovno izmjerite najslabiju stranu ili potvrdite vrijednost profila."
+    },
+    "level_misclosure": {
+      "fail": "Odstupanje nivelmana {f} mm premašuje k·√km uz k = {k} mm.",
+      "suggestion": "Ponovite nivelman ili provjerite visine korištenih repera."
+    },
+    "cogo_parallel": {
+      "fail": "Pravci su paralelni: nema sjecišta.",
+      "suggestion": "Provjerite smjerne kutove ili odaberite dva pravca koji se sijeku."
+    },
+    "cogo_two_solutions": {
+      "fail": "Lučni presjek ima dva rješenja; odaberite jedno.",
+      "suggestion": "Zadržite točku s ispravne strane osnovice."
+    },
+    "angular_misclosure": {
+      "fail": "Kutno odstupanje {a}\" premašuje {k}\" × √{n}.",
+      "suggestion": "Provjerite kutove zbog grubih pogrešaka, ponovno ih izmjerite ili potvrdite razred točnosti."
+    },
+    "level_arithmetic": {
+      "fail": "Nivelmanski zapisnik {name}: računska kontrola ne slaže se, ΣN − ΣP = {d}, a zadnja visina − prva = {r}.",
+      "suggestion": "Ponovno provjerite očitanja i izračun svakog retka."
+    },
+    "geoid_missing": {
+      "fail": "Visinski sustav {v} treba mrežu geoida {g}, koja nije instalirana; visine ostaju kako su izmjerene.",
+      "suggestion": "Zamolite administratora da instalira mrežu u mapu podataka PROJ ili zadržite izmjerene visine."
+    },
+    "legacy_grid": {
+      "fail": "Sustav {epsg} je stari sustav u zemlji {country}; glavni sustav je {p}.",
+      "suggestion": "Zadržite ga ako ga nacrti koriste; novi radovi obično su u glavnom sustavu."
+    },
+    "local_grid_points": {
+      "fail": "Lokalna mreža treba najmanje 2 zajedničke točke.",
+      "suggestion": "Dodajte točke poznate u mreži gradilišta i u državnoj mreži."
+    },
+    "local_grid_residual": {
+      "fail": "Odstupanje {r} mm na {id} iznad {t} mm.",
+      "suggestion": "Provjerite točku u oba popisa ili je koristite samo kao kontrolnu."
+    },
+    "local_grid_scale": {
+      "fail": "Mjerilo {s} ppm razlikuje se od 1 za više od {t} ppm; provjerite jedinice (stope ili metri).",
+      "suggestion": "Provjerite koriste li oba popisa koordinata istu jedinicu."
+    },
+    "ground_grid": {
+      "fail": "Udaljenosti na iskolčnom listu su u projekciji; razlika teren/projekcija na {d} m iznosi {mm} mm.",
+      "suggestion": "Udaljenosti izmjerene na terenu su terenske: podijelite udaljenosti u projekciji kombiniranim faktorom mjerila."
+    },
+    "gsi_unit": {
+      "fail": "GSI riječ {wi} ima nepoznatu oznaku jedinice {u}.",
+      "suggestion": "Ponovno izvezite datoteku u metrima ili stopama."
+    },
+    "foot_definition": {
+      "fail": "Datoteka je u stopama, a projekt u metrima; odaberite definiciju stope.",
+      "suggestion": "Odaberite međunarodnu stopu (0,3048 m) ili američku geodetsku stopu (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "Preskočeno je {n} sirovih opažanja bez reduciranih koordinata.",
+      "suggestion": "Reducirajte opažanja na kontroleru i izvezite koordinate."
+    },
+    "export_crs": {
+      "fail": "Koordinatni sustav izvoza {a} razlikuje se od sustava projekta {b}; koordinate su transformirane.",
+      "suggestion": "Provjerite očekuje li odredišni softver sustav izvoza."
+    },
+    "control_check": {
+      "fail": "Točka osnove {id}: kontrolno mjerenje odstupa {r} mm, više od tolerancije {t} mm.",
+      "suggestion": "Ponovno izmjerite točku; ako se pomaknula, ne iskolčujte s nje dok se ne obnovi."
+    },
+    "lsq_global_test": {
+      "fail": "Globalni test izjednačenja ne prolazi: sigma0 {s}, ponderirani zbroj kvadrata popravaka {v} izvan je [{lo}, {hi}].",
+      "suggestion": "Usporedite apriorna standardna odstupanja s korištenim instrumentom, zatim potražite grubu pogrešku u označenom opažanju."
+    },
+    "lsq_outlier": {
+      "fail": "Opažanje na {obs} ima standardizirani popravak {w}, iznad kritične vrijednosti 3,29.",
+      "suggestion": "Provjerite zapis opažanja ili ga ponovite prije prihvaćanja izjednačenja."
+    },
+    "code_unknown": {
+      "fail": "Kod {code} nije u biblioteci kodova ({count} točaka).",
+      "suggestion": "Dodajte kod u biblioteku ili ispravite kodove točaka."
+    },
+    "string_short": {
+      "fail": "Niz {name} ima samo jednu točku pa se linija ne crta.",
+      "suggestion": "Kodirajte drugu točku niza ili ispravite broj niza."
+    },
+    "string_short_closed": {
+      "fail": "Niz {name} je zatvoren, ali ima samo {count} točaka.",
+      "suggestion": "Zatvoreni niz treba najmanje tri točke."
+    },
+    "ring_open": {
+      "fail": "Nacrtani poligon ima manje od tri različita vrha.",
+      "suggestion": "Dodajte vrhove ili izbrišite poligon."
+    },
+    "ring_crosses": {
+      "fail": "Nacrtani poligon siječe sam sebe blizu E {e}, N {n}.",
+      "suggestion": "Pomaknite ili izbrišite vrh tako da se bridovi više ne sijeku."
+    },
+    "code_duplicate": {
+      "fail": "Biblioteka kodova navodi kod {code} više puta.",
+      "suggestion": "Zadržite jedan zapis po kodu."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Dvije se plohe preklapaju samo na {p} % površine: volumen nema smisla.",
+      "suggestion": "Provjerite jesu li obje plohe u istom koordinatnom sustavu i pokrivaju li isti teren."
+    },
+    "low_coverage": {
+      "fail": "Samo {c} % površine ima podatke u obje plohe (minimum {min} %).",
+      "suggestion": "Dodajte točke gdje ploha nedostaje ili suzite granicu na pokriveno područje."
+    },
+    "coarse_scan": {
+      "fail": "Grubo skeniranje (LOA10) daje ovaj volumen bez navedenog razloga.",
+      "suggestion": "Upotrijebite skeniranje geodetske točnosti ili napišite zašto je ovo dovoljno."
+    },
+    "bank_volume": {
+      "fail": "Količina je volumen u sraslom stanju (u tlu); koeficijent rastresitosti nije primijenjen.",
+      "suggestion": "Pošaljite rastresiti iskop ako se stavka troškovnika mjeri u rastresitom stanju."
+    },
+    "no_ground_class": {
+      "fail": "Oblak točaka nema točaka terena (klasa 2); za plohu {code} korištene su sve točke.",
+      "suggestion": "Klasificirajte oblak u softveru za skeniranje ili provjerite da vegetacija i strojevi nisu u plohi."
+    },
+    "breakline_missed": {
+      "fail": "{n} segmenata prijelomnica plohe {code} nije se moglo zadržati kao bridove trokuta.",
+      "suggestion": "Provjerite da se prijelomnice ne sijeku i da ostaju unutar plohe."
+    },
+    "no_factors": {
+      "fail": "Nema koeficijenata rastresitosti i zbijenosti za {material}: prikazani su samo volumeni u sraslom stanju.",
+      "suggestion": "Unesite koeficijente za ovaj materijal iz geotehničkog izvješća."
+    },
+    "pad_ring_open": {
+      "fail": "Obris platoa {name} nije zatvoreni prsten s površinom.",
+      "suggestion": "Nacrtajte najmanje tri kuta i zatvorite prsten."
+    },
+    "pad_self_intersects": {
+      "fail": "Obris platoa {name} siječe sam sebe {n} puta.",
+      "suggestion": "Pomaknite kutove tako da se stranice ne sijeku."
+    },
+    "pad_no_level": {
+      "fail": "Plato {name} nema visinu.",
+      "suggestion": "Unesite projektiranu visinu platoa u metrima."
+    },
+    "pad_batter_open": {
+      "fail": "{n} kutova pokosa platoa {name} nije doseglo teren.",
+      "suggestion": "Proširite površinu terena oko platoa ili smanjite pokos."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Točka {id} odstupa {d} mm, tolerancija {t} mm",
+      "suggestion": "Ponovno iskolčite točku i zabilježite je ili izradite nacrt NCR-a."
+    },
+    "record_untraceable": {
+      "fail": "Zapis iskolčenja {id} nema instrument ni točke osnove.",
+      "suggestion": "Unesite instrument i točke osnove na kojima je stajalo stajalište."
+    },
+    "sheet": {
+      "title": "Zapisnik iskolčenja",
+      "project": "Projekt",
+      "crs": "Koordinatni sustav",
+      "request": "Zahtjev",
+      "tolerance": "Tolerancija",
+      "element": "Građevinski element",
+      "generated": "Izrađeno",
+      "point": "Točka",
+      "design_e": "Projekt E",
+      "design_n": "Projekt N",
+      "design_z": "Projekt Z",
+      "measured_e": "Izmjereno E",
+      "measured_n": "Izmjereno N",
+      "verdict": "Rezultat",
+      "by": "Izmjerio",
+      "verdict_pass": "U toleranciji",
+      "verdict_fail": "Izvan tolerancije",
+      "verdict_open": "Otvoreno",
+      "verdict_no_tolerance": "Nema profila",
+      "counts": "U toleranciji: {passed} · Izvan tolerancije: {failed} · Otvoreno: {open}",
+      "findings": "Nalazi",
+      "no_profile": "Nema profila, postavite ga",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Projekcija / teren",
+      "scale_line": "KFM {csf} (k {k}, h {h} m): {grid} m u projekciji = {ground} m na terenu"
+    },
+    "profile_uncovered": {
+      "fail": "Uzdužni profil ne pokriva stacionažu {c}.",
+      "suggestion": "Produljite profil ili ograničite popis iskolčenja na njegov raspon."
+    },
+    "spiral_skipped": {
+      "fail": "Nedostaje parametar klotoide; element {n} preskočen.",
+      "suggestion": "Ponovno izvezite os s duljinom klotoide i oba polumjera."
+    },
+    "stake_unresolved": {
+      "fail": "Iskolčena točka {id} je izvan tolerancije i nema ni NCR ni prihvaćeno odstupanje.",
+      "suggestion": "Izradite nacrt NCR-a ili prihvatite odstupanje uz obrazloženje."
+    },
+    "radius_below_min": {
+      "fail": "Polumjer {r} m u {ip} manji je od najmanjeg {rmin} m za {v} km/h.",
+      "suggestion": "Povećajte polumjer ili smanjite projektnu brzinu i zabilježite razlog."
+    },
+    "curves_overlap": {
+      "fail": "Krivine {a} i {b} se preklapaju: trebaju {need} m pravca dugog {have} m.",
+      "suggestion": "Smanjite jedan od polumjera ili pomaknite tjeme."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Čestica {id}: izračunata površina {a} m2 razlikuje se od upisane {l} m2 više od tolerancije ({t}).",
+      "suggestion": "Provjerite lomne točke prema izvatku iz registra ili zabilježite zašto se površine razlikuju."
+    },
+    "ring_invalid": {
+      "fail": "Čestica {id}: obris nije zatvoren ili sam sebe siječe.",
+      "suggestion": "Ispravite lomne točke tako da jednom obiđu česticu bez presijecanja."
+    },
+    "zone_not_acquired": {
+      "fail": "Radna zona preklapa još nestečenu česticu {id} ({area} m2).",
+      "suggestion": "Steknite česticu ili dogovorite pristup prije početka radova, ili pomaknite radnu zonu."
+    },
+    "overlap": {
+      "fail": "Čestice {a} i {b} preklapaju se za {area} m2.",
+      "suggestion": "Ispravite zajedničku granicu tako da obje čestice koriste iste točke."
+    },
+    "gap": {
+      "fail": "Procjep od {gap} m između čestica {a} i {b}.",
+      "suggestion": "Neka obje čestice koriste iste lomne točke ili potvrdite da pojas pripada drugoj čestici."
+    },
+    "id_format": {
+      "fail": "Broj {id} ne odgovara formatu {label} (na primjer {example}).",
+      "suggestion": "Prepišite broj točno kako ga piše registar."
+    },
+    "pdf": {
+      "title": "Popis čestica",
+      "project": "Projekt",
+      "crs": "Koordinatni sustav",
+      "method": "Metoda",
+      "method_value": "Površina iz koordinata granice (Gaussova formula), zaokružena na {decimals} decimale, m2",
+      "printed": "Ispisao",
+      "legal": "Upisana površina (m2)",
+      "computed": "Izračunata (m2)",
+      "diff": "Razlika (m2)",
+      "status": "Status čestice",
+      "rights": "Prava",
+      "cost": "Trošak",
+      "findings": "Nalazi",
+      "total": "Ukupno, čestica: {count}",
+      "acquired_of": "Stečeno {acquired} od {total}",
+      "findings_title": "Nalazi",
+      "no_findings": "Nema nalaza.",
+      "disclaimer": "Vlasnici i prava prikazani su kako su zabilježeni u ovom projektu. Popis nije pravno mišljenje niti izvadak iz registra.",
+      "status_needed": "Potrebno",
+      "status_negotiating": "Pregovori",
+      "status_acquired": "Stečeno",
+      "status_expropriation": "Izvlaštenje"
+    },
+    "subdivision_area": {
+      "fail": "Površine dijelova {a} + {b} razlikuju se od izvorne čestice {p} (razlika {d} m²).",
+      "suggestion": "Provjerite liniju diobe: dijelovi moraju dati izvornu česticu."
+    },
+    "corner_rpp": {
+      "fail": "Točnost međne točke {id}, {r} m, premašuje {limit} m.",
+      "suggestion": "Ponovno izmjerite točku ili provjerite dodijeljeni razred točnosti."
+    },
+    "setback": {
+      "fail": "Tlocrt {f} udaljen je {d} m od međe {b}; propisana udaljenost {s} m.",
+      "suggestion": "Provjerite položaj tlocrta u odnosu na propisanu udaljenost."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Točka {id}: pomak {d} mm ili brzina {r} mm/day prešla je razinu {level}",
+      "suggestion": "Provjerite točku i konstrukciju, zatim potvrdite upozorenje bilješkom."
+    },
+    "level": {
+      "ok": "Normalno",
+      "alert": "Upozorenje",
+      "action": "Djelovanje",
+      "alarm": "Razina alarma"
+    },
+    "risk": {
+      "title": "Mjerna točka {id} na razini {level}",
+      "description": "Pomak {d} mm, brzina {r} mm/day u odnosu na {profile}. Nacrt je otvorio monitoring: pregledajte ga i odredite odgovornu osobu."
+    },
+    "report": {
+      "title": "Izvješće o alarmima monitoringa",
+      "project": "Projekt",
+      "crs": "Koordinatni sustav",
+      "profile": "Profil graničnih vrijednosti",
+      "generated": "Generirano",
+      "point": "Točka",
+      "baseline": "Polazna vrijednost (m)",
+      "latest": "Posljednja (m)",
+      "displacement": "Pomak (mm)",
+      "rate": "Brzina (mm/day)",
+      "level": "Razina",
+      "acknowledged": "Potvrđeno",
+      "counts": "Razina alarma: {alarm} · Djelovanje: {action} · Upozorenje: {alert} · Normalno: {ok}",
+      "findings": "Nalazi",
+      "no_profile": "Nema profila, postavite ga",
+      "ack_yes": "Da",
+      "ack_no": "Ne"
+    },
+    "forecast": {
+      "fail": "Prema prognozi točka {id} dosegnut će razinu {level} za {d} dana.",
+      "suggestion": "Planirajte dodatno mjerenje i pregledajte trend prije dosezanja praga."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Gustoća je pretpostavljena, a ne izmjerena: tone su pouzdane koliko i ta procjena.",
+      "suggestion": "Izvažite uzorak ili uzmite gustoću iz otpremnica dobavljača."
+    },
+    "variance_high": {
+      "fail": "Izmjera odstupa od knjigovodstvenog stanja za {v} %, iznad tolerancije od {t} %.",
+      "suggestion": "Provjerite gustoću i osnovnu plohu, zatim predložite korekciju i potvrdite je ako je razlika stvarna."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Ispunjenje razdoblja {c} % izvan je raspona {lo}-{hi} %.",
+      "suggestion": "Provjerite plan i izmjeru te objasnite razliku u napomeni razdoblja prije potraživanja."
+    },
+    "truck_differs": {
+      "fail": "Tone prema brojanju vožnji razlikuju se od izmjerenih tona za {v} %, iznad provjere od {t} %.",
+      "suggestion": "Provjerite nosivost po vožnji i gustoću, a zatim ponovno usporedite dvije plohe."
+    },
+    "material_unassigned": {
+      "fail": "Poligoni materijala pokrivaju samo {p} % jedinice; ostatak nema gustoću ni tone."
+    },
+    "overbreak": {
+      "fail": "Prekoprofilni iskop hodnika {o} % ({n} profila ispod projekta) premašuje provjeru od {t} %."
+    },
+    "profile_outside": {
+      "fail": "Profil na stacionaži {c} m leži izvan projektne stacionaže hodnika."
+    },
+    "hole_collar": {
+      "fail": "Bušotina {id}: ušće je {v} m od projekta, iznad tolerancije od {t} m."
+    },
+    "hole_depth": {
+      "fail": "Bušotina {id}: dubina se razlikuje za {v} m od projekta, iznad tolerancije od {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Ugovor je obuhvaćen Cap. 652 (Security of Payment): odgovor u 30 dana, plaćanje u 60 dana od zahtjeva"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Privatni ugovor obuhvaćen je Cap. 652 samo za novu zgradu ili radove uz odobrenje Building Authority: potvrdite opseg"
+    },
+    "sopo_response_late": {
+      "fail": "Do {date} nije dostavljen odgovor na zahtjev: traženi iznos je sporan i može ići na adjudikaciju"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Rok plaćanja od {n} dana premašuje 60 dana dopuštenih Cap. 652"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Rok odgovora od {n} dana premašuje 30 dana dopuštenih Cap. 652"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Nastao je spor o plaćanju: dostavite obavijest o adjudikaciji do {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Klauzula pay-when-paid: Cap. 652 čini uvjetno plaćanje neprovedivim"
+    },
+    "levy_missing": {
+      "fail": "Radovi premašuju HK$3,000,000, ali troškovnik nema pristojbu CIC (0,5%) ili pristojbu CWR (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "Radovi nisu veći od HK$3,000,000: pristojbe CIC i CWR se ne plaćaju"
+    },
+    "tax_nonzero": {
+      "fail": "Obračunata je stavka PDV-a ili GST-a, ali Hong Kong nema takav porez: postavite nulu"
+    },
+    "retention_over_limit": {
+      "fail": "Zadržani iznos {x} premašuje ugovorno ograničenje {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Iznos prime cost nema stavke dobiti i opsluživanja"
+    },
+    "index_attribution": {
+      "fail": "Indeks cijena ArchSD nema naveden izvor: navedite Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Tvrtka je {distance} km od gradilišta, izvan radijusa pretraživanja od {radius} km",
+      "suggestion": "Zadržite tvrtku ako radi na ovom području ili povećajte radijus."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Popust za plaćanje od {discount} primijenjen, ali nije ugovoren (VOB/B 16 (5) 2)",
+      "suggestion": "Upišite stopu i rok popusta u podugovor ili platite bez popusta."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Zadržavanje od {rate}% po plaćanju je iznad {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Smanjite zadržavanje po plaćanju na VOB/B maksimum."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Stavka {code} nema udio za projekt {project}; trošak se ne može raspodijeliti.",
+      "suggestion": "Unesite količinu projekta ili 0 ako ne uzima ništa od ove stavke."
+    },
+    "share_sum_mismatch": {
+      "fail": "Udjeli stavke {code} zbrajaju se u {sum}, količina stavke je {qty}.",
+      "suggestion": "Ispravite udjele ili količinu da se točno podudaraju."
+    },
+    "share_cost_line_missing": {
+      "fail": "Udio {project} na stavci {code} nema troškovnu stavku; neće se vidjeti u izvješću o troškovima.",
+      "suggestion": "Odaberite troškovnu stavku projekta za ovaj udio."
+    },
+    "entity_missing": {
+      "fail": "Projekt {project} nema pravnu osobu; ugovor ne može navesti kupca.",
+      "suggestion": "Povežite projekt s društvom grupe u postavkama projekta."
+    },
+    "project_over_budget": {
+      "fail": "{project}: dodjela {net} premašuje proračun {budget} za {delta}.",
+      "suggestion": "Provjerite proračun projekta ili dogovorite prekoračenje prije dodjele."
+    },
+    "award_split_unreconciled": {
+      "fail": "Udjeli projekata zbrajaju se u {sum}, dodjela je {total}.",
+      "suggestion": "Ponovno izračunajte raspodjelu; cent od zaokruživanja ide najvećem projektu."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Projekt {project} nije dio ove zajedničke nabave.",
+      "suggestion": "Naručujte samo za projekte zajedničke nabave."
+    },
+    "calloff_over_share": {
+      "fail": "{project} je naručio {used} od {share} {unit} na stavci {code}.",
+      "suggestion": "Povećajte udio projekta ili najprije dogovorite dodatnu količinu."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} je blokiran u registru podizvođača i ne može dobiti ugovor.",
+      "suggestion": "Uklonite blokadu u registru ili dodijelite drugoj tvrtki."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Stavka {ordinal} nema tekst",
+      "suggestion": "Upišite kratak tekst stavke; primatelj po njemu čita troškovnik"
+    },
+    "unit_specified_per_item": {
+      "fail": "Stavka {ordinal} nema jedinicu mjere",
+      "suggestion": "Upišite jedinicu mjere stavke (m, m2, m3, kom, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Stavka {ordinal} nema količinu",
+      "suggestion": "Upišite količinu koju ponuditelji trebaju ocijeniti"
+    },
+    "unit_price_present_x84": {
+      "fail": "Stavka {ordinal} nema jediničnu cijenu",
+      "suggestion": "Ocijenite svaku stavku prije slanja datoteke"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Stavka {ordinal}: ukupno {total} nije količina x jedinična cijena ({expected})",
+      "suggestion": "Ponovno izračunajte ukupni iznos stavke"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Broj stavke {ordinal} koristi se više puta",
+      "suggestion": "Dajte svakoj stavki vlastiti broj"
+    },
+    "oz_format_valid": {
+      "fail": "Broj stavke '{ordinal}' ne odgovara GAEB formatu broja stavke",
+      "suggestion": "Koristite najviše pet razina, do 14 slova ili znamenki po razini, npr. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Razmjena ne navodi valutu",
+      "suggestion": "Postavite valutu projekta da je datoteka navede"
+    },
+    "xml_schema_valid": {
+      "fail": "Datoteka nije valjani GAEB DA XML 3.3 ({reason})",
+      "suggestion": "Ponovno izvezite datoteku iz programa pošiljatelja kao GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "Datoteka {phase} nema strukturu svoje faze: {problems}",
+      "suggestion": "Provjerite je li datoteka prave faze i je li potpuna"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Datoteka ne navodi ponuditelja",
+      "suggestion": "Upišite naziv tvrtke u podatke o ponuditelju u datoteci"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % točaka skena iznad {surface} izvan je tolerancije ±{tol} mm; granica je {limit} %.",
+      "suggestion": "Otvorite toplinsku kartu, provjerite na gradilištu crvena i plava područja te ih popravite ili ponovno snimite prije upotrebe količine."
+    },
+    "low_coverage": {
+      "fail": "Sken pokriva {share} % projektne plohe {surface}; očekuje se najmanje {floor} %.",
+      "suggestion": "Skenirajte područja koja nedostaju ili statistiku čitajte samo za skenirani dio."
+    },
+    "no_overlap": {
+      "fail": "Nijedna točka skena ne leži iznad projektne plohe {surface}.",
+      "suggestion": "Provjerite jesu li sken i projekt u istom koordinatnom sustavu i je li odabrana prava ploha."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Sken naspram projekta",
+    "scan": "Sken",
+    "design": "Projektna ploha",
+    "tolerance": "Tolerancija",
+    "points": "Točaka uspoređeno / učitano",
+    "mean": "Srednje odstupanje",
+    "rms": "Korijen srednjeg kvadrata",
+    "p95": "P95 apsolutnog odstupanja",
+    "within": "Unutar tolerancije",
+    "high": "Iznad projekta",
+    "low": "Ispod projekta",
+    "coverage": "Pokrivena projektna površina",
+    "findings": "Nalazi",
+    "map": "Karta odstupanja (najlošija ćelija po bloku)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Stavka '{position}' nema jediničnu cijenu, pa je procjena troškova projekta izostavlja.",
+      "suggestion": "Unesite jediničnu cijenu ili odaberite troškovnu stavku."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Revizija modela {number} čeka prihvaćanje već {days} dana.",
+      "suggestion": "Prihvatite ili odbijte reviziju kako bi procjena pratila trenutačni model."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Stavka '{position}' nema količinu iz modela ili neki njezini elementi nemaju izmjerenu količinu.",
+      "suggestion": "Provjerite imaju li odabrani elementi izmjerenu količinu ili unesite količinu ručno."
+    },
+    "brief_plausible": {
+      "unknown_type": "Vrsta zgrade '{value}' nije poznata.",
+      "gfa_invalid": "Bruto površina mora biti pozitivan broj.",
+      "storeys_invalid": "Broj etaža mora biti cijeli broj od najmanje 1.",
+      "storeys_over_type_max": "Ova vrsta zgrade projektira se s najviše {max} etaža.",
+      "quality_invalid": "Kvaliteta mora biti ekonomična, standardna ili visoka.",
+      "height_over_limit": "Etaže dosežu {height} m, iznad ograničenja visine od {limit} m.",
+      "clear_height_below_minimum": "Svijetla visina od {clear} m ispod je minimuma zemlje od {minimum} m.",
+      "storey_too_small": "Svaka etaža imala bi {footprint} m2, ispod minimuma od {minimum} m2.",
+      "footprint_over_plot": "Tlocrtna površina od {footprint} m2 veća je od parcele od {plot} m2.",
+      "fx_invalid": "Tečaj mora biti pozitivan broj.",
+      "source_missing": "Nijedan izvor ne daje '{field}' za ovu vrstu zgrade; unesite ga u projektni zadatak.",
+      "wwr_invalid": "Udio prozora mora biti između 0 i 1.",
+      "value_invalid": "'{field}' mora biti pozitivan broj u razumnom rasponu."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {count} elemenata tipa {element_type} nije povezano ni s jednom stavkom troškovnika.",
+      "suggestion": "Povežite elemente u BIM pregledniku ili stavci dodijelite jedinicu koju model mjeri (m, m2, m3, kg, kom)."
+    },
+    "position_no_elements": {
+      "fail": "Stavka {ordinal} vezana je uz model {model}, ali nijedan element tog modela nije s njom povezan.",
+      "suggestion": "Povežite elemente u BIM pregledniku ili stavci dodijelite jedinicu koju model mjeri (m, m2, m3, kg, kom)."
+    },
+    "unit_no_quantity": {
+      "fail": "Stavka {ordinal} u {unit} ne dobiva količinu od svojih {count} povezanih elemenata: model za njih nema vrijednost te dimenzije.",
+      "suggestion": "Povežite elemente u BIM pregledniku ili stavci dodijelite jedinicu koju model mjeri (m, m2, m3, kg, kom)."
+    },
+    "suggestion": "Povežite elemente u BIM pregledniku ili stavci dodijelite jedinicu koju model mjeri (m, m2, m3, kg, kom)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} nema resursa, pa je cijeli proračun otišao u Ostalo",
+      "suggestion": "Dodajte resurse stavke ili premjestite iznos na pravu vrstu troška"
+    },
+    "resources_unpriced": {
+      "fail": "{line} ima resurse s cijenom u valuti bez tečaja prema valuti projekta, pa nisu sudjelovali u raspodjeli: {resources}",
+      "suggestion": "Dodajte tečaj u postavkama valute projekta, zatim ponovno generirajte proračun"
+    },
+    "unknown_type": {
+      "fail": "{line} ima kategoriju \"{category}\", koja nije vrsta troška",
+      "suggestion": "Postavite stavku na rad, materijal, opremu, podugovor ili ostalo"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Račun {invoice} premašuje za {excess} iznos od {remaining} koji je još otvoren na {commitment}",
+      "suggestion": "Odobrite promjenu koja povećava obvezu ili ispravite iznos računa"
+    },
+    "commitment_currency": {
+      "fail": "Račun {invoice} je u {invoice_currency}, ali {commitment} je u {commitment_currency}",
+      "suggestion": "Unesite račun u valuti njegove narudžbe ili podugovora"
+    },
+    "commitment_retention": {
+      "fail": "Račun {invoice} zadržava {retention}, manje od zadržavanja od {expected} ugovorenog na {commitment} ({percent}%)",
+      "suggestion": "Zadržite ugovoreni iznos ili zabilježite zašto se ne primjenjuje"
+    },
+    "duplicate_number": {
+      "fail": "Broj računa {invoice} ovog dobavljača već je unesen",
+      "fail_other_project": "Broj računa {invoice} ovog dobavljača već je unesen u drugom projektu",
+      "suggestion": "Otvorite raniji račun; poništite ovaj ako je riječ o istom dokumentu"
+    },
+    "possible_duplicate": {
+      "fail": "Račun {invoice} ima istog dobavljača, iznos ({amount}) i datum ({on}) kao račun {other}",
+      "suggestion": "Provjerite da isti račun nije unesen dvaput pod drugim brojem"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Plaćanje je zakazano za {scheduled}, prije datuma računa {invoice_date}",
+      "suggestion": "Zakažite plaćanje na datum računa ili kasnije"
+    },
+    "unallocated_change_order": {
+      "fail": "Izmjene koje se ne broje na {commitment} dok se ne raspodijele: {count}",
+      "suggestion": "Raspodijelite ovu izmjenu: unesite udio svake zahvaćene narudžbe ili podizvođenja"
+    },
+    "po_line_within_balance": {
+      "fail": "Stavka {line} računa {invoice} premašuje preostali saldo {balance} za {excess}",
+      "suggestion": "Odobrite izmjenu koja pokriva prekoračenje ili ispravite iznos stavke"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Račun {invoice} trebao je biti plaćen {scheduled} i nije predan računovodstvu",
+      "suggestion": "Uključite ga u izvoz knjiženja ili pomaknite planirani datum plaćanja"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Raspodjela izmjene {code} daje {allocated}, a ne njezin iznos {amount}",
+      "suggestion": "Prilagodite raspodjelu tako da daje iznos izmjene"
+    },
+    "missing": {
+      "fail": "Izmjena {code} zahvaća obveza: {count} i nije raspodijeljena",
+      "suggestion": "Raspodijelite ovu izmjenu: unesite iznos za svaku narudžbu ili podizvođenje"
+    }
+  }
+}

@@ -1,12 +1,14 @@
 import os
 import sys
 import tempfile
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from neel_core.sandbox import SandboxResult, SandboxUnavailable
 
 from neel_core.worker_runtime import WorkerContext
 from neel_core.worker_service import analyze_text, calculate, concrete_volume, main, sandbox_python
+from neel_core.development_agent import PersistedDevelopmentPlanHandler
 
 
 class WorkerServiceHandlerTests(unittest.TestCase):
@@ -28,7 +30,10 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 captured["args"] = args
                 captured["input_files"] = input_files
                 return SandboxResult(0, b"42\\n", b"", False, False)
-        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+        def fake_factory(workspace, policy, *, backend):
+            captured["backend"] = backend
+            return FakeSandbox(workspace, policy)
+        with patch("neel_core.worker_service.create_sandbox", side_effect=fake_factory):
             result = sandbox_python({"code": code}, self.context)
         self.assertEqual(result["execution"], "bubblewrap")
         self.assertEqual(result["stdout"], "42\\n")
@@ -56,12 +61,12 @@ class WorkerServiceHandlerTests(unittest.TestCase):
                 pass
             def run_with_input_files(self, executable, args, input_files, *, cancel_event=None):
                 return denied
-        with patch("neel_core.worker_service.BubblewrapSandbox", FakeSandbox):
+        with patch("neel_core.worker_service.create_sandbox", return_value=FakeSandbox(None, None)):
             with self.assertRaises(SandboxUnavailable):
                 sandbox_python({"code": "print(1)"}, self.context)
 
     def test_sandbox_python_never_falls_back_when_bubblewrap_is_unavailable(self):
-        with patch("neel_core.worker_service.BubblewrapSandbox", side_effect=SandboxUnavailable("unavailable")):
+        with patch("neel_core.worker_service.create_sandbox", side_effect=SandboxUnavailable("unavailable")):
             with self.assertRaises(SandboxUnavailable):
                 sandbox_python({"code": "print('hello')"}, self.context)
 
@@ -75,13 +80,22 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             }
             with patch.dict(os.environ, environment, clear=True), \
                  patch("neel_core.worker_service.signal.signal"), \
-                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.create_sandbox") as sandbox, \
                  patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
                 main()
             sandbox.assert_called_once()
             sandbox.return_value.verify_runtime.assert_called_once_with(sys.executable)
             handlers = supervisor.call_args.kwargs["handlers"]
             self.assertIn("sandbox_python", handlers)
+            self.assertIsInstance(handlers["development_plan"], PersistedDevelopmentPlanHandler)
+            self.assertEqual(
+                handlers["development_plan"].database_path,
+                str((Path(state_dir) / "development.sqlite3").resolve()),
+            )
+            self.assertEqual(
+                handlers["development_plan"].artifacts_root,
+                str((Path(state_dir) / "development-artifacts").resolve()),
+            )
 
     def test_worker_startup_fails_closed_if_bubblewrap_preflight_fails(self):
         with tempfile.TemporaryDirectory() as state_dir:
@@ -93,7 +107,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             }
             with patch.dict(os.environ, environment, clear=True), \
                  patch("neel_core.worker_service.signal.signal"), \
-                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.create_sandbox") as sandbox, \
                  patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
                 sandbox.return_value.verify_runtime.side_effect = SandboxUnavailable("host namespace denied")
                 with self.assertRaises(SandboxUnavailable):
@@ -110,7 +124,7 @@ class WorkerServiceHandlerTests(unittest.TestCase):
             }
             with patch.dict(os.environ, environment, clear=True), \
                  patch("neel_core.worker_service.signal.signal"), \
-                 patch("neel_core.worker_service.BubblewrapSandbox") as sandbox, \
+                 patch("neel_core.worker_service.create_sandbox") as sandbox, \
                  patch("neel_core.worker_service.ProcessSupervisor") as supervisor:
                 main()
             sandbox.assert_not_called()

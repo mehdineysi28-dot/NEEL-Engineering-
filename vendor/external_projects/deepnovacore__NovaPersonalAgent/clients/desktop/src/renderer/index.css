@@ -1,0 +1,905 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-synthesis: none;
+  background: transparent;
+}
+
+* { box-sizing: border-box; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+
+#bubble-stack {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  /* Newest is first: column-reverse puts it closest to the orb above it. */
+  flex-direction: column-reverse;
+  align-items: center;
+  pointer-events: none;
+}
+#bubble-stack[data-placement='above'] { inset: auto 0 calc(100% - var(--bubble-orb-y) + 55px); }
+#bubble-stack[data-placement='below'] { inset: auto 0 0; flex-direction: column; }
+#bubble-stack[data-alignment='left'] { align-items: flex-start; }
+#bubble-stack[data-alignment='right'] { align-items: flex-end; }
+#bubble-stack[data-placement='above']:has(.progress-bubble)::before,
+#bubble-stack[data-placement='above']:has(.progress-bubble)::after {
+  content: '';
+  position: absolute;
+  left: var(--bubble-orb-x);
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+#bubble-stack::before { width: 20px; height: 11px; bottom: -6px; background: #7a9e92; }
+#bubble-stack::after { width: 16px; height: 9px; bottom: -4px; background: #13161f; }
+.progress-bubble {
+  position: relative;
+  width: calc(100% - 12px);
+  max-width: 308px;
+  height: 48px;
+  flex: 0 0 48px;
+  margin: 4px 6px;
+  padding: 6px 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: var(--radius-lg);
+  background: #13161f;
+  color: #f5f5f7;
+  font: 500 11px/1.5 system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.progress-bubble[data-level='milestone'] { border-color: rgba(137, 194, 175, .6); }
+.progress-bubble:focus-visible, #last-result:focus-visible { outline: var(--focus-ring-width) solid #a6d6ff; outline-offset: -2px; }
+#last-result[hidden] { display: none; }
+#shell[data-bubbles='true'] { display: block; }
+#shell[data-bubbles='true'] #orb {
+  position: absolute;
+  width: 98px;
+  height: 98px;
+  left: var(--bubble-orb-x);
+  top: calc(var(--bubble-orb-y) - 49px);
+  transform: translateX(-50%);
+}
+#shell[data-bubbles='true'] #state-label {
+  position: absolute;
+  top: calc(var(--bubble-orb-y) + 51px);
+  left: var(--bubble-orb-x);
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: 98px;
+}
+
+#shell[data-bubbles='true'] #orb-rail {
+  top: calc(var(--bubble-orb-y) - 49px);
+  right: auto;
+  left: min(calc(var(--bubble-orb-x) + 54px), calc(100% - 27px));
+  transform: none;
+  gap: 3px;
+}
+/* Bubbles share main-owned bounds; approval remains on the opposite side. */
+#shell[data-bubbles='true'][data-confirmation-placement]:has(#codex-label[data-mode='confirmation']) #orb { top: calc(var(--bubble-orb-y) - 49px); left: var(--bubble-orb-x); }
+#shell[data-bubbles='true'][data-confirmation-placement]:has(#codex-label[data-mode='confirmation']) #orb-rail { top: var(--bubble-orb-y); }
+#shell[data-bubbles='true'] #codex-label[data-mode='confirmation'] { top: calc(var(--bubble-orb-y) + 55px); left: var(--bubble-orb-x); }
+#shell[data-bubbles='true'][data-confirmation-placement='above'] #codex-label[data-mode='confirmation'] { top: calc(var(--bubble-orb-y) - 103px); }
+#shell:has(#codex-label[data-mode='confirmation']) #last-result { display: none; }
+@media (prefers-reduced-motion: reduce) { .progress-bubble { animation: none; transition: none; } }
+
+/* Opaque fallback (NOVA_ORB_OPAQUE=1): compositors that can't do a
+   transparent, frameless surface get a rounded dark plate instead of a
+   broken/black window. */
+body[data-opaque="1"] {
+  background: rgba(9, 8, 13, .94);
+  border-radius: 24px;
+}
+
+#shell {
+  --palette-transition-duration: 0ms;
+  --palette-primary: rgba(255, 228, 194, .92);
+  --palette-secondary: rgba(219, 201, 181, .76);
+  --palette-technical: rgba(202, 218, 211, .78);
+  --palette-caption: rgba(255, 244, 230, .86);
+  --palette-user: rgba(207, 230, 239, .9);
+  /* Confirmation-popup accents: unlike the five vars above, these are the
+     ones the hover tour should still visibly re-theme (see index.css text
+     labels, which are deliberately NOT wired to any --palette-* anymore). */
+  --palette-confirm-title: #ffe1a3;
+  --palette-confirm-text: rgba(255, 222, 164, .9);
+  --palette-confirm-border: rgba(255, 193, 94, .34);
+  --palette-confirm-bg-1: rgba(49, 36, 18, .9);
+  --palette-confirm-bg-2: rgba(20, 17, 18, .88);
+  --palette-confirm-glow: rgba(255, 181, 71, .24);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 3px;
+  color: var(--palette-primary);
+  text-align: center;
+}
+
+#shell[data-palette='halpha'] {
+  --palette-primary: rgba(231, 190, 198, .92);
+  --palette-secondary: rgba(205, 177, 190, .76);
+  --palette-technical: rgba(199, 205, 213, .78);
+  --palette-caption: rgba(235, 211, 217, .88);
+  --palette-user: rgba(205, 220, 231, .9);
+  --palette-confirm-title: #ffd0dc;
+  --palette-confirm-text: rgba(255, 208, 220, .9);
+  --palette-confirm-border: rgba(255, 148, 178, .34);
+  --palette-confirm-bg-1: rgba(54, 22, 32, .9);
+  --palette-confirm-bg-2: rgba(20, 15, 17, .88);
+  --palette-confirm-glow: rgba(255, 120, 158, .24);
+}
+
+#shell[data-palette='ion'] {
+  --palette-primary: rgba(204, 220, 238, .92);
+  --palette-secondary: rgba(174, 196, 220, .76);
+  --palette-technical: rgba(174, 214, 220, .78);
+  --palette-caption: rgba(218, 230, 242, .88);
+  --palette-user: rgba(190, 224, 239, .9);
+  --palette-confirm-title: #bfe0ff;
+  --palette-confirm-text: rgba(200, 227, 255, .9);
+  --palette-confirm-border: rgba(110, 180, 255, .34);
+  --palette-confirm-bg-1: rgba(16, 32, 54, .9);
+  --palette-confirm-bg-2: rgba(14, 18, 22, .88);
+  --palette-confirm-glow: rgba(94, 170, 255, .24);
+}
+
+#shell[data-palette='violet'] {
+  --palette-primary: rgba(218, 207, 229, .92);
+  --palette-secondary: rgba(192, 181, 207, .76);
+  --palette-technical: rgba(190, 207, 214, .78);
+  --palette-caption: rgba(225, 216, 234, .88);
+  --palette-user: rgba(202, 221, 235, .9);
+  --palette-confirm-title: #ddc2ff;
+  --palette-confirm-text: rgba(224, 210, 247, .9);
+  --palette-confirm-border: rgba(186, 138, 255, .34);
+  --palette-confirm-bg-1: rgba(40, 22, 54, .9);
+  --palette-confirm-bg-2: rgba(18, 15, 22, .88);
+  --palette-confirm-glow: rgba(170, 108, 255, .24);
+}
+
+#shell[data-palette='graphite'] {
+  --palette-primary: rgba(199, 206, 216, .92);
+  --palette-secondary: rgba(198, 205, 216, .76);
+  --palette-technical: rgba(188, 211, 210, .78);
+  --palette-caption: rgba(231, 235, 240, .88);
+  --palette-user: rgba(199, 223, 235, .9);
+  --palette-confirm-title: #e2e6ec;
+  --palette-confirm-text: rgba(220, 225, 232, .9);
+  --palette-confirm-border: rgba(178, 190, 204, .34);
+  --palette-confirm-bg-1: rgba(34, 37, 42, .9);
+  --palette-confirm-bg-2: rgba(16, 17, 19, .88);
+  --palette-confirm-glow: rgba(190, 200, 214, .24);
+}
+
+#orb {
+  position: relative;
+  width: 98px;
+  height: 98px;
+  padding: 0;
+  /* Barely there: the plate draws its own rim light now, and a bright white ring
+     was half of what made the disc read as a coin instead of an opening. */
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 50%;
+  /* Opaque ground for the particle plate: the window itself is transparent, so
+     the disc needs a dark base the palette can glow against. Cool near-black
+     rather than the old warm brown — warmth here fought the plate's own bloom
+     and lifted the rim, which is exactly where depth needs the field to fall off. */
+  background: rgba(7, 6, 11, .82);
+  cursor: grab;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+
+/* The orb's appearance lives in orb-visual.mjs: this element is only the
+   surface it paints on, centred over the button's border box and clipped to
+   the disc. State-driven appearance is fed from render(), never from CSS. */
+.orb-canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 98px;
+  height: 98px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  /* Matches #orb's spring so the drawing and its box shrink as one. */
+  transition: transform 320ms cubic-bezier(.34, 1.42, .64, 1);
+}
+
+.capture-indicator {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #10182d;
+  border-radius: 50%;
+  background: #59627b;
+}
+
+#orb[data-capture-active="true"] .capture-indicator { background: #43f1a6; }
+
+/* The hover rail: quick actions live on the window's right-edge slack (31px
+   between the disc and the window edge), revealed by hovering the window or
+   focusing a rail button. Icons are inline SVG because the CSP (img-src
+   'none') and the nova:// asset allowlist rule out every image path. */
+#orb-rail {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+#orb:focus-visible { outline: var(--focus-ring-width) solid #a6d6ff; outline-offset: var(--focus-ring-offset); }
+
+/* Keyboard focus (:focus-visible) keeps the rail open; plain click focus must
+   not, or one click would pin the rail visible after the pointer leaves. */
+body:hover #orb-rail,
+#orb-rail:has(:focus-visible) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#orb-rail button, #last-result {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 50%;
+  background: rgba(7, 6, 11, .82);
+  color: rgba(244, 248, 255, .8);
+  cursor: pointer;
+}
+
+#orb-rail button:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, .28);
+  color: #fff;
+}
+
+#orb-rail button:disabled { opacity: .4; cursor: default; }
+
+#orb-rail svg, #last-result svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+#mute-toggle .icon-mic-off { display: none; }
+#mute-toggle[aria-pressed="true"] .icon-mic { display: none; }
+#mute-toggle[aria-pressed="true"] .icon-mic-off { display: block; }
+#mute-toggle[aria-pressed="true"] {
+  border-color: rgba(255, 106, 106, .4);
+  color: #ff6a6a;
+}
+
+#speaker-toggle .icon-speaker-off { display: none; }
+#speaker-toggle[aria-pressed="false"] .icon-speaker { display: none; }
+#speaker-toggle[aria-pressed="false"] .icon-speaker-off { display: block; }
+#speaker-toggle[aria-pressed="false"] {
+  border-color: rgba(255, 106, 106, .4);
+  color: #ff6a6a;
+}
+
+#camera-toggle .icon-camera { display: none; }
+#camera-toggle[aria-pressed="true"] .icon-camera { display: block; }
+#camera-toggle[aria-pressed="true"] .icon-camera-off { display: none; }
+#camera-toggle[aria-pressed="true"] {
+  border-color: rgba(67, 241, 166, .4);
+  color: #43f1a6;
+}
+#camera-toggle[data-camera-state="denied"],
+#camera-toggle[data-camera-state="unavailable"] {
+  border-color: rgba(255, 106, 106, .4);
+  color: #ff6a6a;
+}
+
+#state-label, #aec-label {
+  max-width: 150px;
+  margin: 0;
+  padding: 3px 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--radius-pill);
+  background: rgba(23, 23, 29, .88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
+  color: #f5f5f7;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .01em;
+}
+
+#codex-label {
+  max-width: 150px;
+  margin: 0;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+/* Fixed, palette-independent brightness tiers: deliberately NOT wired to
+   --palette-* so the hover palette tour (which still re-themes the orb
+   canvas and the confirmation popup) never rotates this text's colour. */
+#state-label { color: #f5f5f7; }
+#state-label[data-action='setup'] {
+  pointer-events: auto;
+  cursor: pointer;
+  border-color: rgba(255, 196, 120, .5);
+}
+#state-label[data-action='setup']:focus-visible { outline: var(--focus-ring-width) solid #a6d6ff; outline-offset: 1px; }
+#aec-label {
+  color: #d6d6d6;
+  font-size: 10px;
+  padding: 2px 7px;
+}
+
+#caption {
+  margin: 2px 0 0;
+  max-width: 153px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--radius-pill);
+  background: rgba(23, 23, 29, .88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
+  color: #f5f5f7;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .01em;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+#caption[data-role='user'] { color: #cfe6ef; }
+
+/* Errors and permission failures are semantic, so palette touring never
+   softens their fixed warning colour. Confirmation keeps its amber treatment
+   below for the same reason. */
+#shell:is(
+  [data-state='error'],
+  [data-state='configuration-required'],
+  [data-state='authentication-failed'],
+  [data-state='backend-unavailable'],
+  [data-state='microphone-restricted'],
+  [data-state='microphone-no-device'],
+  [data-state='microphone-busy'],
+  [data-state='microphone-unavailable'],
+  [data-state='audio-pipeline-error'],
+  [data-state='permission-denied']
+) #state-label { color: #ff777f; }
+
+/* A stopped backend is not a fault the user caused, so its pill leaves the
+   fixed warning red above and takes a restrained amber instead: still clearly
+   "not normal", without the alarm the orb itself no longer carries. Fixed, not
+   wired to --palette-*, for the same reason the warning colour is — a semantic
+   state must not rotate its colour during the hover palette tour. The orb's
+   own weight is carried by geometry (orb-visual.mjs), because the default
+   ember palette is already amber and a second amber there would not read. */
+#shell[data-state='disconnected'] #state-label {
+  color: #f0c07a;
+  border-color: rgba(240, 192, 122, .28);
+}
+
+/* Resting shrinks the disc to a bubble, and the window shrinks with it
+   (window-position.mjs) so it stops reserving a click-blocking square of
+   desktop. This animates the real width and height rather than a transform:
+   a transform scales the painted result but leaves the 98px layout box, which
+   the 64px window then clips into a square with two hard corners — and
+   border-radius, computed on that untouched box, cannot round it back.
+
+   The slight overshoot is the whole character of waking up. Reduced motion
+   neutralizes it through the blanket transition:none below, which is why the
+   spring lives in a transition rather than in keyframes. */
+#orb {
+  transition: width 320ms cubic-bezier(.34, 1.42, .64, 1),
+              height 320ms cubic-bezier(.34, 1.42, .64, 1);
+}
+/* #shell already centres its tracks vertically (align-content) but not
+   horizontally, and once the window is narrower than the orb's 98px column
+   that column overflows to the right rather than straddling the centre —
+   parking the bubble ~28px off-axis. Scoped to dormancy on purpose: at the
+   natural width this would also shrink the track to the status pill's own
+   max-content width, changing where that pill ellipsizes. */
+/* Guarded against bubble mode throughout: that layout absolutely positions the
+   orb against coordinates computed for its full size, and resting sizes it
+   down — at equal specificity the two would silently fight over #orb. The
+   renderer already lifts dormancy when bubbles appear; this keeps a stale
+   attribute from ever rendering as a vanished orb. */
+#shell[data-dormant='true']:not([data-bubbles='true']) { justify-content: center; }
+/* 40px inside a 64px window: the remaining 12px a side is the margin the
+   plate's own glow needs, and it keeps the bubble clear of the screen edge. */
+#shell[data-dormant='true']:not([data-bubbles='true']) #orb { width: 40px; height: 40px; }
+/* The canvas is a fixed 98px child, so it needs the scale the box no longer
+   supplies. Transforming it is safe where transforming #orb was not: it is
+   already clipped to the parent's rounded box rather than defining it. */
+#shell[data-dormant='true']:not([data-bubbles='true']) .orb-canvas { transform: translate(-50%, -50%) scale(.41); }
+/* A resting orb is the bubble and nothing else. Stated as "everything except
+   the disc" rather than a list, because the shell has six siblings that can
+   each appear on their own schedule — the status pill, the workspace pill, the
+   task banner, the caption, the AEC note, the rail — and a list would silently
+   miss whichever one is added next. That is exactly how the workspace pill
+   ended up hanging under a 40px bubble.
+
+   display, not opacity: #shell is a centred grid, so a merely transparent row
+   would still claim space and push the disc off the centre the window shrinks
+   around. The screen-reader-only live region stays: it is already clipped to a
+   pixel, so it costs nothing visually and keeps announcements working. */
+#shell[data-dormant='true']:not([data-bubbles='true']) > :not(#orb, #confirmation-announcement) {
+  display: none;
+}
+/* The capture dot is a child of #orb rather than a sibling, so the rule above
+   does not reach it. It is sized for the full disc: 11px of it covers 28% of a
+   40px bubble, reading as a blemish rather than an indicator, and resting has
+   nothing for it to report — the mic is not capturing, only the local wake
+   word is listening. */
+#shell[data-dormant='true']:not([data-bubbles='true']) .capture-indicator { display: none; }
+
+/* The two standby states let the whole window recede: the particle plate
+   supplies its own dark ground, so the disc does not also need a lit rim and a
+   near-opaque base to sit on. Muted and disconnected are the only states the
+   user leaves sitting on screen indefinitely. */
+#shell:is([data-state='muted'], [data-state='disconnected']) #orb {
+  border-color: rgba(255, 255, 255, .04);
+  background: rgba(7, 6, 11, .72);
+}
+
+#codex-label, #aec-label, #caption { display: none; }
+#shell:has(#codex-label[data-mode='confirmation']) {
+  display: block;
+}
+
+#shell:has(#codex-label[data-mode='confirmation']) #orb {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 98px;
+  height: 98px;
+  transform: translateX(-50%);
+}
+
+#shell[data-confirmation-placement='above']:has(#codex-label[data-mode='confirmation']) #orb {
+  top: 58px;
+}
+
+#shell:has(#codex-label[data-mode='confirmation']) #state-label {
+  display: none;
+}
+
+#shell:has(#codex-label[data-mode='confirmation']) #orb-rail {
+  top: 53px;
+  transform: translateY(-50%);
+  /* Five controls must fit beside the orb, clear of the confirmation capsule. */
+  gap: 1px;
+}
+
+#shell:has(#codex-label[data-mode='confirmation']) #orb-rail button {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+#shell[data-confirmation-placement='above']:has(#codex-label[data-mode='confirmation']) #orb-rail {
+  top: 107px;
+}
+
+#codex-label[data-mode='confirmation'] {
+  display: grid;
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 17px 20px;
+  column-gap: 4px;
+  row-gap: 2px;
+  align-items: center;
+  width: min(151px, calc(100vw - 10px));
+  height: 48px;
+  max-width: calc(100vw - 10px);
+  margin: 0;
+  padding: 3px 5px 4px 8px;
+  overflow: hidden;
+  border: 1px solid var(--palette-confirm-border);
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--palette-confirm-bg-1), var(--palette-confirm-bg-2));
+  box-shadow: 0 7px 20px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 237, 196, .08);
+  color: var(--palette-confirm-text);
+  font-size: 10px;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .86);
+  transform: translateX(-50%);
+  /* background-image (the gradient) isn't animatable, so only these two
+     crossfade with the hover tour; the card's tint still snaps, which reads
+     fine given how low-alpha/dark that gradient already is. */
+  transition: color var(--palette-transition-duration) linear,
+              border-color var(--palette-transition-duration) linear;
+}
+
+#shell[data-confirmation-placement='above'] #codex-label[data-mode='confirmation'] {
+  top: 4px;
+}
+
+#codex-label[data-mode='confirmation'] #codex-summary {
+  display: none;
+}
+
+#codex-label[data-mode='confirmation'] #codex-operation {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--palette-confirm-text);
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#codex-label[data-mode='confirmation'] #codex-expiry {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, .68);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#codex-confirmation-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  margin: 0;
+}
+
+#codex-confirmation-actions[hidden] { display: none; }
+#codex-confirmation-actions button[hidden] { display: none; }
+
+#codex-confirmation-actions button {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  color: rgba(224, 255, 232, .98);
+  font: 700 13px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#codex-confirmation-actions #codex-cancel {
+  border-color: rgba(255, 103, 103, .46);
+  background: rgba(153, 32, 42, .28);
+  color: #ff777f;
+}
+
+#codex-confirmation-actions button:disabled {
+  cursor: default;
+  opacity: .42;
+}
+
+#codex-label[data-mode='project'] {
+  display: block;
+  width: min(150px, calc(100vw - 12px));
+  max-width: calc(100vw - 12px);
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: var(--radius-pill);
+  background: rgba(23, 23, 29, .88);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .28);
+  color: rgba(255, 255, 255, .82);
+  font-weight: 600;
+  text-align: center;
+  white-space: normal;
+  line-height: 12px;
+}
+
+#codex-label[data-mode='project'] #codex-summary {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+#shell[data-bubbles='true'] #codex-label[data-mode='project'] {
+  position: absolute;
+  top: calc(var(--bubble-orb-y) + 87px);
+  left: var(--bubble-orb-x);
+  transform: translateX(-50%);
+}
+#shell:not([data-bubbles='true']):has(#codex-label[data-mode='project']) #orb-rail {
+  top: 0;
+  transform: none;
+  gap: 1px;
+}
+
+/* Only ever populated during confirmation mode (state.mjs sets this text
+   exclusively from the pending-confirmation operation), so it tracks the
+   card's palette colour rather than a fixed tone. */
+#codex-operation {
+  overflow: hidden;
+  color: var(--palette-confirm-text);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transition: color var(--palette-transition-duration) linear;
+}
+
+#codex-expiry {
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* High contrast trades the nebula for a plain two-tone disc: no glow, no
+   translucency, nothing whose meaning depends on subtle colour. The alert
+   states keep the flat red the gradient halo used to carry, and the capture
+   indicator stays above the generated disc. */
+@media (prefers-contrast: more) {
+  #orb { border: 2px solid white; background: black; }
+  .orb-canvas { display: none; }
+  #orb::after {
+    content: '';
+    position: absolute;
+    inset: 19px;
+    border-radius: 50%;
+    background: white;
+  }
+  /* This fallback disc renders under prefers-contrast regardless of which
+     particle palette (ember or graphite) is active — it is a system-level
+     accessibility path, not a palette one — so its alert colour must not
+     silently track either palette's own error hex. #ff3b30 is a fixed,
+     deliberately palette-neutral red, chosen only for strong contrast against
+     the flat black/white disc this media query already draws. */
+  [data-state="disconnected"] #orb::after,
+  [data-state="error"] #orb::after,
+  [data-state="configuration-required"] #orb::after,
+  [data-state="authentication-failed"] #orb::after,
+  [data-state="backend-unavailable"] #orb::after,
+  [data-state="microphone-restricted"] #orb::after,
+  [data-state="microphone-no-device"] #orb::after,
+  [data-state="microphone-busy"] #orb::after,
+  [data-state="microphone-unavailable"] #orb::after,
+  [data-state="audio-pipeline-error"] #orb::after,
+  [data-state="permission-denied"] #orb::after { background: #ff3b30; }
+  /* The standby softening (outside this media query) out-specifies the plain
+     #orb rule above — #shell:is([data-state=...]) adds an ID and an attribute —
+     so it must be neutralized here explicitly, exactly like the confirmation
+     title below. Without this, muted and disconnected keep a 4%-opaque border
+     and a translucent ground while the canvas that would have drawn their
+     boundary is hidden, leaving the disc with no visible edge at all. */
+  #shell:is([data-state='muted'], [data-state='disconnected']) #orb {
+    border: 2px solid white;
+    background: black;
+  }
+  /* The inset is a fixed margin around a 98px box, so resting's 40px box turns
+     the same 19px into a 2px speck. Under this media query the canvas is
+     hidden and this disc is the orb's entire content, so an unscaled inset
+     leaves a resting user with an empty white ring. 7px keeps the disc at the
+     same share of the box it sits in. */
+  #shell[data-dormant='true']:not([data-bubbles='true']) #orb::after { inset: 7px; }
+  /* Same cascade problem for the amber standby pill: high contrast is a
+     system-level path, so the semantic colour must yield to it. */
+  #shell[data-state='disconnected'] #state-label {
+    color: white;
+    border: 2px solid white;
+  }
+  .capture-indicator, .unread-indicator { z-index: 1; }
+  #state-label, #codex-label, #aec-label, #caption {
+    color: white;
+    background: black;
+    border: 2px solid white;
+    box-shadow: none;
+    text-shadow: none;
+  }
+  /* The confirmation title override (index.css, outside this media query)
+     out-specifies the plain #state-label rule above (#shell:has(...) adds
+     two more ID selectors), so it must be neutralized here explicitly with
+     matching specificity or it keeps its palette colour/glow/stroke. */
+  #shell:has(#codex-label[data-mode='confirmation']) #state-label {
+    color: white;
+    text-shadow: none;
+  }
+  #codex-label[data-mode='confirmation'] {
+    border: 2px solid white;
+    background: black;
+    box-shadow: none;
+    color: white;
+  }
+  #orb-rail button, #last-result { border: 2px solid white; background: black; color: white; }
+  #mute-toggle[aria-pressed="true"] { color: #ff3b30; border-color: #ff3b30; }
+  #speaker-toggle[aria-pressed="false"] { color: #ff3b30; border-color: #ff3b30; }
+  #camera-toggle[aria-pressed="true"] { color: #43f1a6; border-color: #43f1a6; }
+  #camera-toggle[data-camera-state="denied"],
+  #camera-toggle[data-camera-state="unavailable"] { color: #ff3b30; border-color: #ff3b30; }
+}
+
+.progress-bubble-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 16.5px;
+  max-height: 33px;
+  padding-right: 28px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.progress-bubble-origin { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #c6b9d4; font-size: 10px; font-weight: 600; }
+.progress-bubble[data-expanded='true'] { height: auto; flex-basis: auto; max-height: 160px; }
+.progress-bubble[data-expanded='true'] .progress-bubble-text {
+  display: block;
+  -webkit-line-clamp: unset;
+  max-height: 146px;
+  overflow-y: auto;
+}
+.progress-bubble-toggle {
+  position: absolute; right: 7px; bottom: 6px;
+  padding: 0; border: 0; background: #13161f; color: #a6d6ff;
+  font: 10px/16.5px system-ui, sans-serif; cursor: pointer;
+}
+.progress-bubble-toggle[hidden] { display: none; }
+#last-result[hidden] { display: none; }
+
+/* Result access sits opposite the four existing controls, clear of the workspace pill. */
+#last-result { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); opacity: 0; pointer-events: none; }
+body:hover #last-result, #last-result:focus-visible { opacity: 1; pointer-events: auto; }
+#shell[data-bubbles='true'] #last-result { left: max(3px, calc(var(--bubble-orb-x) - 77px)); top: var(--bubble-orb-y); }
+
+/* Keep the result entry out of the orb until its interaction is redesigned. */
+#last-result { display: none; }
+
+/* ── Companion form (pet vs floating orb) ─────────────────────────────────
+   The floating window follows the same form setting: pet keeps a portrait in
+   the disc, orb keeps the particle canvas. The pet borrows the orb's own state
+   vocabulary for a small aura ring, so listening/speaking read at a glance
+   without pretending to be a second particle field. */
+#shell[data-companion-form=pet] .orb-canvas{display:none!important}
+#shell[data-companion-form=pet] .orb-idle-avatar img{object-fit:cover;background:#fbf4e8;animation:companion-float 5.5s ease-in-out infinite}
+#shell[data-companion-form=pet][data-state=listening] .orb-idle-avatar img{animation:companion-listen 1.5s ease-in-out infinite}
+#shell[data-companion-form=pet][data-state=speaking] .orb-idle-avatar img{animation:companion-speak .9s ease-in-out infinite}
+#shell[data-companion-form=pet] .orb-idle-avatar::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  border:2px solid var(--companion-ring);box-shadow:inset 0 0 18px var(--companion-glow);
+  opacity:var(--companion-aura-opacity);
+  animation:var(--companion-aura-animation) var(--companion-aura-duration) ease-in-out infinite;
+  transition:opacity .35s ease,border-color .35s ease,box-shadow .35s ease;
+}
+@keyframes companion-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes companion-listen{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes companion-speak{0%,100%{transform:scale(1)}45%{transform:scale(1.04)}}
+@keyframes companion-aura-breathe{0%,100%{opacity:var(--companion-aura-opacity);transform:scale(.996)}50%{opacity:calc(var(--companion-aura-opacity) + .12);transform:scale(1.004)}}
+@keyframes companion-aura-pulse{0%,100%{opacity:var(--companion-aura-opacity);transform:scale(.994)}50%{opacity:1;transform:scale(1.012)}}
+@media(prefers-reduced-motion:reduce){
+  #shell[data-companion-form=pet] .orb-idle-avatar img{animation:none!important}
+  #shell[data-companion-form=pet] .orb-idle-avatar::after{animation:none!important}
+}
+@media(forced-colors:active){
+  #shell[data-companion-form=pet] .orb-idle-avatar::after{border-color:CanvasText;box-shadow:none;opacity:1}
+}
+
+
+/* ── Companion state aura ─────────────────────────────────────────────────
+   One state vocabulary, two consumers: the floating window (#shell) and the
+   chat pane. Fixed semantic colors match the state-label treatment: an error
+   must not rotate hue with the skin palette, and listening/speaking must stay
+   legible over every pet portrait. The aura is decorative; the existing
+   role=status labels remain the accessible source of truth. */
+:where(#shell, .chat-pane){
+  --companion-ring:rgba(255,228,194,.46);
+  --companion-glow:rgba(255,197,135,.16);
+  --companion-aura-animation:companion-aura-breathe;
+  --companion-aura-duration:5.2s;
+  --companion-aura-opacity:.55;
+}
+[data-companion-state='idle'],[data-companion-state='inactive']{
+  --companion-ring:rgba(255,228,194,.46);--companion-glow:rgba(255,197,135,.16);
+  --companion-aura-animation:companion-aura-breathe;--companion-aura-duration:5.2s;--companion-aura-opacity:.55;
+}
+[data-companion-state='candidate'],[data-companion-state='listening']{
+  --companion-ring:#86e5ff;--companion-glow:rgba(93,210,255,.34);
+  --companion-aura-animation:companion-aura-pulse;--companion-aura-duration:1.7s;--companion-aura-opacity:.92;
+}
+[data-companion-state='speaking']{
+  --companion-ring:#ffb46b;--companion-glow:rgba(255,164,88,.36);
+  --companion-aura-animation:companion-aura-pulse;--companion-aura-duration:.98s;--companion-aura-opacity:.96;
+}
+[data-companion-state='booting'],[data-companion-state='reconnecting']{
+  --companion-ring:#b8a7ff;--companion-glow:rgba(146,127,255,.26);
+  --companion-aura-animation:companion-aura-pulse;--companion-aura-duration:2.4s;--companion-aura-opacity:.68;
+}
+[data-companion-state='muted']{
+  --companion-ring:rgba(205,208,218,.34);--companion-glow:transparent;
+  --companion-aura-animation:none;--companion-aura-duration:5.2s;--companion-aura-opacity:.34;
+}
+[data-companion-state='disconnected']{
+  --companion-ring:#f0c07a;--companion-glow:rgba(240,192,122,.22);
+  --companion-aura-animation:companion-aura-breathe;--companion-aura-duration:4.4s;--companion-aura-opacity:.62;
+}
+[data-companion-state='error'],[data-companion-state='configuration-required'],
+[data-companion-state='authentication-failed'],[data-companion-state='backend-unavailable'],
+[data-companion-state='permission-denied'],[data-companion-state='microphone-restricted'],
+[data-companion-state='microphone-no-device'],[data-companion-state='microphone-busy'],
+[data-companion-state='microphone-unavailable'],[data-companion-state='audio-pipeline-error']{
+  --companion-ring:#ff7b83;--companion-glow:rgba(255,90,105,.24);
+  --companion-aura-animation:none;--companion-aura-duration:4s;--companion-aura-opacity:.78;
+}
+
+/* Collapsed orb: the task summary moves to the window's top edge, which is empty
+   in the pet form, so it can never cover the status label under the orb. The
+   confirmation banner keeps priority (the extras are already hidden then). */
+body[data-presentation-mode='orb'] #personal-orb-host .personal-orb-extras {
+  top: 6px;
+  bottom: auto;
+  left: 8px;
+  right: 8px;
+}
+/* While a task chip is visible the extra top inset keeps it clear of the unread
+   dot and of the orb itself on the shortest collapsed windows. */
+body[data-presentation-mode='orb'] #personal-orb-host .personal-orb-task {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+}
+/* Bubble mode is an absolute, orb-relative layout: the bubble stack owns the window's top edge
+   (its bottom is --bubble-orb-y - 55px) and the task banner starts at --bubble-orb-y + 125px. The
+   chip therefore leaves the top edge and takes the free slot under the status label (label ends
+   at +74px; the project label that normally uses +87px is hidden while the chip shows), centred on
+   the orb so left/right/center alignment all follow it. 160px keeps it inside the window because
+   main keeps the orb at least 80 CSS px from either side. */
+body[data-presentation-mode='orb'] #shell[data-bubbles='true'] #personal-orb-host .personal-orb-extras {
+  top: calc(var(--bubble-orb-y) + 87px);
+  bottom: auto;
+  left: var(--bubble-orb-x);
+  right: auto;
+  width: max-content;
+  max-width: 160px;
+  transform: translateX(-50%);
+}

@@ -1,0 +1,86 @@
+name: Vendor smolagents source
+# NEEL import trigger: pinned upstream source snapshot
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - .github/workflows/vendor-smolagents.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-smolagents-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    name: Fetch and vendor pinned upstream source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout NEEL feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          fetch-depth: 0
+
+      - name: Fetch exact upstream revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/smolagents
+          git -C /tmp/smolagents remote add origin https://github.com/huggingface/smolagents.git
+          git -C /tmp/smolagents fetch --depth 1 origin 12c1bc820eca50ace6f80a21d90426d41d74f845
+          git -C /tmp/smolagents checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/smolagents rev-parse HEAD)" = "12c1bc820eca50ace6f80a21d90426d41d74f845"
+
+      - name: Copy package source and required notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf vendor/smolagents
+          mkdir -p vendor/smolagents
+          cp -a /tmp/smolagents/src vendor/smolagents/src
+          cp /tmp/smolagents/LICENSE vendor/smolagents/LICENSE
+          cp /tmp/smolagents/README.md vendor/smolagents/README.md
+          cp /tmp/smolagents/SECURITY.md vendor/smolagents/SECURITY.md
+          cp /tmp/smolagents/pyproject.toml vendor/smolagents/pyproject.toml
+          cat > vendor/smolagents/UPSTREAM.md <<'EOF'
+          Upstream: https://github.com/huggingface/smolagents
+          Tag: v1.26.0
+          Commit: 12c1bc820eca50ace6f80a21d90426d41d74f845
+          License: Apache-2.0 (see LICENSE)
+          Imported by NEEL GitHub Actions; no upstream code was executed.
+          EOF
+          test -d vendor/smolagents/src/smolagents
+          test -s vendor/smolagents/LICENSE
+
+      - name: Validate source tree without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f vendor/smolagents/src/smolagents/__init__.py
+          find vendor/smolagents/src/smolagents -type f -name '*.py' | sort > /tmp/smolagents-python-files.txt
+          test -s /tmp/smolagents-python-files.txt
+          echo "Python source files copied: $(wc -l < /tmp/smolagents-python-files.txt)"
+          echo "No package installation, import, provider call, or generated-code execution was performed."
+
+      - name: Commit vendored source to the same feature branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/smolagents
+          if git diff --cached --quiet; then
+            echo "Pinned source is already present; no commit required."
+            exit 0
+          fi
+          git commit -m "vendor(smolagents): import pinned v1.26.0 source"
+          git push origin HEAD:feature/neel-independent-developer-runtime-v0.1

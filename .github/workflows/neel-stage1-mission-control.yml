@@ -1,0 +1,86 @@
+name: NEEL Stage 1 Mission Control
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - 'docs/missions/NEEL_STAGE_1_MISSION_CONTROL.md'
+      - '.github/workflows/neel-stage1-mission-control.yml'
+      - 'src/neel_core/**'
+      - 'tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-stage1-mission-control
+  cancel-in-progress: false
+
+jobs:
+  audit-and-test:
+    if: github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout feature branch without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Validate Stage 1 mission document
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("docs/missions/NEEL_STAGE_1_MISSION_CONTROL.md")
+          text = path.read_text(encoding="utf-8")
+          required = ("Objective", "Required work", "Safety", "Evidence report", "Acceptance gate")
+          missing = [item for item in required if item not in text]
+          if missing:
+              raise SystemExit("Mission document missing sections: " + ", ".join(missing))
+          if len(text) > 20000:
+              raise SystemExit("Mission document exceeds size limit")
+          print(f"Mission document validated ({len(text)} characters)")
+          PY
+      - name: Install local package
+        run: python -m pip install --no-deps -e .
+      - name: Run deterministic repository test suite
+        run: python -m unittest discover -s tests -v
+      - name: Record execution boundary
+        if: always()
+        run: |
+          mkdir -p neel-stage1-evidence
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = {
+              "mission": "NEEL-STAGE-1-MISSION-CONTROL",
+              "status": "tests_completed_review_required",
+              "scope": "stage_1_mission_control",
+              "repository_write": False,
+              "model_provider_called": False,
+              "generated_code_executed": False,
+              "git_write": False,
+              "commit": False,
+              "push": False,
+              "merge": False,
+              "deploy": False,
+              "note": "This workflow validates the mission document and runs the existing deterministic test suite. It does not implement code or prove model-backed autonomous execution."
+          }
+          Path("neel-stage1-evidence/report.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(report, indent=2))
+          PY
+      - name: Upload Stage 1 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-stage1-mission-control-evidence-${{ github.run_id }}
+          path: neel-stage1-evidence/
+          if-no-files-found: error
+          retention-days: 7

@@ -94,6 +94,18 @@
         <p id="server-task-feedback" aria-live="polite"></p>
       </form>
       <ul id="server-task-list" class="task-list"><li>برای مشاهده وظایف سرور وارد حساب نیل شو.</li></ul>
+      <section class="panel task-desk" aria-labelledby="development-mission-heading">
+        <div class="section-head"><div><span class="eyebrow">هسته توسعه مستقل</span><h2 id="development-mission-heading">مأموریت‌های توسعه نیل</h2></div></div>
+        <form id="development-mission-form" class="task-form">
+          <label for="development-mission-request">شرح مأموریت برای بررسی و توسعه</label>
+          <textarea id="development-mission-request" rows="3" maxlength="4000" required placeholder="مثلاً: مسیر امن اجرای تست‌ها را بررسی و نواقص را گزارش کن…"></textarea>
+          <button type="submit">ثبت مأموریت توسعه</button>
+          <p class="task-hint">مأموریت در صف پایدار سرور ثبت می‌شود. تا زمان فعال‌شدن چرخه امن توسعه، این بخش به‌تنهایی مجوز اجرای کد، اعمال Patch یا نوشتن در Git نمی‌دهد.</p>
+          <p id="development-mission-feedback" aria-live="polite"></p>
+        </form>
+        <div class="task-list-head"><h3>مأموریت‌های ثبت‌شده در سرور</h3><button id="refresh-development-missions" class="secondary" type="button">نوسازی</button></div>
+        <ul id="development-mission-list" class="task-list"><li>برای مشاهده مأموریت‌ها وارد حساب نیل شو.</li></ul>
+      </section>
     </section>
     <p class="team-disclaimer">این ساختار، چیدمان و شرح وظایف اولیه تیم آینده است؛ دستیارهای تخصصی هنوز به‌صورت عامل‌های مستقل ساخته و فعال نشده‌اند.</p>
   </section>

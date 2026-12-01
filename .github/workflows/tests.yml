@@ -24,8 +24,22 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check PR diff for whitespace errors
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
-          git diff --check origin/security/chat-bridge-hardening-v0.2...HEAD
+          set -euo pipefail
+          BASE_SHA="${PR_BASE_SHA:-}"
+          if [ -z "$BASE_SHA" ]; then
+            BASE_SHA="${PUSH_BEFORE_SHA:-}"
+          fi
+          if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git diff --check "$BASE_SHA...HEAD"
+          elif git rev-parse --verify HEAD^ >/dev/null 2>&1; then
+            git diff --check HEAD^ HEAD
+          else
+            git diff --check HEAD
+          fi
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

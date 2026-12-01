@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Sumele angajate nu sunt atribuite niciunei linii de cost.",
+      "suggestion": "Legați liniile contractului sau ale comenzii de linii de cost, pentru ca banii să apară la locul potrivit."
+    },
+    "certified_over_committed": {
+      "fail": "Lucrările certificate depășesc valoarea atribuită plus modificările aprobate.",
+      "suggestion": "Aprobați modificarea care acoperă lucrările suplimentare sau verificați cererea de plată."
+    },
+    "forecast_over_plan": {
+      "fail": "Prognoza depășește suma planificată.",
+      "suggestion": "Verificați sursa prognozei; dacă vă așteptați la economii, introduceți o prognoză manuală cu motivul."
+    },
+    "forecast_over_target": {
+      "fail": "Prognoza depășește costul țintă al pozițiilor de pe această linie de cost.",
+      "suggestion": "Comparați comenzile și subcontractele cu prețurile țintă; înregistrați o prognoză manuală motivată dacă ținta nu mai este valabilă."
+    },
+    "partly_awarded": {
+      "fail": "Doar o parte din suma planificată este atribuită; prognozei îi pot lipsi lucrări încă de atribuit.",
+      "suggestion": "Dacă pe această linie mai sunt lucrări de atribuit, introduceți o prognoză manuală."
+    },
+    "pending_changes": {
+      "fail": "Ordinele de modificare așteaptă o decizie.",
+      "suggestion": "Decideți asupra ordinelor de modificare în așteptare; prognoza nu le include încă."
+    },
+    "snapshot_stale": {
+      "fail": "De peste o lună nu a fost salvată nicio prognoză.",
+      "suggestion": "Salvați un instantaneu al prognozei, pentru ca istoricul costurilor să rămână lizibil."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Codul de cont {code} apare de mai multe ori în structura de costuri.",
+      "suggestion": "Păstrați un singur cont pe cod și mutați pe el liniile sale de cost."
+    },
+    "mixed_standard": {
+      "fail": "Structura de costuri amestecă clasificări: {standards}.",
+      "suggestion": "Construiți structura dintr-o singură clasificare; mapați celelalte coduri pe aceasta."
+    },
+    "account_parent_cycle": {
+      "fail": "Contul {code} este propriul său strămoș prin {count} conturi.",
+      "suggestion": "Dați unuia dintre aceste conturi un cont părinte din afara buclei."
+    },
+    "account_too_deep": {
+      "fail": "Contul {code} este pe nivelul {level}, mai adânc decât cele {max} niveluri ale clasificării sale.",
+      "suggestion": "Atașați contul unui părinte în limita adâncimii clasificării."
+    },
+    "no_account": {
+      "fail": "{count} linii de cost în valoare de {amount} nu sunt pe niciun cont (prima: {code}).",
+      "suggestion": "Dați acestor poziții un cod din clasificarea structurii sau atribuiți liniile de cost unui cont."
+    },
+    "invalid_account": {
+      "fail": "{count} linii de cost în valoare de {amount} sunt pe un cont închis sau care nu acceptă înregistrări (prima: {code}).",
+      "suggestion": "Mutați liniile de cost pe un cont deschis care acceptă înregistrări."
+    },
+    "own_amount_on_parent": {
+      "fail": "Contul {code} are subconturi și, în plus, o sumă proprie de {amount}.",
+      "suggestion": "Mutați suma proprie pe un subcont sau păstrați-o ca rezervă deliberată."
+    },
+    "rollup_mismatch": {
+      "fail": "Totalul structurii {reported} diferă de suma părților sale {expected} cu {difference}.",
+      "suggestion": "Reîncărcați structura; dacă diferența rămâne, verificați conturile fără părinte."
+    },
+    "allocation_incomplete": {
+      "fail": "Cotele poziției {ordinal} însumează {total}{unit} în loc de {expected}{unit}.",
+      "suggestion": "Ajustați cotele astfel încât întreaga poziție să fie repartizată, nici mai mult, nici mai puțin."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Poziția {ordinal} este împărțită parțial procentual și parțial pe cantitate.",
+      "suggestion": "Împărțiți poziția într-un singur fel."
+    },
+    "vector_not_inherited": {
+      "fail": "Linia de contract {code} este pe o linie de cost la care poziția sa din devizul de lucrări nu este atribuită.",
+      "suggestion": "Puneți linia înapoi pe liniile de cost ale poziției sau înregistrați derogarea cu un motiv."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Rezerva de risc „{markup}” se calculează pe o bază care include deja linia de profit „{profit}”, astfel încât se aplică o marjă banilor rezervați pentru risc",
+      "suggestion": "Aplicați această linie la costul direct, cu excepția cazului în care metoda standard a pieței plasează deliberat riscul după cheltuielile indirecte și profit"
+    },
+    "order_is_declared": {
+      "fail": "Locul {order} din ordinea de calcul este folosit de mai multe linii de adaos: {markups}",
+      "suggestion": "Atribuiți fiecărei linii un loc distinct, pentru a stabili clar ce adaosuri intră în baza următoarelor"
+    },
+    "percentage_within_band": {
+      "fail": "„{markup}” este {percentage}% ca linie din categoria {category}, în afara intervalului plauzibil de la 0 la {ceiling}%",
+      "suggestion": "Verificați separatorul zecimal. Linia este oricum calculată exact conform valorii introduse"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "„{markup}” se aplică la „{apply_to}”, dar nu există linii precedente, deci se calculează doar asupra costului direct",
+      "suggestion": "Mutați-o după liniile care trebuie să intre în baza sa sau aplicați-o la costul direct"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" oferă {percentage}% față de lista de prețuri unitare, în afara intervalului plauzibil de plus/minus {band}%",
+      "duplicate": "\"{markup}\" este o a doua majorare sau reducere pentru aceeași sferă ca \"{other}\", deci cele două se cumulează",
+      "suggestion": "Păstrați o singură majorare sau reducere pe deviz sau capitol și verificați semnul și separatorul zecimal. Linia este prețuită exact cum a fost introdusă, oricum"
+    }
+  },
+  "common": {
+    "ok": "În regulă"
+  },
+  "export": {
+    "generated": "Generat",
+    "content_digest": "Amprenta conținutului"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Lucrătorul {worker} are înregistrate {hours} h în această zi, peste limita de {max} h",
+      "suggestion": "Repartizați orele pe ziua sau lucrătorul corect înainte de trimitere"
+    },
+    "line_complete": {
+      "fail": "Linia {line} este incompletă: {reason}",
+      "labour_xor_plant": "trebuie înregistrată fie manoperă, fie utilaj, nu ambele și nici niciuna",
+      "hours_positive": "numărul de ore trebuie să fie mai mare decât zero",
+      "cost_code_required": "este necesar un cod de cost",
+      "suggestion": "Completați linia înainte de trimiterea pontajului"
+    },
+    "cost_code_resolves": {
+      "fail": "Codul '{code}' de pe linia {line} nu corespunde niciunei poziții din lista de cantități sau WBS din acest proiect",
+      "suggestion": "Alegeți un cod de cost sau WBS care există în lista de cantități a proiectului"
+    },
+    "daywork_needs_variation": {
+      "fail": "Linia {line} de lucrări în regie nu este legată de o modificare deschisă",
+      "suggestion": "Legați lucrările în regie de modificarea în baza căreia au fost dispuse"
+    },
+    "plant_needs_equipment": {
+      "fail": "Linia {line} de utilaj nu indică niciun echipament",
+      "suggestion": "Atașați utilajul pentru a putea calcula costul orelor de funcționare"
+    },
+    "approved_immutable": {
+      "fail": "Acest pontaj are starea {status} și nu poate fi editat",
+      "suggestion": "Înregistrați un pontaj de stornare pentru a corecta orele aprobate"
+    },
+    "offline_clock_plausible": {
+      "fail": "Dispozitivul care a înregistrat această zi era cu {minutes} minute înaintea ceasului serverului",
+      "suggestion": "Reglați ceasul dispozitivului pentru a putea citi orele înregistrate în ordinea corectă"
+    },
+    "offline_sync_delay": {
+      "fail": "Lucrările au fost executate la {date}, dar datele au ajuns la birou abia după {days} zile",
+      "suggestion": "Verificați orele față de ziua efectiv lucrată înainte de aprobare; decontarea poate fi deja închisă"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Rândul {line} înregistrează lucru de la {start} până la {end} în data de {date}, în intervalul interdicției de la prânz pentru lucrul în aer liber, de la {ban_from} până la {ban_to}",
+      "suggestion": "Dacă lucrarea s-a desfășurat în aer liber, în soare direct, mutați-o în afara orelor de interdicție; lucrările în spații închise și sectoarele exceptate nu sunt afectate"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} a pontat intrarea la {time}, la {distance} m în afara gardului șantierului, iar niciun supervizor nu a aprobat-o",
+      "suggestion": "Cereți unui supervizor să aprobe sau să respingă pontajul, cu un motiv"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} are ture suprapuse care încep la {first} și la {second}",
+      "suggestion": "Corectați orele de intrare sau de ieșire, astfel încât turele să nu se suprapună"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} a pontat intrarea la {time} și nu a pontat niciodată ieșirea",
+      "suggestion": "Înregistrați ora de ieșire sau introduceți tura manual în foaia de pontaj"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} propuneri de extragere a cantităților așteaptă încă verificarea și nu sunt evaluate aici",
+      "suggestion": "Parcurgeți lista de verificare pentru ca volumele confirmate să corespundă desenului"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Poziția {ordinal} nu poate avea cantitatea zero sau lipsă",
+      "suggestion": "Introduceți o cantitate mai mare decât 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Poziția {ordinal} ar trebui să aibă un preț unitar",
+      "suggestion": "Atribuiți un preț din baza de costuri"
+    },
+    "position_has_description": {
+      "fail": "Poziția {ordinal} nu poate avea descrierea goală"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Numărul duplicat '{ordinal}' a fost găsit în {count} poziții"
+    },
+    "unit_rate_in_range": {
+      "fail": "Poziția {ordinal}: prețul {rate} este >{threshold} (de 5 ori mediana)",
+      "suggestion": "Verificați acest preț unitar – este neobișnuit de mare"
+    },
+    "negative_values": {
+      "fail": "Poziția {ordinal} are valori negative: {details}",
+      "suggestion": "Corectați valorile negative – folosiți numere pozitive"
+    },
+    "unrealistic_rate": {
+      "fail": "Poziția {ordinal}: detalii: {details}",
+      "suggestion": "Verificați această valoare – pare nerealist de mare",
+      "not_assessed_no_currency": "{count} poziții nu au fost evaluate: lista de cantități nu indică moneda, deci pragurile monetare (exprimate în {reference}) nu au putut fi convertite în moneda sa",
+      "not_assessed_no_currency_suggestion": "Setați moneda proiectului sau înregistrați o monedă pentru poziții",
+      "not_assessed_no_rate": "{count} poziții în {currency} nu au fost evaluate: nu există un curs de la {reference} la {currency}, deci pragurile monetare nu au putut fi convertite pentru această listă de cantități",
+      "not_assessed_no_rate_suggestion": "Adăugați un curs de la {reference} la {currency} în registrul cursurilor valutare sau în cursurile proiectului"
+    },
+    "total_mismatch": {
+      "fail": "Poziția {ordinal}: calculat {computed} != stocat {stored} (diferență={diff})",
+      "suggestion": "Recalculați totalul = cantitate × preț unitar"
+    },
+    "resource_split_mismatch": {
+      "fail": "Poziția {ordinal}: subtotalul resurselor {subtotal} diferă de prețul unitar {rate} cu {diff}",
+      "suggestion": "Verificați cantitățile și prețurile resurselor – suma lor pe unitate trebuie să corespundă prețului unitar al poziției"
+    },
+    "empty_unit": {
+      "fail": "Poziția {ordinal} are unitatea de măsură goală sau lipsă",
+      "suggestion": "Atribuiți o unitate de măsură (m, m2, m3, kg, buc., sumă forfetară etc.)"
+    },
+    "section_without_items": {
+      "fail": "Secțiunea {ordinal} ({title}) nu are poziții subordonate",
+      "suggestion": "Adăugați poziții în această secțiune sau eliminați secțiunea goală"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Poziția {ordinal}: prețul unitar {rate}/{unit} depășește pragul de referință {threshold}/{unit} – poate fi nerealist",
+      "suggestion": "Verificați prețul – prețurile obișnuite pentru {unit} ar trebui să fie sub {threshold}. Verificați unitatea și separatorul zecimal.",
+      "not_assessed_no_currency": "{count} poziții nu au fost evaluate: lista de cantități nu indică moneda, deci pragurile de referință (exprimate în {reference}) nu au putut fi convertite în moneda sa",
+      "not_assessed_no_currency_suggestion": "Setați moneda proiectului sau înregistrați o monedă pentru poziții",
+      "not_assessed_no_rate": "{count} poziții în {currency} nu au fost evaluate: nu există un curs de la {reference} la {currency}, deci pragurile de referință nu au putut fi convertite pentru această listă de cantități",
+      "not_assessed_no_rate_suggestion": "Adăugați un curs de la {reference} la {currency} în registrul cursurilor valutare sau în cursurile proiectului"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} din {total_count} poziții ({percent}) folosesc sume forfetare – peste pragul {threshold}",
+      "suggestion": "Descompuneți pozițiile forfetare în cantități măsurate (m, m2, m3, kg, buc.) pentru o estimare mai precisă"
+    },
+    "cost_concentration": {
+      "fail": "Poziția {ordinal} reprezintă {share} din costul total al listei de cantități ({value} din {grand_total}) – peste pragul {threshold}",
+      "suggestion": "Împărțiți poziția în elemente mai mici sau verificați costul – o singură poziție nu ar trebui să domine devizul"
+    },
+    "currency_consistency": {
+      "fail": "Au fost găsite monede diferite: {currencies}",
+      "suggestion": "Folosiți o singură monedă în întreaga listă de cantități"
+    },
+    "measurement_consistency": {
+      "fail": "Lista de cantități combină unități metrice și imperiale – folosiți consecvent un singur sistem",
+      "suggestion": "Convertiți toate cantitățile fie în unități metrice, fie în unități imperiale"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Impactul reviziei asupra costului, de {amount}, nu este încă înregistrat ca modificare",
+      "suggestion": "Creați o cerere de modificare în ciornă din această comparație de revizii pentru a urmări variația costului"
+    },
+    "base_date_readable": {
+      "fail": "Data de bază '{base_date}' nu este o dată validă, deci devizul este taxat la cota de azi în loc de cota aferentă datei sale",
+      "suggestion": "Indicați baza de preț ca zi, lună, trimestru sau an ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Data fiscală '{tax_date}' nu este o dată validă, deci devizul este taxat la cota de azi în loc de cota aferentă datei sale",
+      "suggestion": "Indicați data fiscală ca zi, lună, trimestru sau an ({shapes}), sau ștergeți-o pentru a folosi data de bază a devizului"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Import din {format}: poziția {ordinal}, {field} nu a ajuns intact (fișier: {original}, deviz: {written})",
+      "fail_export": "Export în {format}: poziția {ordinal}, {field} nu a plecat intact (deviz: {original}, fișier: {written})",
+      "suggestion": "Deschideți raportul de schimb al acestui fișier, corectați linia sau sursa și repetați schimbul"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Poziției {ordinal} îi lipsește grupa de cost DIN 276 KG",
+      "suggestion": "Atribuiți o grupă de cost DIN 276 din 3 cifre (de exemplu, 330 pentru pereți)"
+    },
+    "valid_cost_group": {
+      "fail": "Cod DIN 276 nevalid '{code}' la poziția {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Poziția {ordinal}: KG {child} nu aparține grupei părinte KG {parent} (prefix așteptat '{prefix}')",
+      "suggestion": "Mutați poziția sub părintele corect sau actualizați codul KG pentru a respecta ierarhia ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "Grupa KG {group} – {group_name} lipsește din lista de cantități",
+      "suggestion": "Adăugați poziții pentru KG {group} ({group_name}) pentru o acoperire completă"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Numărul '{ordinal}' nu respectă GAEB OZ-Maske a acestui fișier",
+      "suggestion": "Folosiți OZ-Maske a fișierului, de exemplu 001.001.0010 sau 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Poziția {ordinal}: poziția terminală nu are secțiune părinte – ierarhia GAEB LV impune o Leistungsgruppe părinte",
+      "suggestion": "Atribuiți poziției o secțiune părinte (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Poziția {ordinal}: prețul unitar (Einheitspreis) {rate} este negativ (unitate='{unit}') – un preț negativ nu poate fi transferat în GAEB",
+      "zero": "Poziția {ordinal}: prețul unitar (Einheitspreis) este 0.00 (unitate='{unit}') – confirmați că este un preț zero ofertat și nu un preț lipsă",
+      "suggestion": "Introduceți un preț unitar (Einheitspreis) pozitiv sau marcați poziția drept Bedarfsposition (lucrări opționale) ori sumă forfetară (unitate='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Secțiunea principală '{ordinal}' nu are cod GAEB Leistungsbereich (se așteaptă un cod de meserie din 3 cifre, de exemplu '012')",
+      "suggestion": "Adăugați un cod de meserie din 3 cifre (Leistungsbereich) la secțiune – de exemplu '012' pentru terasamente, '013' pentru zidărie"
+    },
+    "quantity_decimals": {
+      "fail": "Poziția {ordinal}: cantitatea {quantity} are {decimals} zecimale – convenția GAEB X83 limitează numărul la 3",
+      "suggestion": "Rotunjiți cantitatea la cel mult 3 zecimale conform GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Poziția {ordinal} este o poziție la nevoie fără total: suma {total} este afișată, dar nu intră în niciun total",
+      "suggestion": "Atribuiți-o separat dacă beneficiarul o solicită; conform GAEB rămâne în afara valorii ofertei"
+    },
+    "ordinal_changed": {
+      "fail": "Poziția {ordinal}: OZ modificat față de fișierul sursă ({source}); beneficiarul potrivește oferta după OZ",
+      "suggestion": "Restabiliți OZ-ul original ca oferta și trimiterile beneficiarului să corespundă"
+    },
+    "unit_exportable": {
+      "fail": "Poziția {ordinal}: unitatea '{unit}' nu încape în câmpul GAEB QU de 4 caractere și ar fi tăiată la export",
+      "suggestion": "Folosiți un cod de unitate GAEB de cel mult 4 caractere (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Poziția {ordinal}: textul scurt are {length} caractere; exportul GAEB îl taie la 70",
+      "suggestion": "Scurtați textul scurt la 70 de caractere și păstrați detaliile în textul lung"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul de element NRM",
+      "suggestion": "Atribuiți un cod de element NRM 1/2 (de exemplu, 2.6.1 pentru pereți exteriori)"
+    },
+    "valid_element": {
+      "fail": "Cod NRM nevalid '{code}' la poziția {ordinal}"
+    },
+    "completeness": {
+      "fail": "Grupa NRM {group} – {group_name} lipsește din lista de cantități",
+      "suggestion": "Adăugați poziții pentru grupa NRM {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Planul de costuri nu indică data de bază la care sunt valabile prețurile",
+      "suggestion": "Înregistrați data de bază în deviz. Fără ea nu se poate stabili dacă un preț este depășit sau ce inflație mai trebuie adăugată"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Planul de costuri nu indică etapa de proiectare pentru care a fost întocmit",
+      "suggestion": "Înregistrați etapa. Precizia așteptată depinde de etapa în care a fost întocmit planul; omiterea ei creează așteptări greșite"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Planul de costuri nu cuprinde cheltuielile antreprenorului general cu organizarea și funcționarea șantierului, nici ca grupa {group}, nici ca adaos",
+      "overheads_and_profit": "Planul de costuri nu cuprinde cheltuielile indirecte și profitul antreprenorului general, nici ca grupa {group}, nici ca adaos",
+      "suggestion": "Adăugați costul ca element al unei grupe NRM sau ca adaos la lucrările măsurate. Ambele variante sunt corecte; omiterea lui face costul lucrărilor incomplet"
+    },
+    "risk_allowance_present": {
+      "fail": "Planul de costuri nu are rezervă de risc",
+      "suggestion": "Adăugați o rezervă de risc ca grupa NRM 13 sau ca linie de rezervă. Un plan fără rezervă prezintă o singură valoare ca și cum ar fi certă"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul MasterFormat",
+      "suggestion": "Atribuiți un cod MasterFormat (de exemplu, 03 30 00 pentru beton turnat la fața locului)"
+    },
+    "valid_division": {
+      "fail": "Cod MasterFormat nevalid '{code}' la poziția {ordinal}",
+      "suggestion": "Folosiți formatul MasterFormat din 6 cifre: XX XX XX (de exemplu, 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Diviziunea {division} – {division_name} lipsește din lista de cantități",
+      "suggestion": "Adăugați poziții pentru diviziunea {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul SINAPI",
+      "suggestion": "Atribuiți un cod de compoziție SINAPI (de exemplu, 87878 pentru beton C30)"
+    },
+    "valid_code": {
+      "fail": "Cod SINAPI nevalid '{code}' la poziția {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Poziției {ordinal} îi lipsește secțiunea NBR 12721",
+      "suggestion": "Etichetați poziția cu o secțiune NBR 12721 (S1 = preliminares, S2 = infra-estrutura, ..., S11 = serviços complementares)"
+    },
+    "valid_section": {
+      "fail": "Secțiunea NBR 12721 '{code}' la poziția {ordinal} nu este una dintre S1..S11",
+      "suggestion": "Folosiți codurile de la S1 la S11 (de exemplu, S3 pentru supra-estrutura)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul ГЭСН/ФЕР",
+      "suggestion": "Atribuiți un cod ГЭСН (de exemplu, 06-01-001-01 pentru beton)"
+    },
+    "valid_code": {
+      "fail": "Codul ГЭСН '{code}' nu respectă formatul XX-XX-XXX-XX",
+      "suggestion": "Folosiți formatul NN-NN-NNN-NN (de exemplu, 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Poziția {ordinal} citează norma {code}, dar nu are defalcare pe resurse",
+      "suggestion": "Importați cantitățile normate de manoperă, utilaje și materiale sau explicați abaterea acestei linii"
+    },
+    "labour_hours_present": {
+      "fail": "Poziția {ordinal} ({code}) are o defalcare pe resurse fără ore de manoperă",
+      "suggestion": "Adăugați orele-om consumate de normă; cheltuielile indirecte și profitul estimat sunt normate pe fondul de salarii și nu se pot calcula fără acestea"
+    },
+    "price_level_declared": {
+      "fail": "Devizul nu indică nivelul de preț al valorilor sale",
+      "suggestion": "Declarați nivelul de preț (o dată) și indicele de conversie aplicat, pentru ca verificatorul să poată obține același total"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Poziția {ordinal} nu este atribuită niciunui Lot technique",
+      "suggestion": "Atribuiți un lot tehnic (de exemplu, Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Doar {priced}/{total} poziții ({percent}) sunt evaluate – sub pragul de 80%",
+      "suggestion": "Completați prețurile tuturor pozițiilor înainte de depunerea DPGF"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Numărul '{ordinal}' nu respectă formatul ÖNORM XX.XX.XXXXA",
+      "suggestion": "Folosiți formatul ÖNORM B 2063 (de exemplu, 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Poziția {ordinal}: descriere prea scurtă ({length} caractere, minimum 20)",
+      "suggestion": "Adăugați detalii în descrierea poziției conform ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul GB/T 50500",
+      "suggestion": "Atribuiți un cod GB/T 50500 din 9 cifre (de exemplu, 010101001)"
+    },
+    "valid_code": {
+      "fail": "Cod GB/T 50500 nevalid '{code}' – sunt necesare 9 sau 12 cifre sau un cod suplimentar precum 01B001"
+    },
+    "code_unique": {
+      "fail": "Codul articolului '{code}' este folosit de mai multe ori în același subproiect"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul CPWD/DSR",
+      "suggestion": "Atribuiți o referință de articol CPWD DSR (de exemplu, 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Unitatea '{unit}' la poziția {ordinal} nu este standard conform IS 1200",
+      "suggestion": "Folosiți unități standard IS 1200: m, m2, m3, kg, nos, rm etc."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Poziția {ordinal} nu are cod de articol maghiar",
+      "invalid": "Codul '{code}' de la poziția {ordinal} nu corespunde niciunuia dintre cele două nomenclatoare",
+      "suggestion": "Lucrările de clădiri folosesc MA-CC-SS-II (capitolele 01–17), iar infrastructura folosește numărul de articol din șase sau șapte cifre din dicționarul de coduri al proiectului"
+    },
+    "chapter_recognised": {
+      "fail": "Capitolul {chapter} de la poziția {ordinal} nu este unul dintre cele șaptesprezece din nomenclator"
+    },
+    "material_fee_split": {
+      "fail": "Poziția {ordinal}: materialul {material} plus tariful lucrării {fee} nu dau prețul {rate}",
+      "suggestion": "Corectați prețurile unitare pentru material și lucrare sau prețul total, astfel încât defalcarea să corespundă"
+    },
+    "item_number_unique": {
+      "fail": "Numărul {number} este folosit pentru {count} poziții și trebuie să identifice una singură",
+      "suggestion": "Atribuiți fiecărei poziții un număr propriu în proiect înainte de a trimite devizul clientului"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Codul '{code}' de la poziția {ordinal} nu indică lista de prețuri din care provine",
+      "suggestion": "Un cod voce oficial începe cu regiunea și anul ediției listei de prețuri, de exemplu TOS25_01.A03.001.001 (Toscana 2025). Copiați codul exact din lista regională, importați linia din listă sau numerotați un preț nou NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Poziția {ordinal} nu citează niciun articol prezzario",
+      "suggestion": "Alegeți linia dintr-o listă regională de prețuri importată sau marcați-o ca nuovo prezzo (NP), susținută de o analiză de preț"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Devizul nu are o linie separată pentru costurile de securitate care nu fac obiectul reducerii de ofertă",
+      "suggestion": "Adăugați oneri della sicurezza ca secțiune sau adaos separat, evaluat după capitolul de securitate al listei de prețuri ori după planul de securitate"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Poziția {ordinal} ({code}) nu indică ponderea manoperei",
+      "suggestion": "Preluați incidenza della manodopera din lista de prețuri sau adăugați o resursă de manoperă, pentru a declara separat costul manoperei în ofertă"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Prețurile din lista regională includ deja cheltuieli generale (13–17%) și profit (10%). Aplicarea lor din nou mărește totalul cu aproximativ {percent}%.",
+      "suggestion": "Eliminați adaosurile pentru cheltuieli generale și profit din acest deviz sau păstrați-le numai pentru liniile evaluate prin analiză proprie (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Poziția {ordinal} nu indică un capitol din devizul general",
+      "suggestion": "Încadrați linia în capitolul și subcapitolul HG 907/2016 corespunzător, de exemplu 4.1 pentru construcții și instalații sau 5.1 pentru organizarea de șantier"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Codul de deviz '{code}' de la poziția {ordinal} nu este un capitol sau subcapitol al devizului general",
+      "suggestion": "Folosiți un cod din capitolele 1–6 ale devizului general conform HG 907/2016, precum 1.2, 2, 3.5, 4.1, 5.1 sau 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Poziția {ordinal} nu are articol din lista unificată de prețuri (ΝΕΤ)",
+      "suggestion": "Indicați articolul ΝΕΤ după care este evaluată linia, de exemplu ΟΙΚ 32.01.06, sau ΝΑΟΙΚ pentru un articol nou"
+    },
+    "net_article_valid": {
+      "invalid": "Articolul '{code}' de la poziția {ordinal} nu are formatul unui articol ΝΕΤ",
+      "chapter": "Articolul '{code}' de la poziția {ordinal} începe cu capitolul {chapter}, care nu există în lista de prețuri pentru clădiri",
+      "suggestion": "Scrieți prefixul listei și numărul articolului, de exemplu ΟΙΚ 38.20.02, ΟΔΟ Α-2 sau ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Poziția {ordinal} nu indică un capitol din devizul centralizator",
+      "suggestion": "Încadrați linia în capitolul corespunzător din зведений кошторисний розрахунок, de la 1 la 12; lucrările de construcții ale obiectului principal sunt în capitolul 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Capitolul {chapter} de la poziția {ordinal} nu este unul dintre cele douăsprezece capitole ale devizului centralizator",
+      "suggestion": "Folosiți un număr de capitol de la 1 la 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește numărul birim fiyat poz",
+      "suggestion": "Atribuiți un număr Bayındırlık poz (de exemplu, 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Poz '{code}' nu este nici un număr actual din cartea de prețuri unitare (XX.XXX.XXXX), nici unul vechi (XX.XXX/X)",
+      "suggestion": "Folosiți numărul din carte, de exemplu 15.140.1002, sau 04.013/1 pentru un contract mai vechi; numerotați articolele analizate propriu ca ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' de la poziția {ordinal} începe cu {chapter}, care nu este un capitol al niciunui indicator de prețuri unitare cunoscut de această verificare",
+      "suggestion": "Cartea Ministerului numerotează lucrările de construcții 15, instalațiile mecanice 25 și instalațiile electrice 35, prețurile resurselor sub 10 și analizele utilajelor sub 19. Verificați numărul față de indicatorul din care a fost luat sau numerotați-vă propria poziție ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Unitatea '{unit}' de la poziția {ordinal} nu este una în care măsoară indicatoarele de prețuri unitare",
+      "suggestion": "Folosiți unitatea pe care indicatorul o dă pentru poziție, de exemplu m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' este măsurat în {count} unități diferite în acest deviz ({units})",
+      "suggestion": "Un număr poz este definit într-o singură unitate. Aduceți liniile la unitatea din indicator sau dați lucrării diferite un număr propriu"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' este evaluat cu {count} prețuri unitare diferite în acest deviz ({rates})",
+      "suggestion": "Un număr poz are un singur preț unitar într-un deviz. Folosiți un singur preț sau numerotați separat poziția diferită ca poziție proprie"
+    },
+    "own_item_analysed": {
+      "fail": "Poziția proprie '{code}' de la poziția {ordinal} nu are analiză de preț",
+      "suggestion": "O poziție pe care indicatorul nu o are se evaluează prin analiză proprie. Adăugați resursele de manoperă, materiale și utilaje sub linie sau scrieți analiza în notă"
+    },
+    "profit_overhead_once": {
+      "fail": "Profitul și cheltuielile generale ale constructorului sunt aplicate pe {count} linii, {total} la sută în total, peste cele {limit} la sută unice",
+      "suggestion": "Cele 25 la sută se adaugă o singură dată. Păstrați o linie și eliminați-o complet când tarifele sunt prețuri unitare publicate, care le conțin deja"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Devizul este prețuit cu prețuri unitare publicate, care includ deja profitul antreprenorului și cheltuielile generale, dar sunt adăugate din nou ({percent} la sută)",
+      "suggestion": "Eliminați din deviz rândul pentru profit și cheltuieli generale sau dezactivați setarea „Prețurile sunt prețuri unitare publicate” dacă tarifele sunt fără ele"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Poz '{code}' de la poziția {ordinal} este măsurat în '{unit}', dar cartea de prețuri unitare instalată îl definește în '{book_unit}'",
+      "suggestion": "Un număr poz este definit într-o singură unitate. Măsurați linia în unitatea cărții sau numerotați lucrarea diferită ca articol propriu (ÖZEL-1)",
+      "not_installed": "Baza națională de prețuri unitare ({region}) nu este instalată, deci unitățile și prețurile a {count} numere poz nu au fost verificate față de cartea publicată. Încărcați-o din pagina de import a bazei de date de costuri",
+      "unavailable": "Baza națională de prețuri unitare ({region}) nu a putut fi citită, deci unitățile și prețurile a {count} numere poz nu au fost verificate față de cartea publicată"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' de la poziția {ordinal}: prețul {rate} este cu {percent} la sută sub prețul publicat de {published} din cartea de prețuri unitare instalată",
+      "above": "Poz '{code}' de la poziția {ordinal}: prețul {rate} este cu {percent} la sută peste prețul publicat de {published} din cartea de prețuri unitare instalată",
+      "fail": "Aceasta depășește cele {limit} la sută stabilite pentru această verificare",
+      "suggestion": "Comparația folosește baza de prețuri unitare instalată aici, care nu înregistrează anul cărții sale. Prețurile publicate ale capitolelor de construcții, mecanice și electrice conțin deja {markup} la sută profit al constructorului și cheltuieli generale. Un preț sub cel publicat este obișnuit după o reducere de licitație; verificați că diferența este intenționată",
+      "repriced": "Baza națională de prețuri unitare ({region}) a fost trecută pe altă piață sau altă monedă, deci prețurile nu au fost comparate cu cele publicate. Readuceți baza pe piața ei de origine pentru a rula această verificare",
+      "currency_differs": "Prețurile a {count} linii sunt în {currency}, iar cartea de prețuri unitare este în {book_currency}, deci nu au fost comparate cu prețurile publicate",
+      "currency_unknown": "Moneda a {count} linii nu este înregistrată, deci prețurile lor nu au fost comparate cu prețurile publicate în {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Linia de taxă '{line}' aplică KDV la {rate} la sută, o cotă care nu este stabilită de legea turcă; KDV este de 20, 10 sau 1 la sută",
+      "fail_superseded": "Linia de taxă '{line}' aplică KDV la {rate} la sută, o cotă înlocuită la 10 iulie 2023; KDV este acum de 20, 10 sau 1 la sută",
+      "suggestion": "Setați linia KDV la 20 la sută, sau la 10 ori 1 la sută când livrarea se califică, sau la 0 pentru o livrare scutită"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul 積算",
+      "suggestion": "Atribuiți un cod de articol 積算基準"
+    },
+    "metric_units": {
+      "fail": "Unitatea '{unit}' la poziția {ordinal} nu este standard",
+      "suggestion": "Folosiți unități metrice standard: m, m2, m3, kg, t, 式 etc."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Poziției {ordinal} îi lipsește codul de concept FIEBDC-3",
+      "suggestion": "Atribuiți un cod FIEBDC-3 (de exemplu, E04CM040 sau 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Cod FIEBDC-3 nevalid '{code}' la poziția {ordinal}",
+      "suggestion": "Folosiți formatul alfanumeric FIEBDC-3 (de exemplu, E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Poziția {ordinal} are o APU incompletă; componente de cost lipsă: {missing}",
+      "suggestion": "Adăugați componentele lipsă ale costului direct (manoperă, materiale, utilaje) în analiza prețului unitar"
+    },
+    "iva_rate_valid": {
+      "fail": "Poziția {ordinal} are o cotă IVA nevalidă {rate}; IVA mexican este de 16, 8 (regiune de frontieră) sau 0 procente",
+      "suggestion": "Setați cota IVA la 16 procente (standard), 8 procente (regiune de frontieră) sau 0 procente"
+    },
+    "subcontract_retencion": {
+      "fail": "Poziția de subcontractare {ordinal} nu indică dacă se aplică rețineri fiscale IVA/ISR",
+      "suggestion": "Înregistrați reținerile IVA și ISR pentru linia subcontractată sau indicați că nu se aplică"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Datele emitentului CFDI sunt incomplete pentru exportul ofertei; lipsesc: {missing}",
+      "invalid_rfc": "RFC '{rfc}' nu este un RFC CFDI valid (12 caractere pentru o companie, 13 pentru o persoană fizică)",
+      "suggestion": "Setați RFC-ul emitentului, regimen fiscal și uso CFDI în profilul proiectului pentru facturarea CFDI 4.0"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Noduri cu efecte secundare fără un punct de control: {nodes}",
+      "suggestion": "Înainte de publicare, adăugați un punct de validare sau aprobare umană pe fiecare traseu de la un nod declanșator/AI la fiecare nod de scriere."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Dezvoltarea imobiliară necesită un cont escrow activ pentru autoritatea '{regulator}'",
+      "suggestion": "Deschideți un cont escrow la o bancă autorizată de autoritate în Conformitate → Conturi escrow"
+    },
+    "escrow_iban_valid": {
+      "fail": "Cont escrow {account}: IBAN '{iban}' nu trece verificarea structurală ISO 13616",
+      "suggestion": "Corectați IBAN-ul: codul țării, lungimea și suma de control trebuie să respecte ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Cont escrow {account}: soldul contabil {ledger} diferă cu {drift} față de suma tranzacțiilor {transactions}",
+      "suggestion": "Reconciliați contul escrow – verificați încasările neînregistrate sau debitele lipsă"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Contractul {contract}: cotele de proprietate însumează {total}% (trebuie să fie exact 100%)",
+      "suggestion": "Ajustați procentele părților astfel încât să însumeze 100.00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Contractul {contract}: totalul ratelor {instalments} diferă de valoarea contractului {contract_value} (diferență {drift})",
+      "suggestion": "Reechilibrați graficul de plăți astfel încât ratele să însumeze valoarea totală a contractului"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Rezervarea {reservation}: expires_at {expires} nu este în viitor",
+      "suggestion": "Prelungiți rezervarea sau treceți-o în starea expirată/anulată"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Acordul de comision {agreement}: problemă: {issue}",
+      "suggestion": "Folosiți o cotă între 0.1% și 15%, o sumă fixă sau o scară cu cel puțin o treaptă"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Matricea de prețuri {matrix}: multiplicatorul {multiplier} al regulii '{factor}' este în afara [-0.50, 2.00]",
+      "suggestion": "Limitați ajustările între -50% și +200% pentru a evita prețuri nerealiste ale parcelelor"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Cont escrow {account}: suma eliberată {released} depășește plafonul {cap} (progres certificat de {progress}% din banii încasați)",
+      "suggestion": "Rețineți eliberările ulterioare până la următorul certificat de progres sau înregistrați certificatul care ridică progresul"
+    },
+    "broker_licence_default_label": "licență de agent imobiliar",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Agentul {broker} nu avea o {label} valabilă la data de {date} pentru {deal}",
+      "suggestion": "Înregistrați o licență care acoperă data tranzacției sau transferați tranzacția unui agent autorizat"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{label} a agentului {broker} expiră la {date}, peste {days} zile",
+      "suggestion": "Reînnoiți licența înainte de expirare și actualizați înregistrarea licenței"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Poziția {ordinal} '{description}' ({amount}) este evaluată în devizul de lucrări, dar nicio activitate nu o conține, deci costul ei nu e în grafic",
+      "suggestion": "Dați poziției o cantitate sau legați-o de o activitate, apoi generați din nou graficul."
+    },
+    "cost_reconciliation": {
+      "fail": "Graficul conține {planned} din {bill} al devizului: {difference} din lucrările evaluate nu sunt în nicio activitate",
+      "suggestion": "Verificați pozițiile listate de verificarea de acoperire, apoi generați din nou graficul."
+    },
+    "duration_vs_norm": {
+      "fail": "Activitatea '{activity}' durează {duration} zile lucrătoare, în timp ce normele de manoperă și utilaje dau {norm}",
+      "suggestion": "Verificați cantitatea, formația și orele de normă ale poziției sau o durată modificată manual."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Activitatea '{activity}' nu are legătură logică de tip {ends} (capăt deschis / activitate neconectată)",
+      "both": "predecesor sau succesor",
+      "predecessor": "predecesor",
+      "successor": "succesor",
+      "suggestion": "Conectați activitatea la rețea cu un predecesor și un succesor sau definiți-o ca jalon de început/sfârșit"
+    },
+    "negative_lag": {
+      "fail": "Relația {predecessor} -> {successor} folosește un decalaj negativ ({lag} zile), adică un avans care denaturează drumul critic",
+      "suggestion": "Înlocuiți avansul cu o activitate explicită sau cu o relație SS/FF, pentru ca succesiunea să rămână justificabilă"
+    },
+    "excessive_lag": {
+      "fail": "Relația {predecessor} -> {successor} are un decalaj de {lag} zile, peste pragul de {threshold} zile",
+      "suggestion": "Modelați așteptarea ca activitate separată (aprovizionare, întărire, aprobare), astfel încât să poată avea stare și să intre în nivelarea resurselor"
+    },
+    "hard_constraints": {
+      "fail": "Activitatea '{activity}' are o constrângere rigidă de dată ({constraint}) care suprascrie logica rețelei",
+      "suggestion": "Folosiți o constrângere flexibilă (început nu mai devreme de) sau determinați data prin relații, pentru a putea deplasa activitatea dacă predecesorii întârzie"
+    },
+    "negative_float": {
+      "fail": "Activitatea '{activity}' are rezervă totală de timp negativă ({float} zile), deci graficul nu este realizabil cu relațiile actuale",
+      "suggestion": "Reordonați lucrările, relaxați o constrângere rigidă sau adăugați un plan documentat de recuperare pentru a readuce rezerva la zero sau peste"
+    },
+    "high_float": {
+      "fail": "Activitatea '{activity}' are rezervă totală de timp foarte mare ({float} zile), peste pragul de {threshold} zile",
+      "suggestion": "Verificați dacă lipsește o legătură cu un succesor – o rezervă mare indică de obicei o conectare slabă la rețea"
+    },
+    "missing_duration": {
+      "fail": "Activitatea '{activity}' are o durată nevalidă ({duration} zile) pentru o sarcină care nu este jalon",
+      "suggestion": "Setați o durată pozitivă în zile lucrătoare sau definiți rândul ca jalon dacă reprezintă într-adevăr un eveniment cu durată zero"
+    },
+    "duration_on_project_week": {
+      "fail": "Activitatea '{activity}' este stocată cu {stored} zile lucrătoare, numărate de luni până vineri între {start} și {end}; în săptămâna proiectului, {calendar}, acele date cuprind {expected}",
+      "suggestion": "Salvați din nou datele activității pentru a recalcula durata după săptămâna de lucru a proiectului sau introduceți durata în mod deliberat"
+    },
+    "dates_match_source": {
+      "fail": "{activity} se termină la {days} zile față de sfârșitul din fișierul importat ({source}).",
+      "suggestion": "Comparați datele recalculate cu fișierul sursă, apoi acceptați-le sau restabiliți datele din sursă."
+    },
+    "constraint_date_missing": {
+      "fail": "Activitatea '{activity}' are constrângerea {constraint}, dar nu are dată de constrângere, deci constrângerea este ignorată.",
+      "suggestion": "Introduceți data constrângerii sau eliminați constrângerea."
+    },
+    "constraint_conflict": {
+      "fail": "Activitatea '{activity}' este constrânsă de {constraint} la {date}, dar predecesoarele o permit abia peste {days} zile.",
+      "suggestion": "Mutați data constrângerii, scurtați lanțul de predecesoare sau acceptați marja negativă."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} a fost dimensionată pentru o cantitate de {planned}, devizul are acum {current}.",
+      "suggestion": "Salvați din nou poziția pentru a recalcula durata sau introduceți o durată pentru a o fixa."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Planșa {sheet} figurează în borderoul de planșe, dar lipsește din setul încărcat",
+      "suggestion": "Încărcați planșa lipsă sau confirmați că a fost retrasă din ediție"
+    },
+    "extra": {
+      "fail": "Planșa {sheet} este în setul încărcat, dar nu figurează în borderou",
+      "suggestion": "Adăugați-o în borderou sau în registrul de emiteri, ori eliminați planșa în plus"
+    },
+    "revision_mismatch": {
+      "fail": "Planșa {sheet} are revizia {actual_rev}, dar borderoul așteaptă {expected_rev}",
+      "suggestion": "Emiteți revizia așteptată sau actualizați borderoul la revizia curentă"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Comanda de achiziție nu are linii, deci valoarea angajată nu este contabilizată",
+      "suggestion": "Adăugați articolele comandate înainte de aprobarea comenzii"
+    },
+    "po_line_amount": {
+      "fail": "Linia {line} are totalul {actual}, dar cantitatea înmulțită cu prețul unitar este {expected}",
+      "suggestion": "Corectați cantitatea, prețul unitar sau suma liniei astfel încât cele trei să corespundă"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Subtotalul este {actual}, dar liniile însumează {expected}",
+      "suggestion": "Recalculați subtotalul din liniile curente"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Totalul este {actual}, dar subtotalul plus taxa este {expected}",
+      "suggestion": "Recalculați totalul astfel încât să corespundă subtotalului plus taxei"
+    },
+    "po_no_negative_line": {
+      "fail": "Linia {line} are o cantitate care nu este pozitivă sau un preț unitar negativ",
+      "suggestion": "Emiteți o notă de credit pentru stornare în locul unei linii negative"
+    },
+    "po_currency_set": {
+      "fail": "Comanda de achiziție nu are monedă, deci suma nu poate fi agregată sau plătită",
+      "suggestion": "Setați moneda, de regulă cea utilizată de proiect"
+    },
+    "po_vendor_assigned": {
+      "fail": "Comanda de achiziție nu indică niciun furnizor",
+      "suggestion": "Selectați furnizorul înainte de aprobarea angajamentului"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Procentul reținut de {percent}% este în afara intervalului plauzibil de la 0 la {max}%",
+      "suggestion": "Introduceți reținerea ca procent, de exemplu 5 pentru cinci procente"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Livrarea este stabilită pentru {delivery}, înaintea datei de emitere {issue}",
+      "suggestion": "Mutați data livrării la data emiterii sau ulterior"
+    },
+    "po_line_cost_coded": {
+      "fail": "Linia {line} nu are WBS, categorie de cost sau linie de cost, deci nu va apărea în defalcarea costurilor",
+      "suggestion": "Atribuiți un cod de cost pentru a raporta angajamentul față de un buget"
+    },
+    "invoice_within_order": {
+      "fail": "Factura {invoice} depășește cu {excess} suma de {remaining} rămasă deschisă pe comanda {po}",
+      "suggestion": "Verificați factura față de comandă; dacă suplimentul a fost convenit, înregistrați-l ca modificare a comenzii înainte de aprobare"
+    },
+    "invoice_quantity_received": {
+      "fail": "Linia {line} ar fi facturată pentru un total de {invoiced}, dar s-a recepționat doar {received}",
+      "suggestion": "Așteptați avizul de însoțire sau confirmați recepția mărfurilor înainte de aprobarea acestei cantități"
+    },
+    "invoice_value_received": {
+      "fail": "Facturile comenzii {po} ar totaliza {invoiced}, dar mărfurile recepționate valorează doar {received} la prețurile comenzii",
+      "suggestion": "Așteptați avizul de însoțire sau confirmați recepția mărfurilor înainte de aprobarea acestei sume"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Linia {line} cere {quantity}, dar o linie de cerere de materiale trebuie să aibă o cantitate mai mare decât zero",
+      "suggestion": "Introduceți cantitatea necesară sau eliminați linia"
+    },
+    "requisition_source_unit": {
+      "fail": "Linia {line} este în {unit}, dar una dintre sursele sale BOQ este în {source_unit}",
+      "suggestion": "Folosiți unitatea resursei BOQ sau împărțiți linia astfel încât fiecare unitate să aibă linia ei"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Data necesarului {date} a trecut deja (astăzi este {today})",
+      "suggestion": "Setați data la care materialul este necesar efectiv pe șantier"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Furnizorul {vendor} nu este în registrul de furnizori",
+      "suggestion": "Alegeți furnizorul din registrul de furnizori"
+    },
+    "requisition_vendor_active": {
+      "fail": "Furnizorul {vendor} nu este activ în registrul de furnizori, deci nu se poate comanda nimic de la el",
+      "suggestion": "Alegeți un furnizor activ sau reactivați mai întâi acest furnizor în registrul de furnizori"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Cererea de materiale {req} nu indică niciun furnizor, iar o comandă de achiziție are nevoie de unul",
+      "suggestion": "Alegeți furnizorul din registrul de furnizori înainte de conversie"
+    },
+    "requisition_single_currency": {
+      "fail": "Cererea de materiale {req} are linii cu prețuri în {currencies}, dar o comandă de achiziție are o singură monedă",
+      "suggestion": "Prețuiți toate liniile într-o singură monedă sau împărțiți liniile în cereri separate"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Linia {line} nu este legată de o linie de cost, deci comanda ei nu va apărea ca angajată față de buget",
+      "suggestion": "Creați linia din BOQ sau legați-o de o linie de cost înainte de comandă"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Linia {line} este evaluată în {currency}, dar pragurile valorice de aprobare sunt stabilite în {band_currency}, deci valoarea ei nu poate decide aprobatorii",
+      "suggestion": "Evaluați linia în moneda pragurilor sau mutați-o într-o cerere separată"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Linia {line} nu are preț, deci contează ca zero în valoarea care decide cine aprobă această cerere",
+      "suggestion": "Introduceți un cost unitar pentru linie înainte de trimitere"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Linia {line} sugerează furnizorul {vendor}, care nu este în registrul de furnizori",
+      "suggestion": "Alegeți furnizorul sugerat din registrul de furnizori sau ștergeți sugestia"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Linia {line} sugerează pe {vendor}, un furnizor care nu este activ în registrul de furnizori",
+      "suggestion": "Sugerați un furnizor activ sau lăsați alegerea în seama achizitorului"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "Sursele BOQ ale liniei {line} sugerează {count} furnizori diferiți",
+      "suggestion": "Alegeți un singur furnizor pentru linie sau împărțiți-o astfel încât fiecare furnizor să aibă linia lui"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Linia {line} sugerează pe {vendor}, dar cererea de achiziție urmează să fie comandată de la alt furnizor",
+      "suggestion": "Verificați dacă furnizorul ales poate livra această linie sau comandați-o separat"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Linia {line} este necesară până la {date}, dată care a trecut deja (astăzi este {today})",
+      "suggestion": "Indicați data la care materialul este cu adevărat necesar pe șantier"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Linia {line} a fost planificată pentru o activitate care începea la {anchor}, dar activitatea începe acum la {start}",
+      "suggestion": "Comparați data necesarului liniei cu graficul actual și modificați-o dacă este nevoie"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Persoana care a creat cererea de materiale {req} este și aprobatorul desemnat cu numărul {step}",
+      "suggestion": "Desemnați alt aprobator pentru acel pas, ca decizia să aparțină altcuiva decât solicitantului"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Linia {line} are {ordered} {unit} în comenzi, mai mult decât cele {requested} {unit} solicitate",
+      "suggestion": "Verificați dacă cantitatea în plus este intenționată sau reduceți linia comenzii"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Comanda {order} conține linia {line} în {unit}, care nu poate fi convertită în unitatea liniei {line_unit}",
+      "suggestion": "Corectați unitatea de pe linia comenzii pentru ca cantitatea ei să fie numărată ca comandată"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Linia {line} cere {quantity} {unit}, dar sursele ei BOQ însumează {sources} {unit}",
+      "suggestion": "Setați cantitatea egală cu suma surselor sale sau scoateți sursele pe care linia nu le acoperă"
+    },
+    "requisition_over_allocated": {
+      "fail": "Linia {line} revendică {excess} {unit} în plus față de necesarul BOQ ({demand} {unit} în total, din care {covered} {unit} sunt deja rezervate de alte cereri de materiale)",
+      "suggestion": "Reduceți cantitatea sau treceți un motiv pe linie, dacă surplusul este intenționat"
+    },
+    "receipt_certificate_present": {
+      "fail": "Linia {line} a fost comandată cu {required}, dar livrarea conține {delivered}",
+      "suggestion": "Atașați certificatul cerut de comandă sau refuzați linia până când furnizorul îl trimite"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Certificatul {certificate} de la linia {line} este pentru lotul {certificate_batch}, dar a fost livrat lotul {batch}",
+      "suggestion": "Verificați numărul de lot sau de topitură de pe material și cereți furnizorului certificatul lotului sosit"
+    },
+    "receipt_route_approved": {
+      "fail": "Recepția de marfă {receipt} de pe comanda {po} este în circuitul de aprobare și nu a fost aprobată încă",
+      "suggestion": "Așteptați finalizarea circuitului de aprobare al recepției înainte de a debloca plata"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Controlul de intrare al recepției de marfă {receipt} de pe comanda {po} nu a fost încă trecut",
+      "suggestion": "Finalizați controlul sau consemnați de ce materialul poate fi plătit înainte"
+    },
+    "po_line_budget_line": {
+      "fail": "Linia {line} nu este alocată unei linii de buget (cod și tip de cost)",
+      "suggestion": "Alegeți linia de buget pe care o angajează această linie"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Linia {line} este alocată unei linii de buget cu categoria \"{category}\", care nu este un tip de cost",
+      "suggestion": "Alocați linia unei linii de buget de tip manoperă, material, utilaj, subcontractare sau altele"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Acordul nu are pachete de lucrări, deci cererea de plată nu are un temei de decontare",
+      "suggestion": "Împărțiți obiectul lucrărilor contractate în pachete înainte de activarea acordului"
+    },
+    "package_scope_described": {
+      "fail": "Pachetul {package} are un nume, dar nu descrie lucrările pe care le acoperă",
+      "suggestion": "Descrieți ce include pachetul, pentru a exista un punct de plecare într-o eventuală dispută privind modificările"
+    },
+    "agreement_value_positive": {
+      "fail": "Valoarea contractului este {value}, deci reținerile și defalcarea valorii contractuale nu au bază de calcul",
+      "suggestion": "Introduceți valoarea contractuală convenită înainte de activarea acordului"
+    },
+    "packages_within_value": {
+      "fail": "Pachetele de lucrări valorează {planned}, dar contractul este de {total}",
+      "suggestion": "Reevaluați pachetele sau majorați valoarea contractului astfel încât acordul să acopere propriul obiect al lucrărilor"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Acordul se încheie la {end}, înainte de începerea la {start}",
+      "suggestion": "Corectați data de început sau de sfârșit, astfel încât perioada contractuală să fie în ordine cronologică"
+    },
+    "agreement_currency_set": {
+      "fail": "Acordul nu are monedă, deci plățile aferente nu pot fi agregate sau efectuate",
+      "suggestion": "Setați moneda, de regulă cea utilizată de proiect"
+    },
+    "retention_within_bounds": {
+      "fail": "Procentul reținut de {percent}% este în afara intervalului plauzibil de la 0 la {max}%",
+      "suggestion": "Introduceți reținerea ca procent din fiecare plată, nu ca sumă"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Asigurarea subcontractantului a expirat la {expiry}, înainte de începerea lucrărilor la {reference}",
+      "suggestion": "Obțineți un certificat valabil înainte de a permite accesul subcontractantului pe șantier"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Subcontractul {agreement} și contractul {contract} par să reprezinte aceeași subcontractare, astfel încât finanțele o pot număra de două ori",
+      "suggestion": "Legați-le dacă sunt aceeași subcontractare sau marcați-le ca diferite"
+    },
+    "contact_linked": {
+      "fail": "Persoana de contact {contact} nu este legată de registrul de contacte, așa că aceeași persoană poate fi înregistrată de două ori",
+      "suggestion": "Adăugați o adresă de e-mail persoanei de contact, ca să poată fi potrivită cu registrul"
+    },
+    "change_owner_linked": {
+      "fail": "Modificarea de subcontract {code} este back-to-back, dar nu indică nicio modificare sau ordin de modificare al beneficiarului",
+      "suggestion": "Legați modificarea beneficiarului care se transmite sau eliminați marcajul back-to-back"
+    },
+    "change_amount_set": {
+      "fail": "Modificarea de subcontract {code} nu are sumă",
+      "suggestion": "Introduceți prețul convenit al modificării, negativ pentru o omisiune"
+    },
+    "change_within_owner_value": {
+      "fail": "Modificările de subcontract pentru {code} însumează {sub_total}, mai mult decât valoarea modificării beneficiarului {owner_value}",
+      "suggestion": "Verificați prețurile subcontractorului sau recuperați diferența de la beneficiar înainte de aprobare"
+    },
+    "change_owner_approved": {
+      "fail": "Modificarea de subcontract {code} este back-to-back, dar modificarea beneficiarului nu este încă aprobată (stare: {status})",
+      "suggestion": "Așteptați aprobarea modificării de către beneficiar înainte de a aproba modificarea de subcontract"
+    },
+    "change_time_within_owner": {
+      "fail": "Impacturile de timp ale subcontractelor pentru {code} însumează {sub_days} zile, mai mult decât cele {owner_days} zile acordate de beneficiar",
+      "suggestion": "Verificați cererile de timp ale subcontractorilor sau cereți beneficiarului o prelungire echivalentă"
+    },
+    "pay_app_over_complete": {
+      "fail": "Linia {line} atinge {percent}% din valoarea programată după această perioadă ({completed} din {scheduled})",
+      "suggestion": "Reduceți suma acestei perioade sau consemnați motivul facturării peste valoarea programată"
+    },
+    "pay_app_line_negative": {
+      "fail": "Linia {line} ar totaliza {completed} până acum, adică sub zero"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Situațiile de plată însumează {billed}, peste valoarea contractului plus modificările aprobate de {limit}"
+    },
+    "pay_app_correct": {
+      "suggestion": "Corectați sumele acestei situații de plată sau măriți valoarea contractului printr-o modificare aprobată"
+    },
+    "required_documents": {
+      "fail": "Document necesar: {document} ({state})",
+      "suggestion": "Atașați documentul, semnat și valabil, la contractul de subcontractare",
+      "states": {
+        "missing": "lipsește",
+        "unsigned": "nesemnat",
+        "expired": "expirat"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Termeni și condiții",
+      "safety_agreement": "Acord de securitate",
+      "safety_plan": "Plan de securitate",
+      "insurance": "Asigurare",
+      "method_statement": "Metodă de execuție",
+      "other": "Alt document"
+    },
+    "levies_reconcile": {
+      "fail": "Valoarea lucrărilor minus taxele și reținerea dă {expected}, dar suma de plată este {payable}",
+      "suggestion": "Recalculați situația din condițiile subcontractului în loc să modificați sumele manual."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Discountul pentru plată rapidă este {discount}, dar cota convenită din suma de plată dă {expected}",
+      "suggestion": "Recalculați discountul din cota convenită și suma de plată."
+    },
+    "agreement_budget_line": {
+      "fail": "Contractul nu este alocat unei linii de buget cu un tip de cost cunoscut",
+      "suggestion": "Alegeți linia de buget pe care o angajează această subcontractare"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Documentația înaintată nu indică un verificator, deci este trimisă fără un responsabil care să răspundă",
+      "suggestion": "Atribuiți verificatorul care trebuie să răspundă înainte de trimitere"
+    },
+    "required_date_present": {
+      "fail": "Documentația înaintată nu are termen necesar, deci nu poate fi niciodată raportată ca întârziată",
+      "suggestion": "Setați termenul până la care este necesară verificarea în funcție de lucrările pe care documentația le permite"
+    },
+    "required_date_after_submitted": {
+      "fail": "Verificarea este scadentă la {required}, înainte ca documentația să fi fost depusă la {submitted}",
+      "suggestion": "Mutați termenul necesar la o zi lucrătoare după depunere"
+    },
+    "review_window_sufficient": {
+      "fail": "Verificatorul are {days} zile, mai puțin decât cele {minimum} zile necesare în mod normal",
+      "suggestion": "Acordați perioada obișnuită de verificare sau conveniți mai întâi cu verificatorul o perioadă mai scurtă"
+    },
+    "spec_section_present": {
+      "fail": "Documentația înaintată nu indică secțiunea specificației, deci registrul nu o poate clasifica",
+      "suggestion": "Introduceți secțiunea specificației la care răspunde documentația"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Aceeași persoană ({person}) este și verificator, și aprobator, deci lipsește o a doua verificare independentă",
+      "suggestion": "Atribuiți un aprobator diferit de verificator"
+    },
+    "linked_scope_present": {
+      "fail": "Documentația înaintată nu este legată de nicio poziție de lucrări, deci nu este agregată la niciun pachet",
+      "suggestion": "Legați pozițiile din lista de cantități pe care le acoperă documentația"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Cererea nu are obiect al lucrărilor și nici descriere, deci furnizorul nu are ce evalua",
+      "suggestion": "Descrieți obiectul lucrărilor înainte de publicare, astfel încât ofertele primite să fie comparabile"
+    },
+    "deadline_present": {
+      "fail": "Cererea nu indică un termen de depunere, deci ofertarea nu se închide niciodată",
+      "suggestion": "Setați data și ora până la care trebuie primite ofertele"
+    },
+    "deadline_parseable": {
+      "fail": "Termenul de depunere {value} nu este o dată pe care sistemul o poate citi, iar toate ofertele vor fi respinse",
+      "suggestion": "Introduceți termenul ca dată, de exemplu 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Termenul de depunere {deadline} a trecut deja la data de azi {today}, deci cererea ajunge închisă",
+      "suggestion": "Mutați termenul la o dată viitoare înainte de publicare"
+    },
+    "has_recipients": {
+      "fail": "Cererea nu este adresată niciunui furnizor, deci publicarea nu notifică pe nimeni",
+      "suggestion": "Adăugați furnizorii cărora le va fi trimisă cererea"
+    },
+    "currency_set": {
+      "fail": "Cererea nu indică o monedă, deci ofertele nu pot fi clasate una față de alta",
+      "suggestion": "Setați moneda în care trebuie evaluate ofertele"
+    },
+    "bid_currency_matches": {
+      "fail": "Oferta {bid} este exprimată în {bid_currency}, dar cererea este în {rfq_currency}",
+      "suggestion": "Cereți ofertantului să refacă oferta în moneda cererii sau înregistrați conversia convenită"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Oferta {bid} are suma {value}, care nu este un număr utilizabil pentru clasare",
+      "suggestion": "Corectați suma ofertei înainte de atribuire"
+    },
+    "bids_still_valid": {
+      "fail": "Oferta {bid} a expirat la {expired}, iar azi este {today}, deci prețul nu mai este obligatoriu",
+      "suggestion": "Cereți ofertantului să confirme prețul înainte de atribuire"
+    },
+    "award_has_competition": {
+      "fail": "Atribuirea se bazează pe {count} oferte, mai puține decât cele {minimum} necesare pentru o comparație competitivă",
+      "suggestion": "Înregistrați justificarea atribuirii către o singură sursă sau invitați mai mulți ofertanți"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Resursa nu a fost găsită",
+    "project_not_found": "Proiectul nu a fost găsit",
+    "vendor_not_found": "Furnizorul nu a fost găsit",
+    "template_not_found": "Șablonul nu a fost găsit",
+    "position_not_found": "Poziția nu a fost găsită",
+    "boq_not_found": "Lista de cantități nu a fost găsită",
+    "session_not_found": "Sesiunea nu a fost găsită",
+    "document_not_found": "Documentul nu a fost găsit",
+    "documents_batch_delete_referenced": "Alte înregistrări încă trimit la documente din acest lot. Verificați ce legături întrerupe ștergerea și confirmați cu acknowledge_references.",
+    "invitation_not_found": "Invitația nu a fost găsită",
+    "agreement_not_found": "Acordul nu a fost găsit",
+    "rejection_not_found": "Respingerea nu a fost găsită",
+    "claim_not_found": "Cererea de plată intermediară nu a fost găsită",
+    "gaeb_x89_final_account_unsupported": "Decontul final sau decontul final parțial nu poate fi încă exportat ca GAEB X89. Acesta trebuie să factureze lucrările cumulate minus plățile anterioare, iar dintr-o cerere se generează doar o factură intermediară pentru o singură perioadă. Exportați cererea ca factură intermediară.",
+    "xpwe_native_file_refused": "Acesta este fișierul de proiect propriu al unui program de devize, pe care numai acel program îl poate deschide. Exportați devizul ca XPWE din programul dumneavoastră și încărcați fișierul .xpwe.",
+    "xpwe_unreadable": "Acest fișier nu poate fi citit ca XPWE. Poate fi deteriorat sau de alt tip. Exportați din nou devizul ca XPWE și încărcați fișierul .xpwe.",
+    "plot_not_found": "Parcela nu a fost găsită",
+    "survey_not_found": "Ridicarea cu drona nu a fost găsită",
+    "diary_video_not_found": "Videoclipul din jurnal nu a fost găsit",
+    "diary_photo_not_found": "Fotografia din jurnal nu a fost găsită",
+    "bidder_not_found": "Ofertantul nu a fost găsit",
+    "webhook_not_found": "Webhook-ul nu a fost găsit",
+    "submission_not_found": "Depunerea nu a fost găsită",
+    "measurement_not_found": "Măsurătoarea de șantier nu a fost găsită",
+    "salescontract_not_found": "Contractul de vânzare nu a fost găsit",
+    "prompt_not_found": "Șablonul de instrucțiuni nu a fost găsit",
+    "prequalification_not_found": "Precalificarea nu a fost găsită",
+    "purchase_requisition_not_found": "Referatul de necesitate pentru achiziție nu a fost găsit",
+    "purchase_order_not_found": "Comanda de achiziție nu a fost găsită",
+    "group_not_found": "Grupul nu a fost găsit",
+    "final_account_not_found": "Decontul final nu a fost găsit",
+    "estimate_job_not_found": "Sarcina de estimare nu a fost găsită",
+    "escrow_not_found": "Tranzacția escrow nu a fost găsită",
+    "commission_accrual_not_found": "Comisionul acumulat nu a fost găsit",
+    "baseline_not_found": "Planul de referință nu a fost găsit",
+    "fx_rate_set_locked": "Cursurile BCE pentru {date} sunt blocate, deci această actualizare nu le-a suprascris. Deblocați mai întâi setul de cursuri dacă trebuie să preia noua publicare.",
+    "boq_locked": "Lista de cantități este blocată și nu poate fi modificată. Creați o revizie pentru modificări.",
+    "boq_link_owner_locked": "Codul '{code}' este definit de o linie din devizul blocat '{bill}', iar legarea la el ar modifica acel deviz. Deblocați mai întâi devizul sau introduceți linia cu un cod nou.",
+    "boq_budget_nothing_budgetable": "Nu s-au găsit poziții bugetabile în lista de cantități.",
+    "boq_fix_position_id_required": "position_id este obligatoriu pentru această corecție",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' trebuie să fie o listă nevidă",
+    "boq_budget_requires_lock": "Lista de cantități trebuie blocată înainte de crearea unui buget. Blocați mai întâi devizul.",
+    "boq_not_locked": "Lista de cantități nu este blocată.",
+    "boq_fix_unit_required": "Este necesar un parametru 'unit' nevid",
+    "project_access_denied": "Nu aveți acces la acest proiect",
+    "boq_costmodel_budget_failed": "Crearea liniilor de buget din modelul de costuri a eșuat. Modulul modelului de costuri poate fi indisponibil.",
+    "boq_unlock_role": "Doar un administrator sau un manager poate debloca o listă de cantități.",
+    "boq_bulk_all_failed": "Toate cele {count} elemente au eșuat la validare. Prima eroare: {error}",
+    "boq_position_not_in_boq": "Poziția {position_id} nu a fost găsită în lista de cantități {boq_id}",
+    "boq_already_locked": "Lista de cantități este deja blocată.",
+    "boq_budget_failed": "Crearea liniilor de buget a eșuat. Modulul Financiar poate fi indisponibil.",
+    "boq_bulk_items_required": "Lista 'items' este obligatorie și nu trebuie să fie goală",
+    "boq_classification_unavailable": "Serviciul de clasificare este indisponibil",
+    "boq_budget_no_positions": "Lista de cantități nu are poziții: nimic de bugetat.",
+    "boq_fix_unit_rate_required": "Este necesar un parametru 'unit_rate' nenegativ",
+    "levy_code_taken": "Există deja în catalog o taxă cu acest cod.",
+    "role_required": "Această acțiune necesită rolul {role} sau superior"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Linia {line} din devizul acestei modificări nu are trasabilitate către nimic – nici o linie a defalcării valorii contractuale, nici o poziție de deviz",
+      "suggestion": "Indicați linia contractuală afectată de schimbare sau poziția de deviz din care provin lucrările, pentru a putea justifica suma"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Estimarea principală a acestei cereri este {estimate}, dar devizul evaluat totalizează {priced}",
+      "suggestion": "Preluați totalul evaluat în cerere sau corectați devizul, astfel încât să existe o singură valoare"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Linia {line} este marcată drept lucrări eliminate, dar are o cantitate pozitivă de {quantity} – renunțările se scad din contract prin cantitate negativă",
+      "added_negative": "Linia {line} este marcată drept lucrări adăugate, dar are o cantitate negativă de {quantity} – lucrările scoase din contract sunt eliminate, nu adăugate",
+      "removed_needs_contract_line": "Linia {line} este marcată drept lucrări eliminate, dar nu trimite la nicio linie a defalcării valorii contractuale, deci nu există o poziție contractată de eliminat",
+      "modified_needs_contract_line": "Linia {line} este marcată drept lucrări modificate, dar nu trimite la nicio linie a defalcării valorii contractuale, deci nu există o poziție contractată de modificat",
+      "suggestion": "Corectați tipul modificării sau cantitatea din legătura de trasabilitate a liniei ori indicați linia contractuală afectată"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Acest exemplu nu are încă pași, deci cititorul nu are ce urma.",
+      "suggestion": "Adăugați cel puțin un pas care indică ecranul de deschis și acțiunea de efectuat."
+    },
+    "step_titled": {
+      "fail": "La {count} pași lipsește titlul sau ecranul de deschis.",
+      "suggestion": "Dați fiecărui pas un titlu scurt și alegeți ecranul pe care îl deschide."
+    },
+    "step_purpose": {
+      "fail": "{count} din {total} pași nu explică de ce contează, astfel încât exemplul devine o listă de clicuri, nu o explicație.",
+      "suggestion": "Adăugați câte un rând despre scopul fiecărui pas; de acesta are nevoie un utilizator nou."
+    },
+    "distinct_screens": {
+      "fail": "{count} pași deschid același ecran ca pasul anterior, deci cititorul nu vede schimbarea și nu poate distinge pașii.",
+      "suggestion": "Combinați-i într-un singur pas sau îndreptați al doilea pas către ecranul unde continuă efectiv lucrul."
+    },
+    "duration_plausible": {
+      "fail": "Exemplul indică {minutes} minute pentru {steps} pași. Un cititor care nu poate ține ritmul își pierde încrederea în restul estimării.",
+      "suggestion": "Măriți estimarea la cel puțin {minimum} minute sau eliminați câțiva pași."
+    },
+    "described": {
+      "fail": "Exemplul nu are rezumat, deci lista afișează doar titlul.",
+      "suggestion": "Adăugați o propoziție despre ce va fi realizat cititorul la final."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Devizul nu indică forma contractuală în baza căreia este evaluat",
+      "suggestion": "Înregistrați forma contractuală. Organizarea de șantier, riscul și condițiile de plată sunt evaluate diferit pentru fiecare formă, deci valoarea spune puțin fără aceasta"
+    },
+    "payment_regime_declared": {
+      "fail": "Mecanismul de plată este incomplet: {missing} nu este înregistrat",
+      "suggestion": "Înregistrați ambele date. Un contract de construcții care nu le stabilește nu este scutit de ele; Scheme for Construction Contracts le furnizează pe ambele, iar părțile găsesc apoi condițiile de plată în legislație, nu în documentul semnat"
+    },
+    "retention_declared": {
+      "fail": "Devizul nu indică reținerile aplicabile",
+      "suggestion": "Înregistrați procentul de reținere și eliberarea lui sau indicați că nu se aplică rețineri. Reținerea reprezintă bani câștigați de antreprenor pe care acesta nu îi poate încasa; un deviz care o omite nu prezintă necesarul de capital de lucru"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Responsabilii conform CDM 2015 nu sunt înregistrați: lipsesc {missing}",
+      "suggestion": "Înregistrați desemnările. Când mai mulți antreprenori lucrează la un proiect, beneficiarul trebuie să desemneze în scris un principal designer și un principal contractor; în lipsa desemnării, aceste obligații îi revin beneficiarului"
+    },
+    "hrb_regime_declared": {
+      "fail": "Întrebarea privind clădirea cu risc mai ridicat este nerezolvată: {reason}",
+      "unanswered": "devizul nu indică dacă aceasta este o clădire cu risc mai ridicat",
+      "disagrees": "devizul declară riscul mai ridicat ca {declared}, dar propriile dimensiuni dau {derived}",
+      "suggestion": "O clădire are risc mai ridicat când are cel puțin 18 m înălțime sau cel puțin 7 niveluri ȘI conține cel puțin două locuințe. Ambele părți contează: o clădire înaltă fără locuințe nu are risc mai ridicat, iar tratarea ei astfel creează un program inutil de puncte de control"
+    },
+    "vat_treatment_declared": {
+      "fail": "Devizul nu indică tratamentul TVA",
+      "suggestion": "Înregistrați tratamentul: cota standard, o cotă redusă sau zero dacă lucrările sunt eligibile, ori taxare inversă internă dacă livrarea intră în domeniul ei. Taxarea inversă transferă TVA la client și schimbă ceea ce antreprenorul poate factura"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Proiectul nu indică țara, deci nu se pot determina baza de preț, cota fiscală sau calendarul de lucru",
+      "suggestion": "Setați țara în configurarea proiectului. Țara stabilește pachetul regional, fiscalitatea și calendarul în raport cu care se citesc toate valorile"
+    },
+    "currency_set": {
+      "fail": "Proiectul nu indică moneda, deci listele de cantități, adaosurile și contractele sale nu pot fi însumate",
+      "suggestion": "Alegeți moneda proiectului în setări. Fiecare deviz și contract este evaluat în ea, iar toate totalurile sunt citite în ea"
+    },
+    "currency_matches_bill": {
+      "fail": "Proiectul este evaluat în {project_currency}, dar rândurile acestui deviz sunt în {bill_currencies}",
+      "suggestion": "Convertiți rândurile în moneda proiectului la un curs declarat sau înregistrați cursul pe proiect, astfel încât totalul devizului să fie o singură valoare"
+    },
+    "priced_bill_present": {
+      "fail": "Proiectul nu are o listă de cantități cu poziții, deci nu există bază pentru estimare",
+      "suggestion": "Creați o listă de cantități și adăugați poziții sau importați una dintr-un model CAD, o foaie de calcul ori un fișier de schimb"
+    },
+    "bill_base_date_set": {
+      "fail": "Devizul „{bill}” nu indică data de bază la care sunt valabile prețurile",
+      "suggestion": "Înregistrați data de bază în deviz. Fără ea, prețurile nu pot fi indexate, taxate la data proprie sau comparate cu alt deviz"
+    },
+    "classification_standard_set": {
+      "fail": "Proiectul nu are standard de clasificare, deci codurile pozițiilor nu pot fi verificate",
+      "suggestion": "Alegeți standardul de clasificare folosit în proiect. Acesta stabilește și seturile de reguli naționale rulate de validare"
+    },
+    "planned_dates_set": {
+      "both_missing": "Proiectul nu are nici dată planificată de început, nici dată planificată de sfârșit",
+      "start_missing": "Proiectul are dată planificată de sfârșit, dar nu are dată planificată de început",
+      "end_missing": "Proiectul are dată planificată de început, dar nu are dată planificată de sfârșit",
+      "unreadable": "Data planificată „{value}” nu poate fi citită ca dată",
+      "suggestion": "Introduceți datele planificate de început și sfârșit ale proiectului ca date. Costurile dependente de timp, escaladarea și graficul se calculează între ele"
+    },
+    "planned_dates_ordered": {
+      "fail": "Proiectul este planificat să înceapă la {start} și să se termine la {end}, adică înainte de început",
+      "suggestion": "Inversați sau corectați datele planificate astfel încât începutul să fie înaintea sfârșitului"
+    },
+    "client_recorded": {
+      "fail": "Proiectul nu înregistrează niciun client și niciun contract nu indică un beneficiar",
+      "suggestion": "Înregistrați clientul în proiect sau adăugați beneficiarul ca parte contractuală, astfel încât devizul să aibă un destinatar"
+    },
+    "procurement_started": {
+      "fail": "Proiectul este în faza {phase}, dar nu are nici contract, nici pachet de licitație",
+      "suggestion": "Creați un pachet de licitație din deviz, înregistrați contractul sau reveniți la faza de estimare în care proiectul se află efectiv"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Poziția {ordinal}: rândurile de resurse nu pot evalua linia, deci prețul unitar nu a fost recalculat din ele",
+      "fallback_allowance": "Poziția {ordinal}: rândurile de resurse sunt o repartizare estimată a costului care conține cantitatea poziției, deci prețul unitar nu a fost recalculat din ele",
+      "assumed_norm": "Poziția {ordinal}: rândurile de resurse conțin norme pe care catalogul nu le-a declarat, deci prețul unitar nu a fost recalculat din ele",
+      "norm_collapsed": "Poziția {ordinal}: rândurile de resurse și-au pierdut norma de catalog și conțin în schimb cantitatea poziției, deci prețul unitar nu a fost recalculat din ele",
+      "whole_position_quantities": "Poziția {ordinal}: rândurile de resurse conțin cantități pentru întreaga poziție în loc de norme pe unitate, deci prețul unitar nu a fost recalculat din ele",
+      "suggestion": "Verificați analiza – recalculați poziția din articolul său de catalog prin verificarea normelor de resurse sau corectați rândurile manual"
+    },
+    "aligned_rate_kept": {
+      "fail": "Poziția {ordinal}: prețurile resurselor au fost aliniate cu lista de prețuri, dar prețul unitar a fost păstrat deoarece rândurile de resurse nu îl pot recalcula",
+      "suggestion": "Verificați rândurile de resurse ale poziției și stabiliți prețul unitar manual sau corectați analiza și recalculați prețurile."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Poziția {ordinal} nu citează nicio tabelă de catalog KNR",
+      "suggestion": "Indicați în podstawa tabela din care provin normele, de exemplu KNR 2-02 0201-01, sau scrieți kalkulacja indywidualna pentru o linie evaluată prin calcul propriu"
+    },
+    "knr_reference_recognised": {
+      "fail": "Referința '{code}' de la poziția {ordinal} nu indică o familie de cataloage KNR",
+      "suggestion": "Începeți referința cu familia catalogului, precum KNR, KNNR, KNR-W sau KSNR, sau marcați linia drept kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Condițiile pe proprietăți trebuie să numească fiecare proprietate împreună cu valoarea de care are nevoie.",
+    "unknown_operator": "Condiția pentru \"{prop}\" folosește o comparație necunoscută acestei versiuni. Alegeți una din listă.",
+    "value_not_allowed": "Condiția pentru \"{prop}\" verifică dacă proprietatea este goală și nu primește valoare.",
+    "value_required": "Condiția pentru \"{prop}\" necesită o valoare.",
+    "value_too_long": "Valoarea condiției pentru \"{prop}\" este prea lungă, cel mult 500 de caractere.",
+    "value_not_number": "Condiția pentru \"{prop}\" compară numere, iar \"{value}\" nu este un număr. Introduceți un număr, la nevoie cu o unitate precum mm, m, m2, m3 sau kg.",
+    "group_not_found": "Grupul salvat sau Smart View din care această regulă preia elementele nu există în acest proiect. Alegeți altul sau goliți câmpul."
+  },
+  "bim_versions": {
+    "parent_not_found": "Modelul a cărui versiune nouă ar trebui să fie această încărcare nu se află în acest proiect. Alegeți altul sau încărcați fișierul ca model separat.",
+    "parent_not_ready": "Importul modelului \"{name}\" nu s-a încheiat, deci acesta nu poate primi încă o versiune nouă. Așteptați până este gata sau încărcați acest fișier ca model separat.",
+    "parent_superseded": "Modelul \"{name}\" are deja o versiune mai nouă, {version}. Încărcați în schimb acest fișier ca versiune nouă a celei mai recente."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Contractul {code} valorează {amount}, dar nu are articole de deviz, așa că banii lui nu sunt pe nicio linie de cost.",
+      "suggestion": "Dați contractului un cont în controlul costurilor sau adăugați articolele lui."
+    },
+    "contract_sum_differs": {
+      "fail": "Contractul {code} valorează {total}, dar articolele lui însumează {lines} (diferență de {difference}).",
+      "suggestion": "Corectați valoarea contractului sau articolele, astfel încât să corespundă."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Actul adițional {code} este aprobat fără sumă convenită.",
+      "suggestion": "Înregistrați suma convenită cu constructorul înainte de aprobarea actului adițional."
+    },
+    "change_without_approval_date": {
+      "fail": "Actul adițional {code} este aprobat fără dată de aprobare.",
+      "suggestion": "Înregistrați când a fost aprobat actul adițional."
+    },
+    "billed_before_approval": {
+      "fail": "S-au facturat {amount} pe contractul {contract} pentru actul adițional {code}, care are starea {status} și nu este aprobat.",
+      "suggestion": "Aprobați mai întâi actul adițional sau scoateți facturarea din situația de lucrări."
+    },
+    "contract_over_target": {
+      "fail": "Contractul {code} angajează {committed}, cu {difference} peste {target} din devizul din care a fost atribuit (peste {tolerance} %).",
+      "suggestion": "Verificați atribuirea și actele adiționale față de deviz și notați de ce lucrarea costă mai mult."
+    },
+    "account_over_plan": {
+      "fail": "Contul {code} are angajamente de {committed}, cu {difference} peste planul de {planned} (peste {tolerance} %).",
+      "suggestion": "Verificați angajamentele de pe acest cont sau actualizați planul cu un motiv."
+    },
+    "quantity_overrun": {
+      "fail": "Articolul {code} din contractul {contract} este măsurat la {measured} {unit} față de {contracted} {unit} contractate, cu {over} % peste (permis {tolerance} %).",
+      "suggestion": "Verificați măsurătoarea sau convenți cantitatea suplimentară ca act adițional."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Contractul {code} este măsurat la {measured}, cu {difference} peste valoarea lui cu acte adiționale aprobate de {committed}.",
+      "suggestion": "Aprobați actul adițional care acoperă lucrarea în plus sau verificați măsurătoarea."
+    },
+    "invoice_without_contract": {
+      "fail": "Factura furnizorului {number} de {amount} nu aparține niciunui contract sau comenzi.",
+      "suggestion": "Legați rândurile ei de un contract sau înregistrați-o drept cost direct pe un cont."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Factura {number} de pe contractul {contract} arată {net} cumulat, mai puțin decât cei {previous} ai facturii anterioare {previous_number}, deși contractul se facturează cumulat.",
+      "suggestion": "Dacă factura cuprinde doar lucrările noi, contractul se facturează incremental; dacă reduce totalul, înregistreaz-o ca notă de credit."
+    },
+    "invoice_after_final": {
+      "fail": "Factura {number} de pe contractul {contract} vine după factura finală {final}.",
+      "suggestion": "Înregistrează lucrările ulterioare ca lucrări în regie sau notă de credit, ori marchează factura corectă drept finală."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Factura {number} de pe contractul {contract} a fost creată dintr-o revendicare și facturează o singură perioadă, dar contractul se facturează cumulat.",
+      "suggestion": "Folosește un singur mod de facturare pe contract: treci contractul pe facturare incrementală sau înregistrează în loc facturile cumulate ale constructorului."
+    },
+    "release_differs": {
+      "fail": "Plata aprobată pentru factura {number} de pe contractul {contract} este {stored}, dar condițiile contractului dau azi {computed}.",
+      "suggestion": "Verifică ce s-a schimbat de la aprobare (condiții, sume facturate, deduceri), apoi redeschide aprobarea și confirm-o din nou."
+    },
+    "rounding_out_of_range": {
+      "fail": "Factura {number} este rotunjită cu {rounding}, în afara pasului de rotunjire convenit de {step}.",
+      "suggestion": "Rotunjirea reduce suma aprobată cu mai puțin de un pas; activează rotunjirea în condițiile de plată sau redeschide aprobarea."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Factura finală {number} de pe contractul {contract} reține {amount} din garanția de bună execuție, dar nu este convenită nicio reținere pentru perioada de garanție.",
+      "suggestion": "Convino reținerea pentru garanție în condițiile de plată sau redeschide aprobarea ca toată garanția să se plătească cu factura finală."
+    },
+    "posting_exceeds_held": {
+      "fail": "Pe contractul {contract} s-a returnat mai multă garanție decât se reține: {amount} în plus.",
+      "suggestion": "Anulează înregistrarea de garanție prea mare și înregistrează suma reținută efectiv."
+    },
+    "posting_before_event": {
+      "fail": "Garanția de {amount} de pe contractul {contract} a fost returnată la {posted}, înainte de evenimentul de eliberare, scadent la {due}.",
+      "suggestion": "Verifică data evenimentului de eliberare sau înregistrează eliberarea după ce a avut loc evenimentul."
+    },
+    "posting_without_event_date": {
+      "fail": "Garanția de {amount} de pe contractul {contract} a fost returnată, dar data evenimentului de eliberare nu este înregistrată.",
+      "suggestion": "Înregistrează data la care a fost atins evenimentul de eliberare, ca plata să poată fi verificată în raport cu ea."
+    },
+    "retention_still_held": {
+      "fail": "Contractul {contract} este finalizat și reține încă {amount} din garanție.",
+      "suggestion": "Eliberează garanția la evenimentul ei în registrul de garanții sau păstreaz-o reținută pe perioada de garanție."
+    },
+    "discount_not_agreed": {
+      "fail": "Aprobarea plății facturii {number} de pe contractul {contract} aplică un discount pentru plată anticipată de {amount}, dar contractul nu permite așa ceva.",
+      "suggestion": "Activează discountul pentru plată anticipată în condițiile de plată sau redeschide aprobarea fără el."
+    },
+    "discount_after_deadline": {
+      "fail": "S-a reținut un discount de {amount} pe factura {number}, dar plata din {paid_on} a venit după data discountului {until}.",
+      "suggestion": "Plătește și suma discountului sau notează de ce a acceptat constructorul discountul întârziat."
+    },
+    "invoiced_over_measured": {
+      "fail": "Contractul {contract} este facturat la {invoiced}, cu {difference} peste cei {measured} măsurați (cantitate înmulțită cu preț).",
+      "suggestion": "Verifică măsurătorile înainte de a aproba mai mulți bani sau reține diferența la următoarea aprobare."
+    },
+    "invoiced_over_contract": {
+      "fail": "Contractul {contract} este facturat la {invoiced}, cu {difference} peste valoarea lui de {value}, și nu are nimic măsurat.",
+      "suggestion": "Înregistrează măsurătoarea sau actul adițional care acoperă suma în plus înainte de a aproba mai mult."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Factura {number} are taxare inversă, dar conține {vat} TVA.",
+      "suggestion": "O factură cu taxare inversă nu conține TVA; corectează suma TVA sau categoria de TVA a liniilor."
+    },
+    "line_without_vat_rate": {
+      "fail": "Factura {number} conține TVA, dar {count} dintre liniile ei nu au cotă de TVA.",
+      "suggestion": "Completează cota de TVA pe fiecare linie, ca deducerile și exporturile să ia taxa corectă."
+    },
+    "duplicate_number": {
+      "fail": "Numărul de factură {number} de la același constructor este introdus de {count} ori.",
+      "suggestion": "Anulează copia sau corectează numărul facturii dacă sunt facturi diferite."
+    },
+    "possible_duplicate": {
+      "fail": "Factura {number} are același constructor, aceeași sumă ({amount}) și aceeași dată ({on}) ca factura {other}.",
+      "suggestion": "Verifică să nu fie aceeași factură introdusă de două ori sub alt număr."
+    },
+    "certificate_missing": {
+      "fail": "Factura {number} la contractul {contract}: beneficiarul nu deține la data {on} un document valabil ({certificate}), pe care {reference} îl cere înainte de eliberarea plății.",
+      "suggestion": "Înregistrați documentul în fișa de subcontractant a beneficiarului sau rețineți plata până la prezentarea lui."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Factura {number} cuprinde lucrări de construcții sau alte bunuri supuse split payment și depășește {threshold}, dar nu poartă mențiunea «{annotation}».",
+      "suggestion": "Cere furnizorului o factură corectată cu mențiunea și plătește-o în orice caz prin split payment: obligația de a plăti astfel nu depinde de mențiune."
+    },
+    "split_payment_not_used": {
+      "fail": "Factura {number} intră sub split payment, dar o plată a ei a fost înregistrată cu altă metodă. Cumpărătorul răspunde în plus pentru {sanction}, 30 la sută din TVA-ul ei.",
+      "suggestion": "Plătește astfel de facturi din contul de TVA prin split payment și înregistrează metoda pe plată ca split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Factura {number} depășește {threshold} și nu este înregistrat dacă cuprinde bunuri sau servicii din anexa split payment.",
+      "suggestion": "Înregistrează pe factură dacă cuprinde bunuri sau servicii din anexă (annex_15) sau codurile lor (pkwiu_codes), ca metoda de plată să poată fi verificată."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Factura {number} aplică TVA de {rate} la sută pe întregul preț, dar locuința are {area_m2} m2 suprafață utilă, iar cota redusă se aplică până la {limit_m2} m2 ({reference}).",
+      "suggestion": "Aplică cota redusă pe {reduced_share_percent} la sută din preț și cota standard pe rest."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Factura {number} aplică cota redusă pentru locuințe de {rate} la sută, dar proiectul nu înregistrează pentru ce locuință este și nici suprafața ei utilă ({reference}).",
+      "suggestion": "Înregistrează pe proiect tipul locuinței și suprafața utilă (vat_housing), ca să poată fi verificate cota și limita de suprafață."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Factura {number} aplică cota redusă pentru locuințe de {rate} la sută pe {object}, care nu se califică pentru ea ({reference}).",
+      "suggestion": "Aplică cota standard sau corectează locuința înregistrată pe proiect."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Factura {number} aplică taxarea inversă pe {count} linie/linii, dar taxarea inversă internă pentru serviciile de construcții a încetat în această țară.",
+      "suggestion": "Dacă furnizorul nu este stabilit în străinătate, cere o factură cu TVA; astfel de facturi se plătesc prin split payment."
+    },
+    "payment_term_over_cap": {
+      "fail": "Contractul {contract} convine un termen de plată de {days} zile, mai lung decât cele {cap} zile pe care legea privind întârzierea la plată le permite între întreprinderi.",
+      "suggestion": "Scurtează termenul la {cap} zile sau înregistrează de ce termenul mai lung este convenit în mod expres și nu este abuziv în mod grav față de subcontractor."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: prognoza de {forecast} este sub {owed}, deja angajați sau ceruți în modificări în așteptare (cu {difference} mai puțin), iar nimic nu explică diferența.",
+      "suggestion": "Atașați documentul din spatele cifrei mai mici (o notă de credit, o înțelegere, un proces-verbal) sau precizați pe linie de ce metoda ei dă mai puțin."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: prognoza s-a mutat de la {previous} la {current} ({delta}) față de ultimul instantaneu înghețat, peste pragul proiectului, și nu are încă comentariu și document justificativ.",
+      "suggestion": "Scrieți de ce s-a modificat cifra și asociați documentul sau procesul-verbal care o susține înainte de înghețarea instantaneului."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} este prognozat prin {method} în loc de metoda proiectului ({project_method}), iar niciun comentariu nu spune de ce.",
+      "suggestion": "Adăugați un scurt comentariu la metoda liniei sau readuceți linia la metoda proiectului."
+    },
+    "method": {
+      "best_available": "cea mai bună sursă disponibilă",
+      "maximum": "valoare maximă",
+      "evm_cpi": "performanța costurilor (CPI)",
+      "manual": "sumă manuală"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "certificat de lipsă a restanțelor la asigurările sociale",
+    "construction_tax_exemption": "certificat de scutire de taxa pe construcții",
+    "employers_liability_clearance": "certificat de lipsă a restanțelor privind răspunderea angajatorilor",
+    "insurance": "certificat de asigurare",
+    "license": "licența antreprenorului"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Exportul cu prețuri de vânzare diferă de totalul din editor cu {gap}, peste toleranța de {tolerance}",
+      "suggestion": "Verificați rotunjirea în previzualizarea exportului sau măriți toleranța pentru acest deviz"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Poziției {ordinal} îi lipsește codul de clasificare, deci nu poate fi grupată în clasa de lucrări din care face parte",
+      "suggestion": "Atribuiți poziției un cod de clasificare (MasterFormat este valoarea implicită pentru Pakistan), astfel încât cantitățile să fie cumulate pe clasa de lucrări"
+    },
+    "sales_tax_line_present": {
+      "fail": "Factura nu are o linie pentru taxa pe vânzări",
+      "suggestion": "Adăugați taxa pe vânzări ca linie separată după subtotal: taxa provincială pe servicii pentru un contract de construcții sau taxa federală pe vânzări de bunuri pentru o livrare"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Linia de taxă pe vânzări aplică {percent} la sută, care nu este o cotă valabilă pentru construcții în Pakistan",
+      "suggestion": "Verificați cota în funcție de provincie și de plătitor, de exemplu 16 la sută în Punjab sau 15 la sută în Sindh, o cotă redusă pentru lucrările publice de construcții sau 18 la sută taxă federală pe vânzări de bunuri"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Lista de prețuri nu a fost găsită",
+    "catalog_item_not_found": "Articolul din catalog nu a fost găsit",
+    "entry_not_found": "Prețul de furnizor ales nu există",
+    "entry_other_vendor": "Prețul ales aparține listei de prețuri a altui furnizor",
+    "price_list_expired": "Lista de prețuri \"{name}\" a expirat la {valid_to}. Importați lista curentă sau introduceți manual prețul convenit.",
+    "import_unreadable": "Fișierul nu poate fi citit ca listă de prețuri ({reason})",
+    "import_needs_price_column": "Alegeți coloana care conține prețul",
+    "duplicate_vendor_sku": "Aceste coduri de articol ale furnizorului apar de mai multe ori în fișier: {skus}",
+    "valid_to_before_valid_from": "Data de sfârșit este anterioară datei de început",
+    "category_not_found": "Categoria articolului nu a fost găsită",
+    "net_above_gross": "Prețul net {net} este mai mare decât prețul de listă {gross}",
+    "discount_not_found": "Acordul de discount nu a fost găsit",
+    "discount_basis": "Indicați fie un procent de discount, fie un preț net fix (prețul net fix necesită un articol)",
+    "attachment_not_found": "Atașamentul nu a fost găsit",
+    "price_missing": "Nu există preț curent pentru linia \"{line}\": introduceți un preț unitar sau importați lista de prețuri a furnizorului"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Poziția {ordinal}: {count} măsurătoare(i) de cantități dau cantitatea, dar nu înregistrează revizia planșei",
+      "suggestion": "Setați revizia planșei în Fișierele proiectului, apoi refaceți sau mutați măsurătoarea, astfel încât să se înregistreze foaia și revizia"
+    },
+    "superseded_revision": {
+      "fail": "Poziția {ordinal}: cantitatea a fost luată din planșa {drawing} rev. {revision}, dar acum este valabilă rev. {current}",
+      "suggestion": "Comparați cele două revizii și actualizați cantitatea sau emiteți un ordin de modificare pentru diferență"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Poziția {ordinal}: planșa {drawing} este introdusă fără revizie",
+      "suggestion": "Adăugați revizia planșei din care a fost prețuită cantitatea"
+    },
+    "carried_unconfirmed": {
+      "fail": "Poziția {ordinal}: {count} măsurători au fost preluate dintr-o revizie anterioară a desenului și nu sunt încă confirmate",
+      "suggestion": "Verificați fiecare măsurătoare preluată pe revizia nouă și confirmați-o sau remăsurați-o"
+    },
+    "low_confidence_pending": {
+      "fail": "Poziția {ordinal}: {count} măsurători preluate au fost plasate pe noua revizie cu încredere scăzută și așteaptă verificarea",
+      "suggestion": "Deschideți verificarea măsurătorilor preluate, controlați fiecare măsurătoare cu încredere scăzută pe noul desen, apoi confirmați-o sau remăsurați-o"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Această înregistrare are {days} zile, peste limita de {limit} zile pentru sincronizarea de pe un dispozitiv",
+      "suggestion": "Introduceți-o din nou în aplicație, online, ca să poarte data de azi"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Câmpul '{field}' a fost modificat atât pe dispozitiv, cât și pe server și nu are o rezolvare",
+      "suggestion": "Alegeți valoarea proprie, pe cea de pe server sau o valoare manuală pentru acest câmp și trimiteți din nou îmbinarea"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Rândul {row}: nicio activitate a acestei planificări nu are ID-ul {ref}.",
+      "duplicate": "Rândul {row}: activitatea {ref} apare de mai multe ori în foaie.",
+      "suggestion": "Exportați o foaie nouă și nu adăugați, copiați sau reordonați rânduri."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Rândul {row}: % finalizat nu este un număr.",
+      "actual_start_not_a_date": "Rândul {row}: începutul real nu este o dată.",
+      "actual_finish_not_a_date": "Rândul {row}: sfârșitul real nu este o dată.",
+      "remaining_not_a_whole_number": "Rândul {row}: durata rămasă nu este un număr întreg de zile.",
+      "percent_out_of_range": "Rândul {row}: % finalizat este {value}, trebuie să fie între 0 și 100.",
+      "remaining_negative": "Rândul {row}: durata rămasă este {value}, nu poate fi negativă.",
+      "suggestion": "Introduceți % finalizat de la 0 la 100, datele ca date și durata rămasă în zile lucrătoare întregi."
+    },
+    "date_logic": {
+      "finish_before_start": "Rândul {row}: sfârșitul real {finish} este înainte de începutul real {start}.",
+      "finish_without_start": "Rândul {row}: sfârșitul real {finish} este introdus fără început real.",
+      "after_status_date": "Rândul {row}: data reală {value} este după data de stare {status_date}.",
+      "finish_needs_complete": "Rândul {row}: sfârșitul real este introdus, dar activitatea este finalizată doar în proporție de {percent}%.",
+      "suggestion": "Datele reale trebuie să fie în ordine, nu după data de stare, iar un sfârșit real înseamnă 100% finalizat."
+    },
+    "unchanged_since_export": {
+      "fail": "Rândul {row}: {activity} a fost modificată în aplicație după exportul foii.",
+      "suggestion": "Verificați valorile curente înainte de a aplica acest rând sau exportați o foaie nouă."
+    },
+    "plausibility": {
+      "progress_decreased": "Rândul {row}: progresul scade de la {old}% la {new}%.",
+      "complete_without_finish": "Rândul {row}: 100% finalizat fără sfârșit real; data de stare va fi folosită ca sfârșit.",
+      "started_without_start": "Rândul {row}: progresul este introdus fără început real.",
+      "suggestion": "Verificați rândul cu șantierul înainte de a-l aplica."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Ramura este deschisă de {days} zile, iar devizul principal s-a modificat de la crearea ei în {changes} articole",
+      "suggestion": "Transferați modificările devizului principal în ramură, îmbinați ramura sau arhivați-o"
+    },
+    "unresolved_conflicts": {
+      "fail": "Articolul {ordinal} „{description}” a fost modificat atât în această ramură, cât și în devizul principal",
+      "suggestion": "Deschideți fereastra de îmbinare și decideți ce versiune a articolului se păstrează"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Poziția de numerar scade la minus {amount} în {period}, sub pragul de finanțare de {threshold}.",
+      "suggestion": "Asigurați finanțarea înainte de {period}, aduceți încasările mai devreme sau amânați plățile."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} era scadent la {due} și este încă deschis ({days} zile întârziere).",
+      "suggestion": "Urmăriți plata de la client sau modificați data estimată în prognoză."
+    },
+    "forecast_missing": {
+      "fail": "{project} este activ, dar nu are contract, factură, comandă, subcontract sau plan din care să se prognozeze fluxul de numerar.",
+      "suggestion": "Introduceți contractul cu clientul și planul său de plăți sau un flux de numerar planificat în modelul de costuri."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Devizul nu conține o linie pentru IGV",
+      "suggestion": "Adăugați IGV ca linie separată după subtotal, la cota de 18 la sută (16 la sută IGV plus 2 la sută impozit municipal de promovare)"
+    },
+    "igv_rate_18": {
+      "fail": "Linia IGV aplică {percent} la sută, nu cota legală de 18 la sută",
+      "suggestion": "Setați linia IGV la 18 la sută sau confirmați în contract că lucrările sunt scutite sau impozitate altfel"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Devizul nu conține separat aceste linii: {missing}",
+      "suggestion": "Adăugați gastos generales și utilidad ca linii separate între costul direct și IGV, așa cum le prevede o licitație publică"
+    },
+    "partida_numbering": {
+      "fail": "Poziția {ordinal} nu este numerotată ca partida (două cifre pe fiecare nivel, de exemplu 03.02 sau 03.02.01)",
+      "suggestion": "Numerotați fiecare linie evaluată după capitol și articol, așa cum un presupuesto peruan enumeră partidas, de exemplu 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: sfera completată este {plug_total} dintr-un total nivelat de {leveled_total} ({share}%, prag {threshold}%)",
+      "suggestion": "Cereți ofertantului să evalueze liniile lipsă înainte de a vă baza pe totalul nivelat"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} linii lipsă sau excluse nu au valoare de completare (plug)",
+      "suggestion": "Setați un plug din prețul devizului, din celelalte oferte sau o valoare manuală pentru fiecare lipsă"
+    },
+    "award_leveled": {
+      "fail": "Pachetul {package} este atribuit fără o nivelare a ofertelor calculată",
+      "suggestion": "Calculați nivelarea astfel încât sfera lipsă să fie evaluată înainte de atribuire"
+    },
+    "linked_tender_awarded": {
+      "fail": "Pachetul {package} este legat de licitația contractului principal {tender} și nu este încă atribuit, deci acea licitație nu are contract",
+      "suggestion": "Atribuiți pachetul (se creează contractul) sau desfaceți legătura licitației ca să-și redacteze propriul contract"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Oferta pierdută {bid} nu are preț câștigător",
+      "suggestion": "Introduceți prețul câștigător pentru a măsura diferența"
+    },
+    "won_matches_price": {
+      "fail": "Oferta câștigată {bid}: prețul câștigător {winning} diferă de prețul nostru {ours}",
+      "suggestion": "La o ofertă câștigată prețul câștigător este al nostru; corectați unul dintre ele"
+    },
+    "second_above_winner": {
+      "fail": "Oferta {bid}: al doilea preț {second} este sub prețul câștigător {winning}",
+      "suggestion": "Al doilea preț nu poate fi mai mic decât al câștigătorului; verificați-le pe ambele"
+    },
+    "competitors_recorded": {
+      "fail": "Oferta decisă {bid} nu are numărul de concurenți",
+      "suggestion": "Introduceți câți alți ofertanți au participat"
+    },
+    "lost_reason_recorded": {
+      "fail": "Oferta pierdută {bid} nu are motiv",
+      "suggestion": "Alegeți motivul principal pentru ca oferta următoare să învețe din el"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Ponderile însumează {total}, nu 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Criteriul {criterion} nu este evaluat."
+    },
+    "override_has_reason": {
+      "fail": "Decizia diferă de recomandare; indicați motivul."
+    },
+    "low_rating_has_note": {
+      "fail": "Criteriul {criterion} are nota 1 fără observație."
+    },
+    "criteria": {
+      "capacity": "Capacitate",
+      "client": "Beneficiar",
+      "competition": "Concurență",
+      "margin": "Marjă",
+      "risk": "Risc"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Pagina {page} nu are un număr de plansă lizibil",
+      "suggestion": "Introduceți numărul planșei din cartuș; fără el planșa nu poate fi suprapusă peste reviziile anterioare"
+    },
+    "number_unique_in_set": {
+      "fail": "Planșa {sheet} revizia {revision} apare pe paginile {first_page} și {page} din aceeași încărcare",
+      "suggestion": "Verificați cartușele ambelor pagini și corectați numărul sau revizia uneia dintre ele"
+    },
+    "revision_not_lower": {
+      "fail": "Planșa {sheet} este la revizia {revision}, dar planșa curentă este deja la {current_revision}",
+      "suggestion": "Confirmați citirea doar dacă este într-adevăr o emitere ulterioară; altfel corectați revizia sau eliminați planșa"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Planșa {sheet} a fost citită cu încredere {confidence} și nu este confirmată",
+      "suggestion": "Comparați câmpurile cu cartușul și confirmați-le sau corectați-le"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Rândul {row}: celula ID poziție începe cu un caracter de formulă și nu a fost importată",
+      "suggestion": "Lăsați coloana ID poziție așa cum a fost exportată sau goliți celula pentru a adăuga o poziție nouă"
+    },
+    "unknown_id": {
+      "fail": "Rândul {row}: ID-ul poziției nu aparține acestei liste, deci rândul a fost tratat ca poziție nouă",
+      "suggestion": "Exportați din nou lista înainte de editare sau goliți celula ID poziție dacă rândul trebuie să fie nou"
+    },
+    "duplicate_id": {
+      "fail": "Rândul {row}: ID-ul poziției este folosit de un rând anterior, deci acest rând a fost tratat ca poziție nouă",
+      "suggestion": "Goliți ID-ul poziției de pe rândurile copiate sau ștergeți copiile"
+    },
+    "stale_row": {
+      "fail": "Rândul {row}: poziția {ordinal} a fost modificată în aplicație după exportul acestei foi",
+      "suggestion": "Păstrați valoarea din aplicație sau alegeți valoarea din Excel pentru acest rând, ca să o suprascrieți"
+    },
+    "locked_boq": {
+      "fail": "Această listă este blocată, deci modificările din Excel nu pot fi aplicate",
+      "suggestion": "Deblocați mai întâi lista sau salvați foaia pentru mai târziu"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Rulați din nou analiza riscului de cost și aplicați din nou rezerva sau păstrați linia și notați motivul",
+      "fail": "Linia de rezervă \"{markup}\" a fost aplicată la P{percentile} pe {applied_at}, dar sursa ei ({source}) s-a schimbat de atunci"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Rulați din nou analiza riscului de cost și aplicați din nou rezerva sau păstrați linia și notați motivul",
+      "fail": "Rezerva de risc \"{markup}\" este de {amount}, mai puțin decât estimarea P50 curentă de {p50}"
+    },
+    "source": {
+      "positions": "totalurile liniilor din lista de cantități",
+      "register": "registrul de riscuri"
+    },
+    "contingency_double_count": {
+      "suggestion": "Dezactivați una dintre cele două linii sau notați de ce sunt necesare ambele",
+      "fail": "Linia de rezervă \"{markup}\" este activă lângă rezerva de risc \"{risk_markup}\"; aceeași incertitudine poate fi rezervată de două ori"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Poziția {ref} are {hours} h pontate între {date_from} și {date_to}, dar niciun progres măsurat",
+      "suggestion": "Înregistrați o măsurătoare sau un progres pentru poziție ori mutați orele pe poziția la care s-a lucrat efectiv"
+    },
+    "factor_implausible": {
+      "fail": "Factorul de productivitate {factor} al poziției {ref} este în afara intervalului plauzibil de la {low} la {high}",
+      "suggestion": "Verificați orele pontate, cantitatea montată și unitatea normei de deviz"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Activitatea {activity} ({project}) încarcă forță de muncă, dar nu menționează meseria, deci cererea ei nu poate fi atribuită nimănui",
+      "suggestion": "Setați o meserie pe resursa de forță de muncă a activității"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Răspunsul salvat nu citează niciun document al proiectului, deci nimic nu îl susține.",
+      "suggestion": "Întrebați din nou până când răspunsul citează un document sau marcați textul ca notă proprie."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Ciorna agentului '{title}' așteaptă revizuirea de {days} zile (limită {limit}).",
+      "suggestion": "Acceptați sau respingeți ciorna ori dezactivați agentul dacă ciornele lui nu sunt folosite."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Introduceți ziua în care s-a survolat șantierul.",
+      "fail": "Data capturii {captured_on} este în viitor."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Alegeți o activitate din graficul acestui proiect.",
+      "fail": "Activitatea nu aparține acestui proiect."
+    },
+    "georeferenced": {
+      "suggestion": "Exportați ortofotoplanul ca GeoTIFF cu sistemul său de coordonate.",
+      "fail": "Ortofotoplanul nu are sistem de coordonate sau limite, deci nu poate fi plasat pe glob."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Zburați mai jos sau exportați la rezoluție completă pentru verificarea cantităților.",
+      "fail": "Distanța de eșantionare la sol este de {gsd_cm} cm pe pixel, prea grosieră pentru verificarea cantităților."
+    },
+    "observed_pct_range": {
+      "suggestion": "Introduceți un procent între 0 și 100.",
+      "fail": "Progresul observat {observed_pct} este în afara intervalului 0–100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Verificați data zborului sau datele de început și de sfârșit ale proiectului.",
+      "fail": "Data capturii {captured_on} este la mai mult de 30 de zile în afara datelor proiectului."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Verificați sistemul de coordonate al exportului sau ancora proiectului.",
+      "fail": "Ortofotoplanul se află la {distance_km} km de ancora proiectului."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Părțile acestui transfer trebuie să însumeze zero pe două sau mai multe linii de cost diferite (diferență: {difference}).",
+      "suggestion": "Scădeți aceeași sumă de la o linie de cost și adăugați-o la alta."
+    },
+    "below_committed": {
+      "fail": "{line} ar rămâne cu un buget de {budget}, mai mic decât cei {committed} deja angajați pe ea.",
+      "suggestion": "Transferați o sumă mai mică sau eliberați mai întâi angajamentele de pe linia de cost."
+    },
+    "approved_immutable": {
+      "fail": "Pentru {code} s-a luat o decizie și nu mai poate fi modificat sau șters.",
+      "suggestion": "Introduceți un nou transfer sau o modificare de buget care să îl corecteze."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Doar {coverage}% din buget se află pe elemente legate de sarcini (limită {limit}%); restul nu poate fi afișat lângă model.",
+        "suggestion": "Legați mai multe elemente de sarcini cu costuri sau verificați regulile de legare EAC."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Totalul {label} {stated} nu corespunde cu suma liniilor sale {expected}.",
+      "suggestion": "Recalculați totalul din linii sau corectați linia greșită."
+    },
+    "value_in_range": {
+      "fail": "Valoarea {value} a câmpului {field} este în afara intervalului permis {low} - {high}.",
+      "suggestion": "Verificați cifra și unitatea; de obicei cauza este o virgulă zecimală mutată."
+    },
+    "currency_present": {
+      "fail": "Nu este indicată nicio monedă.",
+      "suggestion": "Stabiliți moneda înregistrării înainte de a vă baza pe sume."
+    },
+    "currency_consistent": {
+      "fail": "Înregistrarea amestecă monede ({currencies}).",
+      "suggestion": "Folosiți o singură monedă peste tot sau convertiți mai întâi sumele."
+    },
+    "reference_present": {
+      "fail": "Lipsește referința obligatorie {field}.",
+      "suggestion": "Asociați înregistrarea cu proiectul, contractul sau partea sa."
+    },
+    "status_transition": {
+      "fail": "Starea nu poate trece de la {from_status} la {to_status}.",
+      "suggestion": "Respectați ordinea fluxului; redeschideți mai întâi înregistrarea dacă trebuie să se întoarcă."
+    },
+    "dates_ordered": {
+      "fail": "Datele {earlier} și {later} sunt în ordine greșită sau în afara perioadei.",
+      "suggestion": "Corectați datele astfel încât cea mai veche să fie prima și fiecare intrare să se încadreze în perioadă."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Starea este {state}, dar lipsește {field}.",
+      "suggestion": "Completați câmpul lipsă sau readuceți înregistrarea la o stare anterioară."
+    },
+    "overdue": {
+      "fail": "Încă {status}, deși termenul era {date}.",
+      "suggestion": "Finalizați sau reprogramați, ori închideți cu un motiv."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Rezultatul este {result}, dar {count} puncte din lista de verificare nu sunt conforme.",
+      "suggestion": "Corectați rezultatul sau revizuiți punctele neconforme."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} apare de mai multe ori și este numărată de două ori.",
+      "suggestion": "Păstrați un singur rând însumând cantitățile sau eliminați duplicatul."
+    },
+    "burden_high": {
+      "fail": "Cheltuielile procentuale însumează {percent} % din salariul de bază, peste uzualul {limit} %.",
+      "suggestion": "Verificați rândurile de contribuții sociale, asigurare și concediu: virgulă mutată sau cheltuială numărată de două ori."
+    },
+    "empty_assembly": {
+      "fail": "Rețeta {code} nu are componente sau are preț zero, deci articolul ar fi evaluat la zero.",
+      "suggestion": "Adăugați componente cu preț înainte de a aplica rețeta într-un deviz."
+    },
+    "unit_mismatch": {
+      "fail": "Unitatea {unit} nu se potrivește acestei măsurători: distanța se exprimă în unități de lungime, suprafața în unități de suprafață, numărul în bucăți.",
+      "suggestion": "Corectați unitatea sau tipul de marcaj înainte ca cantitatea să ajungă în deviz."
+    },
+    "link_without_measurement": {
+      "fail": "Acest marcaj nu are valoare măsurată, deci nu există cantitate de legat de articol.",
+      "suggestion": "Măsurați elementul cu un marcaj de distanță, suprafață sau număr, apoi legați-l."
+    },
+    "scale_unit_not_length": {
+      "fail": "Scara este calibrată în {unit}, care nu este o lungime.",
+      "suggestion": "Calibrați pe o distanță cunoscută, de exemplu în metri."
+    },
+    "measurement_without_scale": {
+      "fail": "Această pagină nu are scară calibrată, deci valoarea măsurată nu este sigură.",
+      "suggestion": "Calibrați scara paginii pe o distanță cunoscută."
+    },
+    "unallocated_share": {
+      "fail": "{share} % din costul direct ({count} articole) nu are un element NRM 1 utilizabil.",
+      "suggestion": "Atribuiți aceste articole unui element NRM 1 pentru ca defalcarea pe elemente să fie completă."
+    },
+    "gifa_missing": {
+      "fail": "Nu este indicată suprafața desfășurată, deci costul pe m2 nu poate fi afișat.",
+      "suggestion": "Introduceți suprafața în proiect sau pentru această citire."
+    },
+    "markup_load": {
+      "fail": "Majorările însumează {percent} % din costul direct.",
+      "suggestion": "Verificați rândurile de regie, profit, risc și actualizare: procent introdus ca sumă sau numărat de două ori."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Data {value} din câmpul {field} nu există în calendar.",
+      "suggestion": "Introduceți o dată calendaristică existentă."
+    },
+    "checklist_open": {
+      "fail": "{count} din {total} puncte ale listei de verificare sunt încă deschise.",
+      "suggestion": "Bifați sau eliminați punctele deschise înainte de a finaliza sarcina."
+    },
+    "decision_unrecorded": {
+      "fail": "Sarcina de decizie este finalizată, dar nu este înregistrată nicio decizie.",
+      "suggestion": "Scrieți decizia în rezultat, ca echipa de pe șantier să poată acționa."
+    },
+    "owner_missing": {
+      "fail": "Nu este desemnat niciun responsabil.",
+      "suggestion": "Desemnați un responsabil sau o persoană de contact înainte de începerea lucrărilor."
+    },
+    "high_risk_unmitigated": {
+      "fail": "O modificare cu nivel de risc {risk_level} nu poate fi acceptată fără o măsură de atenuare.",
+      "suggestion": "Înregistrați măsura de atenuare pe o linie de impact, apoi acceptați modificarea."
+    },
+    "decline_reason_missing": {
+      "fail": "Modificarea este respinsă fără motiv.",
+      "suggestion": "Înregistrați motivul respingerii, ca inițiatorul și pista de audit să îl poată urmări."
+    },
+    "mitigation_missing": {
+      "fail": "Riscul are statusul {status}, dar nu este înregistrată nicio strategie sau acțiune de atenuare.",
+      "suggestion": "Descrieți atenuarea înainte de a trece riscul la acest status."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Costul răspunsului {response} depășește impactul total {impact}.",
+      "suggestion": "Verificați ambele sume sau acceptați riscul, în loc să cheltuiți pentru tratarea lui mai mult decât poate costa."
+    },
+    "closed_unaddressed": {
+      "fail": "Un risc de gravitate {level} a fost închis fără să fi fost atenuat sau să se fi produs.",
+      "suggestion": "Atenuați-l mai întâi sau notați de ce nu mai este valabil."
+    },
+    "progress_regression": {
+      "fail": "Citirea de {new} % este sub citirea anterioară de {previous} %.",
+      "suggestion": "Dacă este o corecție, indicați motivul; altfel verificați înregistrarea."
+    },
+    "completion_unevidenced": {
+      "fail": "Se declară 100 % fără fotografie sau notă drept dovadă.",
+      "suggestion": "Atașați o fotografie sau adăugați o notă pentru ca finalizarea să poată fi verificată."
+    },
+    "geo_incomplete": {
+      "fail": "Este indicată doar latitudinea sau doar longitudinea.",
+      "suggestion": "Indicați ambele coordonate sau lăsați locația goală."
+    },
+    "plan_order": {
+      "fail": "Cei {pct} % planificați pentru {period} contrazic cei {other_pct} % planificați pentru {other}; un plan cumulat nu scade niciodată.",
+      "suggestion": "Corectați procentele planificate astfel încât să crească de la o perioadă la alta."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Numerele de linie {numbers} apar de mai multe ori în acest transmital."
+    },
+    "item_identifies_document": {
+      "fail": "Linia {numbers} nu indică nici document, nici revizie, nici descriere."
+    },
+    "recipient_identified": {
+      "fail": "{count} destinatari fără organizație, utilizator, nume sau adresă de e-mail."
+    },
+    "action_needs_deadline": {
+      "fail": "Se cere o acțiune de la {count} destinatari, dar nu este stabilit un termen de răspuns."
+    },
+    "suggestion": "Renumerotați liniile, indicați fiecare document trimis și fiecare destinatar și stabiliți un termen de răspuns înainte de emitere."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Scrisoarea este înregistrată ca primită la {received}, înainte de trimitere, la {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Răspunsul este scadent la {due}, înainte de data scrisorii {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Această notificare nu citează nicio clauză a contractului și poate să nu conteze ca notificare în sensul contractului."
+    },
+    "suggestion": "Corectați datele și indicați clauza contractului în temeiul căreia se face notificarea."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Un proiect de categoria {category} cere un verificator independent desemnat înainte de a fi marcat ca verificat."
+    },
+    "checker_is_designer": {
+      "fail": "Verificatorul {name} este și proiectantul; un proiect de categoria 2 sau 3 cere o verificare independentă."
+    },
+    "coordinator_assigned": {
+      "fail": "Nu este desemnat coordonatorul lucrărilor temporare, deși elementul este aprobat pentru încărcare sau este în uz."
+    },
+    "strike_before_load": {
+      "fail": "Data decofrării/demontării {strike} este înaintea datei de încărcare {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Proiectul este scadent la {due}, după data de încărcare cerută {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Autorizația expiră la {end}, înainte de începerea ei la {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Autorizația este închisă la {closed}, înainte de emiterea ei la {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "O autorizație de încărcare în vigoare cere verificarea proiectului acceptată și consemnată."
+    },
+    "inspection_not_passed": {
+      "fail": "O autorizație de încărcare în vigoare cere inspecția promovată și consemnată."
+    },
+    "suggestion": "Desemnați verificatorul independent și coordonatorul, corectați datele și consemnați verificarea proiectului și inspecția înainte de a permite încărcarea."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Neconformitatea este închisă fără o rezolvare consemnată."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Probele nu pot fi marcate ca finalizate cât timp există probe funcționale deschise sau o neconformitate critică nerezolvată."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} verificări prealabile ale acestui sistem au eșuat."
+    },
+    "prefunctional_open": {
+      "fail": "{count} verificări prealabile ale acestui sistem sunt încă deschise."
+    },
+    "failed_test_needs_note": {
+      "fail": "Proba eșuată nu are o notă care să descrie constatarea."
+    },
+    "suggestion": "Consemnați rezolvarea sau constatarea și încheiați verificările prealabile și probele funcționale înainte de închidere."
+  },
+  "site": {
+    "future_date": "Data {field} ({value}) este în viitor.",
+    "contradiction": "{field} ({value}) contrazice {other_field} ({other_value}).",
+    "required_when": "{field} trebuie completat atunci când {other_field} este {other_value}.",
+    "limit_exceeded": "{field} ({value}) depășește limita {limit} stabilită de {limit_field}.",
+    "suggestion": "Verificați înregistrarea și corectați valoarea sau data greșită înainte de salvare."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Sfârșitul {end} nu este după începutul {start}.",
+      "suggestion": "Corectați datele astfel încât sfârșitul să urmeze începutului."
+    },
+    "period_outside_stay": {
+      "fail": "Perioada facturată {start} - {end} este în afara șederii {stay_start} - {stay_end}.",
+      "suggestion": "Comparați perioada de facturare cu datele rezervării."
+    },
+    "currency_missing": {
+      "fail": "O sumă de {amount} este indicată fără monedă.",
+      "suggestion": "Setați moneda pe înregistrare, pe tariful camerei sau pe proiect."
+    },
+    "capacity_exceeded": {
+      "fail": "Camerele însumează {total} locuri, mai mult decât capacitatea nominală de {capacity}.",
+      "suggestion": "Măriți capacitatea nominală sau verificați capacitatea camerelor."
+    },
+    "camp_room_charged": {
+      "fail": "Camera {label} dintr-o tabără de muncitori are tariful {rate}.",
+      "suggestion": "Cazarea în tabără este în mod normal gratuită pentru echipă; confirmați că tariful este intenționat."
+    },
+    "nothing_recorded": {
+      "fail": "Starea este {state}, dar raportul nu consemnează lucrări, întârzieri, note sau personal.",
+      "suggestion": "Descrieți ziua înainte de transmitere sau păstrați raportul ca ciornă."
+    },
+    "delay_unexplained": {
+      "fail": "Sunt consemnate {hours} ore de întârziere fără cauză indicată.",
+      "suggestion": "Descrieți cauza întârzierii: vreme, livrare întârziată, acces."
+    },
+    "date_in_future": {
+      "fail": "Înregistrarea are data {date}, care nu a sosit încă.",
+      "suggestion": "Corectați data sau introduceți înregistrarea la sfârșitul zilei."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} ore pe persoană sau utilaj într-o zi, mai mult decât cele 24 de ore ale unei zile.",
+      "suggestion": "Verificați dacă totalul echipei a fost introdus ca ore pe persoană sau dacă există o eroare de unități."
+    },
+    "hours_without_crew": {
+      "fail": "Sunt consemnate {hours} ore de lucru, dar efectivul este zero.",
+      "suggestion": "Introduceți câte persoane au fost pe șantier."
+    },
+    "incident_undescribed": {
+      "fail": "Un incident este consemnat fără descriere.",
+      "suggestion": "Descrieți ce s-a întâmplat, cine a fost implicat și ce s-a făcut."
+    },
+    "delay_undescribed": {
+      "fail": "O întârziere de {hours} h este consemnată fără motiv.",
+      "suggestion": "Adăugați cauza întârzierii."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} ore sunt consemnate într-un interval de doar {span} ore.",
+      "suggestion": "Corectați orele sau ora de început și de sfârșit."
+    },
+    "crew_without_record": {
+      "fail": "O echipă de {headcount} persoane era pe șantier, dar nu sunt consemnate lucrări, inspecții sau întârzieri.",
+      "suggestion": "Adăugați ce a făcut echipa sau întârzierea care a oprit lucrările."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Rândul {code} nu este un articol activ al acordului {agreement}; înregistrați-l ca lucrare suplimentară.",
+      "suggestion": "Eliminați rândul din comandă și înregistrați lucrarea ca suplimentar la comandă."
+    },
+    "rate_deviates": {
+      "fail": "Prețul {rate} al rândului {code} diferă de prețul din acord {expected}.",
+      "suggestion": "Prețurile din comandă provin din acordul-cadru; reprețuiți rândul din lista de prețuri."
+    },
+    "order_outside_validity": {
+      "fail": "Data comenzii {date} este în afara perioadei acordului, de la {from} la {to}.",
+      "suggestion": "Datați comanda în perioada de valabilitate sau prelungiți întâi acordul."
+    },
+    "rate_period_gap": {
+      "fail": "Nicio perioadă de prețuri nu acoperă {date}.",
+      "suggestion": "Adăugați o perioadă de prețuri care acoperă această dată în fila Prețuri și indexare."
+    },
+    "escalation_unresolved": {
+      "fail": "Indicele {series} nu are valoare pentru {period}; prețul nu poate fi ajustat.",
+      "suggestion": "Introduceți valoarea indicelui pentru luna respectivă în Indicele prețurilor și reprețuiți comanda."
+    },
+    "cap_exceeded": {
+      "fail": "Această comandă duce acordul la {total} dintr-un plafon de {cap}; disponibil {headroom}.",
+      "suggestion": "Reduceți comanda la disponibilul rămas sau emiteți-o cu o derogare motivată."
+    },
+    "cap_threshold": {
+      "fail": "Utilizarea acordului a atins {pct} % din plafon.",
+      "suggestion": "Anunțați clientul din timp, pentru a pregăti un acord ulterior."
+    },
+    "item_max_qty": {
+      "fail": "Articolul {code}: {qty} comandate până acum, depășind maximul declarat {max}.",
+      "suggestion": "Conveniți cu clientul cantitatea suplimentară înainte de următoarea comandă."
+    },
+    "min_at_risk": {
+      "fail": "Au rămas {days} zile și {pct} % din minimul garantat este comandat.",
+      "suggestion": "Discutați cu clientul despre deficit cât mai există timp pentru comandă."
+    },
+    "currency_mismatch": {
+      "fail": "Moneda comenzii {cur} diferă de moneda acordului {agr}.",
+      "suggestion": "Comenzile se prețuiesc în moneda acordului."
+    },
+    "adjustment_unknown": {
+      "fail": "Condiția {tag} nu are o ajustare în acest acord.",
+      "suggestion": "Adăugați ajustarea în fila Condiții sau eliminați condiția din comandă."
+    },
+    "direct_claim": {
+      "fail": "Pretențiile se înregistrează pe comenzi subsecvente, nu pe acordul-cadru.",
+      "suggestion": "Deschideți comanda sub care s-a executat lucrarea și înregistrați pretenția acolo."
+    },
+    "duplicate_item": {
+      "fail": "Codul articolului {code} apare de două ori în perioada de prețuri {period}.",
+      "suggestion": "Păstrați un singur rând pentru fiecare cod de articol înainte de a salva lista de prețuri."
+    },
+    "measured_over_ordered": {
+      "fail": "Cantitatea măsurată {m} depășește cantitatea comandată {o} la rândul {code}; luați în calcul un suplimentar.",
+      "suggestion": "Înregistrați cantitatea suplimentară ca modificare a comenzii."
+    },
+    "term_over_legal_max": {
+      "fail": "Durata de {years} ani depășește limita de {max} ani din {source} (pachet).",
+      "suggestion": "Verificați durata cu clientul; limita este indicată de pachet, dar nu este impusă."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Amprenta nu corespunde: înregistrarea dă {actual}, sigiliul indică {sealed}. Considerați înregistrarea modificată."
+    },
+    "arc_total_mismatch": {
+      "fail": "Totalul sigilat {seal} diferă de atribuire {award} cu {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} articole nu au defalcare pe resurse; prețurile lor nu vor putea fi urmărite."
+    },
+    "arc_no_markups": {
+      "fail": "Devizul nu are adaosuri de sigilat."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Sigilat la {days} zile după semnarea contractului."
+    },
+    "arc_no_receipt": {
+      "fail": "Contrapartea nu a confirmat încă amprenta."
+    },
+    "arc_open_not_closed": {
+      "fail": "Deschiderea {id} este în curs de {days} zile fără proces-verbal."
+    },
+    "arc_open_no_reason": {
+      "fail": "O deschidere necesită un motiv și o referință."
+    },
+    "arc_open_one_party": {
+      "fail": "Este indicată o singură parte; consemnați de ce lipsește cealaltă."
+    },
+    "var_basis_no_seal": {
+      "fail": "Articolul {code} este evaluat pe baza inițială, dar nu există deviz sigilat."
+    },
+    "var_basis_deviation": {
+      "fail": "Articolul {code}: {field} modificat din {old} în {new} fără notă."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Resursa nouă {res} nu are dată de preț sau referință de ofertă."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Articolul {code} aplică adaosul {m}, care nu este în sigiliu."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Costul preluat {c} se abate cu {pct} % de la referință."
+    },
+    "arc_mutation_refused": {
+      "fail": "Un deviz sigilat nu poate fi modificat sau șters. Sigilați o versiune nouă care îl înlocuiește."
+    },
+    "contents_locked": "Conținutul rămâne sigilat până începe o deschidere formală.",
+    "market_off": "Devizele sigilate nu fac parte din profilul de piață al acestui proiect.",
+    "contract_required": "Este necesar un contract cu clientul înainte de sigilarea devizului ca bază a contractului."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Revizia {label} poate fi încă editată deși între timp a fost creată {later}; modificările făcute aici nu se transferă",
+      "suggestion": "Blocați {label} pentru a o îngheța sau continuați în cea mai recentă revizie"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Acest grafic are mai multe planuri de referință aprobate ({baselines}).",
+      "suggestion": "Aprobați planul de referință care trebuie să se aplice; aprobarea unuia retrage aprobarea celorlalte."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Tariful {code} nu are unitate de măsură.",
+      "suggestion": "Introduceți unitatea la care se referă prețul, de exemplu m2, m3 sau h."
+    },
+    "duplicate_code": {
+      "fail": "Codul {code} este folosit de mai multe tarife în acest proiect.",
+      "suggestion": "Păstrați un tarif pe cod sau dați variantei un cod propriu."
+    },
+    "currency_differs": {
+      "fail": "Tariful {code} este în {currency}, dar proiectul este evaluat în {project_currency}.",
+      "suggestion": "Convertiți tariful în moneda proiectului sau confirmați că moneda străină este intenționată."
+    },
+    "override_far": {
+      "fail": "Tariful local pentru {code} diferă cu {percent} % de tariful sursă {source_rate}.",
+      "suggestion": "Verificați dacă virgula zecimală s-a deplasat sau notați de ce proiectul are nevoie de alt preț."
+    },
+    "source_changed": {
+      "fail": "Tariful sursă pentru {code} s-a schimbat de la {old} la {new} de când proiectul l-a copiat.",
+      "suggestion": "Preluați noul tarif sursă sau păstrați în mod deliberat tariful local."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Sarcina {ref} „{name}” nu are dată de început sau de sfârșit.",
+      "finish_before_start": "Sarcina {ref} „{name}” se termină ({finish}) înainte să înceapă ({start}).",
+      "suggestion": "Corectați datele în graficul sursă și exportați-l din nou. Datele nu sunt niciodată ghicite la import."
+    },
+    "unique_ids": {
+      "duplicate_uid": "ID-ul de sarcină {ref} apare de mai multe ori; se păstrează doar prima sarcină.",
+      "suggestion": "Dați fiecărei sarcini un ID unic în graficul sursă."
+    },
+    "links_resolve": {
+      "dangling_link": "Sarcina {ref} „{name}”: predecesorul {predecessor} nu este în fișier, legătura este omisă.",
+      "duplicate_link": "Sarcina {ref} \"{name}\": o a doua legătură de la predecesorul {predecessor} este omisă, se păstrează o legătură pe pereche.",
+      "self_link": "Sarcina {ref} „{name}” este legată de ea însăși, legătura este omisă.",
+      "unknown_link_type": "Sarcina {ref} „{name}”: tipul de legătură {type} este necunoscut și se citește ca sfârșit-început.",
+      "suggestion": "Verificați legăturile logice în graficul sursă."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Sarcina {ref} „{name}”: {value}% finalizat este în afara intervalului 0-100 și este limitat.",
+      "outline_gap": "Sarcina {ref} „{name}” sare un nivel de structură ({level}); este plasată sub cea mai apropiată sarcină rezumat de deasupra.",
+      "suggestion": "Verificați % finalizat și indentarea în graficul sursă."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Calendarul {calendar} nu are nicio zi lucrătoare.",
+      "suggestion": "Marcați zilele lucrătoare ale acestui calendar în graficul sursă."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF-ul nu are strat de text, tabelul nu poate fi citit.",
+      "suggestion": "Exportați graficul ca XML MS Project, XER sau Excel și importați acel fișier."
+    },
+    "dates_parsed": {
+      "fail": "Rândul {row}: un început sau un sfârșit nu este o dată.",
+      "suggestion": "Verificați coloanele de dată și ordinea zi/lună sau corectați data în sursă."
+    },
+    "finish_before_start": {
+      "fail": "Rândul {row}: sfârșitul este înaintea începutului.",
+      "suggestion": "Corectați datele în graficul sursă."
+    },
+    "duration_mismatch": {
+      "fail": "Rândul {row}: durata tipărită diferă de zilele lucrătoare dintre început și sfârșit.",
+      "suggestion": "Datele se păstrează; verificați coloana de durată și calendarul proiectului."
+    },
+    "unique_ids": {
+      "fail": "Rândul {row}: ID-ul activității este folosit de alt rând.",
+      "suggestion": "Dați fiecărei activități un ID unic în graficul sursă."
+    },
+    "links_resolve": {
+      "fail": "Rândul {row}: un predecesor nu este o activitate din tabel.",
+      "suggestion": "Verificați coloana de predecesori; legăturile nerezolvate sunt omise."
+    }
+  },
+  "commercial_control": {
+    "ok": "Verificat, fără probleme",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} din {total} articole evaluate nu au preț țintă și sunt bugetate la prețul de vânzare (de exemplu {sample})",
+        "suggestion": "Introduceți costul țintă la aceste articole, ca bugetul să fie costul impus șantierului"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} nu are WBS sau cod de cost: angajat {committed}, realizat {actual}",
+        "suggestion": "Alocați linia de comandă, subcontractul sau factura unui element WBS ca CVR să o poată încadra"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} este {total}, dar liniile proprii și copiii însumează {parts}",
+        "suggestion": "Actualizați raportul din structura de costuri sau verificați liniile alocate unui element WBS din afara proiectului"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Articolul {ordinal} este supraangajat: comandat {committed_qty} din {budget_qty}, {committed_value} față de un buget de {budget_value}",
+        "suggestion": "Verificați o comandă dublă sau înregistrați o modificare ori un transfer de buget înainte de a angaja mai mult"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Sumele de la {low} până la {high} nu ajung la niciun aprobator (pasul {step})",
+          "suggestion": "Extindeți o bandă vecină sau adăugați un pas ca fiecare sumă să aibă aprobator"
+        },
+        "overlap": {
+          "fail": "Pasul {step} se suprapune cu o bandă inferioară de la {low} până la {high}; ambii aprobatori semnează aceste sume",
+          "suggestion": "Faceți ca fiecare bandă să înceapă unde se termină cea anterioară, dacă nu trebuie să semneze amândoi"
+        },
+        "empty": {
+          "fail": "Pasul {step} are o bandă de la {low} la {high} care nu conține nicio sumă",
+          "suggestion": "Setați minimul sub maxim sau lăsați maximul gol pentru nicio limită"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Linia {line}: cantitatea evaluată {assessed} depășește cea depusă {submitted}",
+        "suggestion": "Evaluați cel mult cât s-a depus și înregistrați lucrările suplimentare ca modificare"
+      },
+      "certified_within_assessed": {
+        "fail": "Linia {line}: cantitatea certificată {certified} depășește cea evaluată {assessed}",
+        "suggestion": "Certificați cel mult cât s-a evaluat sau reevaluați mai întâi linia"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Linia {line}: cumulatul {cumulative} este sub cel anterior {prior} fără notă",
+        "suggestion": "Adăugați o notă care explică remăsurarea sau corecția"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Linia {ordinal} nu citează niciun cod de normă {base}. Un deviz pe norme citează o normă pe fiecare linie.",
+      "suggestion": "Introduceți codul normei în clasificarea {classification} a liniei."
+    },
+    "code_shape": {
+      "fail": "„{code}” pe linia {ordinal} nu este un cod {base}. Se așteaptă un cod precum {example}."
+    },
+    "legacy_prefix": {
+      "fail": "„{code}” pe linia {ordinal} folosește prefixul retras {old}. Codul în vigoare este {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Linia de normă {code} nu are ore de manoperă sau nu are categoria medie.",
+      "suggestion": "Adăugați resursa de manoperă cu orele pe unitate și categoria medie a normei."
+    },
+    "grade_range": {
+      "fail": "Categoria {grade} pe linia {ordinal} este în afara intervalului {min}–{max} sau nu în pași de {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} este {percent} %, plafonul este {cap} % din costurile directe ({source}).",
+      "suggestion": "Reduceți cota la plafon sau setați finanțarea privată dacă lucrările nu sunt plătite din fonduri publice."
+    },
+    "investor_exact": {
+      "fail": "Devizul beneficiarului din {funding}: {markup} trebuie să fie exact {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: materialul {material} pe linia {ordinal} are {count} din {required} oferte de preț și nicio analiză de preț.",
+      "suggestion": "Înregistrați ofertele furnizorilor pentru material sau atașați raportul de analiză a prețurilor."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} este {percent} %; cota standard de TVA în {country} este {rate} %.",
+      "suggestion": "Setați linia de taxă la cota standard sau notați în deviz de ce se aplică altă cotă sau o scutire."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Setul de puncte {name} nu are sistem de coordonate: declarați un EPSG sau o rețea locală înainte de volume sau parcele.",
+      "suggestion": "Setați sistemul de coordonate al proiectului, apoi indicați în ce sistem a fost măsurat fișierul."
+    },
+    "crs_unconfirmed": {
+      "fail": "Sistem de coordonate detectat automat (încredere {confidence}); confirmați înainte de utilizare.",
+      "suggestion": "Deschideți Setare sistem de coordonate al proiectului și confirmați sistemul detectat sau alegeți altul."
+    },
+    "duplicate_point": {
+      "fail": "Număr de punct {point_id} duplicat cu coordonate diferite.",
+      "suggestion": "Păstrați o singură citire: ștergeți setul cu cea greșită și importați-l din nou."
+    },
+    "traverse_misclosure": {
+      "fail": "Drumuirea {name} se închide la 1:{r}, sub minimul profilului 1:{min}.",
+      "suggestion": "Căutați o greșeală grosolană pe laturi, remăsurați latura cea mai slabă sau confirmați valoarea profilului."
+    },
+    "level_misclosure": {
+      "fail": "Neînchiderea nivelmentului {f} mm depășește k·√km cu k = {k} mm.",
+      "suggestion": "Refaceți nivelmentul sau verificați cotele reperelor folosite."
+    },
+    "cogo_parallel": {
+      "fail": "Dreptele sunt paralele: nu există intersecție.",
+      "suggestion": "Verificați orientările sau alegeți două drepte care se intersectează."
+    },
+    "cogo_two_solutions": {
+      "fail": "Intersecția liniară are două soluții; alegeți una.",
+      "suggestion": "Păstrați punctul pe partea corectă a bazei."
+    },
+    "angular_misclosure": {
+      "fail": "Neînchiderea unghiulară {a}\" depășește {k}\" × √{n}.",
+      "suggestion": "Verificați unghiurile pentru greșeli grosolane, măsurați-le din nou sau confirmați clasa de precizie."
+    },
+    "level_arithmetic": {
+      "fail": "Carnetul de nivelment {name}: verificarea aritmetică a eșuat, ΣÎnapoi − ΣÎnainte = {d}, dar ultima cotă − prima = {r}.",
+      "suggestion": "Reverificați citirile și calculul fiecărui rând."
+    },
+    "geoid_missing": {
+      "fail": "Sistemul de altitudini {v} are nevoie de grila geoidului {g}, care nu este instalată; altitudinile rămân cum au fost măsurate.",
+      "suggestion": "Cereți administratorului să instaleze grila în folderul de date PROJ sau păstrați altitudinile măsurate."
+    },
+    "legacy_grid": {
+      "fail": "Sistemul {epsg} este un sistem vechi în {country}; sistemul principal este {p}.",
+      "suggestion": "Păstrați-l dacă planșele îl folosesc; lucrările noi se fac de obicei în sistemul principal."
+    },
+    "local_grid_points": {
+      "fail": "O rețea locală are nevoie de cel puțin 2 puncte comune.",
+      "suggestion": "Adăugați puncte cunoscute în rețeaua șantierului și în cea națională."
+    },
+    "local_grid_residual": {
+      "fail": "Rezidual de {r} mm la {id}, peste {t} mm.",
+      "suggestion": "Verificați punctul în ambele liste sau folosiți-l doar ca punct de control."
+    },
+    "local_grid_scale": {
+      "fail": "Scara de {s} ppm diferă de 1 cu mai mult de {t} ppm; verificați unitățile (picioare sau metri).",
+      "suggestion": "Asigurați-vă că ambele liste de coordonate au aceeași unitate."
+    },
+    "ground_grid": {
+      "fail": "Distanțele din fișa de trasare sunt în proiecție; diferența teren/proiecție pe {d} m este de {mm} mm.",
+      "suggestion": "Distanțele măsurate pe șantier sunt de teren: împărțiți distanțele în proiecție la factorul de scară combinat."
+    },
+    "gsi_unit": {
+      "fail": "Cuvântul GSI {wi} are codul de unitate necunoscut {u}.",
+      "suggestion": "Exportați din nou fișierul în metri sau picioare."
+    },
+    "foot_definition": {
+      "fail": "Fișierul este în picioare, dar proiectul în metri; alegeți definiția piciorului.",
+      "suggestion": "Alegeți piciorul internațional (0,3048 m) sau piciorul topografic SUA (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "Au fost omise {n} observații brute fără coordonate reduse.",
+      "suggestion": "Reduceți observațiile pe controler și exportați coordonate."
+    },
+    "export_crs": {
+      "fail": "Sistemul de coordonate al exportului {a} diferă de cel al proiectului {b}; coordonatele au fost transformate.",
+      "suggestion": "Verificați că programul destinatar așteaptă sistemul de export."
+    },
+    "control_check": {
+      "fail": "Punctul de sprijin {id}: măsurarea de control diferă cu {r} mm, peste toleranța de {t} mm.",
+      "suggestion": "Remăsurați punctul; dacă s-a deplasat, nu mai trasați din el până nu este restabilit."
+    },
+    "lsq_global_test": {
+      "fail": "Testul global al compensării nu trece: sigma0 {s}, suma ponderată a pătratelor corecțiilor {v} este în afara [{lo}, {hi}].",
+      "suggestion": "Comparați abaterile standard a priori cu instrumentul folosit, apoi căutați o greșeală grosolană în observația marcată."
+    },
+    "lsq_outlier": {
+      "fail": "Observația în {obs} are o corecție standardizată de {w}, peste valoarea critică 3,29.",
+      "suggestion": "Verificați înregistrarea observației sau repetați-o înainte de a accepta compensarea."
+    },
+    "code_unknown": {
+      "fail": "Codul {code} nu este în biblioteca de coduri ({count} puncte).",
+      "suggestion": "Adăugați codul în bibliotecă sau corectați codurile punctelor."
+    },
+    "string_short": {
+      "fail": "Șirul {name} are un singur punct, deci nu se desenează nicio linie.",
+      "suggestion": "Codificați un al doilea punct al șirului sau corectați numărul șirului."
+    },
+    "string_short_closed": {
+      "fail": "Șirul {name} este închis, dar are doar {count} puncte.",
+      "suggestion": "Un șir închis are nevoie de cel puțin trei puncte."
+    },
+    "ring_open": {
+      "fail": "Un poligon desenat are mai puțin de trei vârfuri distincte.",
+      "suggestion": "Adăugați vârfuri sau ștergeți poligonul."
+    },
+    "ring_crosses": {
+      "fail": "Un poligon desenat se intersectează pe sine lângă E {e}, N {n}.",
+      "suggestion": "Mutați sau ștergeți un vârf astfel încât laturile să nu se mai încrucișeze."
+    },
+    "code_duplicate": {
+      "fail": "Biblioteca de coduri conține codul {code} de mai multe ori.",
+      "suggestion": "Păstrați o singură intrare pentru fiecare cod."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Cele două suprafețe se suprapun doar pe {p} % din zonă: volumul nu are sens.",
+      "suggestion": "Verificați că ambele suprafețe sunt în același sistem de coordonate și acoperă același teren."
+    },
+    "low_coverage": {
+      "fail": "Doar {c} % din zonă are date în ambele suprafețe (minim {min} %).",
+      "suggestion": "Adăugați puncte unde lipsește o suprafață sau restrângeți conturul la zona acoperită."
+    },
+    "coarse_scan": {
+      "fail": "O scanare grosieră (LOA10) alimentează acest volum fără motiv declarat.",
+      "suggestion": "Folosiți o scanare de precizie topografică sau scrieți de ce aceasta ajunge."
+    },
+    "bank_volume": {
+      "fail": "Cantitatea este volum în stare naturală (în teren); coeficientul de afânare nu este aplicat.",
+      "suggestion": "Trimiteți săpătura afânată dacă articolul din antemăsurătoare se măsoară afânat."
+    },
+    "no_ground_class": {
+      "fail": "Norul de puncte nu are puncte de teren (clasa 2); pentru suprafața {code} s-au folosit toate punctele.",
+      "suggestion": "Clasificați norul în programul de scanare sau verificați că vegetația și utilajele nu sunt în suprafață."
+    },
+    "breakline_missed": {
+      "fail": "{n} segmente de linii de frângere ale suprafeței {code} nu au putut fi păstrate ca laturi de triunghiuri.",
+      "suggestion": "Verificați că liniile de frângere nu se intersectează și rămân în interiorul suprafeței."
+    },
+    "no_factors": {
+      "fail": "Nu există coeficienți de afânare și compactare pentru {material}: se afișează doar volumele în stare naturală.",
+      "suggestion": "Introduceți coeficienții acestui material din studiul geotehnic."
+    },
+    "pad_ring_open": {
+      "fail": "Conturul platformei {name} nu este un inel închis cu suprafață.",
+      "suggestion": "Desenați cel puțin trei colțuri și închideți inelul."
+    },
+    "pad_self_intersects": {
+      "fail": "Conturul platformei {name} se autointersectează de {n} ori.",
+      "suggestion": "Mutați colțurile astfel încât laturile să nu se intersecteze."
+    },
+    "pad_no_level": {
+      "fail": "Platforma {name} nu are cotă.",
+      "suggestion": "Introduceți cota de proiect a platformei în metri."
+    },
+    "pad_batter_open": {
+      "fail": "{n} colțuri ale taluzului platformei {name} nu au atins terenul.",
+      "suggestion": "Extindeți suprafața terenului în jurul platformei sau reduceți taluzul."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Punctul trasat {id} deviază {d} mm, toleranță {t} mm",
+      "suggestion": "Trasați din nou punctul și înregistrați-l sau creați o ciornă NCR."
+    },
+    "record_untraceable": {
+      "fail": "Înregistrarea de trasare {id} nu are instrument sau puncte de sprijin.",
+      "suggestion": "Introduceți instrumentul și punctele de sprijin ale stației."
+    },
+    "sheet": {
+      "title": "Fișă de trasare",
+      "project": "Proiect",
+      "crs": "Sistem de coordonate",
+      "request": "Cerere",
+      "tolerance": "Toleranță",
+      "element": "Element de construcție",
+      "generated": "Generat",
+      "point": "Punct",
+      "design_e": "E proiect",
+      "design_n": "N proiect",
+      "design_z": "Z proiect",
+      "measured_e": "E măsurat",
+      "measured_n": "N măsurat",
+      "verdict": "Rezultat",
+      "by": "Măsurat de",
+      "verdict_pass": "Conform",
+      "verdict_fail": "Neconform",
+      "verdict_open": "Deschis",
+      "verdict_no_tolerance": "Fără profil",
+      "counts": "Conform: {passed} · Neconform: {failed} · Deschis: {open}",
+      "findings": "Constatări",
+      "no_profile": "Fără profil, setați unul",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Proiecție / teren",
+      "scale_line": "FSC {csf} (k {k}, h {h} m): {grid} m în proiecție = {ground} m pe teren"
+    },
+    "profile_uncovered": {
+      "fail": "Profilul longitudinal nu acoperă poziția kilometrică {c}.",
+      "suggestion": "Prelungiți profilul sau limitați lista de trasare la intervalul lui."
+    },
+    "spiral_skipped": {
+      "fail": "Lipsește un parametru al clotoidei; elementul {n} a fost omis.",
+      "suggestion": "Exportați din nou axul cu lungimea clotoidei și ambele raze."
+    },
+    "stake_unresolved": {
+      "fail": "Țărușul {id} este în afara toleranței și nu are nici NCR, nici abatere acceptată.",
+      "suggestion": "Creați o ciornă NCR sau acceptați abaterea cu o justificare."
+    },
+    "radius_below_min": {
+      "fail": "Raza {r} m la {ip} este sub minimul de {rmin} m pentru {v} km/h.",
+      "suggestion": "Măriți raza sau reduceți viteza de proiectare și notați motivul."
+    },
+    "curves_overlap": {
+      "fail": "Curbele {a} și {b} se suprapun: au nevoie de {need} m dintr-o aliniere de {have} m.",
+      "suggestion": "Micșorați una dintre raze sau mutați un vârf."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Parcela {id}: suprafața calculată {a} m2 diferă de cea din acte {l} m2 cu mai mult decât toleranța ({t}).",
+      "suggestion": "Verificați punctele de contur cu extrasul din registru sau notați de ce diferă suprafețele."
+    },
+    "ring_invalid": {
+      "fail": "Parcela {id}: contur neînchis sau care se autointersectează.",
+      "suggestion": "Corectați punctele de contur astfel încât să ocolească parcela o singură dată fără să se intersecteze."
+    },
+    "zone_not_acquired": {
+      "fail": "Zona de lucru se suprapune cu parcela {id} încă neachiziționată ({area} m2).",
+      "suggestion": "Achiziționați parcela sau stabiliți accesul înainte de începerea lucrărilor, sau mutați zona de lucru."
+    },
+    "overlap": {
+      "fail": "Parcelele {a} și {b} se suprapun pe {area} m2.",
+      "suggestion": "Corectați limita comună astfel încât ambele parcele să folosească aceleași puncte."
+    },
+    "gap": {
+      "fail": "Spațiu de {gap} m între parcelele {a} și {b}.",
+      "suggestion": "Folosiți aceleași puncte de contur la ambele parcele sau confirmați că fâșia aparține altei parcele."
+    },
+    "id_format": {
+      "fail": "Numărul {id} nu respectă formatul {label} (de exemplu {example}).",
+      "suggestion": "Copiați numărul exact cum îl scrie registrul."
+    },
+    "pdf": {
+      "title": "Lista parcelelor",
+      "project": "Proiect",
+      "crs": "Sistem de coordonate",
+      "method": "Metodă",
+      "method_value": "Suprafață din coordonatele conturului (formula lui Gauss), rotunjită la {decimals} zecimale, m2",
+      "printed": "Tipărit de",
+      "legal": "Suprafață din acte (m2)",
+      "computed": "Calculată (m2)",
+      "diff": "Diferență (m2)",
+      "status": "Stare",
+      "rights": "Drepturi",
+      "cost": "Cost total",
+      "findings": "Constatări",
+      "total": "Total, {count} parcele",
+      "acquired_of": "Achiziționate {acquired} din {total}",
+      "findings_title": "Constatări",
+      "no_findings": "Nicio constatare.",
+      "disclaimer": "Proprietarii și drepturile sunt afișate așa cum sunt înregistrate în acest proiect. Lista nu este o opinie juridică și nici un extras de carte funciară.",
+      "status_needed": "Necesară",
+      "status_negotiating": "Negociere",
+      "status_acquired": "Achiziționată",
+      "status_expropriation": "Expropriere"
+    },
+    "subdivision_area": {
+      "fail": "Suprafețele loturilor {a} + {b} diferă de parcela inițială {p} (diferență {d} m²).",
+      "suggestion": "Verificați linia de dezmembrare: loturile trebuie să refacă parcela inițială."
+    },
+    "corner_rpp": {
+      "fail": "Precizia punctului de hotar {id}, {r} m, depășește {limit} m.",
+      "suggestion": "Măsurați din nou punctul sau verificați clasa de precizie atribuită."
+    },
+    "setback": {
+      "fail": "Amprenta {f} se află la {d} m de limita {b}; retragere impusă {s} m.",
+      "suggestion": "Verificați poziția amprentei față de retragerea impusă."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Punctul {id}: deplasare {d} mm sau viteză {r} mm/day a depășit {level}",
+      "suggestion": "Verificați punctul și structura, apoi confirmați alerta cu o notă."
+    },
+    "level": {
+      "ok": "Normal",
+      "alert": "Alertă",
+      "action": "Acțiune",
+      "alarm": "Alarmă"
+    },
+    "risk": {
+      "title": "Punct de monitorizare {id} la {level}",
+      "description": "Deplasare {d} mm, viteză {r} mm/day față de {profile}. Ciorna a fost deschisă de monitorizare: verificați-o și desemnați un responsabil."
+    },
+    "report": {
+      "title": "Raport de alarme de monitorizare",
+      "project": "Proiect",
+      "crs": "Sistem de coordonate",
+      "profile": "Profil de praguri",
+      "generated": "Generat",
+      "point": "Punct",
+      "baseline": "Valoare inițială (m)",
+      "latest": "Ultima (m)",
+      "displacement": "Deplasare (mm)",
+      "rate": "Viteză (mm/day)",
+      "level": "Nivel",
+      "acknowledged": "Confirmat",
+      "counts": "Alarmă: {alarm} · Acțiune: {action} · Alertă: {alert} · Normal: {ok}",
+      "findings": "Constatări",
+      "no_profile": "Niciun profil, setați unul",
+      "ack_yes": "Da",
+      "ack_no": "Nu"
+    },
+    "forecast": {
+      "fail": "Se estimează că punctul {id} va atinge nivelul {level} în {d} zile.",
+      "suggestion": "Planificați o citire suplimentară și analizați tendința înainte de atingerea pragului."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Densitatea este presupusă, nu măsurată: tonele sunt la fel de sigure ca această estimare.",
+      "suggestion": "Cântăriți o probă sau luați densitatea din avizele furnizorului."
+    },
+    "variance_high": {
+      "fail": "Măsurătoarea diferă de stocul contabil cu {v} %, peste toleranța de {t} %.",
+      "suggestion": "Verificați densitatea și suprafața de bază, apoi propuneți o ajustare și confirmați-o dacă diferența e reală."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Conformitatea perioadei, {c} %, este în afara intervalului {lo}-{hi} %.",
+      "suggestion": "Verificați planul și măsurătoarea și explicați diferența în nota perioadei înainte de situația de lucrări."
+    },
+    "truck_differs": {
+      "fail": "Tonele din numărarea camioanelor diferă cu {v} % de tonele măsurate, peste verificarea de {t} %.",
+      "suggestion": "Verificați încărcătura pe cursă și densitatea, apoi comparați din nou cele două suprafețe."
+    },
+    "material_unassigned": {
+      "fail": "Poligoanele de material acoperă doar {p} % din unitate; restul nu are densitate și nici tone."
+    },
+    "overbreak": {
+      "fail": "Supraexcavarea galeriei de {o} % ({n} profile sub proiect) depășește verificarea de {t} %."
+    },
+    "profile_outside": {
+      "fail": "Profilul la poziția kilometrică {c} m este în afara kilometrajului de proiect al galeriei."
+    },
+    "hole_collar": {
+      "fail": "Gaura {id}: gura este la {v} m de proiect, peste toleranța de {t} m."
+    },
+    "hole_depth": {
+      "fail": "Gaura {id}: adâncimea diferă cu {v} m de proiect, peste toleranța de {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Contractul intră sub Cap. 652 (Security of Payment): răspuns în 30 de zile, plată în 60 de zile de la cerere"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Un contract privat intră sub Cap. 652 doar pentru o clădire nouă sau lucrări cu aprobarea Building Authority: confirmați domeniul"
+    },
+    "sopo_response_late": {
+      "fail": "Nu s-a comunicat niciun răspuns de plată până la {date}: suma cerută este contestată și poate merge la adjudecare"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Termenul de plată de {n} zile depășește cele 60 de zile permise de Cap. 652"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Termenul de răspuns de {n} zile depășește cele 30 de zile permise de Cap. 652"
+    },
+    "sopo_adjudication_window": {
+      "fail": "A apărut un litigiu de plată: comunicați notificarea de adjudecare până la {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Clauză pay-when-paid: Cap. 652 face plata condiționată inaplicabilă"
+    },
+    "levy_missing": {
+      "fail": "Lucrările depășesc HK$3,000,000, dar devizul nu are taxa CIC (0,5%) sau taxa CWR (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "Lucrările nu depășesc HK$3,000,000: nu se datorează taxă CIC sau CWR"
+    },
+    "tax_nonzero": {
+      "fail": "Se aplică o linie de TVA sau GST, dar Hong Kong nu are această taxă: setați zero"
+    },
+    "retention_over_limit": {
+      "fail": "Reținerea de {x} depășește limita contractuală de {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "O sumă prime cost nu are poziții de profit și asistență"
+    },
+    "index_attribution": {
+      "fail": "Indicele de prețuri ArchSD nu are sursa: menționați Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Firma se află la {distance} km de șantier, în afara razei de căutare de {radius} km",
+      "suggestion": "Păstrați firma dacă lucrează în această zonă sau măriți raza."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Discount pentru plată rapidă de {discount} aplicat, dar neconvenit în contract (VOB/B 16 (5) 2)",
+      "suggestion": "Înregistrați cota și zilele discountului în subcontract sau plătiți fără discount."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Reținerea de {rate}% pe plată depășește {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Reduceți reținerea pe plată la maximul VOB/B."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Linia {code} nu are cotă pentru proiectul {project}; costul nu poate fi repartizat.",
+      "suggestion": "Introduceți cantitatea proiectului sau 0 dacă nu ia nimic din această linie."
+    },
+    "share_sum_mismatch": {
+      "fail": "Cotele liniei {code} însumează {sum}, cantitatea liniei este {qty}.",
+      "suggestion": "Corectați cotele sau cantitatea până se potrivesc exact."
+    },
+    "share_cost_line_missing": {
+      "fail": "Cota lui {project} pe linia {code} nu are linie de cost; nu va apărea în raportul de costuri.",
+      "suggestion": "Alegeți linia de cost a proiectului pentru această cotă."
+    },
+    "entity_missing": {
+      "fail": "Proiectul {project} nu are entitate juridică; contractul nu poate numi cumpărătorul.",
+      "suggestion": "Atribuiți proiectul unei societăți din grup în setările proiectului."
+    },
+    "project_over_budget": {
+      "fail": "{project}: atribuirea {net} depășește bugetul {budget} cu {delta}.",
+      "suggestion": "Verificați bugetul proiectului sau aprobați depășirea înainte de atribuire."
+    },
+    "award_split_unreconciled": {
+      "fail": "Cotele proiectelor însumează {sum}, atribuirea este {total}.",
+      "suggestion": "Recalculați repartizarea; banul din rotunjire merge la cel mai mare proiect."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Proiectul {project} nu face parte din această achiziție grupată.",
+      "suggestion": "Emiteți comenzi doar pentru proiectele achiziției grupate."
+    },
+    "calloff_over_share": {
+      "fail": "{project} a comandat {used} din {share} {unit} pe linia {code}.",
+      "suggestion": "Măriți cota proiectului sau aprobați mai întâi cantitatea suplimentară."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} este blocat în registrul subcontractanților și nu poate primi atribuirea.",
+      "suggestion": "Ridicați blocarea în registru sau atribuiți altei firme."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Poziția {ordinal} nu are text",
+      "suggestion": "Adăugați poziției un text scurt; destinatarul citește devizul după acesta"
+    },
+    "unit_specified_per_item": {
+      "fail": "Poziția {ordinal} nu are unitate de măsură",
+      "suggestion": "Completați unitatea de măsură a poziției (m, m2, m3, buc, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Poziția {ordinal} nu are cantitate",
+      "suggestion": "Introduceți cantitatea pe care ofertanții trebuie să o prețuiască"
+    },
+    "unit_price_present_x84": {
+      "fail": "Poziția {ordinal} nu are preț unitar",
+      "suggestion": "Prețuiți toate pozițiile înainte de trimiterea fișierului"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Poziția {ordinal}: totalul {total} nu este egal cu cantitate x preț unitar ({expected})",
+      "suggestion": "Recalculați totalul poziției"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Numărul de ordine {ordinal} este folosit de mai multe ori",
+      "suggestion": "Acordați fiecărei poziții un număr de ordine propriu"
+    },
+    "oz_format_valid": {
+      "fail": "Numărul de ordine '{ordinal}' nu corespunde unui număr de poziție GAEB",
+      "suggestion": "Folosiți cel mult cinci niveluri, cu până la 14 litere sau cifre fiecare, de ex. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Schimbul nu indică nicio monedă",
+      "suggestion": "Setați moneda proiectului, ca fișierul să o specifice"
+    },
+    "xml_schema_valid": {
+      "fail": "Fișierul nu este un GAEB DA XML 3.3 valid ({reason})",
+      "suggestion": "Exportați din nou fișierul din programul expeditor ca GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "Fișierul {phase} nu are structura fazei sale: {problems}",
+      "suggestion": "Verificați că fișierul corespunde fazei corecte și este complet"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Fișierul nu indică ofertantul",
+      "suggestion": "Introduceți denumirea firmei în datele ofertantului din fișier"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % din punctele scanării peste {surface} sunt în afara toleranței de ±{tol} mm; limita este {limit} %.",
+      "suggestion": "Deschideți harta termică, verificați pe șantier zonele roșii și albastre și remediați-le sau ridicați-le din nou înainte de a folosi cantitatea."
+    },
+    "low_coverage": {
+      "fail": "Scanarea acoperă {share} % din suprafața de proiect {surface}; se așteaptă cel puțin {floor} %.",
+      "suggestion": "Scanați zonele lipsă sau citiți statisticile ca acoperind doar partea scanată."
+    },
+    "no_overlap": {
+      "fail": "Niciun punct al scanării nu se află peste suprafața de proiect {surface}.",
+      "suggestion": "Verificați că scanarea și proiectul sunt în același sistem de coordonate și că este aleasă suprafața corectă."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Scanare față de proiect",
+    "scan": "Scanare",
+    "design": "Suprafață de proiect",
+    "tolerance": "Toleranță",
+    "points": "Puncte comparate / citite",
+    "mean": "Abatere medie",
+    "rms": "Media pătratică",
+    "p95": "P95 al abaterii absolute",
+    "within": "În toleranță",
+    "high": "Peste proiect",
+    "low": "Sub proiect",
+    "coverage": "Suprafață de proiect acoperită",
+    "findings": "Constatări",
+    "map": "Harta abaterilor (cea mai rea celulă pe bloc)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Poziția '{position}' nu are preț unitar, deci estimarea de proiectare o omite.",
+      "suggestion": "Introduceți un preț unitar sau alegeți un articol de cost pentru această poziție."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Revizia de model {number} așteaptă acceptarea de {days} zile.",
+      "suggestion": "Acceptați sau respingeți revizia, ca estimarea să urmeze modelul actual."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Poziția '{position}' nu are cantitate din model sau unele dintre elementele sale nu au cantitate măsurată.",
+      "suggestion": "Verificați dacă elementele selectate au cantitatea măsurată sau introduceți cantitatea manual."
+    },
+    "brief_plausible": {
+      "unknown_type": "Tipul de clădire '{value}' nu este cunoscut.",
+      "gfa_invalid": "Aria desfășurată trebuie să fie un număr pozitiv.",
+      "storeys_invalid": "Numărul de niveluri trebuie să fie un întreg de cel puțin 1.",
+      "storeys_over_type_max": "Acest tip de clădire se proiectează cu cel mult {max} niveluri.",
+      "quality_invalid": "Calitatea trebuie să fie economică, standard sau ridicată.",
+      "height_over_limit": "Nivelurile ajung la {height} m, peste limita de înălțime de {limit} m.",
+      "clear_height_below_minimum": "Înălțimea liberă de {clear} m este sub minimul țării de {minimum} m.",
+      "storey_too_small": "Fiecare nivel ar avea {footprint} m2, sub minimul de {minimum} m2.",
+      "footprint_over_plot": "Amprenta de {footprint} m2 este mai mare decât terenul de {plot} m2.",
+      "fx_invalid": "Cursul de schimb trebuie să fie un număr pozitiv.",
+      "source_missing": "Nicio sursă nu dă '{field}' pentru acest tip de clădire; introduceți-l în temă.",
+      "wwr_invalid": "Proporția ferestrelor trebuie să fie între 0 și 1.",
+      "value_invalid": "'{field}' trebuie să fie un număr pozitiv într-un interval plauzibil."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Modelul {model}: {count} elemente de tipul {element_type} nu sunt legate de niciun articol din deviz.",
+      "suggestion": "Legați elementele în vizualizatorul BIM sau dați articolului o unitate pe care modelul o măsoară (m, m2, m3, kg, buc)."
+    },
+    "position_no_elements": {
+      "fail": "Articolul {ordinal} este asociat modelului {model}, dar niciun element al acelui model nu este legat de el.",
+      "suggestion": "Legați elementele în vizualizatorul BIM sau dați articolului o unitate pe care modelul o măsoară (m, m2, m3, kg, buc)."
+    },
+    "unit_no_quantity": {
+      "fail": "Articolul {ordinal} în {unit} nu primește cantitate de la cele {count} elemente legate: modelul nu are pentru ele o valoare în acea dimensiune.",
+      "suggestion": "Legați elementele în vizualizatorul BIM sau dați articolului o unitate pe care modelul o măsoară (m, m2, m3, kg, buc)."
+    },
+    "suggestion": "Legați elementele în vizualizatorul BIM sau dați articolului o unitate pe care modelul o măsoară (m, m2, m3, kg, buc)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} nu are resurse, așa că tot bugetul a mers la Altele",
+      "suggestion": "Adăugați resursele articolului sau mutați suma pe tipul de cost corect"
+    },
+    "resources_unpriced": {
+      "fail": "{line} are resurse prețuite într-o monedă fără curs de schimb către moneda proiectului, deci nu au intrat în repartizare: {resources}",
+      "suggestion": "Adăugați cursul de schimb în setările de monedă ale proiectului, apoi generați din nou bugetul"
+    },
+    "unknown_type": {
+      "fail": "{line} are categoria \"{category}\", care nu este un tip de cost",
+      "suggestion": "Setați linia pe manoperă, material, utilaj, subcontractare sau altele"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Factura {invoice} depășește cu {excess} suma de {remaining} rămasă pe {commitment}",
+      "suggestion": "Aprobați o dispoziție de modificare care crește angajamentul sau corectați suma facturii"
+    },
+    "commitment_currency": {
+      "fail": "Factura {invoice} este în {invoice_currency}, dar {commitment} este în {commitment_currency}",
+      "suggestion": "Înregistrați factura în moneda comenzii sau subcontractului"
+    },
+    "commitment_retention": {
+      "fail": "Factura {invoice} reține {retention}, mai puțin decât reținerea de {expected} convenită pe {commitment} ({percent}%)",
+      "suggestion": "Rețineți suma convenită sau notați de ce nu se aplică"
+    },
+    "duplicate_number": {
+      "fail": "Numărul de factură {invoice} de la acest furnizor a fost deja înregistrat",
+      "fail_other_project": "Numărul de factură {invoice} de la acest furnizor a fost deja înregistrat într-un alt proiect",
+      "suggestion": "Deschideți factura anterioară; anulați-o pe aceasta dacă este același document"
+    },
+    "possible_duplicate": {
+      "fail": "Factura {invoice} are același furnizor, aceeași sumă ({amount}) și aceeași dată ({on}) ca factura {other}",
+      "suggestion": "Verificați că nu este aceeași factură înregistrată de două ori cu alt număr"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Plata este programată pentru {scheduled}, înainte de data facturii {invoice_date}",
+      "suggestion": "Programați plata la data facturii sau după"
+    },
+    "unallocated_change_order": {
+      "fail": "Modificări nenumărate pe {commitment} până la repartizare: {count}",
+      "suggestion": "Repartizați această modificare: introduceți partea fiecărei comenzi sau subantreprize afectate"
+    },
+    "po_line_within_balance": {
+      "fail": "Linia {line} a facturii {invoice} depășește cu {excess} soldul rămas de {balance}",
+      "suggestion": "Aprobați o modificare care acoperă depășirea, sau corectați suma liniei"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Factura {invoice} trebuia plătită la {scheduled} și nu a fost transmisă contabilității",
+      "suggestion": "Includeți-o într-un export contabil, sau mutați data de plată planificată"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Repartizarea modificării {code} dă {allocated}, nu suma ei de {amount}",
+      "suggestion": "Ajustați repartizarea ca să dea suma modificării"
+    },
+    "missing": {
+      "fail": "Modificarea {code} privește {count} angajamente și nu este repartizată",
+      "suggestion": "Repartizați această modificare: introduceți suma pentru fiecare comandă sau subantrepriză"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="line-height:2.1;max-width:900px">
+<h2>ردهٔ این سیستم: {{ tier_label }}</h2>
+<ul>
+  <li>پردازنده: <span dir="ltr">{{ hw.cpu_name }}</span> — {{ hw.cores }} هستهٔ فیزیکی
+      {% if hw.cpu_int8 %}(پشتیبانی از int8 ✓){% endif %}</li>
+  <li>رم: {{ hw.ram_mb|floatformat:0 }} مگابایت</li>
+  {% for g in hw.gpus %}
+  <li>کارت گرافیک: <span dir="ltr">{{ g.name }}</span> — {{ g.vram_mb }} مگابایت —
+      float16: {% if g.float16 %}دارد{% else %}ندارد{% endif %}</li>
+  {% empty %}<li>کارت گرافیک انویدیای قابل استفاده پیدا نشد (اشکالی ندارد؛ زال روی CPU کار می‌کند).</li>
+  {% endfor %}
+  <li>پردازش روی: <b dir="ltr">{{ device.0 }} / {{ device.1 }}</b> — نخ‌ها: {{ threads }}</li>
+</ul>
+<p>{% for r in hw.reasons %}• {{ r }}<br>{% endfor %}</p>
+<h3>مدل‌های پیشنهادی این سیستم</h3>
+<table><thead><tr><th>مدل</th><th>نوع</th><th>حجم</th><th>نتیجهٔ آزمون</th><th>وضعیت</th></tr></thead><tbody>
+{% for m in recommended %}<tr><td>{{ m.title }}</td><td>{{ m.get_kind_display }}</td>
+<td dir="ltr">{% widthratio m.total_size 1048576 1 %} MB</td><td dir="ltr">{{ m.benchmark.summary }}</td>
+<td>{{ m.get_status_display }}</td></tr>{% endfor %}
+</tbody></table>
+<p style="margin-top:16px"><a class="button" href="{% url 'admin:core_recommended' %}">دانلود مدل‌های پیشنهادی</a>
+&nbsp; <a href="{% url 'admin:core_siteconfig_changelist' %}">تغییر رده یا پردازشگر در تنظیمات</a></p>
+</div>
+{% endblock %}

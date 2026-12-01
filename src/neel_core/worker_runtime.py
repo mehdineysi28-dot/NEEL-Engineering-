@@ -18,6 +18,8 @@ class WorkerContext:
     fencing_token: int
     attempt: int
     lease_until: int
+    owner_id: str = ""
+    project_id: str | None = None
     cancel_event: threading.Event = field(default_factory=threading.Event, compare=False)
 
 
@@ -89,6 +91,8 @@ class WorkerRuntime:
             fencing_token=claim["fencing_token"],
             attempt=claim["attempt"],
             lease_until=claim["lease_until"],
+            owner_id=claim.get("owner_id", ""),
+            project_id=claim.get("project_id"),
             cancel_event=cancel_event,
         )
 

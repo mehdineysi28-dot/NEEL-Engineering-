@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "A lekötött összeg nincs hozzárendelve egyetlen költségsorhoz sem.",
+      "suggestion": "Kapcsolja a szerződés vagy a megrendelés sorait költségsorokhoz, hogy az összeg a megfelelő helyen jelenjen meg."
+    },
+    "certified_over_committed": {
+      "fail": "Az igazolt teljesítés meghaladja az odaítélt összeget és a jóváhagyott módosításokat.",
+      "suggestion": "Hagyja jóvá a pótmunkát fedező módosítást, vagy ellenőrizze a számlát."
+    },
+    "forecast_over_plan": {
+      "fail": "Az előrejelzés meghaladja a tervezett összeget.",
+      "suggestion": "Ellenőrizze az előrejelzés forrását; ha megtakarításra számít, rögzítsen indoklással kézi előrejelzést."
+    },
+    "forecast_over_target": {
+      "fail": "Az előrejelzés meghaladja a költségsor tételeinek célköltségét.",
+      "suggestion": "Vesse össze a megrendeléseket és alvállalkozói szerződéseket a célárakkal; ha a cél már nem tartható, rögzítsen indokolt kézi előrejelzést."
+    },
+    "partly_awarded": {
+      "fail": "A tervezett összegnek csak egy része van odaítélve; az előrejelzésből hiányozhat a még kiadandó munka.",
+      "suggestion": "Ha ezen a soron még kiadandó munka van, adjon meg kézi előrejelzést."
+    },
+    "pending_changes": {
+      "fail": "Módosítási megrendelések döntésre várnak.",
+      "suggestion": "Döntsön a függő módosítási megrendelésekről; az előrejelzés még nem tartalmazza őket."
+    },
+    "snapshot_stale": {
+      "fail": "Több mint egy hónapja nem készült előrejelzés-mentés.",
+      "suggestion": "Mentsen előrejelzés-pillanatképet, hogy a költségtörténet olvasható maradjon."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "A(z) {code} számlakód többször szerepel a költségstruktúrában.",
+      "suggestion": "Kódonként tartson meg egy számlát, és helyezze át rá a költségsorait."
+    },
+    "mixed_standard": {
+      "fail": "A költségstruktúra több kódrendszert kever: {standards}.",
+      "suggestion": "Építse fel a struktúrát egyetlen kódrendszerből; a többi kódot képezze le rá."
+    },
+    "account_parent_cycle": {
+      "fail": "A(z) {code} számla {count} számlán keresztül a saját őse.",
+      "suggestion": "Adjon az egyik számlának a hurkon kívüli szülőt."
+    },
+    "account_too_deep": {
+      "fail": "A(z) {code} számla a(z) {level}. szinten van, mélyebben, mint a kódrendszer {max} szintje.",
+      "suggestion": "Csatolja a számlát a kódrendszer mélységén belüli szülőhöz."
+    },
+    "no_account": {
+      "fail": "{count} db, {amount} értékű költségsor egyetlen számlán sincs (első: {code}).",
+      "suggestion": "Adjon ezeknek a tételeknek a struktúra kódrendszeréből való kódot, vagy rendelje a költségsorokat számlához."
+    },
+    "invalid_account": {
+      "fail": "{count} db, {amount} értékű költségsor lezárt vagy könyvelést nem fogadó számlán van (első: {code}).",
+      "suggestion": "Helyezze át a költségsorokat nyitott, könyvelést fogadó számlára."
+    },
+    "own_amount_on_parent": {
+      "fail": "A(z) {code} számlának vannak alszámlái, és saját összege is van: {amount}.",
+      "suggestion": "Helyezze át a saját összeget alszámlára, vagy tartsa meg tudatos tartalékként."
+    },
+    "rollup_mismatch": {
+      "fail": "A struktúra összege ({reported}) {difference} összeggel eltér a részek összegétől ({expected}).",
+      "suggestion": "Töltse újra a struktúrát; ha az eltérés megmarad, ellenőrizze a szülő nélküli számlákat."
+    },
+    "allocation_incomplete": {
+      "fail": "A(z) {ordinal} tétel részarányai {total}{unit} összeget adnak {expected}{unit} helyett.",
+      "suggestion": "Igazítsa a részarányokat úgy, hogy a teljes tétel szétosztásra kerüljön, se több, se kevesebb."
+    },
+    "allocation_mixed_modes": {
+      "fail": "A(z) {ordinal} tétel részben százalék, részben mennyiség szerint van felosztva.",
+      "suggestion": "A tételt csak egyféleképpen ossza fel."
+    },
+    "vector_not_inherited": {
+      "fail": "A(z) {code} szerződéssor olyan költségsoron van, amelyhez a költségvetési tétele nincs hozzárendelve.",
+      "suggestion": "Tegye vissza a sort a tétel költségsoraira, vagy rögzítse az eltérést indoklással."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "A(z) „{markup}” kockázati tartalék alapja már tartalmazza a(z) „{profit}” nyereségtételt, így a kockázatra félretett összegre is árrés kerül",
+      "suggestion": "Ezt a tételt a közvetlen költségre alkalmazza, kivéve, ha a piacon szokásos módszer szándékosan az általános költségek és a nyereség után számolja a kockázatot"
+    },
+    "order_is_declared": {
+      "fail": "A(z) {order}. helyet több felártétel is használja: {markups}",
+      "suggestion": "Minden felártételhez rendeljen külön sorrendi helyet, hogy egyértelmű legyen, mely tételek növelik a következők számítási alapját"
+    },
+    "percentage_within_band": {
+      "fail": "A(z) „{markup}” {category} típusú tétel értéke {percentage}%, ami kívül esik a 0–{ceiling}% közötti észszerű tartományon",
+      "suggestion": "Ellenőrizze a tizedesjelet. A tétel ára minden esetben pontosan a megadott érték alapján számítódik"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "A(z) „{markup}” alapja „{apply_to}”, de nem előzi meg más tétel, ezért csak a közvetlen költségre számítódik",
+      "suggestion": "Helyezze azok után a tételek után, amelyekkel növelt alapra kell számítani, vagy alkalmazza a közvetlen költségre"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" {percentage}%-ot ajánl az árjegyzékhez képest, ami a ±{band}%-os észszerű sávon kívül esik",
+      "duplicate": "\"{markup}\" a \"{other}\"-val azonos tételkörre vonatkozó második ajánlati felár vagy engedmény, így a kettő halmozódik",
+      "suggestion": "Soronként, illetve fejezetenként csak egy felárat vagy engedményt tartson meg, és ellenőrizze az előjelet és a tizedespontot. A tétel így is, úgy is pontosan a megadott módon kerül árazásra"
+    }
+  },
+  "common": {
+    "ok": "Rendben"
+  },
+  "export": {
+    "generated": "Létrehozva",
+    "content_digest": "A tartalom lenyomata"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "A(z) {worker} dolgozóhoz ezen a napon {hours} óra van rögzítve, ami meghaladja a(z) {max} órás korlátot",
+      "suggestion": "Beküldés előtt rendelje az órákat a megfelelő naphoz vagy dolgozóhoz"
+    },
+    "line_complete": {
+      "fail": "A(z) {line}. sor hiányos: {reason}",
+      "labour_xor_plant": "vagy munkaerőt, vagy gépet kell rögzíteni; a két típus együttes megadása és mindkettő elhagyása nem megengedett",
+      "hours_positive": "az óraszámnak nullánál nagyobbnak kell lennie",
+      "cost_code_required": "költségkód megadása kötelező",
+      "suggestion": "A munkaidő-kimutatás beküldése előtt egészítse ki a sort"
+    },
+    "cost_code_resolves": {
+      "fail": "A(z) {line}. sor „{code}” kódja nem egyezik a projekt egyetlen költségvetési tételével vagy WBS-elemével sem",
+      "suggestion": "Válasszon a projekt költségvetésében létező költségkódot vagy WBS-elemet"
+    },
+    "daywork_needs_variation": {
+      "fail": "A(z) {line}. óradíjas munkasor nincs nyitott módosításhoz kapcsolva",
+      "suggestion": "Kapcsolja az óradíjas munkát ahhoz a módosításhoz, amely alapján elrendelték"
+    },
+    "plant_needs_equipment": {
+      "fail": "A(z) {line}. géphasználati sorban nincs megadva gép",
+      "suggestion": "Rendeljen hozzá gépet, hogy a gépórák költsége kiszámítható legyen"
+    },
+    "approved_immutable": {
+      "fail": "Ez a munkaidő-kimutatás {status} állapotú, ezért nem szerkeszthető",
+      "suggestion": "A jóváhagyott órákat egy helyesbítő, visszafordító munkaidő-kimutatással javítsa"
+    },
+    "offline_clock_plausible": {
+      "fail": "Az ezt a napot rögzítő eszköz órája {minutes} perccel előrébb járt a szerver órájánál",
+      "suggestion": "Állítsa be az eszköz óráját, hogy a rögzített időpontok helyes sorrendben legyenek értelmezhetők"
+    },
+    "offline_sync_delay": {
+      "fail": "A munkavégzés napja {date}, de az adatok csak {days} nappal később érkeztek meg az irodába",
+      "suggestion": "Jóváhagyás előtt vesse össze az órákat a tényleges munkanappal; az elszámolási időszak már lezárulhatott"
+    },
+    "outdoor_heat_ban": {
+      "fail": "A(z) {line}. sor munkát rögzít {start} és {end} között, {date} napon, ami beleesik a déli, szabadtéri munkavégzési tilalomba ({ban_from} - {ban_to})",
+      "suggestion": "Ha a munka szabadtéren, közvetlen napsütésben folyt, vigye a tiltási időszakon kívülre; a beltéri munkát és a mentesített ágazatokat ez nem érinti"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} {time}-kor, a munkaterület kerítésén kívül, {distance} méterre jelentkezett be, és ezt egy felügyelő sem hagyta jóvá",
+      "suggestion": "Kérjen meg egy felügyelőt, hogy indoklással hagyja jóvá vagy utasítsa el a bejelentkezést"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} műszakjai átfedésben vannak, {first} és {second} kezdettel",
+      "suggestion": "Javítsa a be- és kijelentkezési időket, hogy a műszakok ne fedjék egymást"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} {time}-kor jelentkezett be, és soha nem jelentkezett ki",
+      "suggestion": "Rögzítse a kijelentkezés idejét, vagy vigye fel kézzel a műszakot a munkaidő-nyilvántartásba"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} mennyiségkimutatási javaslat még ellenőrzésre vár, ezért itt nem szerepel beárazva",
+      "suggestion": "Dolgozza fel az ellenőrzésre váró javaslatokat, hogy a jóváhagyott mennyiségek megfeleljenek a rajznak"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "A(z) {ordinal}. tétel mennyisége nem lehet nulla vagy hiányzó",
+      "suggestion": "Adjon meg 0-nál nagyobb mennyiséget"
+    },
+    "position_has_unit_rate": {
+      "fail": "A(z) {ordinal}. tételhez egységárat kell rendelni",
+      "suggestion": "Rendeljen hozzá egységárat a költségadatbázisból"
+    },
+    "position_has_description": {
+      "fail": "A(z) {ordinal}. tétel leírása nem lehet üres"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "A(z) „{ordinal}” sorszám {count} tételnél ismétlődik"
+    },
+    "unit_rate_in_range": {
+      "fail": "A(z) {ordinal}. tétel ára {rate} > {threshold} (a medián ötszöröse)",
+      "suggestion": "Ellenőrizze ezt az egységárat: szokatlanul magas"
+    },
+    "negative_values": {
+      "fail": "A(z) {ordinal}. tételnél negatív érték szerepel: {details}",
+      "suggestion": "Javítsa a negatív értékeket; használjon pozitív számokat"
+    },
+    "unrealistic_rate": {
+      "fail": "A(z) {ordinal}. tétel: {details}",
+      "suggestion": "Ellenőrizze ezt az értéket: irreálisan magasnak tűnik",
+      "not_assessed_no_currency": "{count} tétel nincs értékelve: a költségvetésben nincs pénznem, így a(z) {reference} pénznemben megadott értékhatárok nem számíthatók át",
+      "not_assessed_no_currency_suggestion": "Adja meg a projekt pénznemét, vagy rögzítsen pénznemet a tételeknél",
+      "not_assessed_no_rate": "{count} darab, {currency} pénznemű tétel nincs értékelve: nincs rögzített {reference} → {currency} árfolyam, így az értékhatárok nem számíthatók át ehhez a költségvetéshez",
+      "not_assessed_no_rate_suggestion": "Rögzítsen {reference} alapú árfolyamot a(z) {currency} pénznemhez az árfolyamjegyzékben vagy a projekt árfolyamai között"
+    },
+    "total_mismatch": {
+      "fail": "A(z) {ordinal}. tétel: számított érték {computed} != tárolt érték {stored} (eltérés={diff})",
+      "suggestion": "Számítsa újra az összeget: mennyiség × egységár"
+    },
+    "resource_split_mismatch": {
+      "fail": "A(z) {ordinal}. tétel erőforrásainak részösszege ({subtotal}) {diff} értékkel eltér az egységártól ({rate})",
+      "suggestion": "Ellenőrizze az erőforrások mennyiségét és árait: az egységre vetített összegüknek egyeznie kell a tétel egységárával"
+    },
+    "empty_unit": {
+      "fail": "A(z) {ordinal}. tétel mértékegysége üres vagy hiányzik",
+      "suggestion": "Adjon meg mértékegységet (m, m2, m3, kg, pcs, lsum stb.)"
+    },
+    "section_without_items": {
+      "fail": "A(z) {ordinal}. fejezetben ({title}) nincsenek alárendelt tételek",
+      "suggestion": "Adjon tételeket ehhez a fejezethez, vagy távolítsa el az üres fejezetet"
+    },
+    "rate_vs_benchmark": {
+      "fail": "A(z) {ordinal}. tétel {rate}/{unit} egységára meghaladja a(z) {threshold}/{unit} referenciaértéket; lehetséges, hogy irreális",
+      "suggestion": "Ellenőrizze ezt az árat: {unit} egységre a szokásos árnak {threshold} alatt kell lennie. Keressen mértékegység- vagy tizedesjelhibát.",
+      "not_assessed_no_currency": "{count} tétel nincs értékelve: a költségvetésben nincs pénznem, így a(z) {reference} pénznemben megadott referenciaértékek nem számíthatók át",
+      "not_assessed_no_currency_suggestion": "Adja meg a projekt pénznemét, vagy rögzítsen pénznemet a tételeknél",
+      "not_assessed_no_rate": "{count} darab, {currency} pénznemű tétel nincs értékelve: nincs rögzített {reference} → {currency} árfolyam, így a referenciaértékek nem számíthatók át ehhez a költségvetéshez",
+      "not_assessed_no_rate_suggestion": "Rögzítsen {reference} alapú árfolyamot a(z) {currency} pénznemhez az árfolyamjegyzékben vagy a projekt árfolyamai között"
+    },
+    "lump_sum_ratio": {
+      "fail": "{total_count} tételből {lsum_count} ({percent}) átalánydíjas; ez meghaladja a(z) {threshold} határt",
+      "suggestion": "A pontosabb becsléshez bontsa az átalánydíjas tételeket mérhető mennyiségekre (m, m2, m3, kg, pcs)"
+    },
+    "cost_concentration": {
+      "fail": "A(z) {ordinal}. tétel a teljes költségvetési összeg {share} részét adja ({value} / {grand_total}), meghaladva a(z) {threshold} határt",
+      "suggestion": "Bontsa ezt a tételt kisebb tételekre, vagy ellenőrizze a költségét; egyetlen tétel nem uralhatja a költségvetést"
+    },
+    "currency_consistency": {
+      "fail": "Vegyes pénznemek találhatók: {currencies}",
+      "suggestion": "A teljes költségvetésben egyetlen pénznemet használjon"
+    },
+    "measurement_consistency": {
+      "fail": "A költségvetés metrikus és angolszász mértékegységeket vegyít; következetesen egy rendszert használjon",
+      "suggestion": "Minden mennyiséget váltson át metrikus vagy angolszász mértékegységekre"
+    },
+    "revision_cost_impact_review": {
+      "fail": "A revízió {amount} összegű költséghatása még nincs módosításként rögzítve",
+      "suggestion": "Hozzon létre módosítási kérelemtervezetet ebből a revízió-összehasonlításból a költségváltozás követésére"
+    },
+    "base_date_readable": {
+      "fail": "A(z) „{base_date}” bázisdátum nem érvényes dátum, ezért a költségvetés adója a mai, nem a saját időpontjának megfelelő kulccsal számítódik",
+      "suggestion": "Az árszint bázisát nap, hónap, negyedév vagy év formájában adja meg ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "A(z) „{tax_date}” adózási dátum nem érvényes dátum, ezért a költségvetés adója a mai, nem a saját időpontjának megfelelő kulccsal számítódik",
+      "suggestion": "Az adózási dátumot nap, hónap, negyedév vagy év formájában adja meg ({shapes}), vagy törölje, hogy az adó a költségvetés bázisdátumához igazodjon"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Import innen: {format}: {ordinal}. tétel, a(z) {field} nem érkezett meg sértetlenül (fájl: {original}, kiírás: {written})",
+      "fail_export": "Export ide: {format}: {ordinal}. tétel, a(z) {field} nem távozott sértetlenül (kiírás: {original}, fájl: {written})",
+      "suggestion": "Nyissa meg a fájl adatcsere-jelentését, javítsa a sort vagy a forrást, és ismételje meg az adatcserét"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a DIN 276 költségcsoport",
+      "suggestion": "Rendeljen hozzá háromjegyű DIN 276 Kostengruppe kódot (pl. 330 a falakhoz)"
+    },
+    "valid_cost_group": {
+      "fail": "Érvénytelen DIN 276 kód („{code}”) a(z) {ordinal}. tételben"
+    },
+    "hierarchy": {
+      "fail": "A(z) {ordinal}. tétel: a(z) {child} költségcsoport nem a(z) {parent} szülőcsoport alá tartozik (elvárt előtag: „{prefix}”)",
+      "suggestion": "Helyezze a tételt a megfelelő szülő alá, vagy módosítsa a költségcsoport kódját a szülő hierarchiájához ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "A(z) {group} költségcsoport – {group_name} hiányzik a költségvetésből",
+      "suggestion": "A teljes lefedettséghez adjon tételeket a(z) {group} költségcsoporthoz ({group_name})"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "A(z) „{ordinal}” sorszám nem felel meg a fájl GAEB OZ-Maske sorszámmintájának",
+      "suggestion": "Használja a fájl OZ-Maske mintáját, például 001.001.0010 vagy 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "A(z) {ordinal}. tételhez nem tartozik szülőfejezet; a GAEB LV hierarchiája Leistungsgruppe szülőt követel meg",
+      "suggestion": "Rendelje ezt a tételt egy szülőfejezethez (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "A(z) {ordinal}. tétel Einheitspreis egységára ({rate}) negatív (mértékegység: „{unit}”); a GAEB nem enged negatív árat átadni",
+      "zero": "A(z) {ordinal}. tétel Einheitspreis egységára 0.00 (mértékegység: „{unit}”); erősítse meg, hogy ez ajánlott nulla ár, nem hiányzó egységár",
+      "suggestion": "Adjon meg pozitív Einheitspreis egységárat, vagy jelölje a tételt Bedarfspositionként (opcionális munka) vagy átalánydíjasként (unit='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "A(z) „{ordinal}” felső szintű fejezetből hiányzik a GAEB Leistungsbereich szakági kód (háromjegyű kód szükséges, pl. „012”)",
+      "suggestion": "Adjon a fejezethez háromjegyű szakági kódot (Leistungsbereich), például „012” földmunkákhoz vagy „013” falazási munkákhoz"
+    },
+    "quantity_decimals": {
+      "fail": "A(z) {ordinal}. tétel {quantity} mennyisége {decimals} tizedesjegyet tartalmaz; a GAEB X83 szerinti határ 3",
+      "suggestion": "Kerekítse a mennyiséget legfeljebb 3 tizedesjegyre a GAEB X83 szerint"
+    },
+    "provis_without_total": {
+      "fail": "A(z) {ordinal} tétel szükség szerinti tétel összeg nélkül: a(z) {total} összeg látszik, de egyik összesítésbe sem számít bele",
+      "suggestion": "Lehívás esetén külön rendelje meg; a GAEB szerint az ajánlati összegen kívül marad"
+    },
+    "ordinal_changed": {
+      "fail": "{ordinal} tétel: az OZ eltér a forrásfájltól ({source}); a megrendelő OZ alapján párosítja az ajánlatot",
+      "suggestion": "Állítsa vissza az eredeti OZ-t, hogy az ajánlat és a megrendelő hivatkozásai egyezzenek"
+    },
+    "unit_exportable": {
+      "fail": "{ordinal} tétel: a(z) '{unit}' egység nem fér el a 4 karakteres GAEB QU mezőben, exportkor levágódik",
+      "suggestion": "Legfeljebb 4 karakteres GAEB egységkódot használjon (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "{ordinal}. tétel: a rövid szöveg {length} karakter; a GAEB-export 70-re vágja",
+      "suggestion": "Rövidítse a rövid szöveget 70 karakterre, a részleteket hagyja a hosszú szövegben"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik az NRM elemkód",
+      "suggestion": "Rendeljen hozzá NRM 1/2 elemkódot (pl. 2.6.1 a külső falakhoz)"
+    },
+    "valid_element": {
+      "fail": "Érvénytelen NRM kód („{code}”) a(z) {ordinal}. tételben"
+    },
+    "completeness": {
+      "fail": "A(z) {group} NRM csoport – {group_name} hiányzik a költségvetésből",
+      "suggestion": "Adjon tételeket a(z) {group} NRM csoporthoz ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "A költségterv nem jelöli meg az egységárak érvényességének bázisdátumát",
+      "suggestion": "Rögzítse a bázisdátumot a költségvetésben. Enélkül nem állapítható meg, hogy az ár elavult-e, illetve mekkora inflációs korrekció szükséges"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "A költségterv nem jelöli meg, mely tervezési fázishoz készült",
+      "suggestion": "Rögzítse a tervezési fázist. Ez határozza meg az elvárható pontosságot; a fázis elhagyása téves elvárásokat kelthet"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "A költségterv nem tartalmazza a fővállalkozó felvonulási és általános építéshelyi költségeit sem a(z) {group} csoportban, sem felártételként",
+      "overheads_and_profit": "A költségterv nem tartalmazza a fővállalkozó általános költségeit és nyereségét sem a(z) {group} csoportban, sem felártételként",
+      "suggestion": "Adja hozzá NRM csoportelemként vagy a felmért munkákra számított felártételként. Mindkettő helyes; elhagyásával a kimutatott összeg nem fedi a kivitelezés költségét"
+    },
+    "risk_allowance_present": {
+      "fail": "A költségterv nem tartalmaz kockázati tartalékot",
+      "suggestion": "Adjon hozzá kockázati tartalékot a 13. NRM csoportként vagy tartaléktételként. Tartalék nélkül a költségterv egyetlen becsült értéket biztos összegként tüntet fel"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a MasterFormat kód",
+      "suggestion": "Rendeljen hozzá MasterFormat kódot (pl. 03 30 00 a helyszínen öntött beton munkáihoz)"
+    },
+    "valid_division": {
+      "fail": "Érvénytelen MasterFormat kód („{code}”) a(z) {ordinal}. tételben",
+      "suggestion": "Használjon hatjegyű MasterFormat formátumot: XX XX XX (pl. 03 30 00)"
+    },
+    "completeness": {
+      "fail": "A(z) {division} szakág – {division_name} hiányzik a költségvetésből",
+      "suggestion": "Adjon tételeket a(z) {division} szakághoz ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a SINAPI kód",
+      "suggestion": "Rendeljen hozzá SINAPI összetételkódot (pl. 87878 a C30 betonhoz)"
+    },
+    "valid_code": {
+      "fail": "Érvénytelen SINAPI kód („{code}”) a(z) {ordinal}. tételben"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik az NBR 12721 fejezet",
+      "suggestion": "Jelölje a tételt egy NBR 12721 fejezettel (S1 = előkészítés, S2 = alépítmény, …, S11 = kiegészítő munkák)"
+    },
+    "valid_section": {
+      "fail": "A(z) {ordinal}. tétel „{code}” NBR 12721 fejezete nem tartozik az S1–S11 tartományba",
+      "suggestion": "Használjon S1 és S11 közötti kódot (pl. S3 a felépítményhez)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a ГЭСН/ФЕР kód",
+      "suggestion": "Rendeljen hozzá ГЭСН kódot (pl. 06-01-001-01 a betonhoz)"
+    },
+    "valid_code": {
+      "fail": "A(z) „{code}” ГЭСН kód nem felel meg az XX-XX-XXX-XX formátumnak",
+      "suggestion": "Használja az NN-NN-NNN-NN formátumot (pl. 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "A(z) {ordinal}. tétel a(z) {code} normára hivatkozik, de nem tartalmaz erőforrás-bontást",
+      "suggestion": "Importálja a norma munkaerő-, gép- és anyagmennyiségeit, vagy indokolja meg a tétel eltérését"
+    },
+    "labour_hours_present": {
+      "fail": "A(z) {ordinal}. tétel ({code}) erőforrás-bontásában nincsenek munkaórák",
+      "suggestion": "Adja meg a norma szerinti munkaórákat; az általános költség és a becsült nyereség a bérköltségre épül, ezek nélkül nem számítható ki"
+    },
+    "price_level_declared": {
+      "fail": "A költségvetés nem jelöli meg, milyen árszinten szerepelnek az összegek",
+      "suggestion": "Adja meg az árszint dátumát és az alkalmazott átszámítási indexet, hogy az ellenőr ugyanarra az összegre jusson"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "A(z) {ordinal}. tétel nincs Lot technique szakági munkacsomaghoz rendelve",
+      "suggestion": "Rendeljen hozzá Lot technique munkacsomagot (pl. Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Csak {priced}/{total} tétel ({percent}) van beárazva; ez elmarad a 80%-os küszöbtől",
+      "suggestion": "A DPGF benyújtása előtt árazza be az összes tételt"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "A(z) „{ordinal}” sorszám nem felel meg az ÖNORM XX.XX.XXXXA formátumának",
+      "suggestion": "Használja az ÖNORM B 2063 formátumot (pl. 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "A(z) {ordinal}. tétel leírása túl rövid ({length} karakter; minimum 20)",
+      "suggestion": "Részletezze a tétel leírását az ÖNORM B 2063 szerint"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a GB/T 50500 kód",
+      "suggestion": "Rendeljen hozzá kilencjegyű GB/T 50500 kódot (pl. 010101001)"
+    },
+    "valid_code": {
+      "fail": "Érvénytelen GB/T 50500 kód („{code}”); 9 vagy 12 számjegy vagy kiegészítő kód (pl. 01B001) szükséges"
+    },
+    "code_unique": {
+      "fail": "A(z) „{code}” tételkód ugyanabban az alprojektben többször szerepel"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a CPWD/DSR kód",
+      "suggestion": "Rendeljen hozzá CPWD DSR tételhivatkozást (pl. 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "A(z) {ordinal}. tétel „{unit}” mértékegysége nem felel meg az IS 1200 szabványnak",
+      "suggestion": "Használjon szabványos IS 1200 mértékegységeket: m, m2, m3, kg, nos, rm stb."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a magyar tételkód",
+      "invalid": "A(z) {ordinal}. tétel „{code}” kódja egyik tételrendnek sem felel meg",
+      "suggestion": "A magasépítési munkák MA-CC-SS-II kódot használnak (01–17. fejezet); az infrastruktúra-munkák a projekt kódjegyzékének hat- vagy hétjegyű tételszámát használják"
+    },
+    "chapter_recognised": {
+      "fail": "A(z) {ordinal}. tétel {chapter}. fejezete nem tartozik a tételrend tizenhét fejezetéhez"
+    },
+    "material_fee_split": {
+      "fail": "A(z) {ordinal}. tétel anyagára ({material}) és díja ({fee}) együtt nem egyezik az egységárral ({rate})",
+      "suggestion": "Javítsa az anyag- és díjegységárakat vagy a teljes egységárat, hogy a bontás összege egyezzen"
+    },
+    "item_number_unique": {
+      "fail": "A(z) {number} tételszám {count} tételnél szerepel, pedig egyetlen tételt kell azonosítania",
+      "suggestion": "Az ügyfélnek történő átadás előtt minden tételhez rendeljen saját projektbeli tételszámot"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "A(z) {ordinal}. tétel „{code}” kódjából nem derül ki, melyik árjegyzékből származik",
+      "suggestion": "A hivatalos voce kód a régióval és az árjegyzék kiadási évével kezdődik, például TOS25_01.A03.001.001 (Toscana 2025). Másolja át pontosan a regionális árjegyzék kódját, importálja a tételt az árjegyzékből, vagy jelöljön új árat NP.01 kóddal"
+    },
+    "voce_reference_present": {
+      "fail": "A(z) {ordinal}. tétel nem hivatkozik prezzario voce árjegyzéki tételre",
+      "suggestion": "Válasszon tételt egy importált regionális árjegyzékből, vagy jelölje árelemzéssel alátámasztott nuovo prezzo (NP) tételként"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "A költségvetés nem tartalmaz külön tételt az ajánlati árengedménnyel nem csökkenthető biztonsági költségekre",
+      "suggestion": "Az oneri della sicurezza biztonsági költségeket külön fejezetként vagy felártételként adja hozzá, az árjegyzék biztonsági fejezete vagy a biztonsági terv alapján árazva"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "A(z) {ordinal}. tétel ({code}) nem adja meg a munkadíj arányát",
+      "suggestion": "Vegye át az incidenza della manodopera értéket az árjegyzékből, vagy adjon hozzá munkaerő-erőforrást, hogy a munkadíj külön feltüntethető legyen az ajánlatban"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "A regionális árjegyzék árai már tartalmazzák az általános költségeket (13–17%) és a nyereséget (10%). Újbóli felszámításuk körülbelül {percent}%-kal növeli a végösszeget.",
+      "suggestion": "Távolítsa el az általános költség és nyereség felárait ebből a költségvetésből, vagy csak a saját árelemzéssel árazott tételeken (NP) tartsa meg őket."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "A(z) {ordinal}. tétel nem jelöl meg deviz general fejezetet",
+      "suggestion": "Sorolja a tételt a HG 907/2016 szerinti fejezetbe és alfejezetbe, például 4.1 az építési és szerelési munkákhoz vagy 5.1 az építési terület berendezéséhez"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "A(z) {ordinal}. tétel „{code}” deviz kódja nem a deviz general fejezete vagy alfejezete",
+      "suggestion": "Használjon kódot a HG 907/2016 deviz general 1–6. fejezetéből, például 1.2, 2, 3.5, 4.1, 5.1 vagy 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik az egységes árjegyzék (ΝΕΤ) tételhivatkozása",
+      "suggestion": "Adja meg az árazás alapjául szolgáló ΝΕΤ tételt, például ΟΙΚ 32.01.06, vagy új tétel esetén ΝΑΟΙΚ"
+    },
+    "net_article_valid": {
+      "invalid": "A(z) {ordinal}. tétel „{code}” hivatkozása nem felel meg a ΝΕΤ tételformátumnak",
+      "chapter": "A(z) {ordinal}. tétel „{code}” hivatkozása a(z) {chapter}. fejezettel kezdődik, amely nem szerepel a magasépítési árjegyzékben",
+      "suggestion": "Adja meg az árjegyzék előtagját és a tételszámot, például ΟΙΚ 38.20.02, ΟΔΟ Α-2 vagy ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "A(z) {ordinal}. tétel nem jelöli meg az összesített költségvetés fejezetét",
+      "suggestion": "Sorolja a tételt a зведений кошторисний розрахунок 1–12. fejezetének valamelyikébe; a fő létesítmény építési munkái a 2. fejezetbe tartoznak"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "A(z) {ordinal}. tétel {chapter}. fejezete nem tartozik az összesített költségvetés tizenkét fejezetéhez",
+      "suggestion": "Használjon 1 és 12 közötti fejezetszámot"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a birim fiyat poz tételszám",
+      "suggestion": "Rendeljen hozzá Bayındırlık poz tételszámot (pl. 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "A(z) „{code}” poz kód sem a jelenlegi egységárjegyzék számozásának (XX.XXX.XXXX), sem a régebbinek (XX.XXX/X) nem felel meg",
+      "suggestion": "Használja az árjegyzék tételszámát, például 15.140.1002, vagy régebbi szerződésnél 04.013/1; saját árelemzésű tételeit ÖZEL-1 formában számozza"
+    },
+    "chapter_recognised": {
+      "fail": "A(z) {ordinal}. tétel '{code}' poz száma {chapter} számmal kezdődik, ami nem fejezete egyetlen, ez az ellenőrzés által ismert egységárjegyzéknek sem",
+      "suggestion": "A Minisztérium könyve az építési munkákat 15-tel, a gépészeti szerelést 25-tel, a villamos szerelést 35-tel, az erőforrásárakat 10 alatt, a gépelemzéseket 19 alatt számozza. Ellenőrizze a számot abban a jegyzékben, ahonnan vették, vagy számozza saját tételét ÖZEL-1-nek"
+    },
+    "unit_recognised": {
+      "fail": "A(z) {ordinal}. tétel '{unit}' mértékegysége nem olyan, amelyben az egységárjegyzékek mérnek",
+      "suggestion": "Használja a jegyzék által a tételhez megadott mértékegységet, például m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "A(z) '{code}' poz ebben a költségvetésben {count} különböző mértékegységben szerepel ({units})",
+      "suggestion": "Egy poz szám egy mértékegységben van meghatározva. Vigye a sorokat a jegyzék mértékegységére, vagy adjon a különböző munkának saját számot"
+    },
+    "poz_rate_consistent": {
+      "fail": "A(z) '{code}' poz ebben a költségvetésben {count} különböző egységáron szerepel ({rates})",
+      "suggestion": "Egy poz számnak egy költségvetésben egy egységára van. Használjon egy árat, vagy számozza a különböző tételt külön saját tételként"
+    },
+    "own_item_analysed": {
+      "fail": "A(z) {ordinal}. tétel '{code}' saját tételének nincs ár-elemzése",
+      "suggestion": "A jegyzékben nem szereplő tételt saját elemzéssel kell árazni. Adja hozzá a sor alá a munka-, anyag- és gépi erőforrásokat, vagy írja az elemzést a megjegyzésbe"
+    },
+    "profit_overhead_once": {
+      "fail": "A vállalkozói nyereséget és az általános költséget {count} soron alkalmazták, összesen {total} százalékot, az egyszeri {limit} százalék fölött",
+      "suggestion": "A 25 százalék egyszer adódik hozzá. Tartson meg egy sort, és teljesen távolítsa el, ha az árak közzétett egységárak, amelyek ezt már tartalmazzák"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "A tételes költségvetés közzétett egységárakkal készült, amelyek már tartalmazzák a vállalkozó nyereségét és a rezsiköltségeket, mégis újra hozzáadásra kerülnek ({percent} százalék)",
+      "suggestion": "Távolítsa el a nyereség és rezsi sort ebből a költségvetésből, vagy kapcsolja ki a(z) „Az árak közzétett egységárak” beállítást, ha az árai ezek nélkül értendők"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "A(z) {ordinal}. tétel „{code}” poz száma „{unit}” mértékegységben van mérve, de a telepített egységárjegyzék „{book_unit}” egységben határozza meg",
+      "suggestion": "Egy poz szám egyetlen mértékegységben van meghatározva. Mérje a sort a jegyzék mértékegységében, vagy számozza az eltérő munkát saját tételként (ÖZEL-1)",
+      "not_installed": "A nemzeti egységárbázis ({region}) nincs telepítve, ezért {count} poz szám mértékegységét és árát nem vetettük össze a kiadott jegyzékkel. Töltse be a költségadatbázis importoldaláról",
+      "unavailable": "A nemzeti egységárbázist ({region}) nem sikerült beolvasni, ezért {count} poz szám mértékegységét és árát nem vetettük össze a kiadott jegyzékkel"
+    },
+    "unit_rate_within_published_price": {
+      "below": "A(z) {ordinal}. tétel „{code}” poz száma: a(z) {rate} egységár {percent} százalékkal alacsonyabb a telepített egységárjegyzékben kiadott {published} árnál",
+      "above": "A(z) {ordinal}. tétel „{code}” poz száma: a(z) {rate} egységár {percent} százalékkal magasabb a telepített egységárjegyzékben kiadott {published} árnál",
+      "fail": "Ez meghaladja az ehhez az ellenőrzéshez beállított {limit} százalékot",
+      "suggestion": "Az összehasonlítás a itt telepített egységárbázist használja, amely nem rögzíti a jegyzék évét. Az építőipari, gépészeti és villamos fejezetek kiadott árai már tartalmazzák a vállalkozói nyereség és az általános költségek {markup} százalékát. A kiadott ár alatti egységár ajánlati engedmény után szokásos; ellenőrizze, hogy a különbség szándékos-e",
+      "repriced": "A nemzeti egységárbázis ({region}) át lett állítva másik piacra vagy pénznemre, ezért az árakat nem vetettük össze a kiadott árakkal. A vizsgálat futtatásához állítsa vissza a bázist a saját piacára",
+      "currency_differs": "{count} sor ára {currency} pénznemben van, míg az egységárjegyzék {book_currency} pénznemű, ezért nem vetettük össze őket a kiadott árakkal",
+      "currency_unknown": "{count} sor pénzneme nincs rögzítve, ezért áraikat nem vetettük össze a {book_currency} pénznemű kiadott árakkal"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "A(z) '{line}' adósor {rate} százalékos KDV-t számít fel, amely nem szerepel a török jogban; a KDV 20, 10 vagy 1 százalék",
+      "fail_superseded": "A(z) '{line}' adósor {rate} százalékos KDV-t számít fel, ezt a kulcsot 2023. július 10-én felváltották; a KDV most 20, 10 vagy 1 százalék",
+      "suggestion": "Állítsa a KDV-sort 20 százalékra, jogosult szállításnál 10 vagy 1 százalékra, adómentes szállításnál 0-ra"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a 積算 kód",
+      "suggestion": "Rendeljen hozzá 積算基準 tételkódot"
+    },
+    "metric_units": {
+      "fail": "A(z) {ordinal}. tétel „{unit}” mértékegysége nem szabványos",
+      "suggestion": "Használjon szabványos metrikus mértékegységeket: m, m2, m3, kg, t, 式 stb."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a FIEBDC-3 fogalomkód",
+      "suggestion": "Rendeljen hozzá FIEBDC-3 kódot (pl. E04CM040 vagy 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Érvénytelen FIEBDC-3 kód („{code}”) a(z) {ordinal}. tételben",
+      "suggestion": "Használjon alfanumerikus FIEBDC-3 formátumot (pl. E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "A(z) {ordinal}. tétel APU egységárelemzése hiányos; hiányzó költségelemek: {missing}",
+      "suggestion": "Adja hozzá az egységárelemzéshez a hiányzó közvetlen költségelemeket (mano de obra, materiales, maquinaria)"
+    },
+    "iva_rate_valid": {
+      "fail": "A(z) {ordinal}. tétel IVA kulcsa ({rate}) érvénytelen; a mexikói IVA 16, 8 (határ menti régió) vagy 0 százalék",
+      "suggestion": "Állítsa az IVA kulcsot 16 százalékra (általános), 8 százalékra (határ menti régió) vagy 0 százalékra"
+    },
+    "subcontract_retencion": {
+      "fail": "A(z) {ordinal}. alvállalkozói tétel nem rögzíti, hogy vonatkozik-e rá IVA/ISR adólevonás",
+      "suggestion": "Rögzítse az alvállalkozói tétel IVA és ISR adólevonásait, vagy jelölje, hogy egyik sem alkalmazandó"
+    },
+    "cfdi_rfc_present": {
+      "missing": "A CFDI kibocsátói adatai hiányosak az ajánlati exporthoz; hiányzik: {missing}",
+      "invalid_rfc": "A(z) „{rfc}” RFC nem érvényes CFDI RFC (cégnél 12, magánszemélynél 13 karakter)",
+      "suggestion": "A CFDI 4.0 számlázáshoz adja meg a projektprofilban a kibocsátó RFC-jét, adózási rendszerét és az uso CFDI értéket"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Mellékhatással járó csomópontok ellenőrzési kapu nélkül: {nodes}",
+      "suggestion": "Közzététel előtt minden indító-/MI-csomóponttól az írási csomópontokig vezető útvonalra helyezzen ellenőrzési vagy emberi jóváhagyási kaput."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "A fejlesztéshez aktív letéti számla szükséges a(z) „{regulator}” felügyelet előírásai szerint",
+      "suggestion": "Nyisson letéti számlát a felügyelet által engedélyezett banknál a Megfelelőség → Letéti számlák alatt"
+    },
+    "escrow_iban_valid": {
+      "fail": "A(z) {account} letéti számla „{iban}” IBAN-ja nem felel meg az ISO 13616 szerkezeti ellenőrzésének",
+      "suggestion": "Javítsa az IBAN-t: az országkódnak, a hossznak és az ellenőrző számnak meg kell felelnie az ISO 13616 szabványnak"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "A(z) {account} letéti számla főkönyvi egyenlege ({ledger}) {drift} értékkel eltér a tranzakciók összegétől ({transactions})",
+      "suggestion": "Egyeztesse a letéti számlát; vizsgálja meg a nem rögzített jóváírásokat és a hiányzó terheléseket"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "A(z) {contract} szerződés tulajdoni hányadainak összege {total}% (pontosan 100%-nak kell lennie)",
+      "suggestion": "Módosítsa a felek százalékos részesedéseit úgy, hogy összegük 100.00% legyen"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "A(z) {contract} szerződés részleteinek összege ({instalments}) eltér a szerződés értékétől ({contract_value}); eltérés: {drift}",
+      "suggestion": "Igazítsa a fizetési ütemtervet úgy, hogy a részletek összege egyezzen a szerződés teljes értékével"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "A(z) {reservation} foglalás lejárata ({expires}) nem jövőbeli időpont",
+      "suggestion": "Hosszabbítsa meg a foglalást, vagy állítsa lejárt/törölt állapotba"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "A(z) {agreement} jutalékmegállapodás: {issue}",
+      "suggestion": "Használjon 0.1% és 15% közötti százalékos mértéket, fix összeget vagy nem üres sávos díjtáblát"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "A(z) {matrix} ármátrix „{factor}” szabályának {multiplier} szorzója kívül esik a [-0.50, 2.00] tartományon",
+      "suggestion": "Az irreális telekárak elkerüléséhez korlátozza a módosítókat -50% és +200% közé"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Letéti számla {account}: a felszabadított {released} meghaladja a {cap} felső korlátot (igazolt készültség: a beszedett pénz {progress}%-a)",
+      "suggestion": "Tartsa vissza a további felszabadításokat a következő készültségi igazolásig, vagy rögzítse a készültséget növelő igazolást"
+    },
+    "broker_licence_default_label": "ingatlanközvetítői engedély",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "A(z) {broker} közvetítő a(z) {date} napon nem rendelkezett érvényes {label}-nel a(z) {deal} ügylethez",
+      "suggestion": "Rögzítsen olyan engedélyt, amely lefedi az ügylet dátumát, vagy adja át az ügyletet engedéllyel rendelkező közvetítőnek"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "A(z) {broker} közvetítő {label}-e {date} napon lejár, {days} napon belül",
+      "suggestion": "Az engedélyt lejárta előtt újítsa meg, és frissítse az engedély nyilvántartását"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "A(z) {ordinal}. tétel „{description}” ({amount}) árazott a költségvetésben, de egyetlen tevékenység sem viszi, ezért a költsége nincs benne az ütemtervben",
+      "suggestion": "Adjon a tételnek mennyiséget, vagy kapcsolja tevékenységhez, majd generálja újra az ütemtervet."
+    },
+    "cost_reconciliation": {
+      "fail": "Az ütemterv a költségvetés {bill} összegéből {planned} összeget tartalmaz: az árazott munka {difference} összege egyetlen tevékenységen sincs",
+      "suggestion": "Ellenőrizze a lefedettségi vizsgálat által felsorolt tételeket, majd generálja újra az ütemtervet."
+    },
+    "duration_vs_norm": {
+      "fail": "A(z) „{activity}” tevékenység {duration} munkanapig tart, míg a munkaerő- és gépnormák {norm} napot adnak",
+      "suggestion": "Ellenőrizze a tétel mennyiségét, a brigádot és a normaidőt, vagy a kézzel módosított időtartamot."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "A(z) „{activity}” tevékenységhez hiányzik a következő logikai kapcsolat: {ends} (nyitott végű, be nem kötött tevékenység)",
+      "both": "megelőző vagy követő",
+      "predecessor": "megelőző",
+      "successor": "követő",
+      "suggestion": "Kösse a tevékenységet a hálózatba megelőző és követő kapcsolattal, vagy jelölje kezdő/záró mérföldkőként"
+    },
+    "negative_lag": {
+      "fail": "A(z) {predecessor} -> {successor} kapcsolat negatív késleltetést használ ({lag} nap), ami előrehozásnak számít és torzítja a kritikus utat",
+      "suggestion": "Cserélje az előrehozást külön tevékenységre vagy SS/FF kapcsolatra, hogy a sorrend indokolható maradjon"
+    },
+    "excessive_lag": {
+      "fail": "A(z) {predecessor} -> {successor} kapcsolat késleltetése {lag} nap, ami meghaladja a(z) {threshold} napos határt",
+      "suggestion": "A várakozási időt külön tevékenységként modellezze (beszerzés, szilárdulás, jóváhagyás), hogy állapotot lehessen rendelni hozzá és erőforrás-kiegyenlítéskor figyelembe lehessen venni"
+    },
+    "hard_constraints": {
+      "fail": "A(z) „{activity}” tevékenység szigorú dátumkorláttal rendelkezik ({constraint}), amely felülírja a hálózati logikát",
+      "suggestion": "Használjon rugalmas korlátot (kezdés legkorábban), vagy logikai kapcsolatokkal határozza meg a dátumot, hogy a tevékenység a megelőzők csúszásakor elmozdulhasson"
+    },
+    "negative_float": {
+      "fail": "A(z) „{activity}” tevékenység teljes tartalékideje negatív ({float} nap), így az ütemterv a megadott kapcsolatokkal nem teljesíthető",
+      "suggestion": "Módosítsa a munkasorrendet, enyhítsen egy szigorú korláton, vagy adjon dokumentált felzárkóztatási tervet, hogy a tartalékidő legalább nulla legyen"
+    },
+    "high_float": {
+      "fail": "A(z) „{activity}” tevékenység teljes tartalékideje nagyon magas ({float} nap), meghaladja a(z) {threshold} napos határt",
+      "suggestion": "Ellenőrizze, nem hiányzik-e követő kapcsolat; a nagy tartalékidő rendszerint laza hálózati bekötésre utal"
+    },
+    "missing_duration": {
+      "fail": "A(z) „{activity}” nem mérföldkő jellegű tevékenység időtartama érvénytelen ({duration} nap)",
+      "suggestion": "Adjon meg pozitív munkanap-időtartamot, vagy jelölje a sort mérföldkőként, ha valóban nulla időtartamú esemény"
+    },
+    "duration_on_project_week": {
+      "fail": "A(z) „{activity}” tevékenység tárolt időtartama {stored} munkanap, ami a(z) {start}–{end} közötti hétfő–péntek napok száma; a projekt {calendar} munkahét-rendje szerint ugyanezen dátumok {expected} munkanapot jelentenek",
+      "suggestion": "Mentse újra a tevékenység dátumait, hogy az időtartam a projekt munkahete szerint újraszámítódjon, vagy adja meg tudatosan az időtartamot"
+    },
+    "dates_match_source": {
+      "fail": "{activity} befejezése {days} nappal tér el az importált fájlban szereplő befejezéstől ({source}).",
+      "suggestion": "Hasonlítsa össze az újraszámolt dátumokat a forrásfájllal, majd fogadja el őket, vagy állítsa vissza a forrásdátumokat."
+    },
+    "constraint_date_missing": {
+      "fail": "A(z) '{activity}' tevékenységnek van {constraint} korlátozása, de nincs korlátozási dátuma, ezért a korlátozást figyelmen kívül hagyjuk.",
+      "suggestion": "Adja meg a korlátozás dátumát, vagy törölje a korlátozást."
+    },
+    "constraint_conflict": {
+      "fail": "A(z) '{activity}' tevékenységet a(z) {constraint} korlátozza erre a napra: {date}, de az elődök csak {days} nappal később teszik lehetővé.",
+      "suggestion": "Tolja el a korlátozás dátumát, rövidítse az elődláncot, vagy fogadja el a negatív tartalékot."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} {planned} mennyiségre lett méretezve, a költségvetésben most {current} szerepel.",
+      "suggestion": "Mentse újra a tételt az időtartam újraszámításához, vagy írja be az időtartamot a rögzítéséhez."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "A(z) {sheet} tervlap szerepel a rajzjegyzékben, de nincs a feltöltött készletben",
+      "suggestion": "Töltse fel a hiányzó tervlapot, vagy erősítse meg, hogy visszavonták a kiadásból"
+    },
+    "extra": {
+      "fail": "A(z) {sheet} tervlap szerepel a feltöltött készletben, de nincs a rajzjegyzékben",
+      "suggestion": "Adja hozzá a jegyzékhez vagy a kiadási nyilvántartáshoz, vagy távolítsa el a tévesen feltöltött lapot"
+    },
+    "revision_mismatch": {
+      "fail": "A(z) {sheet} tervlap revíziója {actual_rev}, de a jegyzék {expected_rev} revíziót vár",
+      "suggestion": "Adja ki az elvárt revíziót, vagy frissítse a jegyzéket az aktuálisra"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "A beszerzési rendelés nem tartalmaz sorokat, így a kötelezettségvállalás összege nincs tételekkel alátámasztva",
+      "suggestion": "A beszerzési rendelés jóváhagyása előtt adja hozzá a megrendelt tételeket"
+    },
+    "po_line_amount": {
+      "fail": "A(z) {line}. sor összege {actual}, de a mennyiség és az egységár szorzata {expected}",
+      "suggestion": "Javítsa a mennyiséget, az egységárat vagy a sorösszeget, hogy összhangban legyenek"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "A részösszeg {actual}, de a sorok összege {expected}",
+      "suggestion": "Számítsa újra a részösszeget az aktuális sorokból"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "A végösszeg {actual}, de a részösszeg és az adó összege {expected}",
+      "suggestion": "Számítsa újra a végösszeget, hogy egyezzen a részösszeg és az adó összegével"
+    },
+    "po_no_negative_line": {
+      "fail": "A(z) {line}. sor mennyisége nem pozitív, vagy egységára negatív",
+      "suggestion": "Negatív sor helyett állítson ki jóváíró bizonylatot a visszafordításhoz"
+    },
+    "po_currency_set": {
+      "fail": "A beszerzési rendelés pénzneme hiányzik, ezért az összege nem összesíthető és nem fizethető ki",
+      "suggestion": "Adja meg a pénznemet, rendszerint a projektben használtat"
+    },
+    "po_vendor_assigned": {
+      "fail": "A beszerzési rendelésben nincs szállító",
+      "suggestion": "A kötelezettségvállalás jóváhagyása előtt válassza ki a szállítót"
+    },
+    "po_retention_within_bounds": {
+      "fail": "A(z) {percent}% visszatartás kívül esik a 0–{max}% közötti észszerű tartományon",
+      "suggestion": "A visszatartást százalékként adja meg, például öt százalékhoz 5-öt"
+    },
+    "po_delivery_after_issue": {
+      "fail": "A szállítás dátuma ({delivery}) megelőzi a kiállítás dátumát ({issue})",
+      "suggestion": "Állítsa a szállítás dátumát a kiállítás napjára vagy későbbre"
+    },
+    "po_line_cost_coded": {
+      "fail": "A(z) {line}. sorhoz nincs WBS, költségkategória vagy költségtétel, ezért nem jelenik meg a költségbontásban",
+      "suggestion": "Rendeljen hozzá költségkódot, hogy a kötelezettségvállalás a költségkerethez kapcsolódjon"
+    },
+    "invoice_within_order": {
+      "fail": "A(z) {invoice} számla {excess} összeggel meghaladja a(z) {po} rendelés még nyitott {remaining} összegét",
+      "suggestion": "Vesse össze a számlát a rendeléssel; ha a többletet elfogadták, jóváhagyás előtt rögzítse a rendelés módosításaként"
+    },
+    "invoice_quantity_received": {
+      "fail": "A(z) {line}. sor számlázott mennyisége összesen {invoiced} lenne, de csak {received} érkezett be",
+      "suggestion": "A mennyiség jóváhagyása előtt várja meg a szállítólevelet, vagy igazolja az áruátvételt"
+    },
+    "invoice_value_received": {
+      "fail": "A(z) {po} rendelés számlái összesen {invoiced} értéket tennének ki, de az átvett áru értéke a rendelési árakon csak {received}",
+      "suggestion": "Az összeg jóváhagyása előtt várja meg a szállítólevelet, vagy igazolja az áruátvételt"
+    },
+    "requisition_quantity_positive": {
+      "fail": "A(z) {line}. sor {quantity} mennyiséget kér, de az anyagigénylés sorának mennyisége nullánál nagyobb kell legyen",
+      "suggestion": "Adja meg a szükséges mennyiséget, vagy törölje a sort"
+    },
+    "requisition_source_unit": {
+      "fail": "A(z) {line}. sor mértékegysége {unit}, de egyik BOQ forrásáé {source_unit}",
+      "suggestion": "Használja a BOQ erőforrás mértékegységét, vagy bontsa szét a sort, hogy minden mértékegység külön soron legyen"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "A szükséglet időpontja ({date}) már elmúlt (ma {today} van)",
+      "suggestion": "Adja meg azt a napot, amikor az anyagra ténylegesen szükség van az építési helyszínen"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "A(z) {vendor} szállító nincs a szállítói törzsben",
+      "suggestion": "Válassza ki a szállítót a szállítói törzsből"
+    },
+    "requisition_vendor_active": {
+      "fail": "A(z) {vendor} szállító nem aktív a szállítói törzsben, ezért tőle nem lehet rendelni",
+      "suggestion": "Válasszon aktív szállítót, vagy előbb aktiválja újra ezt a szállítói törzsben"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "A(z) {req} anyagigénylés nem nevez meg szállítót, a beszerzési rendeléshez viszont kell egy",
+      "suggestion": "Átalakítás előtt válassza ki a szállítót a szállítói törzsből"
+    },
+    "requisition_single_currency": {
+      "fail": "A(z) {req} anyagigénylés soraiban {currencies} szerepel árként, de egy beszerzési rendelés egy pénznemet tartalmaz",
+      "suggestion": "Árazza az összes sort egy pénznemben, vagy bontsa a sorokat külön anyagigénylésekre"
+    },
+    "requisition_line_cost_line": {
+      "fail": "A(z) {line}. sor nincs költségsorhoz kapcsolva, így a rendelése nem jelenik meg a költségvetés terhére lekötöttként",
+      "suggestion": "Hozza létre a sort a BOQ-ból, vagy rendelés előtt kapcsolja költségsorhoz"
+    },
+    "requisition_value_band_currency": {
+      "fail": "A(z) {line} tétel {currency} pénznemben van árazva, de a jóváhagyási értékhatárok {band_currency} pénznemben vannak megadva, így értéke nem határozhatja meg a jóváhagyókat",
+      "suggestion": "Árazza a tételt az értékhatárok pénznemében, vagy helyezze át külön igénylésbe"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "A(z) {line} tételnek nincs ára, ezért nullának számít abban az értékben, amely eldönti, ki hagyja jóvá ezt az igénylést",
+      "suggestion": "Beküldés előtt adjon meg egységárat a tételhez"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "A(z) {line}. sor a(z) {vendor} szállítót javasolja, amely nincs a szállítói törzsben",
+      "suggestion": "Válassza ki a javasolt szállítót a szállítói törzsből, vagy törölje a javaslatot"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "A(z) {line}. sor a(z) {vendor} szállítót javasolja, amely nem aktív a szállítói törzsben",
+      "suggestion": "Javasoljon aktív szállítót, vagy hagyja a választást a beszerzőre"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "A(z) {line}. sor BOQ forrásai {count} különböző szállítót javasolnak",
+      "suggestion": "Válasszon egy szállítót a sorhoz, vagy ossza fel úgy, hogy minden szállítónak saját sora legyen"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "A(z) {line}. sor a(z) {vendor} szállítót javasolja, de az igénylést másik szállítótól kell megrendelni",
+      "suggestion": "Ellenőrizze, hogy a kiválasztott szállító tudja-e szállítani ezt a sort, vagy rendelje meg külön"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "A(z) {line}. sor szükséglete {date} napra szól, ami már elmúlt (ma {today} van)",
+      "suggestion": "Adja meg azt a dátumot, amikor az anyagra a munkaterületen ténylegesen szükség van"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "A(z) {line}. sort olyan tevékenységre tervezték, amely {anchor} napon kezdődött, de a tevékenység most {start} napon kezdődik",
+      "suggestion": "Vesse össze a sor szükséglet-időpontját az aktuális ütemtervvel, és szükség esetén módosítsa"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "A(z) {req} anyagigénylést létrehozó személy egyben a kijelölt {step}. jóváhagyó is",
+      "suggestion": "Jelöljön ki más jóváhagyót ehhez a lépéshez, hogy ne az igénylő döntsön"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "A(z) {line}. sorból {ordered} {unit} szerepel megrendeléseken, több mint a kért {requested} {unit}",
+      "suggestion": "Ellenőrizze, hogy a többletmennyiség szándékos-e, vagy csökkentse a rendelési sort"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "A(z) {order} megrendelés a(z) {line}. sort {unit} egységben tartalmazza, amely nem váltható át a sor {line_unit} egységére",
+      "suggestion": "Javítsa a mértékegységet a rendelési soron, hogy a mennyisége megrendeltnek számítson"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "A(z) {line}. sor {quantity} {unit} mennyiséget kér, de a hozzá tartozó BOQ-források összesen {sources} {unit}",
+      "suggestion": "Állítsa a mennyiséget a források összegére, vagy vegye ki azokat a forrásokat, amelyeket a sor nem fed le"
+    },
+    "requisition_over_allocated": {
+      "fail": "A(z) {line}. sor {excess} {unit}-tal többet igényel, mint amennyit a BOQ igényel ({demand} {unit} összesen, ebből {covered} {unit} már más anyagigénylések foglalásában van)",
+      "suggestion": "Csökkentse a mennyiséget, vagy ha a többlet szándékos, indokolja meg a soron"
+    },
+    "receipt_certificate_present": {
+      "fail": "A(z) {line} tétel megrendelésében {required} szerepelt, a szállítmányban viszont {delivered} van",
+      "suggestion": "Csatolja a megrendelés által kért tanúsítványt, vagy utasítsa vissza a tételt, amíg a szállító be nem küldi"
+    },
+    "receipt_certificate_batch": {
+      "fail": "A(z) {line} tételhez tartozó {certificate} tanúsítvány a(z) {certificate_batch} tételszámú gyártási tételre vonatkozik, de a(z) {batch} tétel érkezett meg",
+      "suggestion": "Ellenőrizze az anyagon a tétel- vagy öntvényszámot, és kérje a szállítótól az érkezett tétel tanúsítványát"
+    },
+    "receipt_route_approved": {
+      "fail": "A(z) {po} megrendeléshez tartozó {receipt} áruátvételi bizonylat jóváhagyási folyamatban van, és még nincs jóváhagyva",
+      "suggestion": "A kifizetés engedélyezése előtt várja meg az áruátvételi bizonylat jóváhagyási folyamatának lezárulását"
+    },
+    "receipt_inspection_closed": {
+      "fail": "A(z) {po} megrendeléshez tartozó {receipt} áruátvételi bizonylat beérkezési ellenőrzése még nem sikeres",
+      "suggestion": "Fejezze be az ellenőrzést, vagy rögzítse, miért fizethető ki az anyag annak lezárulása előtt"
+    },
+    "po_line_budget_line": {
+      "fail": "A(z) {line} sor nincs költségvetési sorhoz rendelve (költségkód és költségnem)",
+      "suggestion": "Válassza ki a költségvetési sort, amelyet ez a sor terhel"
+    },
+    "po_line_budget_type_known": {
+      "fail": "A(z) {line} sor olyan költségvetési sorhoz van rendelve, amelynek kategóriája \"{category}\", ez nem költségnem",
+      "suggestion": "Rendelje a sort munkadíj, anyag, gép, alvállalkozó vagy egyéb típusú költségvetési sorhoz"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "A megállapodásban nincsenek munkacsomagok, így a kifizetési kérelemnek nincs mire hivatkoznia",
+      "suggestion": "A megállapodás aktiválása előtt bontsa a szerződéses munkatartalmat munkacsomagokra"
+    },
+    "package_scope_described": {
+      "fail": "A(z) {package} munkacsomagnak van neve, de a hozzá tartozó munkák leírása hiányzik",
+      "suggestion": "Írja le a munkacsomag tartalmát, hogy későbbi módosítási vita esetén legyen kiindulási alap"
+    },
+    "agreement_value_positive": {
+      "fail": "A szerződés értéke {value}, így a visszatartásnak és az értékütemezésnek nincs számítási alapja",
+      "suggestion": "A megállapodás aktiválása előtt adja meg az elfogadott szerződéses értéket"
+    },
+    "packages_within_value": {
+      "fail": "A munkacsomagok értéke {planned}, de a szerződésé {total}",
+      "suggestion": "Árazza újra a munkacsomagokat, vagy emelje a szerződés értékét, hogy fedezze a vállalt munkatartalmat"
+    },
+    "agreement_dates_ordered": {
+      "fail": "A megállapodás vége ({end}) megelőzi a kezdetét ({start})",
+      "suggestion": "Javítsa a kezdő- vagy végdátumot, hogy a szerződés időszaka előrefelé haladjon"
+    },
+    "agreement_currency_set": {
+      "fail": "A megállapodás pénzneme hiányzik, ezért a hozzá tartozó kifizetések nem összesíthetők és nem teljesíthetők",
+      "suggestion": "Adja meg a pénznemet, rendszerint a projektben használtat"
+    },
+    "retention_within_bounds": {
+      "fail": "A(z) {percent}% visszatartás kívül esik a 0–{max}% közötti észszerű tartományon",
+      "suggestion": "A visszatartást az egyes kifizetések százalékaként adja meg, ne összegként"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Az alvállalkozó biztosítása {expiry} napján lejárt, a(z) {reference} napi munkakezdés előtt",
+      "suggestion": "Az alvállalkozó munkaterületre engedése előtt kérjen érvényes biztosítási igazolást"
+    },
+    "unlinked_contract_twin": {
+      "fail": "A(z) {agreement} alvállalkozói megállapodás és a(z) {contract} szerződés ugyanannak az alvállalkozásnak tűnik, így a pénzügyek kétszer számolhatják el",
+      "suggestion": "Kapcsolja össze őket, ha ugyanarra az alvállalkozásra vonatkoznak, vagy jelölje őket különbözőként"
+    },
+    "contact_linked": {
+      "fail": "A {contact} kapcsolattartó nincs összekapcsolva a partnerlistával, ezért ugyanaz a személy kétszer is szerepelhet",
+      "suggestion": "Adjon e-mail-címet a kapcsolattartóhoz, hogy össze lehessen párosítani a listával"
+    },
+    "change_owner_linked": {
+      "fail": "A {code} alvállalkozói módosítás back-to-back, de nem nevez meg megrendelői pótmunkát vagy módosítási megrendelést",
+      "suggestion": "Kapcsolja a továbbadott megrendelői módosítást, vagy törölje a back-to-back jelölést"
+    },
+    "change_amount_set": {
+      "fail": "A {code} alvállalkozói módosításnak nincs összege",
+      "suggestion": "Adja meg a módosítás megállapodott árát, elmaradó munkánál negatívan"
+    },
+    "change_within_owner_value": {
+      "fail": "A(z) {code} alvállalkozói módosításai összesen {sub_total}, ami több, mint a megrendelői módosítás értéke ({owner_value})",
+      "suggestion": "Ellenőrizze az alvállalkozó árait, vagy jóváhagyás előtt hárítsa a különbözetet a megrendelőre"
+    },
+    "change_owner_approved": {
+      "fail": "A {code} alvállalkozói módosítás back-to-back, de a megrendelői módosítást még nem hagyták jóvá (állapot: {status})",
+      "suggestion": "Várja meg a megrendelő jóváhagyását, mielőtt jóváhagyja az alvállalkozói módosítást"
+    },
+    "change_time_within_owner": {
+      "fail": "A {code} alvállalkozói időhatásai összesen {sub_days} napot tesznek ki, többet a megrendelő által megadott {owner_days} napnál",
+      "suggestion": "Ellenőrizze az alvállalkozók időigényeit, vagy kérjen a megrendelőtől megfelelő hosszabbítást"
+    },
+    "pay_app_over_complete": {
+      "fail": "A(z) {line} tétel ezen időszak után eléri az ütemezett érték {percent} %-át ({completed} / {scheduled})",
+      "suggestion": "Csökkentse az időszak összegét, vagy rögzítse az ütemezett érték feletti számlázás okát"
+    },
+    "pay_app_line_negative": {
+      "fail": "A(z) {line} tétel eddigi összege {completed} lenne, azaz nulla alatti"
+    },
+    "pay_app_within_agreement": {
+      "fail": "A fizetési igények együtt {billed} összegűek, ami meghaladja a szerződéses értéket és a jóváhagyott módosítások összegét ({limit})"
+    },
+    "pay_app_correct": {
+      "suggestion": "Javítsa e fizetési igény összegeit, vagy emelje a szerződéses értéket jóváhagyott módosítással"
+    },
+    "required_documents": {
+      "fail": "Kötelező dokumentum: {document} ({state})",
+      "suggestion": "Csatolja a dokumentumot, aláírva és érvényesen, az alvállalkozói szerződéshez",
+      "states": {
+        "missing": "hiányzik",
+        "unsigned": "nincs aláírva",
+        "expired": "lejárt"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Szerződési feltételek",
+      "safety_agreement": "Biztonsági megállapodás",
+      "safety_plan": "Biztonsági terv",
+      "insurance": "Biztosítás",
+      "method_statement": "Módszerleírás",
+      "other": "Egyéb dokumentum"
+    },
+    "levies_reconcile": {
+      "fail": "A munka értéke a díjak és a visszatartás levonása után {expected}, de a fizetendő összeg {payable}",
+      "suggestion": "Számolja újra az elszámolást az alvállalkozói feltételekből ahelyett, hogy kézzel írná át az összegeket."
+    },
+    "payment_discount_reconciles": {
+      "fail": "A fizetési engedmény {discount}, de a megállapodott kulcs a fizetendő összegre {expected}",
+      "suggestion": "Számolja újra az engedményt a megállapodott kulcsból és a fizetendő összegből."
+    },
+    "agreement_budget_line": {
+      "fail": "A szerződés nincs ismert költségnemű költségvetési sorhoz rendelve",
+      "suggestion": "Válassza ki a költségvetési sort, amelyet ez az alvállalkozás terhel"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "A benyújtandó dokumentációhoz nincs kijelölt ellenőr, így beküldéskor senkihez sem kerül feldolgozásra",
+      "suggestion": "Beküldés előtt jelölje ki a választ adó ellenőrt"
+    },
+    "required_date_present": {
+      "fail": "A benyújtandó dokumentációnak nincs elvárt válaszdátuma, így késedelmesként sem jelenthető",
+      "suggestion": "Adja meg az ellenőrzés szükséges határidejét az általa lehetővé tett munkák alapján"
+    },
+    "required_date_after_submitted": {
+      "fail": "Az ellenőrzés határideje {required}, ami megelőzi a dokumentáció {submitted} napi benyújtását",
+      "suggestion": "Állítsa az elvárt dátumot a benyújtás utáni munkanapra"
+    },
+    "review_window_sufficient": {
+      "fail": "Az ellenőrnek {days} napja van, kevesebb, mint az ellenőrzéshez rendszerint szükséges {minimum} nap",
+      "suggestion": "Biztosítsa a szokásos ellenőrzési időt, vagy előzetesen egyeztesse a rövidebbet az ellenőrrel"
+    },
+    "spec_section_present": {
+      "fail": "A benyújtandó dokumentáció nem jelöl meg műszaki előírási fejezetet, így a nyilvántartás nem tudja besorolni",
+      "suggestion": "Adja meg azt a műszaki előírási fejezetet, amelyre a dokumentáció válaszol"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Ugyanaz a személy ({person}) az ellenőr és a jóváhagyó, így nincs független második ellenőrzés",
+      "suggestion": "Az ellenőrtől eltérő jóváhagyót jelöljön ki"
+    },
+    "linked_scope_present": {
+      "fail": "A benyújtandó dokumentáció nincs munkatartalmi tételhez kapcsolva, így nem összesíthető munkacsomaghoz",
+      "suggestion": "Kapcsolja hozzá az érintett költségvetési tételeket"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Az ajánlatkérés nem tartalmaz munkatartalmat vagy leírást, így a szállítónak nincs mit beáraznia",
+      "suggestion": "Közzététel előtt írja le a munkatartalmat, hogy a beérkező ajánlatok összehasonlíthatók legyenek"
+    },
+    "deadline_present": {
+      "fail": "Az ajánlatkérésben nincs beadási határidő, így az ajánlattétel sosem zárul le",
+      "suggestion": "Adja meg az ajánlatok beérkezésének dátumát és időpontját"
+    },
+    "deadline_parseable": {
+      "fail": "A(z) {value} beadási határidőt a rendszer nem tudja dátumként értelmezni, ezért minden ajánlatot elutasít",
+      "suggestion": "Dátumként adja meg a határidőt, például 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "A(z) {deadline} beadási határidő a mai napon ({today}) már elmúlt, így az ajánlatkérés lezártként érkezik",
+      "suggestion": "Közzététel előtt módosítsa a határidőt jövőbeli dátumra"
+    },
+    "has_recipients": {
+      "fail": "Az ajánlatkérésnek nincs szállítói címzettje, így a közzététel senkit sem értesít",
+      "suggestion": "Adja hozzá az ajánlatkérés címzett szállítóit"
+    },
+    "currency_set": {
+      "fail": "Az ajánlatkérésben nincs pénznem, így az ajánlatok nem rangsorolhatók egymáshoz képest",
+      "suggestion": "Adja meg az ajánlatok árazási pénznemét"
+    },
+    "bid_currency_matches": {
+      "fail": "A(z) {bid} ajánlat pénzneme {bid_currency}, az ajánlatkérésé viszont {rfq_currency}",
+      "suggestion": "Kérjen új ajánlatot az ajánlatkérés pénznemében, vagy rögzítse az elfogadott átszámítást"
+    },
+    "bid_amounts_parseable": {
+      "fail": "A(z) {bid} ajánlat összege {value}, ami nem rangsorolható számérték",
+      "suggestion": "Az odaítélés előtt javítsa az ajánlati összeget"
+    },
+    "bids_still_valid": {
+      "fail": "A(z) {bid} ajánlat {expired} napján lejárt, a mai nap pedig {today}, így az ára már nem kötelező érvényű",
+      "suggestion": "Odaítélés előtt kérje az ajánlattevőtől az ár megerősítését"
+    },
+    "award_has_competition": {
+      "fail": "Az odaítélés {count} ajánlaton alapul, ami kevesebb, mint a versenyeztetett összehasonlításhoz szükséges {minimum}",
+      "suggestion": "Rögzítse, mi indokolja az egyetlen forrásból történő odaítélést, vagy hívjon meg több ajánlattevőt"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Az erőforrás nem található",
+    "project_not_found": "A projekt nem található",
+    "vendor_not_found": "A szállító nem található",
+    "template_not_found": "A sablon nem található",
+    "position_not_found": "A tétel nem található",
+    "boq_not_found": "A költségvetés nem található",
+    "session_not_found": "A munkamenet nem található",
+    "document_not_found": "A dokumentum nem található",
+    "documents_batch_delete_referenced": "Más nyilvántartások még hivatkoznak a köteg dokumentumaira. Ellenőrizze, mely kapcsolatokat szakítaná meg a törlés, és erősítse meg az acknowledge_references paraméterrel.",
+    "invitation_not_found": "A meghívó nem található",
+    "agreement_not_found": "A megállapodás nem található",
+    "rejection_not_found": "Az elutasítás nem található",
+    "claim_not_found": "A teljesítési elszámolás nem található",
+    "gaeb_x89_final_account_unsupported": "Végelszámolás vagy részleges végelszámolás még nem exportálható GAEB X89 formátumban. Ennek a halmozott teljesítést kell számláznia a korábbi kifizetések levonásával; egy teljesítési elszámolásból csak egy időszak részszámlája készül. Exportálja az elszámolást részszámlaként.",
+    "xpwe_native_file_refused": "Ez egy költségvetés-készítő program saját projektfájlja, amelyet csak az a program tud megnyitni. Exportálja a költségvetést XPWE formátumban a forrásprogramból, és töltse fel az .xpwe fájlt.",
+    "xpwe_unreadable": "Ez a fájl nem olvasható XPWE-ként. Lehet, hogy sérült, vagy más típusú. Exportálja újra a költségvetést XPWE formátumba, és töltse fel az .xpwe fájlt.",
+    "plot_not_found": "A telek nem található",
+    "survey_not_found": "A drónos felmérés nem található",
+    "diary_video_not_found": "Az építési napló videója nem található",
+    "diary_photo_not_found": "Az építési napló fényképe nem található",
+    "bidder_not_found": "Az ajánlattevő nem található",
+    "webhook_not_found": "A webhook nem található",
+    "submission_not_found": "A benyújtás nem található",
+    "measurement_not_found": "A helyszíni felmérés nem található",
+    "salescontract_not_found": "Az adásvételi szerződés nem található",
+    "prompt_not_found": "A prompt-sablon nem található",
+    "prequalification_not_found": "Az előminősítés nem található",
+    "purchase_requisition_not_found": "A beszerzési igény nem található",
+    "purchase_order_not_found": "A beszerzési rendelés nem található",
+    "group_not_found": "A csoport nem található",
+    "final_account_not_found": "A végelszámolás nem található",
+    "estimate_job_not_found": "A költségbecslési feladat nem található",
+    "escrow_not_found": "A letéti tranzakció nem található",
+    "commission_accrual_not_found": "Az elszámolt jutalék nem található",
+    "baseline_not_found": "A bázisterv nem található",
+    "fx_rate_set_locked": "A(z) {date} napi EKB-árfolyamok zároltak, ezért ez a frissítés nem írta felül őket. Először oldja fel az árfolyamkészlet zárolását, ha az új közzétételt kell átvennie.",
+    "boq_locked": "A költségvetés zárolt, ezért nem módosítható. A változtatáshoz hozzon létre revíziót.",
+    "boq_link_owner_locked": "A(z) „{code}” kódot a zárolt „{bill}” költségvetés egyik sora határozza meg, és a hozzákapcsolás módosítaná ezt a költségvetést. Először oldja fel a zárolást, vagy új kóddal rögzítse a sort.",
+    "boq_budget_nothing_budgetable": "A költségvetési kiírásban nem található költségvetésbe vehető tétel.",
+    "boq_fix_position_id_required": "Ehhez a javításhoz a position_id kötelező",
+    "boq_fix_duplicates_required": "A 'duplicate_position_ids' nem lehet üres lista",
+    "boq_budget_requires_lock": "A költségvetési kiírást a költségvetés létrehozása előtt zárolni kell. Előbb zárolja a becslést.",
+    "boq_not_locked": "A költségvetési kiírás nincs zárolva.",
+    "boq_fix_unit_required": "Nem üres 'unit' paraméter szükséges",
+    "project_access_denied": "Nincs hozzáférése ehhez a projekthez",
+    "boq_costmodel_budget_failed": "Nem sikerült létrehozni a költségmodell költségvetési sorait. A költségmodell modul lehet, hogy nem érhető el.",
+    "boq_unlock_role": "Költségvetési kiírást csak rendszergazda vagy vezető oldhat fel.",
+    "boq_bulk_all_failed": "Mind a(z) {count} tétel megbukott az érvényesítésen. Első hiba: {error}",
+    "boq_position_not_in_boq": "A(z) {position_id} tétel nem található a(z) {boq_id} költségvetési kiírásban",
+    "boq_already_locked": "A költségvetési kiírás már zárolva van.",
+    "boq_budget_failed": "Nem sikerült létrehozni a költségvetési sorokat. A pénzügyi modul lehet, hogy nem érhető el.",
+    "boq_bulk_items_required": "Az 'items' lista kötelező, és nem lehet üres",
+    "boq_classification_unavailable": "Az osztályozási szolgáltatás nem érhető el",
+    "boq_budget_no_positions": "A költségvetési kiírásnak nincs tétele: nincs mit költségvetésbe venni.",
+    "boq_fix_unit_rate_required": "Nem negatív 'unit_rate' paraméter szükséges",
+    "levy_code_taken": "Ezzel a kóddal már van díj a katalógusban.",
+    "role_required": "Ehhez a művelethez {role} vagy magasabb szerepkör szükséges"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "A módosítás költségvetésének {line}. sora sem értékütemezési sorra, sem költségvetési tételre nem vezethető vissza",
+      "suggestion": "Adja meg az érintett szerződéses sort vagy azt a költségvetési tételt, amelyből a munkatartalom származik, hogy az összeg alátámasztható legyen"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "A kérelem főösszegként megadott becslése {estimate}, de a beárazott költségvetése összesen {priced}",
+      "suggestion": "Vegye át a kérelembe a beárazott végösszeget, vagy javítsa a költségvetést, hogy egyetlen egyértelmű összeg szerepeljen"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "A(z) {line}. sor elhagyott munkaként van jelölve, de pozitív {quantity} mennyiséget tartalmaz; az elhagyás negatív mennyiséggel csökkenti a szerződést",
+      "added_negative": "A(z) {line}. sor hozzáadott munkaként van jelölve, de negatív {quantity} mennyiséget tartalmaz; a szerződésből kivett munka elhagyás, nem hozzáadás",
+      "removed_needs_contract_line": "A(z) {line}. sor elhagyott munkaként van jelölve, de nem vezethető vissza értékütemezési sorra, így nincs elhagyható szerződéses tétel",
+      "modified_needs_contract_line": "A(z) {line}. sor módosított munkaként van jelölve, de nem vezethető vissza értékütemezési sorra, így nincs módosítható szerződéses tétel",
+      "suggestion": "Javítsa a sor visszakövetési adataiban a módosítás típusát vagy a mennyiséget, vagy nevezze meg az érintett szerződéses sort"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Ez az eset még nem tartalmaz lépéseket, így az olvasónak nincs mit követnie.",
+      "suggestion": "Adjon hozzá legalább egy lépést a megnyitandó képernyő és az elvégzendő művelet megadásával."
+    },
+    "step_titled": {
+      "fail": "{count} lépésből hiányzik a cím vagy a megnyitandó képernyő.",
+      "suggestion": "Adjon minden lépésnek rövid címet, és válassza ki a megnyitandó képernyőt."
+    },
+    "step_purpose": {
+      "fail": "{total} lépésből {count} nem mondja el, miért fontos, így az eset magyarázat helyett kattintáslistának hat.",
+      "suggestion": "Minden lépéshez írjon egy sort a céljáról; erre van szüksége az új felhasználónak."
+    },
+    "distinct_screens": {
+      "fail": "{count} lépés ugyanazt a képernyőt nyitja meg, mint az előző, így az olvasó nem lát változást, és nem tudja megkülönböztetni őket.",
+      "suggestion": "Vonja össze őket egy lépésbe, vagy a másodikat irányítsa arra a képernyőre, ahol a munka ténylegesen folytatódik."
+    },
+    "duration_plausible": {
+      "fail": "Ez az eset {steps} lépésre {minutes} percet ígér. Aki nem tudja tartani a tempót, a becslés további részeiben sem bízik meg.",
+      "suggestion": "Emelje a becslést legalább {minimum} percre, vagy hagyjon el néhány lépést."
+    },
+    "described": {
+      "fail": "Az esetnek nincs összefoglalója, így a listában csak a címe jelenik meg.",
+      "suggestion": "Írjon egy mondatot arról, mit végez el az olvasó a végére."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "A költségvetés nem jelöli meg az árazás alapjául szolgáló szerződésformát",
+      "suggestion": "Rögzítse a szerződésformát. A felvonulási költségek, a kockázat és a fizetési feltételek árazása ettől függ; nélküle az összeg kevéssé értelmezhető"
+    },
+    "payment_regime_declared": {
+      "fail": "A fizetési mechanizmus hiányos: nincs rögzítve {missing}",
+      "suggestion": "Rögzítse mindkét dátumot. Ha az építési szerződés egyiket sem határozza meg, attól még mindkettő kötelező: a Scheme for Construction Contracts pótolja őket, így a felek fizetési feltételeit nem az aláírt szerződés, hanem jogszabály adja"
+    },
+    "retention_declared": {
+      "fail": "A költségvetés nem adja meg az alkalmazandó visszatartást",
+      "suggestion": "Rögzítse a visszatartás százalékát és felszabadítását, vagy azt, hogy nincs visszatartás. Ez a vállalkozó által már megkeresett, de fel nem vehető pénz; ha a költségvetés nem szól róla, a forgótőkeigényről sem szól"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "A CDM 2015 szerinti kötelezettségviselők nincsenek rögzítve: hiányzik {missing}",
+      "suggestion": "Rögzítse a kijelöléseket. Ha több vállalkozó dolgozik a projekten, a megrendelőnek írásban főtervezőt és fővállalkozót kell kijelölnie; ennek hiányában a kötelezettségek a megrendelőt terhelik"
+    },
+    "hrb_regime_declared": {
+      "fail": "A magasabb kockázatú épület besorolása nincs tisztázva: {reason}",
+      "unanswered": "a költségvetés nem adja meg, hogy magasabb kockázatú épületről van-e szó",
+      "disagrees": "a költségvetés szerinti magasabb kockázatú besorolás {declared}, a saját méretei alapján viszont {derived}",
+      "suggestion": "Az épület akkor magasabb kockázatú, ha legalább 18 m magas VAGY legalább 7 szintes, ÉS legalább két lakóegységet tartalmaz. Mindkét feltételcsoport számít: a lakóegység nélküli magas épület nem magasabb kockázatú, és az ilyen besorolás szükségtelen engedélyezési kapueljárást eredményez"
+    },
+    "vat_treatment_declared": {
+      "fail": "A költségvetés nem adja meg az áfa kezelését",
+      "suggestion": "Rögzítse az adókezelést: általános kulcsot, jogosult munkáknál kedvezményes vagy nulla kulcsot, illetve a hatálya alá eső ügyleteknél belföldi fordított adózást. A fordított adózás az áfát a vevőre terheli, és megváltoztatja a vállalkozó által számlázható összeget"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "A projekt nem jelöl meg országot, így nem határozható meg az árbázisa, adókulcsa vagy munkanaptára",
+      "suggestion": "Adja meg az országot a projekt beállításaiban. Ez határozza meg az összegekhez alkalmazott regionális csomagot, adózást és naptárt"
+    },
+    "currency_set": {
+      "fail": "A projekt pénzneme hiányzik, így költségvetései, felárai és szerződései nem összesíthetők",
+      "suggestion": "Válassza ki a projekt pénznemét a beállításokban. Minden költségvetés és szerződés ebben árazódik, és minden végösszeg ebben értendő"
+    },
+    "currency_matches_bill": {
+      "fail": "A projekt pénzneme {project_currency}, de a költségvetés sorai {bill_currencies} pénznemben vannak árazva",
+      "suggestion": "Váltsa át a sorokat a projekt pénznemére megadott árfolyamon, vagy rögzítse az árfolyamot a projektnél, hogy a költségvetés végösszege egyetlen összeg legyen"
+    },
+    "priced_bill_present": {
+      "fail": "A projektnek nincs tételeket tartalmazó tételes költségvetése, így nincs miből becslést készíteni",
+      "suggestion": "Hozzon létre tételes költségvetést és adjon hozzá tételeket, vagy importáljon CAD-modellből, táblázatból vagy adatcserefájlból"
+    },
+    "bill_base_date_set": {
+      "fail": "A(z) „{bill}” költségvetés nem adja meg az egységárak érvényességének bázisdátumát",
+      "suggestion": "Rögzítse a bázisdátumot a költségvetésben. Enélkül az árak nem indexálhatók, nem adóztathatók a saját időpontjuk szerint, és nem hasonlíthatók össze más becsléssel"
+    },
+    "classification_standard_set": {
+      "fail": "A projektnek nincs osztályozási szabványa, így tételeinek kódjai nem ellenőrizhetők",
+      "suggestion": "Válassza ki a projekt kódolásához használt osztályozási szabványt. Ez az ellenőrzéskor alkalmazott országspecifikus szabálykészleteket is meghatározza"
+    },
+    "planned_dates_set": {
+      "both_missing": "A projektnek sem tervezett kezdő-, sem tervezett végdátuma nincs",
+      "start_missing": "A projektnek van tervezett végdátuma, de nincs tervezett kezdődátuma",
+      "end_missing": "A projektnek van tervezett kezdődátuma, de nincs tervezett végdátuma",
+      "unreadable": "A(z) „{value}” tervezett dátum nem értelmezhető dátumként",
+      "suggestion": "Adja meg a projekt tervezett kezdő- és végdátumát dátumként. Az időfüggő költségek, az áremelkedés és az ütemterv e két időpont közé számítódik"
+    },
+    "planned_dates_ordered": {
+      "fail": "A projekt tervezett kezdete {start}, vége {end}, ami megelőzi a kezdést",
+      "suggestion": "Cserélje fel vagy javítsa a tervezett dátumokat, hogy a kezdés megelőzze a befejezést"
+    },
+    "client_recorded": {
+      "fail": "A projektben nincs rögzített ügyfél, és egyik szerződés sem nevez meg megrendelőt",
+      "suggestion": "Rögzítse az ügyfelet a projektnél, vagy adja hozzá a megrendelőt szerződő félként, hogy a költségvetésnek legyen címzettje"
+    },
+    "procurement_started": {
+      "fail": "A projekt {phase} fázisban van, mégsem tartozik hozzá szerződés vagy ajánlati csomag",
+      "suggestion": "Hozzon létre ajánlati csomagot a költségvetésből, rögzítse a szerződést, vagy állítsa vissza a fázist arra a becslési szakaszra, ahol a projekt ténylegesen tart"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "A(z) {ordinal}. tétel erőforrássoraiból nem árazható a tétel, ezért az egységár nem számítódott újra belőlük",
+      "fallback_allowance": "A(z) {ordinal}. tétel erőforrássorai becsült költségfelosztást tartalmaznak a teljes tételmennyiséggel, ezért az egységár nem számítódott újra belőlük",
+      "assumed_norm": "A(z) {ordinal}. tétel erőforrássoraiban olyan normák szerepelnek, amelyeket a katalógus nem adott meg, ezért az egységár nem számítódott újra belőlük",
+      "norm_collapsed": "A(z) {ordinal}. tétel erőforrássorai elvesztették a katalógus szerinti normát, és helyette a teljes tételmennyiséget tartalmazzák, ezért az egységár nem számítódott újra belőlük",
+      "whole_position_quantities": "A(z) {ordinal}. tétel erőforrássoraiban egységre vetített normák helyett a teljes tétel mennyiségei szerepelnek, ezért az egységár nem számítódott újra belőlük",
+      "suggestion": "Ellenőrizze az erőforrás-bontást: az erőforrásnormák felülvizsgálatával származtassa újra a tételt a katalógustételből, vagy kézzel javítsa a sorokat"
+    },
+    "aligned_rate_kept": {
+      "fail": "{ordinal}. tétel: az erőforrásárak az árjegyzékhez lettek igazítva, de az egységár megmaradt, mert az erőforrássorokból nem vezethető le újra",
+      "suggestion": "Ellenőrizze a tétel erőforrássorait, és adja meg kézzel az egységárat, vagy javítsa a kalkulációt és számolja újra az árakat."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "A(z) {ordinal}. tétel nem hivatkozik KNR katalógustáblázatra",
+      "suggestion": "A podstawa mezőben adja meg a normák forrásául szolgáló katalógustáblázatot, például KNR 2-02 0201-01, vagy saját számítású tételnél írja be: kalkulacja indywidualna"
+    },
+    "knr_reference_recognised": {
+      "fail": "A(z) {ordinal}. tétel „{code}” hivatkozása nem nevez meg KNR katalóguscsaládot",
+      "suggestion": "A hivatkozást a katalóguscsaláddal kezdje, például KNR, KNNR, KNR-W vagy KSNR, vagy jelölje a tételt kalkulacja indywidualna megnevezéssel"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "A tulajdonságfeltételeknek minden tulajdonságot a szükséges értékkel együtt kell megnevezniük.",
+    "unknown_operator": "A(z) \"{prop}\" feltétele olyan összehasonlítást használ, amelyet ez a verzió nem ismer. Válasszon a listából.",
+    "value_not_allowed": "A(z) \"{prop}\" feltétele azt ellenőrzi, hogy a tulajdonság üres-e, és nem fogad el értéket.",
+    "value_required": "A(z) \"{prop}\" feltételéhez érték kell.",
+    "value_too_long": "A(z) \"{prop}\" feltételének értéke túl hosszú, legfeljebb 500 karakter.",
+    "value_not_number": "A(z) \"{prop}\" feltétele számokat hasonlít össze, a(z) \"{value}\" pedig nem szám. Adjon meg számot, szükség esetén mértékegységgel, pl. mm, m, m2, m3 vagy kg.",
+    "group_not_found": "A mentett csoport vagy Smart View, amelyből a szabály az elemeit veszi, nincs ebben a projektben. Válasszon másikat, vagy törölje a mezőt."
+  },
+  "bim_versions": {
+    "parent_not_found": "Az a modell, amelynek ez a feltöltés az új verziója lenne, nincs ebben a projektben. Válasszon másikat, vagy töltse fel különálló modellként.",
+    "parent_not_ready": "A(z) \"{name}\" importálása még nem fejeződött be, ezért még nem fogadhat új verziót. Várja meg, amíg elkészül, vagy töltse fel ezt különálló modellként.",
+    "parent_superseded": "A(z) \"{name}\" modellnek már van újabb verziója: {version}. Inkább ezt töltse fel a legújabb új verziójaként."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "A(z) {code} szerződés értéke {amount}, de nincsenek ütemezési tételei, ezért a pénze egyetlen költségsoron sincs.",
+      "suggestion": "Rendeljen a szerződéshez számlát a költségkövetésben, vagy vegye fel a tételeit."
+    },
+    "contract_sum_differs": {
+      "fail": "A(z) {code} szerződés értéke {total}, de a tételei összege {lines} (eltérés: {difference}).",
+      "suggestion": "Javítsa a szerződés értékét vagy a tételeket, hogy egyezzenek."
+    },
+    "change_without_agreed_amount": {
+      "fail": "A(z) {code} pótmunka jóvá van hagyva egyeztetett összeg nélkül.",
+      "suggestion": "Rögzítse a kivitelezővel egyeztetett összeget, mielőtt jóváhagyja a pótmunkát."
+    },
+    "change_without_approval_date": {
+      "fail": "A(z) {code} pótmunka jóvá van hagyva jóváhagyási dátum nélkül.",
+      "suggestion": "Rögzítse, mikor hagyták jóvá a pótmunkát."
+    },
+    "billed_before_approval": {
+      "fail": "A(z) {contract} szerződésen {amount} van számlázva a(z) {code} pótmunkára, amely {status} állapotú, nem jóváhagyott.",
+      "suggestion": "Először hagyja jóvá a pótmunkát, vagy vegye le a számlázást a kifizetési kérelemről."
+    },
+    "contract_over_target": {
+      "fail": "A(z) {code} szerződés {committed} kötelezettséget vállal, ez {difference} a(z) {target} feletti összeg ahhoz a költségvetéshez képest, amelyből kiadták (több mint {tolerance} %).",
+      "suggestion": "Vesse össze a kiadást és a pótmunkákat a költségvetéssel, és jegyezze fel, miért kerül többe a munka."
+    },
+    "account_over_plan": {
+      "fail": "A(z) {code} számlán {committed} kötelezettség van, ez {difference} a(z) {planned} terv felett (több mint {tolerance} %).",
+      "suggestion": "Ellenőrizze a számla kötelezettségeit, vagy frissítse a tervet indoklással."
+    },
+    "quantity_overrun": {
+      "fail": "A(z) {contract} szerződés {code} tétele {measured} {unit} mért mennyiség a szerződött {contracted} {unit} helyett, {over} % többlet (megengedett: {tolerance} %).",
+      "suggestion": "Ellenőrizze a felmérést, vagy egyeztesse a többletmennyiséget pótmunkaként."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "A(z) {code} szerződés mért értéke {measured}, ez {difference} a jóváhagyott pótmunkákkal növelt {committed} érték felett.",
+      "suggestion": "Hagyja jóvá a többletmunkát fedező pótmunkát, vagy ellenőrizze a felmérést."
+    },
+    "invoice_without_contract": {
+      "fail": "A(z) {number} beszállítói számla ({amount}) nem tartozik egyetlen szerződéshez vagy megrendeléshez sem.",
+      "suggestion": "Kapcsolja a sorait szerződéshez, vagy rögzítse közvetlen költségként egy számlán."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "A(z) {contract} szerződés {number} számlája a mai napig {net} összeget mutat, ami kevesebb, mint a megelőző {previous_number} számla {previous} összege, pedig a szerződés halmozottan van számlázva.",
+      "suggestion": "Ha a számla csak az új munkát számlázza, a szerződés növekményesen van számlázva; ha csökkenti az összeget, rögzítse jóváíró számlaként."
+    },
+    "invoice_after_final": {
+      "fail": "A(z) {contract} szerződés {number} számlája a(z) {final} végszámla után következik.",
+      "suggestion": "A későbbi munkákat rögzítse előre nem tervezett (naplóban elszámolt) munkaként vagy jóváíró számlaként, vagy jelölje a megfelelő számlát végszámlának."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "A(z) {contract} szerződés {number} számlája igényből készült és egy időszakot számláz, de a szerződés halmozottan van számlázva.",
+      "suggestion": "Szerződésenként egy számlázási módot használjon: állítsa át a szerződést növekményes számlázásra, vagy rögzítse helyette a vállalkozó halmozott számláit."
+    },
+    "release_differs": {
+      "fail": "A(z) {contract} szerződés {number} számlájához jóváhagyott kifizetési felszabadítás {stored}, de a szerződés feltételei ma {computed} összeget adnak.",
+      "suggestion": "Ellenőrizze, mi változott a felszabadítás óta (feltételek, számlaösszegek, levonások), majd nyissa meg újra a felszabadítást és hagyja jóvá ismét."
+    },
+    "rounding_out_of_range": {
+      "fail": "A(z) {number} számla kerekítése {rounding}, ami kívül esik a megállapodott {step} kerekítési lépésen.",
+      "suggestion": "A kerekítés egy lépésnél kisebb összeggel csökkenti a felszabadítást; kapcsolja be a kerekítést a fizetési feltételekben, vagy nyissa meg újra a felszabadítást."
+    },
+    "final_retention_without_warranty": {
+      "fail": "A(z) {contract} szerződés {number} végszámlája {amount} visszatartást tart vissza, de jótállási visszatartásban nem állapodtak meg.",
+      "suggestion": "Állapodjon meg jótállási visszatartásban a fizetési feltételekben, vagy nyissa meg újra a felszabadítást, hogy a teljes visszatartást a végszámlával fizessék ki."
+    },
+    "posting_exceeds_held": {
+      "fail": "A(z) {contract} szerződésen több visszatartást fizettek vissza, mint amennyi vissza van tartva: {amount} többlet.",
+      "suggestion": "Sztornózza a túl magas visszatartás-könyvelést, és könyvelje a ténylegesen visszatartott összeget."
+    },
+    "posting_before_event": {
+      "fail": "A(z) {contract} szerződés {amount} visszatartását {posted} napján fizették vissza, még a felszabadítási esemény {due} napi esedékessége előtt.",
+      "suggestion": "Ellenőrizze a felszabadítási esemény dátumát, vagy az esemény bekövetkezte után könyvelje a felszabadítást."
+    },
+    "posting_without_event_date": {
+      "fail": "A(z) {contract} szerződés {amount} visszatartását visszafizették, de a felszabadítási esemény dátuma nincs rögzítve.",
+      "suggestion": "Rögzítse a felszabadítási esemény bekövetkezésének dátumát, hogy a kifizetést ahhoz lehessen mérni."
+    },
+    "retention_still_held": {
+      "fail": "A(z) {contract} szerződés befejeződött, és még mindig {amount} visszatartást tart.",
+      "suggestion": "Szabadítsa fel a visszatartást az eseményénél a visszatartási nyilvántartásban, vagy tartsa vissza a jótállási időszakra."
+    },
+    "discount_not_agreed": {
+      "fail": "A(z) {contract} szerződés {number} számlájának felszabadítása {amount} korai fizetési engedményt vesz igénybe, de a szerződés nem enged ilyet.",
+      "suggestion": "Kapcsolja be a korai fizetési engedményt a fizetési feltételekben, vagy nyissa meg újra a felszabadítást engedmény nélkül."
+    },
+    "discount_after_deadline": {
+      "fail": "A(z) {number} számlán {amount} engedményt tartottak vissza, de a(z) {paid_on} napi fizetés az engedmény {until} határnapja után érkezett.",
+      "suggestion": "Fizesse ki az engedmény összegét is, vagy rögzítse, miért fogadta el a vállalkozó a késői engedményt."
+    },
+    "invoiced_over_measured": {
+      "fail": "A(z) {contract} szerződés számlázása {invoiced}, ami {difference} összeggel meghaladja a felmért {measured} értéket (mennyiség szorozva egységárral).",
+      "suggestion": "Ellenőrizze a felmérést, mielőtt további pénzt szabadít fel, vagy tartsa vissza a különbözetet a következő felszabadításnál."
+    },
+    "invoiced_over_contract": {
+      "fail": "A(z) {contract} szerződés számlázása {invoiced}, ami {difference} összeggel meghaladja az értékét ({value}), és nincs rajta felmérés.",
+      "suggestion": "Rögzítse a többletet fedező felmérést vagy pótmunkát, mielőtt további pénzt szabadít fel."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "A(z) {number} számla fordított adózású, de {vat} áfát tartalmaz.",
+      "suggestion": "A fordított adózású számla nem tartalmaz áfát; javítsa az áfa összegét vagy a tételek áfakategóriáját."
+    },
+    "line_without_vat_rate": {
+      "fail": "A(z) {number} számla áfát tartalmaz, de {count} tételén nincs áfakulcs megadva.",
+      "suggestion": "Adja meg az áfakulcsot minden tételnél, hogy a levonások és az exportok a helyes adót használják."
+    },
+    "duplicate_number": {
+      "fail": "Ugyanazon vállalkozó {number} számlaszáma {count} alkalommal van rögzítve.",
+      "suggestion": "Sztornózza a másolatot, vagy javítsa a számlaszámot, ha különböző számlákról van szó."
+    },
+    "possible_duplicate": {
+      "fail": "A(z) {number} számla vállalkozója, összege ({amount}) és dátuma ({on}) megegyezik a(z) {other} számláéval.",
+      "suggestion": "Ellenőrizze, hogy nem ugyanaz a számla szerepel-e kétszer, más számlaszámmal."
+    },
+    "certificate_missing": {
+      "fail": "{number} számla a(z) {contract} szerződésen: a kedvezményezettnek {on} napján nincs érvényes igazolása ({certificate}), amelyet {reference} a kifizetés felszabadítása előtt megkövetel.",
+      "suggestion": "Rögzítse az igazolást a kedvezményezett alvállalkozói nyilvántartásában, vagy tartsa vissza a kifizetést, amíg be nem mutatják."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "A(z) {number} számla építési munkákat vagy más split payment alá tartozó árut tartalmaz, és meghaladja a(z) {threshold} összeget, de nem szerepel rajta a «{annotation}» megjegyzés.",
+      "suggestion": "Kérjen a szállítótól a megjegyzéssel javított számlát, és mindenképp split payment útján fizesse ki: az így fizetés kötelezettsége nem függ a megjegyzéstől."
+    },
+    "split_payment_not_used": {
+      "fail": "A(z) {number} számla split payment alá tartozik, de kifizetését más módszerrel rögzítették. A vevő emellett felel a következőért: {sanction}, az áfa 30 százaléka.",
+      "suggestion": "Az ilyen számlákat az áfaszámláról split payment útján fizesse, és a fizetésen a módszert split_payment-ként rögzítse."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "A(z) {number} számla meghaladja a(z) {threshold} összeget, és nincs rögzítve, hogy tartalmaz-e a split payment mellékletében szereplő árut vagy szolgáltatást.",
+      "suggestion": "Rögzítse a számlán, hogy tartalmaz-e a mellékletben szereplő árut vagy szolgáltatást (annex_15), vagy ezek kódjait (pkwiu_codes), hogy a fizetési mód ellenőrizhető legyen."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "A(z) {number} számla a teljes árra {rate} százalék áfát számít fel, de a lakás hasznos alapterülete {area_m2} m2, a kedvezményes kulcs pedig legfeljebb {limit_m2} m2-ig érvényes ({reference}).",
+      "suggestion": "A kedvezményes kulcsot az ár {reduced_share_percent} százalékára, az általános kulcsot a többire számítsa fel."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "A(z) {number} számla a {rate} százalékos kedvezményes lakásáfa-kulcsot számítja fel, de a projektben nincs rögzítve, melyik lakásra vonatkozik, sem a hasznos alapterülete ({reference}).",
+      "suggestion": "Rögzítse a projekten a lakás típusát és a hasznos alapterületet (vat_housing), hogy a kulcs és a területhatár ellenőrizhető legyen."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "A(z) {number} számla a {rate} százalékos kedvezményes lakásáfa-kulcsot a(z) {object} tételre számítja fel, amely nem jogosult rá ({reference}).",
+      "suggestion": "Számítsa fel az általános kulcsot, vagy javítsa a projekten rögzített lakást."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "A(z) {number} számla {count} soron alkalmaz fordított adózást, de az építési szolgáltatások belföldi fordított adózása ebben az országban megszűnt.",
+      "suggestion": "Ha a szállító nem külföldön letelepedett, kérjen áfás számlát; az ilyen számlákat split payment útján kell fizetni."
+    },
+    "payment_term_over_cap": {
+      "fail": "A(z) {contract} szerződés {days} napos fizetési határidőt köt ki, ami hosszabb a vállalkozások között a késedelmes fizetésről szóló törvény által megengedett {cap} napnál.",
+      "suggestion": "Rövidítse a határidőt {cap} napra, vagy rögzítse, miért állapodtak meg kifejezetten a hosszabb határidőben, és miért nem durván tisztességtelen az alvállalkozóval szemben."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: a(z) {forecast} előrebecslés alacsonyabb, mint a már lekötött vagy függő módosításokban kért {owed} ({difference} különbség), és semmi nem magyarázza.",
+      "suggestion": "Csatold az alacsonyabb érték mögötti dokumentumot (jóváíró számla, elszámolás, jegyzőkönyv), vagy írd a sorhoz, miért ad a módszere kevesebbet."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: az előrebecslés az utolsó lezárt pillanatkép óta {previous} értékről {current} értékre változott ({delta}), meghaladja a projekt küszöbét, és még nincs hozzá megjegyzés és alátámasztás.",
+      "suggestion": "Írd le, miért változott az érték, és csatold a mögötte álló dokumentumot vagy jegyzőkönyvet a pillanatkép lezárása előtt."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} előrebecslése a projekt {project_method} módszere helyett {method} módszerrel készül, és nincs megjegyzés az okról.",
+      "suggestion": "Írj rövid megjegyzést a sor módszeréhez, vagy állítsd vissza a sort a projekt módszerére."
+    },
+    "method": {
+      "best_available": "legjobb elérhető forrás",
+      "maximum": "legnagyobb érték",
+      "evm_cpi": "költséghatékonyság (CPI)",
+      "manual": "kézi összeg"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "társadalombiztosítási tartozásmentességi igazolás",
+    "construction_tax_exemption": "építési adó alóli mentességi igazolás",
+    "employers_liability_clearance": "munkáltatói felelősségi tartozásmentességi igazolás",
+    "insurance": "biztosítási igazolás",
+    "license": "vállalkozói engedély"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Az eladási áras export {gap} értékkel tér el a szerkesztő végösszegétől, ami nagyobb a(z) {tolerance} tűréshatárnál",
+      "suggestion": "Ellenőrizze a kerekítést az export előnézetében, vagy növelje a tűréshatárt ennél a költségvetésnél"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "A(z) {ordinal}. tételből hiányzik a besorolási kód, ezért nem sorolható az őt megillető munkanemi osztály alá",
+      "suggestion": "Rendeljen a tételhez besorolási kódot (Pakisztánban alapértelmezett a MasterFormat), hogy a mennyiségek munkanemi osztályonként összesítődjenek"
+    },
+    "sales_tax_line_present": {
+      "fail": "A számlán nincs forgalmi adó sor",
+      "suggestion": "Adja hozzá a forgalmi adót külön sorként a részösszeg után: tartományi szolgáltatási adó építési szerződés esetén, vagy szövetségi forgalmi adó áruszállítás esetén"
+    },
+    "sales_tax_rate_known": {
+      "fail": "A forgalmi adó sor {percent} százalékot számít fel, ami nem Pakisztánban az építőipar számára érvényes kulcs",
+      "suggestion": "Ellenőrizze a kulcsot a tartomány és a fizető szerint, például 16 százalék Pandzsábban vagy 15 százalék Szindben, csökkentett kulcs az állami építési munkákra, vagy 18 százalék szövetségi forgalmi adó áruk után"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Az árlista nem található",
+    "catalog_item_not_found": "A katalógustétel nem található",
+    "entry_not_found": "A kiválasztott beszállítói ár nem létezik",
+    "entry_other_vendor": "A kiválasztott ár másik beszállító árlistájához tartozik",
+    "price_list_expired": "A(z) \"{name}\" árlista lejárt: {valid_to}. Importálja az aktuális árlistát, vagy adja meg kézzel a megállapodás szerinti árat.",
+    "import_unreadable": "A fájl nem olvasható árlistaként ({reason})",
+    "import_needs_price_column": "Válassza ki az árat tartalmazó oszlopot",
+    "duplicate_vendor_sku": "Ezek a beszállítói cikkszámok többször szerepelnek a fájlban: {skus}",
+    "valid_to_before_valid_from": "A záró dátum korábbi, mint a kezdő dátum",
+    "category_not_found": "A tételkategória nem található",
+    "net_above_gross": "A nettó ár ({net}) magasabb a listaárnál ({gross})",
+    "discount_not_found": "A kedvezménymegállapodás nem található",
+    "discount_basis": "Adjon meg kedvezményszázalékot vagy fix nettó árat (fix nettó árhoz tétel szükséges)",
+    "attachment_not_found": "A melléklet nem található",
+    "price_missing": "Nincs érvényes ár a(z) \"{line}\" sorhoz: adjon meg egységárat, vagy importálja a beszállító árlistáját"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "{ordinal}. tétel: {count} mennyiségi mérés adja a mennyiséget, de rajzrevíziót nem rögzít",
+      "suggestion": "Állítsa be a rajz revízióját a projektfájlokban, majd mérje újra vagy helyezze át a mérést, hogy rögzítse a lapot és a revíziót"
+    },
+    "superseded_revision": {
+      "fail": "{ordinal}. tétel: a mennyiséget a(z) {drawing} rajz rev. {revision} változatából vették, de most a rev. {current} érvényes",
+      "suggestion": "Hasonlítsa össze a két revíziót, és frissítse a mennyiséget, vagy a különbségre nyisson módosítási megrendelést"
+    },
+    "manual_ref_without_revision": {
+      "fail": "{ordinal}. tétel: a(z) {drawing} rajz revízió nélkül lett megadva",
+      "suggestion": "Adja meg annak a rajznak a revízióját, amelyből a mennyiséget árazták"
+    },
+    "carried_unconfirmed": {
+      "fail": "{ordinal}. tétel: {count} mérés egy korábbi rajzváltozatból került át, és még nincs megerősítve",
+      "suggestion": "Ellenőrizze az áthozott méréseket az új változaton, és erősítse meg őket, vagy mérje újra"
+    },
+    "low_confidence_pending": {
+      "fail": "{ordinal}. tétel: {count} átvett felmérés alacsony megbízhatósággal került az új revízióra, és ellenőrzésre vár",
+      "suggestion": "Nyissa meg az átvett felmérések ellenőrzését, vizsgálja meg az új rajzon az alacsony megbízhatóságú felméréseket, majd erősítse meg vagy mérje újra őket"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Ez a rögzítés {days} napos, ami meghaladja az eszközről történő szinkronizálás {limit} napos határát",
+      "suggestion": "Vigye fel újra az alkalmazásban online, hogy a mai dátumot kapja"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "A(z) '{field}' mezőt az eszközön és a kiszolgálón is módosították, és nincs kiválasztott megoldás",
+      "suggestion": "Válassza a saját, a kiszolgálói vagy egy kézi értéket a mezőhöz, majd küldje el újra az egyesítést"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "{row}. sor: ennek az ütemtervnek egyik tevékenységéhez sem tartozik a(z) {ref} azonosító.",
+      "duplicate": "{row}. sor: a(z) {ref} tevékenység többször szerepel a lapon.",
+      "suggestion": "Exportáljon új lapot, és ne adjon hozzá, ne másoljon és ne rendezzen át sorokat."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "{row}. sor: a % készültség nem szám.",
+      "actual_start_not_a_date": "{row}. sor: a tényleges kezdés nem dátum.",
+      "actual_finish_not_a_date": "{row}. sor: a tényleges befejezés nem dátum.",
+      "remaining_not_a_whole_number": "{row}. sor: a hátralévő időtartam nem egész számú nap.",
+      "percent_out_of_range": "{row}. sor: a % készültség értéke {value}, 0 és 100 között kell lennie.",
+      "remaining_negative": "{row}. sor: a hátralévő időtartam {value}, nem lehet negatív.",
+      "suggestion": "A % készültséget 0 és 100 között adja meg, a dátumokat dátumként, a hátralévő időtartamot egész munkanapban."
+    },
+    "date_logic": {
+      "finish_before_start": "{row}. sor: a tényleges befejezés ({finish}) a tényleges kezdés ({start}) előtt van.",
+      "finish_without_start": "{row}. sor: tényleges befejezés ({finish}) van megadva tényleges kezdés nélkül.",
+      "after_status_date": "{row}. sor: a tényleges dátum ({value}) az állapotdátum ({status_date}) után van.",
+      "finish_needs_complete": "{row}. sor: tényleges befejezés van megadva, de a tevékenység csak {percent}%-ban kész.",
+      "suggestion": "A tényleges dátumoknak sorrendben kell lenniük, nem lehetnek az állapotdátum után, és a tényleges befejezés 100% készültséget jelent."
+    },
+    "unchanged_since_export": {
+      "fail": "{row}. sor: a(z) {activity} tevékenységet az alkalmazásban módosították a lap exportálása után.",
+      "suggestion": "A sor alkalmazása előtt ellenőrizze a jelenlegi értékeket, vagy exportáljon új lapot."
+    },
+    "plausibility": {
+      "progress_decreased": "{row}. sor: az előrehaladás {old}%-ról {new}%-ra csökken.",
+      "complete_without_finish": "{row}. sor: 100% készültség tényleges befejezés nélkül; az állapotdátum lesz a befejezés.",
+      "started_without_start": "{row}. sor: előrehaladás van megadva tényleges kezdés nélkül.",
+      "suggestion": "Alkalmazás előtt egyeztesse a sort a helyszínnel."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Az ág {days} napja nyitott, és a fő költségvetés a létrehozása óta {changes} tételben megváltozott",
+      "suggestion": "Vigye át a fő költségvetés módosításait az ágba, egyesítse az ágat, vagy archiválja"
+    },
+    "unresolved_conflicts": {
+      "fail": "A(z) {ordinal} tétel („{description}”) az ágban és a fő költségvetésben is módosult",
+      "suggestion": "Nyissa meg az egyesítési ablakot, és döntse el, a tétel melyik verzióját tartja meg"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "A pénzügyi pozíció {period}-ben mínusz {amount}-ra csökken, a {threshold} finanszírozási küszöb alá.",
+      "suggestion": "Biztosítsa a finanszírozást {period} előtt, hozza előre a bevételeket vagy halassza el a kifizetéseket."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} esedékes volt {due}-án, és még nyitott ({days} napja késik).",
+      "suggestion": "Sürgesse a fizetést az ügyfélnél, vagy módosítsa a várható dátumot az előrejelzésben."
+    },
+    "forecast_missing": {
+      "fail": "A {project} aktív, de nincs szerződése, számlája, megrendelése, alvállalkozói szerződése vagy terve, amelyből a cash flow előrejelezhető lenne.",
+      "suggestion": "Rögzítse az ügyfél szerződését a fizetési ütemezésével, vagy adjon meg tervezett cash flow-t a költségmodellben."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "A költségvetésben nincs IGV-tétel",
+      "suggestion": "Az IGV-t külön tételként vegye fel a részösszeg után, 18 százalékos kulccsal (16 százalék IGV és 2 százalék önkormányzati promóciós adó)"
+    },
+    "igv_rate_18": {
+      "fail": "Az IGV-tétel {percent} százalékot számít fel, nem a törvényes 18 százalékot",
+      "suggestion": "Állítsa az IGV-tételt 18 százalékra, vagy a szerződésben erősítse meg, hogy a munkák mentesek vagy más módon adóznak"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "A költségvetés nem tartalmazza külön tételként a következőket: {missing}",
+      "suggestion": "Vegye fel a gastos generales és az utilidad külön tételeit a közvetlen költség és az IGV közé, ahogyan azt a közbeszerzési kiírás is rögzíti"
+    },
+    "partida_numbering": {
+      "fail": "A(z) {ordinal}. pozíció nincs partidaként számozva (szintenként két számjegy, például 03.02 vagy 03.02.01)",
+      "suggestion": "Minden árazott tételt fejezete és tételszáma szerint számozzon, ahogy a perui presupuesto listázza a partidákat, például 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: a pótolt tartalom {plug_total} a {leveled_total} kiegyenlített összesenből ({share}%, küszöb {threshold}%)",
+      "suggestion": "Kérje meg az ajánlattevőt a hiányzó tételek beárazására, mielőtt a kiegyenlített összesenre támaszkodik"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} hiányzó vagy kizárt tételnek nincs pótlóértéke (plug)",
+      "suggestion": "Állítson be plug-ot a költségvetési egységárból, a többi ajánlatból vagy kézi értékkel minden hiányhoz"
+    },
+    "award_leveled": {
+      "fail": "A(z) {package} csomagot számított ajánlatkiegyenlítés nélkül ítélik oda",
+      "suggestion": "Számolja ki a kiegyenlítést, hogy a hiányzó tartalom az odaítélés előtt be legyen árazva"
+    },
+    "linked_tender_awarded": {
+      "fail": "A(z) {package} csomag a(z) {tender} fő szerződéses tenderhez van kötve, és még nincs odaítélve, ezért annak a tendernek nincs szerződése",
+      "suggestion": "Ítélje oda a csomagot (ez létrehozza a szerződést), vagy válassza le a tendert, hogy saját szerződést készítsen"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Az elvesztett {bid} ajánlatnál nincs nyertes ár",
+      "suggestion": "Adja meg a nyertes árat a különbség méréséhez"
+    },
+    "won_matches_price": {
+      "fail": "Megnyert {bid} ajánlat: a nyertes ár ({winning}) eltér a saját árunktól ({ours})",
+      "suggestion": "Megnyert ajánlatnál a nyertes ár a miénk; javítsa valamelyiket"
+    },
+    "second_above_winner": {
+      "fail": "{bid} ajánlat: a második ár ({second}) alacsonyabb a nyertes árnál ({winning})",
+      "suggestion": "A második ár nem lehet alacsonyabb a nyertesénél; ellenőrizze mindkettőt"
+    },
+    "competitors_recorded": {
+      "fail": "A lezárt {bid} ajánlatnál nincs versenytársak száma",
+      "suggestion": "Adja meg, hány másik ajánlattevő vett részt"
+    },
+    "lost_reason_recorded": {
+      "fail": "Az elvesztett {bid} ajánlatnál nincs indok",
+      "suggestion": "Válassza ki a fő okot, hogy a következő ajánlat tanulhasson belőle"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "A súlyok összege {total}, nem 100."
+    },
+    "all_criteria_rated": {
+      "fail": "A(z) {criterion} szempont nincs értékelve."
+    },
+    "override_has_reason": {
+      "fail": "A döntés eltér az ajánlástól; adjon meg indoklást."
+    },
+    "low_rating_has_note": {
+      "fail": "A(z) {criterion} szempont 1-es értékelést kapott megjegyzés nélkül."
+    },
+    "criteria": {
+      "capacity": "Kapacitás",
+      "client": "Ügyfél",
+      "competition": "Verseny",
+      "margin": "Árrés",
+      "risk": "Kockázat"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "A(z) {page}. oldalon nincs olvasható rajzszám",
+      "suggestion": "Adja meg a rajzszámot a címmezőből; nélküle a rajz nem rakható a korábbi változatok fölé"
+    },
+    "number_unique_in_set": {
+      "fail": "A(z) {sheet} rajz {revision} változata a(z) {first_page}. és {page}. oldalon is szerepel ugyanabban a feltöltésben",
+      "suggestion": "Ellenőrizze mindkét oldal címmezőjét, és javítsa az egyik számát vagy változatát"
+    },
+    "revision_not_lower": {
+      "fail": "A(z) {sheet} rajz a(z) {revision} változaton van, de a jelenlegi rajz már a(z) {current_revision} változaton",
+      "suggestion": "Csak akkor erősítse meg a beolvasást, ha valóban későbbi kiadásról van szó; különben javítsa a változatot, vagy dobja el a rajzot"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "A(z) {sheet} rajzot {confidence} megbízhatósággal olvastuk be, és nincs megerősítve",
+      "suggestion": "Hasonlítsa össze a mezőket a címmezővel, majd erősítse meg vagy javítsa őket"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "{row}. sor: a Tételazonosító cella képletjellel kezdődik, ezért nem lett importálva",
+      "suggestion": "Hagyja a Tételazonosító oszlopot úgy, ahogy exportálták, vagy törölje a cellát új tétel hozzáadásához"
+    },
+    "unknown_id": {
+      "fail": "{row}. sor: a Tételazonosító nem ehhez a kiíráshoz tartozik, ezért a sort új tételként kezeltük",
+      "suggestion": "Szerkesztés előtt exportálja újra a kiírást, vagy törölje a Tételazonosító cellát, ha a sor új kell legyen"
+    },
+    "duplicate_id": {
+      "fail": "{row}. sor: a Tételazonosítót egy korábbi sor használja, ezért ezt a sort új tételként kezeltük",
+      "suggestion": "Törölje a másolt sorok Tételazonosítóját, vagy törölje a másolatokat"
+    },
+    "stale_row": {
+      "fail": "{row}. sor: a(z) {ordinal} tételt az alkalmazásban módosították a lap exportálása után",
+      "suggestion": "Tartsa meg az alkalmazás értékét, vagy válassza ehhez a sorhoz az Excel-értéket a felülíráshoz"
+    },
+    "locked_boq": {
+      "fail": "Ez a kiírás zárolva van, ezért az Excel-módosítások nem alkalmazhatók",
+      "suggestion": "Előbb oldja fel a kiírást, vagy mentse el a lapot későbbre"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Futtassa újra a költségkockázat-elemzést, és alkalmazza újra a tartalékot, vagy tartsa meg a sort, és jegyezze fel az okot",
+      "fail": "A(z) \"{markup}\" tartaléksort P{percentile} szinten alkalmazták ekkor: {applied_at}, de a forrása ({source}) azóta megváltozott"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Futtassa újra a költségkockázat-elemzést, és alkalmazza újra a tartalékot, vagy tartsa meg a sort, és jegyezze fel az okot",
+      "fail": "A(z) \"{markup}\" kockázati tartalék összege {amount}, kevesebb a jelenlegi P50 becslésnél ({p50})"
+    },
+    "source": {
+      "positions": "a költségvetési kiírás sorösszegei",
+      "register": "kockázati nyilvántartás"
+    },
+    "contingency_double_count": {
+      "suggestion": "Kapcsolja ki a két sor egyikét, vagy jegyezze fel, miért kell mindkettő",
+      "fail": "A(z) \"{markup}\" tartaléksor aktív a(z) \"{risk_markup}\" kockázati tartalék mellett; ugyanaz a bizonytalanság kétszer lehet lefoglalva"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "A(z) {ref} tételen {hours} óra van könyvelve {date_from} és {date_to} között, de nincs mért előrehaladás",
+      "suggestion": "Rögzítsen mérést vagy előrehaladást a tételhez, vagy vigye át az órákat arra a tételre, amelyiken ténylegesen dolgoztak"
+    },
+    "factor_implausible": {
+      "fail": "A(z) {ref} tétel {factor} termelékenységi tényezője kívül esik a hihető {low} – {high} sávon",
+      "suggestion": "Ellenőrizze a könyvelt órákat, a beépített mennyiséget és a becslési norma mértékegységét"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "A(z) {activity} ({project}) tevékenység munkaerőt terhel, de nem nevez meg szakmát, ezért az igénye nem rendelhető senkihez",
+      "suggestion": "Adjon meg szakmát a tevékenység munkaerő-erőforrásán"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "A mentett válasz nem hivatkozik egyetlen projektdokumentumra sem, így semmi nem támasztja alá.",
+      "suggestion": "Kérdezzen újra, amíg a válasz dokumentumra nem hivatkozik, vagy jelölje a szöveget saját jegyzetnek."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "A(z) '{title}' ügynökvázlat {days} napja vár felülvizsgálatra (határ: {limit}).",
+      "suggestion": "Fogadja el vagy utasítsa el a vázlatot, vagy kapcsolja ki az ügynököt, ha a vázlatait nem használják."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Adja meg azt a napot, amikor a terület felett repültek.",
+      "fail": "A rögzítés dátuma ({captured_on}) a jövőben van."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Válasszon tevékenységet a projekt ütemtervéből.",
+      "fail": "A tevékenység nem tartozik ehhez a projekthez."
+    },
+    "georeferenced": {
+      "suggestion": "Exportálja az ortofotót GeoTIFF-ként a koordináta-rendszerével együtt.",
+      "fail": "Az ortofotónak nincs koordináta-rendszere vagy kiterjedése, ezért nem helyezhető el a földgömbön."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Repüljön alacsonyabban, vagy exportáljon teljes felbontásban a mennyiségek ellenőrzéséhez.",
+      "fail": "A talajfelbontás {gsd_cm} cm/képpont, túl durva a mennyiségek ellenőrzéséhez."
+    },
+    "observed_pct_range": {
+      "suggestion": "Adjon meg 0 és 100 közötti százalékot.",
+      "fail": "A megfigyelt előrehaladás ({observed_pct}) a 0–100 tartományon kívül esik."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Ellenőrizze a repülés dátumát vagy a projekt kezdő és záró dátumát.",
+      "fail": "A rögzítés dátuma ({captured_on}) több mint 30 nappal a projekt dátumain kívül esik."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Ellenőrizze az export koordináta-rendszerét vagy a projekt horgonypontját.",
+      "fail": "Az ortofotó {distance_km} km-re van a projekt horgonypontjától."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Az átcsoportosítás tételeinek összege két vagy több különböző költségtételen nulla kell legyen (eltérés: {difference}).",
+      "suggestion": "Vonja le ugyanazt az összeget az egyik költségtételből, és vigye fel egy másikra."
+    },
+    "below_committed": {
+      "fail": "{line} költségvetése {budget} maradna, ami kevesebb a rajta már lekötött {committed} összegnél.",
+      "suggestion": "Csoportosítson át kisebb összeget, vagy előbb szabadítson fel lekötéseket a költségtételen."
+    },
+    "approved_immutable": {
+      "fail": "{code} el van döntve, és már nem módosítható vagy törölhető.",
+      "suggestion": "Rögzítsen új átcsoportosítást vagy költségvetés-módosítást, amely kijavítja."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "A költségvetésnek csak {coverage}%-a esik feladatokhoz kapcsolt elemekre (határ: {limit}%); a többi nem jeleníthető meg a modell mellett.",
+        "suggestion": "Kapcsoljon több elemet költségterhelt feladatokhoz, vagy ellenőrizze az EAC kapcsolási szabályait."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "A(z) {label} összege ({stated}) nem egyezik a sorok összegével ({expected}).",
+      "suggestion": "Számolja újra az összeget a sorokból, vagy javítsa a hibás sort."
+    },
+    "value_in_range": {
+      "fail": "A(z) {field} értéke ({value}) kívül esik a megengedett {low} és {high} közötti tartományon.",
+      "suggestion": "Ellenőrizze a számot és a mértékegységet; általában elcsúszott tizedesvessző az ok."
+    },
+    "currency_present": {
+      "fail": "Nincs pénznem megadva.",
+      "suggestion": "Állítsa be a rekord pénznemét, mielőtt megbízna az összegekben."
+    },
+    "currency_consistent": {
+      "fail": "A rekord keveri a pénznemeket ({currencies}).",
+      "suggestion": "Használjon végig egy pénznemet, vagy előbb váltsa át az összegeket."
+    },
+    "reference_present": {
+      "fail": "A kötelező hivatkozás hiányzik: {field}.",
+      "suggestion": "Kapcsolja a rekordot a projekthez, szerződéshez vagy félhez."
+    },
+    "status_transition": {
+      "fail": "Az állapot nem változhat {from_status} állapotról {to_status} állapotra.",
+      "suggestion": "Tartsa be a munkafolyamat sorrendjét; ha vissza kell lépni, előbb nyissa újra a rekordot."
+    },
+    "dates_ordered": {
+      "fail": "A(z) {earlier} és {later} dátum rossz sorrendben van, vagy az időszakon kívül esik.",
+      "suggestion": "Javítsa a dátumokat úgy, hogy a korábbi legyen elöl, és minden tétel az időszakba essen."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Az állapot {state}, de a(z) {field} hiányzik.",
+      "suggestion": "Töltse ki a hiányzó mezőt, vagy állítsa vissza a rekordot korábbi állapotba."
+    },
+    "overdue": {
+      "fail": "Még mindig {status}, pedig a határidő {date} volt.",
+      "suggestion": "Fejezze be vagy ütemezze újra, vagy zárja le indoklással."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Az eredmény {result}, de {count} ellenőrzőlista-tétel nem felelt meg.",
+      "suggestion": "Javítsa az eredményt, vagy vizsgálja át a nem megfelelő tételeket."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "A(z) {label} több alkalommal szerepel, ezért kétszer számít.",
+      "suggestion": "Tartson meg egy sort az mennyiségek összeadásával, vagy törölje a duplikátumot."
+    },
+    "burden_high": {
+      "fail": "A százalékos járulékok az alapbér {percent} %-át teszik ki, a szokásos {limit} % fölött.",
+      "suggestion": "Ellenőrizze a társadalombiztosítási, biztosítási és szabadságdíj sorokat elcsúszott tizedesvessző vagy kétszer számolt tétel miatt."
+    },
+    "empty_assembly": {
+      "fail": "A(z) {code} tételösszeállításnak nincs összetevője, vagy nulla az ára, így a tétel nullára értékelődne.",
+      "suggestion": "Adjon hozzá árazott összetevőket, mielőtt az összeállítást költségvetésbe emelné."
+    },
+    "unit_mismatch": {
+      "fail": "A(z) {unit} mértékegység nem illik ehhez a méréshez: a távolság hosszúsági, a terület területi mértékegységben, a darabszám darabban értendő.",
+      "suggestion": "Javítsa a mértékegységet vagy a jelölés típusát, mielőtt a mennyiség a költségvetésbe kerül."
+    },
+    "link_without_measurement": {
+      "fail": "Ennek a jelölésnek nincs mért értéke, így nincs mennyiség, amit a tételhez lehetne kötni.",
+      "suggestion": "Mérje meg az elemet távolság-, terület- vagy darabszámjelöléssel, majd kapcsolja össze."
+    },
+    "scale_unit_not_length": {
+      "fail": "A méretarány kalibrálása {unit} egységben történt, ami nem hosszúság.",
+      "suggestion": "Kalibráljon ismert távolságon, például méterben."
+    },
+    "measurement_without_scale": {
+      "fail": "Ennek az oldalnak nincs kalibrált méretaránya, ezért a mért érték nem megbízható.",
+      "suggestion": "Kalibrálja az oldal méretarányát ismert távolságon."
+    },
+    "unallocated_share": {
+      "fail": "A közvetlen költség {share} %-a ({count} tétel) nem tartozik használható NRM 1 elemhez.",
+      "suggestion": "Rendelje ezeket a tételeket NRM 1 elemhez, hogy az elemenkénti bontás teljes legyen."
+    },
+    "gifa_missing": {
+      "fail": "Nincs megadva a bruttó alapterület, ezért az m2-enkénti költség nem jeleníthető meg.",
+      "suggestion": "Adja meg az alapterületet a projektben vagy ehhez a lekérdezéshez."
+    },
+    "markup_load": {
+      "fail": "A felárak a közvetlen költség {percent} %-át teszik ki.",
+      "suggestion": "Ellenőrizze a rezsi-, nyereség-, kockázat- és árváltozás sorokat összegként megadott vagy kétszer számolt százalék miatt."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "A(z) {field} mezőben megadott {value} dátum nem létezik a naptárban.",
+      "suggestion": "Adjon meg létező naptári dátumot."
+    },
+    "checklist_open": {
+      "fail": "Az ellenőrzőlista {total} pontjából {count} még nyitott.",
+      "suggestion": "A feladat lezárása előtt pipálja ki vagy törölje a nyitott pontokat."
+    },
+    "decision_unrecorded": {
+      "fail": "A döntési feladat le van zárva, de nincs rögzítve döntés.",
+      "suggestion": "Írja be a döntést az eredménybe, hogy az építésvezetés eszerint járhasson el."
+    },
+    "owner_missing": {
+      "fail": "Nincs felelős kijelölve.",
+      "suggestion": "A munka megkezdése előtt jelöljön ki felelőst vagy kapcsolattartót."
+    },
+    "high_risk_unmitigated": {
+      "fail": "A(z) {risk_level} kockázati szintű változtatás nem fogadható el kockázatcsökkentő intézkedés nélkül.",
+      "suggestion": "Rögzítse az intézkedést egy hatássoron, majd fogadja el a változtatást."
+    },
+    "decline_reason_missing": {
+      "fail": "A változtatás indoklás nélkül lett elutasítva.",
+      "suggestion": "Rögzítse az elutasítás okát, hogy a kezdeményező és az auditnapló követhesse."
+    },
+    "mitigation_missing": {
+      "fail": "A kockázat állapota {status}, de nincs rögzítve kockázatcsökkentő stratégia vagy intézkedés.",
+      "suggestion": "Írja le a kockázatcsökkentést, mielőtt a kockázatot erre az állapotra állítja."
+    },
+    "response_exceeds_exposure": {
+      "fail": "A válaszintézkedés költsége ({response}) meghaladja a teljes hatást ({impact}).",
+      "suggestion": "Ellenőrizze mindkét összeget, vagy fogadja el a kockázatot ahelyett, hogy a kezelésére többet költene, mint amennyibe kerülhet."
+    },
+    "closed_unaddressed": {
+      "fail": "Egy {level} súlyosságú kockázat lezárult anélkül, hogy csökkentették volna vagy bekövetkezett volna.",
+      "suggestion": "Előbb csökkentse, vagy jegyezze fel, miért nem releváns már."
+    },
+    "progress_regression": {
+      "fail": "A(z) {new}% -os mérés alacsonyabb az előző, {previous}% -os mérésnél.",
+      "suggestion": "Ha javításról van szó, adja meg az okát; különben ellenőrizze a bejegyzést."
+    },
+    "completion_unevidenced": {
+      "fail": "100% szerepel fénykép vagy megjegyzés nélkül, bizonyíték nélkül.",
+      "suggestion": "Csatoljon fényképet vagy írjon megjegyzést, hogy a készre jelentés ellenőrizhető legyen."
+    },
+    "geo_incomplete": {
+      "fail": "Csak a szélességi vagy csak a hosszúsági fok van megadva.",
+      "suggestion": "Adja meg mindkét koordinátát, vagy hagyja üresen a helyet."
+    },
+    "plan_order": {
+      "fail": "A(z) {period} időszakra tervezett {pct}% ellentmond a(z) {other} időszakra tervezett {other_pct}%-nak; a halmozott terv sosem csökken.",
+      "suggestion": "Javítsa a tervezett százalékokat úgy, hogy időszakról időszakra növekedjenek."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "A(z) {numbers} tételszám többször szerepel ebben az átadási jegyzékben."
+    },
+    "item_identifies_document": {
+      "fail": "A(z) {numbers} tétel nem nevez meg dokumentumot, revíziót vagy leírást."
+    },
+    "recipient_identified": {
+      "fail": "{count} címzettnek nincs szervezete, felhasználója, neve vagy e-mail-címe."
+    },
+    "action_needs_deadline": {
+      "fail": "{count} címzettől intézkedést kérnek, de nincs megadva válaszadási határidő."
+    },
+    "suggestion": "Számozza újra a tételeket, nevezzen meg minden elküldött dokumentumot és minden címzettet, és a kiadás előtt adjon meg válaszadási határidőt."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "A levél érkezése {received}, vagyis a feladás ({sent}) előtti dátum."
+    },
+    "response_deadline_after_notice": {
+      "fail": "A válasz határideje {due}, a levél dátuma ({start}) előtt van."
+    },
+    "notice_cites_clause": {
+      "fail": "Ez az értesítés nem hivatkozik szerződéses kikötésre, ezért előfordulhat, hogy nem minősül szerződés szerinti értesítésnek."
+    },
+    "suggestion": "Javítsa a dátumokat, és adja meg a szerződés azon kikötését, amely alapján az értesítés történik."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "A(z) {category}. kategóriájú terv ellenőrzöttnek jelölése előtt független, megnevezett ellenőrt igényel."
+    },
+    "checker_is_designer": {
+      "fail": "Az ellenőr ({name}) egyben a tervező is; a 2. vagy 3. kategóriájú terv független ellenőrzést igényel."
+    },
+    "coordinator_assigned": {
+      "fail": "Nincs megnevezve ideiglenes szerkezetek koordinátora, pedig az elem terhelésre jóváhagyott vagy használatban van."
+    },
+    "strike_before_load": {
+      "fail": "A bontási dátum ({strike}) a terhelési dátum ({load}) előtt van."
+    },
+    "design_due_after_load": {
+      "fail": "A terv határideje {due}, a szükséges terhelési dátum ({load}) után van."
+    },
+    "valid_to_before_from": {
+      "fail": "Az engedély {end} napon lejár, a kezdete ({start}) előtt."
+    },
+    "closed_before_issued": {
+      "fail": "Az engedélyt {closed} napon lezárták, a kiadása ({issued}) előtt."
+    },
+    "design_check_not_accepted": {
+      "fail": "A hatályos terhelési engedélyhez rögzített, elfogadott tervellenőrzés szükséges."
+    },
+    "inspection_not_passed": {
+      "fail": "A hatályos terhelési engedélyhez rögzített, sikeres szemle szükséges."
+    },
+    "suggestion": "Nevezze meg a független ellenőrt és a koordinátort, javítsa a dátumokat, és a terhelés engedélyezése előtt rögzítse a tervellenőrzést és a szemlét."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "A hibabejelentés lezárva, de nincs rögzített megoldás."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "A próbák nem jelölhetők késznek, amíg funkcionális próbák nyitottak vagy kritikus hiba megoldatlan."
+    },
+    "prefunctional_failed": {
+      "fail": "A rendszer {count} előzetes ellenőrzése sikertelen volt."
+    },
+    "prefunctional_open": {
+      "fail": "A rendszer {count} előzetes ellenőrzése még nyitott."
+    },
+    "failed_test_needs_note": {
+      "fail": "A sikertelen próbához nincs megjegyzés a tapasztaltakról."
+    },
+    "suggestion": "Rögzítse a megoldást vagy a megfigyelést, és a lezárás előtt fejezze be az előzetes ellenőrzéseket és a funkcionális próbákat."
+  },
+  "site": {
+    "future_date": "A(z) {field} dátuma ({value}) a jövőben van.",
+    "contradiction": "A(z) {field} ({value}) ellentmond a(z) {other_field} ({other_value}) értéknek.",
+    "required_when": "A(z) {field} megadása kötelező, ha a(z) {other_field} értéke {other_value}.",
+    "limit_exceeded": "A(z) {field} ({value}) meghaladja a(z) {limit_field} által megszabott {limit} határértéket.",
+    "suggestion": "Ellenőrizze a rekordot, és mentés előtt javítsa a hibás értéket vagy dátumot."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "A vég ({end}) nem az eleje ({start}) után van.",
+      "suggestion": "Javítsa a dátumokat úgy, hogy a vég az eleje után legyen."
+    },
+    "period_outside_stay": {
+      "fail": "A számlázási időszak ({start} - {end}) kívül esik a tartózkodáson ({stay_start} - {stay_end}).",
+      "suggestion": "Vesse össze a számlázási időszakot a foglalás dátumaival."
+    },
+    "currency_missing": {
+      "fail": "A(z) {amount} összeg pénznem nélkül szerepel.",
+      "suggestion": "Állítsa be a pénznemet a rekordon, a szobaáron vagy a projekten."
+    },
+    "capacity_exceeded": {
+      "fail": "A szobák összesen {total} ágyat adnak, ami több a névleges {capacity} kapacitásnál.",
+      "suggestion": "Emelje a névleges kapacitást, vagy ellenőrizze a szobák kapacitását."
+    },
+    "camp_room_charged": {
+      "fail": "A munkástáborban lévő {label} szoba ára {rate}.",
+      "suggestion": "A tábori szállás általában ingyenes a brigádnak; erősítse meg, hogy az ár szándékos."
+    },
+    "nothing_recorded": {
+      "fail": "Az állapot {state}, de a jelentés nem tartalmaz munkát, akadályozást, jegyzetet vagy létszámot.",
+      "suggestion": "Írja le a napot beküldés előtt, vagy hagyja a jelentést piszkozatként."
+    },
+    "delay_unexplained": {
+      "fail": "{hours} óra akadályoztatás szerepel ok megjelölése nélkül.",
+      "suggestion": "Írja le az akadályoztatás okát, például időjárás, késői szállítás, hozzáférés."
+    },
+    "date_in_future": {
+      "fail": "A rekord dátuma {date}, ami még nem érkezett el.",
+      "suggestion": "Javítsa a dátumot, vagy a nap végén rögzítse a rekordot."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} óra személyenként vagy gépenként egy napon, több a nap 24 óráján.",
+      "suggestion": "Ellenőrizze, hogy a brigád összege nem személyenkénti óraként került-e be, vagy mértékegység-hiba van-e."
+    },
+    "hours_without_crew": {
+      "fail": "{hours} munkaóra szerepel, de a létszám nulla.",
+      "suggestion": "Adja meg, hány fő volt a helyszínen."
+    },
+    "incident_undescribed": {
+      "fail": "Egy esemény leírás nélkül szerepel.",
+      "suggestion": "Írja le, mi történt, kik érintettek, és mit tettek."
+    },
+    "delay_undescribed": {
+      "fail": "Egy {hours} órás akadályoztatás ok nélkül szerepel.",
+      "suggestion": "Adja meg az akadályoztatás okát."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} óra szerepel mindössze {span} órás időablakban.",
+      "suggestion": "Javítsa az órákat vagy a kezdő és záró időpontot."
+    },
+    "crew_without_record": {
+      "fail": "A helyszínen {headcount} fős brigád volt, de nincs rögzítve munka, ellenőrzés vagy akadályoztatás.",
+      "suggestion": "Adja meg, mit csinált a brigád, vagy a munkát leállító akadályoztatást."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "A(z) {code} tétel nem aktív tétele a(z) {agreement} keretmegállapodásnak; vegye fel pótmunkaként.",
+      "suggestion": "Távolítsa el a tételt a megrendelésből, és a munkát pótmunkaként vegye fel a megrendelésre."
+    },
+    "rate_deviates": {
+      "fail": "A(z) {code} tétel egységára ({rate}) eltér a keretmegállapodás árától ({expected}).",
+      "suggestion": "A megrendelés árai a keretmegállapodásból származnak; az árjegyzékből árazza újra a tételt."
+    },
+    "order_outside_validity": {
+      "fail": "A(z) {date} megrendelési dátum a keretmegállapodás {from} – {to} közötti érvényességén kívül esik.",
+      "suggestion": "A megrendelést az érvényességi időn belül keltezze, vagy előbb hosszabbítsa meg a keretmegállapodást."
+    },
+    "rate_period_gap": {
+      "fail": "Egyetlen árperiódus sem fedi le a(z) {date} dátumot.",
+      "suggestion": "Adjon hozzá a dátumot lefedő árperiódust az Árak és indexálás fülön."
+    },
+    "escalation_unresolved": {
+      "fail": "A(z) {series} indexhez nincs érték a(z) {period} időszakra; az ár nem igazítható.",
+      "suggestion": "Adja meg az adott hónap indexértékét az Árindex mezőben, majd árazza újra a megrendelést."
+    },
+    "cap_exceeded": {
+      "fail": "Ez a megrendelés a keretmegállapodást {total} összegre emeli a(z) {cap} keretből; fennmaradó keret {headroom}.",
+      "suggestion": "Csökkentse a megrendelést a fennmaradó keretre, vagy indokolt eltéréssel adja ki."
+    },
+    "cap_threshold": {
+      "fail": "A keretmegállapodás felhasználása elérte a keret {pct} %-át.",
+      "suggestion": "Időben tájékoztassa a megrendelőt, hogy a következő keretmegállapodás elkészülhessen."
+    },
+    "item_max_qty": {
+      "fail": "A(z) {code} tétel eddig rendelt mennyisége ({qty}) meghaladja a megadott maximumot ({max}).",
+      "suggestion": "A következő megrendelés előtt egyeztesse a többletmennyiséget a megrendelővel."
+    },
+    "min_at_risk": {
+      "fail": "{days} nap van hátra, és a garantált minimum {pct} %-a már le van hívva.",
+      "suggestion": "Még van idő a megrendelésre, ezért vesse fel a hiányt a megrendelőnél."
+    },
+    "currency_mismatch": {
+      "fail": "A megrendelés pénzneme ({cur}) eltér a keretmegállapodás pénznemétől ({agr}).",
+      "suggestion": "A megrendelések a keretmegállapodás pénznemében árazandók."
+    },
+    "adjustment_unknown": {
+      "fail": "A(z) {tag} feltételhez nincs kiigazítás ebben a keretmegállapodásban.",
+      "suggestion": "Vegyen fel kiigazítást a Feltételek fülön, vagy távolítsa el a feltételt a megrendelésről."
+    },
+    "direct_claim": {
+      "fail": "Követelést lehívó megrendelésekre lehet benyújtani, nem magára a keretmegállapodásra.",
+      "suggestion": "Nyissa meg azt a megrendelést, amelyre a munka készült, és ott nyújtsa be a követelést."
+    },
+    "duplicate_item": {
+      "fail": "A(z) {code} tételkód kétszer szerepel a(z) {period} árperiódusban.",
+      "suggestion": "Árjegyzék mentése előtt tételkódonként csak egy sor maradjon."
+    },
+    "measured_over_ordered": {
+      "fail": "A mért mennyiség ({m}) meghaladja a rendelt mennyiséget ({o}) a(z) {code} soron; fontolja meg pótmunka felvételét.",
+      "suggestion": "A többletmennyiséget a megrendelés módosításaként vegye fel."
+    },
+    "term_over_legal_max": {
+      "fail": "A(z) {years} éves időtartam meghaladja a(z) {source} (csomag) szerinti {max} éves korlátot.",
+      "suggestion": "Egyeztesse az időtartamot a megrendelővel; a korlátot a csomag közli, de nem kényszerítő erejű."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Az ujjlenyomat eltér: a rekord {actual}, a pecsét {sealed}. Tekintse a rekordot módosítottnak."
+    },
+    "arc_total_mismatch": {
+      "fail": "A lepecsételt összeg {seal} eltér a szerződéses {award} értéktől: {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} tételnek nincs erőforrás-bontása; áraik később nem követhetők."
+    },
+    "arc_no_markups": {
+      "fail": "A költségvetésben nincs lepecsételhető pótlék."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Lepecsételve {days} nappal a szerződés aláírása után."
+    },
+    "arc_no_receipt": {
+      "fail": "A szerződő fél még nem igazolta az ujjlenyomatot."
+    },
+    "arc_open_not_closed": {
+      "fail": "A(z) {id} bontás {days} napja nyitva van jegyzőkönyv nélkül."
+    },
+    "arc_open_no_reason": {
+      "fail": "A bontáshoz ok és hivatkozás kell."
+    },
+    "arc_open_one_party": {
+      "fail": "Csak egy fél szerepel; rögzítse, miért hiányzik a másik."
+    },
+    "var_basis_no_seal": {
+      "fail": "A(z) {code} tétel az eredeti alapon árazott, de nincs lepecsételt költségvetés."
+    },
+    "var_basis_deviation": {
+      "fail": "{code} tétel: {field} {old} értékről {new} értékre változott megjegyzés nélkül."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Az új {res} erőforrásnak nincs ár dátuma vagy ajánlati hivatkozása."
+    },
+    "var_markup_not_sealed": {
+      "fail": "A(z) {code} tétel a(z) {m} pótlékot alkalmazza, amely nincs a pecsétben."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Az átvett költség ({c}) {pct} %-kal tér el a referenciától."
+    },
+    "arc_mutation_refused": {
+      "fail": "Lepecsételt költségvetés nem módosítható és nem törölhető. Pecsételjen le egy új, azt felváltó változatot."
+    },
+    "contents_locked": "A tartalom lepecsételve marad, amíg hivatalos bontás nem kezdődik.",
+    "market_off": "A lepecsételt költségvetések nem részei a projekt piaci profiljának.",
+    "contract_required": "A költségvetés szerződéses alapként való lezárásához ügyfélszerződés szükséges."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "A(z) {label} revízió még szerkeszthető, pedig azóta létrejött a(z) {later}; az itt végzett módosítások nem kerülnek át",
+      "suggestion": "Zárolja a(z) {label} revíziót, vagy dolgozzon tovább a legújabb revízióban"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Ennek az ütemtervnek egynél több jóváhagyott alapterve van ({baselines}).",
+      "suggestion": "Hagyja jóvá az érvényes alaptervet; egy jóváhagyása visszavonja a többiek jóváhagyását."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "A(z) {code} egységárnak nincs mértékegysége.",
+      "suggestion": "Adja meg, milyen egységre vonatkozik az ár, például m2, m3 vagy óra."
+    },
+    "duplicate_code": {
+      "fail": "A(z) {code} kódot ebben a projektben több egységár is használja.",
+      "suggestion": "Kódonként egy árat tartson meg, vagy adjon a változatnak saját kódot."
+    },
+    "currency_differs": {
+      "fail": "A(z) {code} egységár {currency} pénznemben van, a projekt viszont {project_currency} pénznemben készül.",
+      "suggestion": "Számítsa át az árat a projekt pénznemére, vagy erősítse meg, hogy a külföldi pénznem szándékos."
+    },
+    "override_far": {
+      "fail": "A(z) {code} helyi ára {percent} %-kal tér el a forrásártól ({source_rate}).",
+      "suggestion": "Ellenőrizze, nem csúszott-e el a tizedesjel, vagy jegyezze fel, miért kell más ár ennek a projektnek."
+    },
+    "source_changed": {
+      "fail": "A(z) {code} forrásbeli ára {old} értékről {new} értékre változott, mióta a projekt átvette.",
+      "suggestion": "Vegye át az új forrásárat, vagy tudatosan tartsa meg a helyi árat."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "A(z) {ref} „{name}” feladatnak nincs kezdő vagy befejező dátuma.",
+      "finish_before_start": "A(z) {ref} „{name}” feladat befejezése ({finish}) a kezdése ({start}) előtt van.",
+      "suggestion": "Javítsa a dátumokat a forrásütemtervben, és exportálja újra. Importáláskor a dátumokat soha nem találgatjuk."
+    },
+    "unique_ids": {
+      "duplicate_uid": "A(z) {ref} feladatazonosító többször szerepel; csak az első feladat marad meg.",
+      "suggestion": "Adjon minden feladatnak egyedi azonosítót a forrásütemtervben."
+    },
+    "links_resolve": {
+      "dangling_link": "A(z) {ref} „{name}” feladat: a(z) {predecessor} előd nincs a fájlban, a kapcsolat kimarad.",
+      "duplicate_link": "{ref} \"{name}\" feladat: a(z) {predecessor} elődtől jövő második kapcsolat kimarad, páronként egy kapcsolat marad.",
+      "self_link": "A(z) {ref} „{name}” feladat önmagához kapcsolódik, a kapcsolat kimarad.",
+      "unknown_link_type": "A(z) {ref} „{name}” feladat: a(z) {type} kapcsolattípus ismeretlen, befejezés-kezdés kapcsolatként olvassuk.",
+      "suggestion": "Ellenőrizze a logikai kapcsolatokat a forrásütemtervben."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "A(z) {ref} „{name}” feladat: a(z) {value}% készültség kívül esik a 0-100 tartományon, ezért korlátozzuk.",
+      "outline_gap": "A(z) {ref} „{name}” feladat kihagy egy tagolási szintet ({level}); a felette lévő legközelebbi összesítő feladat alá kerül.",
+      "suggestion": "Ellenőrizze a készültségi %-ot és a behúzást a forrásütemtervben."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "A(z) {calendar} naptárban nincs munkanap.",
+      "suggestion": "Jelölje meg a naptár munkanapjait a forrásütemtervben."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "A PDF-nek nincs szövegrétege, a táblázat nem olvasható.",
+      "suggestion": "Exportálja az ütemtervet MS Project XML, XER vagy Excel formátumba, és azt importálja."
+    },
+    "dates_parsed": {
+      "fail": "{row}. sor: a kezdés vagy a befejezés nem dátum.",
+      "suggestion": "Ellenőrizze a dátumoszlopokat és a nap/hónap sorrendet, vagy javítsa a dátumot a forrásban."
+    },
+    "finish_before_start": {
+      "fail": "{row}. sor: a befejezés a kezdés előtt van.",
+      "suggestion": "Javítsa a dátumokat a forrás ütemtervben."
+    },
+    "duration_mismatch": {
+      "fail": "{row}. sor: a nyomtatott időtartam eltér a kezdés és befejezés közötti munkanapoktól.",
+      "suggestion": "A dátumok megmaradnak; ellenőrizze az időtartam oszlopot és a projektnaptárt."
+    },
+    "unique_ids": {
+      "fail": "{row}. sor: a tevékenység azonosítóját egy másik sor is használja.",
+      "suggestion": "Adjon minden tevékenységnek egyedi azonosítót a forrás ütemtervben."
+    },
+    "links_resolve": {
+      "fail": "{row}. sor: egy előd nem a táblázat tevékenysége.",
+      "suggestion": "Ellenőrizze az elődök oszlopát; a fel nem oldható kapcsolatok kimaradnak."
+    }
+  },
+  "commercial_control": {
+    "ok": "Ellenőrizve, nincs észrevétel",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{total} beárazott tételből {missing} nem rendelkezik célárral, ezért eladási áron kerül a költségvetésbe (pl. {sample})",
+        "suggestion": "Adja meg ezeknél a tételeknél a célköltséget, hogy a költségvetés az építkezésen elvárt költség legyen"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label}: nincs WBS-elem és költségkód, lekötött {committed}, tényleges {actual}",
+        "suggestion": "Rendelje a megrendelési sort, alvállalkozást vagy számlát egy WBS-elemhez, hogy a CVR el tudja helyezni"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} értéke {total}, de a saját sorok és az alelemek összege {parts}",
+        "suggestion": "Frissítse a jelentést a költségszerkezetből, vagy ellenőrizze a projekten kívüli WBS-elemre könyvelt sorokat"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "A(z) {ordinal} tétel túl van kötve: {budget_qty}-ból {committed_qty} megrendelve, {committed_value} a(z) {budget_value} költségvetéssel szemben",
+        "suggestion": "Ellenőrizze a dupla rendelést, vagy rögzítsen módosítást vagy költségvetés-átcsoportosítást, mielőtt többet köt le"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "A(z) {low} és {high} közötti összegek egyetlen jóváhagyóhoz sem jutnak el ({step}. lépés)",
+          "suggestion": "Bővítsen egy szomszédos sávot, vagy adjon hozzá lépést, hogy minden összegnek legyen jóváhagyója"
+        },
+        "overlap": {
+          "fail": "A(z) {step}. lépés átfed egy alacsonyabb sávval {low} és {high} között; ezeket az összegeket mindkét jóváhagyó aláírja",
+          "suggestion": "Minden sáv ott kezdődjön, ahol az előző véget ér, hacsak nem kell mindkettőnek aláírnia"
+        },
+        "empty": {
+          "fail": "A(z) {step}. lépés sávja {low} és {high} között egyetlen összeget sem tartalmaz",
+          "suggestion": "A minimum legyen a maximum alatt, vagy hagyja üresen a maximumot, ha nincs felső határ"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "{line} sor: az értékelt mennyiség ({assessed}) meghaladja a benyújtottat ({submitted})",
+        "suggestion": "Legfeljebb a benyújtott mennyiséget értékelje, a többletmunkát módosításként rögzítse"
+      },
+      "certified_within_assessed": {
+        "fail": "{line} sor: az igazolt mennyiség ({certified}) meghaladja az értékeltet ({assessed})",
+        "suggestion": "Legfeljebb az értékelt mennyiséget igazolja, vagy előbb értékelje újra a sort"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "{line}. tétel: a halmozott {cumulative} kisebb az előző {prior} értéknél, megjegyzés nélkül",
+        "suggestion": "Írjon megjegyzést az újramérés vagy javítás okáról"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "A(z) {ordinal}. tétel nem hivatkozik {base} normakódra. Normaalapú költségvetésben minden tétel normát idéz.",
+      "suggestion": "Adja meg a normakódot a tétel {classification} besorolásában."
+    },
+    "code_shape": {
+      "fail": "A(z) {ordinal}. tétel „{code}” kódja nem {base} kód. Várt formátum például: {example}."
+    },
+    "legacy_prefix": {
+      "fail": "A(z) {ordinal}. tétel „{code}” kódja a megszűnt {old} előtagot használja. Az érvényes kód: {new}."
+    },
+    "resource_breakdown": {
+      "fail": "A(z) {code} normatételnek nincs munkaórája vagy átlagos bérkategóriája.",
+      "suggestion": "Vegye fel a munkaerő-erőforrást az egységre jutó órákkal és a norma átlagos bérkategóriájával."
+    },
+    "grade_range": {
+      "fail": "A(z) {ordinal}. tétel {grade} bérkategóriája kívül esik a {min}–{max} tartományon, vagy nem {step} lépésközű."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} értéke {percent} %, a felső határ a közvetlen költségek {cap} %-a ({source}).",
+      "suggestion": "Csökkentse a pótlékot a felső határig, vagy állítsa magánfinanszírozásra, ha nem közpénz fizeti a munkát."
+    },
+    "investor_exact": {
+      "fail": "Megrendelői költségvetés, {funding}: {markup} pontosan {cap} % legyen ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: a(z) {ordinal}. tétel {material} anyagához {count}/{required} árajánlat tartozik, árelemzés nincs.",
+      "suggestion": "Rögzítse az anyag szállítói ajánlatait, vagy csatolja az árelemzési jelentést."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup}: {percent} %; az általános ÁFA-kulcs itt: {country}, {rate} %.",
+      "suggestion": "Állítsa az adósort az általános kulcsra, vagy rögzítse a költségvetésben, miért más kulcs vagy mentesség érvényes."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "A(z) {name} pontcsoportnak nincs koordináta-rendszere: adjon meg EPSG-t vagy helyi hálózatot térfogat vagy telkek előtt.",
+      "suggestion": "Állítsa be a projekt koordináta-rendszerét, majd adja meg, melyik rendszerben mérték a fájlt."
+    },
+    "crs_unconfirmed": {
+      "fail": "Koordináta-rendszer automatikusan felismerve (megbízhatóság {confidence}); használat előtt erősítse meg.",
+      "suggestion": "Nyissa meg a projekt koordináta-rendszerének beállítását, és erősítse meg a felismert rendszert vagy válasszon másikat."
+    },
+    "duplicate_point": {
+      "fail": "Ismétlődő pontazonosító {point_id} eltérő koordinátákkal.",
+      "suggestion": "Tartson meg egy mérést: törölje a hibásat tartalmazó pontcsoportot, és importálja újra."
+    },
+    "traverse_misclosure": {
+      "fail": "A(z) {name} sokszögvonal 1:{r} záróhibával zárul, a profil minimuma (1:{min}) alatt.",
+      "suggestion": "Keressen durva hibát az oldalakban, mérje újra a leggyengébb oldalt, vagy erősítse meg a profil értékét."
+    },
+    "level_misclosure": {
+      "fail": "A szintezés záróhibája {f} mm meghaladja a k·√km értéket (k = {k} mm).",
+      "suggestion": "Ismételje meg a szintezést, vagy ellenőrizze a használt magassági alappontokat."
+    },
+    "cogo_parallel": {
+      "fail": "Az egyenesek párhuzamosak: nincs metszéspont.",
+      "suggestion": "Ellenőrizze az irányszögeket, vagy válasszon két metsződő egyenest."
+    },
+    "cogo_two_solutions": {
+      "fail": "Az ívmetszésnek két megoldása van; válasszon egyet.",
+      "suggestion": "Tartsa meg a pontot az alapvonal megfelelő oldalán."
+    },
+    "angular_misclosure": {
+      "fail": "A szögzáróhiba {a}\" meghaladja a {k}\" × √{n} értéket.",
+      "suggestion": "Ellenőrizze a szögeket durva hibákra, mérje újra őket, vagy erősítse meg a pontossági osztályt."
+    },
+    "level_arithmetic": {
+      "fail": "{name} szintezési jegyzőkönyv: a számítási ellenőrzés nem egyezik, ΣH − ΣE = {d}, de utolsó magasság − első = {r}.",
+      "suggestion": "Ellenőrizze a leolvasásokat és minden sor számítását."
+    },
+    "geoid_missing": {
+      "fail": "A(z) {v} magassági rendszerhez a(z) {g} geoidrács kell, ami nincs telepítve; a magasságok mértként maradnak.",
+      "suggestion": "Kérje meg a rendszergazdát, hogy telepítse a rácsot a PROJ adatmappába, vagy tartsa meg a mért magasságokat."
+    },
+    "legacy_grid": {
+      "fail": "A(z) {epsg} rendszer régi rendszer itt: {country}; a fő rendszer {p}.",
+      "suggestion": "Tartsa meg, ha a tervek ezt használják; az új munka általában a fő rendszerben készül."
+    },
+    "local_grid_points": {
+      "fail": "A helyi hálózathoz legalább 2 közös pont kell.",
+      "suggestion": "Adjon meg olyan pontokat, amelyek a helyszíni és az országos hálózatban is ismertek."
+    },
+    "local_grid_residual": {
+      "fail": "{r} mm maradék eltérés a(z) {id} ponton, több mint {t} mm.",
+      "suggestion": "Ellenőrizze a pontot mindkét listában, vagy használja csak ellenőrző pontként."
+    },
+    "local_grid_scale": {
+      "fail": "A {s} ppm méretarány több mint {t} ppm-mel tér el 1-től; ellenőrizze a mértékegységet (láb vagy méter).",
+      "suggestion": "Győződjön meg róla, hogy mindkét koordinátalista azonos mértékegységű."
+    },
+    "ground_grid": {
+      "fail": "A kitűzési lap távolságai vetületi távolságok; a terep/vetület eltérés {d} m-en {mm} mm.",
+      "suggestion": "A helyszínen mért távolságok terepiek: a vetületi távolságot ossza el a kombinált méretarány-tényezővel."
+    },
+    "gsi_unit": {
+      "fail": "A(z) {wi} GSI-szó egységkódja ismeretlen: {u}.",
+      "suggestion": "Exportálja újra a fájlt méterben vagy lábban."
+    },
+    "foot_definition": {
+      "fail": "A fájl lábban van, a projekt méterben; válassza ki a láb definícióját.",
+      "suggestion": "Válassza a nemzetközi lábat (0,3048 m) vagy az amerikai földmérő lábat (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "{n} redukált koordináta nélküli nyers mérés kimaradt.",
+      "suggestion": "Redukálja a méréseket a kontrolleren, és exportáljon koordinátákat."
+    },
+    "export_crs": {
+      "fail": "Az export koordináta-rendszere ({a}) eltér a projektétől ({b}); a koordináták át lettek számítva.",
+      "suggestion": "Ellenőrizze, hogy a fogadó szoftver az export rendszerét várja."
+    },
+    "control_check": {
+      "fail": "{id} alappont: az ellenőrző mérés {r} mm-rel tér el, többel, mint a {t} mm-es tűrés.",
+      "suggestion": "Mérje be újra a pontot; ha elmozdult, ne tűzzön ki róla, amíg újra nem határozták meg."
+    },
+    "lsq_global_test": {
+      "fail": "A kiegyenlítés globális próbája nem teljesül: sigma0 {s}, a javítások súlyozott négyzetösszege {v} kívül esik a [{lo}, {hi}] tartományon.",
+      "suggestion": "Vesse össze az a priori középhibákat a használt műszerrel, majd keressen durva hibát a megjelölt mérésben."
+    },
+    "lsq_outlier": {
+      "fail": "A(z) {obs} mérés standardizált javítása {w}, a 3,29 kritikus érték fölött.",
+      "suggestion": "Ellenőrizze a mérés rögzítését, vagy mérje újra, mielőtt elfogadja a kiegyenlítést."
+    },
+    "code_unknown": {
+      "fail": "A(z) {code} kód nincs a kódkönyvtárban ({count} pont).",
+      "suggestion": "Vegye fel a kódot a könyvtárba, vagy javítsa a pontok kódjait."
+    },
+    "string_short": {
+      "fail": "A(z) {name} vonalnak egyetlen pontja van, ezért nem készül vonal.",
+      "suggestion": "Kódoljon a vonalhoz egy második pontot, vagy javítsa a vonal számát."
+    },
+    "string_short_closed": {
+      "fail": "A(z) {name} vonal zárt, de csak {count} pontja van.",
+      "suggestion": "A zárt vonalnak legalább három pont kell."
+    },
+    "ring_open": {
+      "fail": "Egy megrajzolt sokszögnek háromnál kevesebb különböző csúcsa van.",
+      "suggestion": "Adjon hozzá csúcsokat, vagy törölje a sokszöget."
+    },
+    "ring_crosses": {
+      "fail": "Egy megrajzolt sokszög metszi önmagát E {e}, N {n} közelében.",
+      "suggestion": "Mozgasson vagy töröljön egy csúcsot, hogy az élek ne keresztezzék egymást."
+    },
+    "code_duplicate": {
+      "fail": "A kódkönyvtár a(z) {code} kódot többször is tartalmazza.",
+      "suggestion": "Kódonként egy bejegyzést tartson meg."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "A két felület csak a terület {p} %-án fedi egymást: a térfogat értelmetlen.",
+      "suggestion": "Ellenőrizze, hogy mindkét felület azonos koordináta-rendszerben van és ugyanazt a terepet fedi."
+    },
+    "low_coverage": {
+      "fail": "A terület csak {c} %-án van adat mindkét felületen (minimum {min} %).",
+      "suggestion": "Vegyen fel pontokat, ahol hiányzik a felület, vagy szűkítse a határt a lefedett területre."
+    },
+    "coarse_scan": {
+      "fail": "Durva szkennelés (LOA10) adja ezt a térfogatot indoklás nélkül.",
+      "suggestion": "Használjon geodéziai pontosságú szkennelést, vagy írja le, miért elég ez."
+    },
+    "bank_volume": {
+      "fail": "A mennyiség tömör térfogat (a talajban); a lazulási tényező nincs alkalmazva.",
+      "suggestion": "Küldje inkább a laza kitermelést, ha a költségvetési tétel laza anyagban mért."
+    },
+    "no_ground_class": {
+      "fail": "A pontfelhőben nincsenek terepi pontok (2. osztály); a(z) {code} felülethez minden pontot felhasználtunk.",
+      "suggestion": "Osztályozza a pontfelhőt a szkennelő szoftverben, vagy ellenőrizze, hogy növényzet és gépek nincsenek a felületben."
+    },
+    "breakline_missed": {
+      "fail": "A(z) {code} felület {n} törésvonal-szakaszát nem sikerült háromszögélként megtartani.",
+      "suggestion": "Ellenőrizze, hogy a törésvonalak nem metszik egymást és a felületen belül maradnak."
+    },
+    "no_factors": {
+      "fail": "Nincs lazulási és tömörödési tényező ehhez: {material}; csak a termett állapotú térfogatok látszanak.",
+      "suggestion": "Adja meg az anyag tényezőit a talajmechanikai jelentésből."
+    },
+    "pad_ring_open": {
+      "fail": "A(z) {name} plató körvonala nem zárt, területtel rendelkező gyűrű.",
+      "suggestion": "Rajzoljon legalább három sarkot, és zárja le a gyűrűt."
+    },
+    "pad_self_intersects": {
+      "fail": "A(z) {name} plató körvonala {n} helyen metszi önmagát.",
+      "suggestion": "Mozgassa a sarkokat úgy, hogy az oldalak ne metsszék egymást."
+    },
+    "pad_no_level": {
+      "fail": "A(z) {name} platónak nincs magassága.",
+      "suggestion": "Adja meg a plató tervezett magasságát méterben."
+    },
+    "pad_batter_open": {
+      "fail": "A(z) {name} plató {n} rézsűsarka nem érte el a terepet.",
+      "suggestion": "Bővítse a terepfelületet a plató körül, vagy csökkentse a rézsűt."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "A(z) {id} kitűzési pont eltérése {d} mm, tűrés {t} mm",
+      "suggestion": "Tűzze ki újra a pontot és rögzítse, vagy hozzon létre NCR-tervezetet."
+    },
+    "record_untraceable": {
+      "fail": "A(z) {id} kitűzési rekordból hiányzik a műszer vagy az alappont.",
+      "suggestion": "Adja meg a műszert és az alappontokat, amelyekre az állomás tájékozott."
+    },
+    "sheet": {
+      "title": "Kitűzési jegyzőkönyv",
+      "project": "Projekt",
+      "crs": "Koordináta-rendszer",
+      "request": "Kérés",
+      "tolerance": "Tűrés",
+      "element": "Elem",
+      "generated": "Készült",
+      "point": "Pont",
+      "design_e": "Terv E",
+      "design_n": "Terv N",
+      "design_z": "Terv Z",
+      "measured_e": "Mért E",
+      "measured_n": "Mért N",
+      "verdict": "Eredmény",
+      "by": "Mérte",
+      "verdict_pass": "Megfelel",
+      "verdict_fail": "Nem felel meg",
+      "verdict_open": "Nyitott",
+      "verdict_no_tolerance": "Nincs profil",
+      "counts": "Megfelel: {passed} · Nem felel meg: {failed} · Nyitott: {open}",
+      "findings": "Megállapítások",
+      "no_profile": "Nincs profil, adjon meg egyet",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Vetület / terep",
+      "scale_line": "KMT {csf} (k {k}, h {h} m): {grid} m vetületi = {ground} m terepi"
+    },
+    "profile_uncovered": {
+      "fail": "A hossz-szelvény nem fedi le a(z) {c} szelvényszámot.",
+      "suggestion": "Hosszabbítsa meg a szelvényt, vagy korlátozza a kitűzési listát a tartományára."
+    },
+    "spiral_skipped": {
+      "fail": "Hiányzik a klotoid paramétere; a(z) {n}. elem kimaradt.",
+      "suggestion": "Exportálja újra a nyomvonalat a klotoid hosszával és mindkét sugárral."
+    },
+    "stake_unresolved": {
+      "fail": "A(z) {id} kitűzési pont tűrésen kívül van, és nincs hozzá sem NCR, sem elfogadott eltérés.",
+      "suggestion": "Hozzon létre NCR-tervezetet, vagy fogadja el az eltérést indoklással."
+    },
+    "radius_below_min": {
+      "fail": "A(z) {ip} {r} m-es sugara kisebb a(z) {v} km/h-hoz tartozó {rmin} m-es minimumnál.",
+      "suggestion": "Növelje a sugarat vagy csökkentse a tervezési sebességet, és rögzítse az okát."
+    },
+    "curves_overlap": {
+      "fail": "A(z) {a} és {b} ív átfed: {need} m kell nekik egy {have} m-es egyenesből.",
+      "suggestion": "Csökkentse az egyik sugarat vagy mozgasson el egy töréspontot."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "{id} földrészlet: a számított terület ({a} m2) a tűrésnél jobban eltér a nyilvántartottól ({l} m2) ({t}).",
+      "suggestion": "Vesse össze a töréspontokat a nyilvántartási kivonattal, vagy jegyezze fel, miért tér el a két terület."
+    },
+    "ring_invalid": {
+      "fail": "{id} földrészlet: a határ nem zárt vagy önmagát metszi.",
+      "suggestion": "Javítsa a töréspontokat, hogy egyszer, kereszteződés nélkül járják körül a földrészletet."
+    },
+    "zone_not_acquired": {
+      "fail": "A munkaterület átfed a még meg nem szerzett {id} földrészlettel ({area} m2).",
+      "suggestion": "Szerezze meg a földrészletet vagy egyeztesse a bejutást a munkák előtt, vagy helyezze át a munkaterületet."
+    },
+    "overlap": {
+      "fail": "A(z) {a} és {b} földrészlet {area} m2-en átfed.",
+      "suggestion": "Javítsa a közös határt, hogy mindkét földrészlet ugyanazokat a pontokat használja."
+    },
+    "gap": {
+      "fail": "{gap} m-es rés a(z) {a} és {b} földrészlet között.",
+      "suggestion": "Használja mindkét földrészlet ugyanazokat a töréspontokat, vagy erősítse meg, hogy a sáv egy másik földrészlethez tartozik."
+    },
+    "id_format": {
+      "fail": "A(z) {id} szám nem felel meg a(z) {label} formátumnak (például {example}).",
+      "suggestion": "Másolja a számot pontosan úgy, ahogy a nyilvántartás írja."
+    },
+    "pdf": {
+      "title": "Földrészlet-jegyzék",
+      "project": "Projekt",
+      "crs": "Koordináta-rendszer",
+      "method": "Módszer",
+      "method_value": "Terület a határkoordinátákból (Gauss-képlet), {decimals} tizedesjegyre kerekítve, m2",
+      "printed": "Nyomtatta",
+      "legal": "Nyilvántartott terület (m2)",
+      "computed": "Számított (m2)",
+      "diff": "Eltérés (m2)",
+      "status": "Állapot",
+      "rights": "Jogok",
+      "cost": "Költség",
+      "findings": "Észrevételek",
+      "total": "Összesen, {count} földrészlet",
+      "acquired_of": "Megszerzett {acquired} / {total}",
+      "findings_title": "Észrevételek",
+      "no_findings": "Nincs észrevétel.",
+      "disclaimer": "A tulajdonosok és jogok úgy szerepelnek, ahogy ebben a projektben rögzítették őket. A jegyzék nem jogi vélemény és nem nyilvántartási kivonat.",
+      "status_needed": "Szükséges",
+      "status_negotiating": "Tárgyalás",
+      "status_acquired": "Megszerzett",
+      "status_expropriation": "Kisajátítás"
+    },
+    "subdivision_area": {
+      "fail": "A részek területe {a} + {b} eltér az eredeti földrészlettől {p} (eltérés {d} m²).",
+      "suggestion": "Ellenőrizze a megosztási vonalat: a részek összege az eredeti földrészlet."
+    },
+    "corner_rpp": {
+      "fail": "A(z) {id} töréspont pontossága {r} m, ami meghaladja a {limit} m értéket.",
+      "suggestion": "Mérje újra a pontot, vagy ellenőrizze a hozzárendelt pontossági osztályt."
+    },
+    "setback": {
+      "fail": "A(z) {f} alaprajz {d} m-re van a(z) {b} határtól; előírt távolság {s} m.",
+      "suggestion": "Ellenőrizze az alaprajz helyzetét az előírt határtávolsághoz képest."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "{id} pont: {d} mm elmozdulás vagy {r} mm/day sebesség átlépte a(z) {level} szintet",
+      "suggestion": "Ellenőrizze a pontot és a szerkezetet, majd megjegyzéssel nyugtázza a riasztást."
+    },
+    "level": {
+      "ok": "Normális",
+      "alert": "Figyelmeztetés",
+      "action": "Beavatkozás",
+      "alarm": "Riasztás"
+    },
+    "risk": {
+      "title": "{id} mérőpont {level} szinten",
+      "description": "Elmozdulás {d} mm, sebesség {r} mm/day, a(z) {profile} szerint. A piszkozatot a monitoring nyitotta: nézze át, és nevezzen meg felelőst."
+    },
+    "report": {
+      "title": "Monitoring riasztási jelentés",
+      "project": "Projekt",
+      "crs": "Koordinátarendszer",
+      "profile": "Küszöbprofil",
+      "generated": "Létrehozva",
+      "point": "Pont",
+      "baseline": "Kiindulási érték (m)",
+      "latest": "Legutóbbi (m)",
+      "displacement": "Elmozdulás (mm)",
+      "rate": "Sebesség (mm/day)",
+      "level": "Szint",
+      "acknowledged": "Nyugtázva",
+      "counts": "Riasztás: {alarm} · Beavatkozás: {action} · Figyelmeztetés: {alert} · Normális: {ok}",
+      "findings": "Megállapítások",
+      "no_profile": "Nincs profil, állítson be egyet",
+      "ack_yes": "Igen",
+      "ack_no": "Nem"
+    },
+    "forecast": {
+      "fail": "A(z) {id} pont az előrejelzés szerint {d} nap múlva éri el a(z) {level} szintet.",
+      "suggestion": "Tervezzen további mérést, és vizsgálja meg a trendet a határérték elérése előtt."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "A sűrűség feltételezett, nem mért: a tonna csak annyira megbízható, mint ez a becslés.",
+      "suggestion": "Mérjen le egy mintát, vagy vegye a sűrűséget a szállító szállítólevelein."
+    },
+    "variance_high": {
+      "fail": "A felmérés {v} %-kal tér el a könyv szerinti készlettől, a {t} % tűrés felett.",
+      "suggestion": "Ellenőrizze a sűrűséget és az alapfelületet, majd javasoljon korrekciót, és hagyja jóvá, ha a különbség valós."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Az időszak teljesítése, {c} %, a {lo}-{hi} % sávon kívül esik.",
+      "suggestion": "Ellenőrizze a tervet és a felmérést, és a kimutatás előtt magyarázza meg az eltérést az időszak megjegyzésében."
+    },
+    "truck_differs": {
+      "fail": "A fuvarszámlálás szerinti tonna {v} %-kal tér el a felmért tonnától, ami meghaladja a {t} % ellenőrzési határt.",
+      "suggestion": "Ellenőrizze a fuvaronkénti terhelést és a sűrűséget, majd hasonlítsa össze újra a két felületet."
+    },
+    "material_unassigned": {
+      "fail": "Az anyagpoligonok az egység csak {p} %-át fedik le; a maradéknak nincs sűrűsége és tonnája."
+    },
+    "overbreak": {
+      "fail": "A vágat túlfejtése {o} % ({n} szelvény a terv alatt) meghaladja a {t} %-os ellenőrzést."
+    },
+    "profile_outside": {
+      "fail": "A {c} m szelvényszámú profil a vágat tervezett szelvényezésén kívül esik."
+    },
+    "hole_collar": {
+      "fail": "{id} furat: a fúráspont {v} m-re van a tervtől, a {t} m-es tűrés felett."
+    },
+    "hole_depth": {
+      "fail": "{id} furat: a mélység {v} m-rel tér el a tervtől, a {t} m-es tűrés felett."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "A szerződésre a Cap. 652 (Security of Payment) vonatkozik: válasz 30 napon, fizetés 60 napon belül"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Magánszerződés csak új épületnél vagy Building Authority jóváhagyást igénylő munkánál tartozik a Cap. 652 alá: erősítse meg a kört"
+    },
+    "sopo_response_late": {
+      "fail": "{date} napig nem kézbesítettek fizetési választ: a követelt összeg vitatott, adjudikációra vihető"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "A(z) {n} napos fizetési határidő meghaladja a Cap. 652 szerinti 60 napot"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "A(z) {n} napos válaszhatáridő meghaladja a Cap. 652 szerinti 30 napot"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Fizetési vita keletkezett: az adjudikációs értesítést {date} napig kézbesítse"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Pay-when-paid kikötés: a Cap. 652 szerint a feltételes fizetés nem érvényesíthető"
+    },
+    "levy_missing": {
+      "fail": "A munkák meghaladják a HK$3,000,000 összeget, de hiányzik a CIC-járulék (0,5%) vagy a CWR-járulék (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "A munkák legfeljebb HK$3,000,000: nincs CIC- vagy CWR-járulék"
+    },
+    "tax_nonzero": {
+      "fail": "ÁFA vagy GST sor van felszámítva, de Hongkongban nincs ilyen adó: állítsa nullára"
+    },
+    "retention_over_limit": {
+      "fail": "A visszatartás ({x}) meghaladja a szerződéses korlátot ({limit})"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "A prime cost összeghez nincs nyereség- és kiszolgálási tétel"
+    },
+    "index_attribution": {
+      "fail": "Az ArchSD árindexnél hiányzik a forrás: tüntesse fel az Architectural Services Department-et"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "A cég {distance} km-re van az építkezéstől, a {radius} km-es keresési körön kívül",
+      "suggestion": "Tartsa meg a céget, ha ezen a területen dolgozik, vagy növelje a sugarat."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "{discount} fizetési engedmény alkalmazva, de a szerződésben nincs kikötve (VOB/B 16 (5) 2)",
+      "suggestion": "Rögzítse az engedmény kulcsát és napjait az alvállalkozói szerződésben, vagy fizessen engedmény nélkül."
+    },
+    "retention_over_vob_cap": {
+      "fail": "A fizetésenkénti {rate}% visszatartás meghaladja a {maximum}%-ot (VOB/B 17 (6) 1)",
+      "suggestion": "Csökkentse a fizetésenkénti visszatartást a VOB/B maximumára."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "A(z) {code} tételnek nincs részesedése a(z) {project} projektre; a költség nem osztható fel.",
+      "suggestion": "Adja meg a projekt mennyiségét, vagy 0-t, ha nem kér ebből a tételből."
+    },
+    "share_sum_mismatch": {
+      "fail": "A(z) {code} tétel részesedéseinek összege {sum}, a tétel mennyisége {qty}.",
+      "suggestion": "Javítsa a részesedéseket vagy a mennyiséget, hogy pontosan egyezzenek."
+    },
+    "share_cost_line_missing": {
+      "fail": "A(z) {project} részesedésének a(z) {code} tételen nincs költségsora; nem jelenik meg a költségjelentésben.",
+      "suggestion": "Válassza ki a projekt költségsorát ehhez a részesedéshez."
+    },
+    "entity_missing": {
+      "fail": "A(z) {project} projektnek nincs jogi személye; a szerződés nem nevezheti meg a vevőt.",
+      "suggestion": "Rendelje a projektet a csoport egyik cégéhez a projekt beállításaiban."
+    },
+    "project_over_budget": {
+      "fail": "{project}: a(z) {net} odaítélés {delta} összeggel meghaladja a(z) {budget} költségvetést.",
+      "suggestion": "Ellenőrizze a projekt költségvetését, vagy egyeztesse a túllépést az odaítélés előtt."
+    },
+    "award_split_unreconciled": {
+      "fail": "A projektrészesedések összege {sum}, az odaítélés {total}.",
+      "suggestion": "Számolja újra a felosztást; a kerekítési fillér a legnagyobb projekthez kerül."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "A(z) {project} projekt nem része ennek az összevont beszerzésnek.",
+      "suggestion": "Csak az összevont beszerzés projektjeire adjon le lehívást."
+    },
+    "calloff_over_share": {
+      "fail": "A(z) {project} {used} / {share} {unit} mennyiséget hívott le a(z) {code} tételen.",
+      "suggestion": "Növelje a projekt részesedését, vagy előbb egyeztesse a többletmennyiséget."
+    },
+    "bidder_blocked": {
+      "fail": "A(z) {vendor} tiltott az alvállalkozói nyilvántartásban, nem kaphat megbízást.",
+      "suggestion": "Oldja fel a tiltást a nyilvántartásban, vagy válasszon másik céget."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Az {ordinal} tételnek nincs szövege",
+      "suggestion": "Adjon a tételnek rövid szöveget; a címzett ez alapján olvassa a költségvetést"
+    },
+    "unit_specified_per_item": {
+      "fail": "Az {ordinal} tételnek nincs mértékegysége",
+      "suggestion": "Állítsa be a tétel mértékegységét (m, m2, m3, db, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Az {ordinal} tételnek nincs mennyisége",
+      "suggestion": "Adja meg azt a mennyiséget, amelyet az ajánlattevőknek árazniuk kell"
+    },
+    "unit_price_present_x84": {
+      "fail": "Az {ordinal} tételnek nincs egységára",
+      "suggestion": "Árazza be az összes tételt, mielőtt a fájl kimegy"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "{ordinal}. tétel: a {total} összeg nem egyezik a mennyiség és az egységár szorzatával ({expected})",
+      "suggestion": "Számítsa újra a tétel összegét"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Az {ordinal} tételszám többször szerepel",
+      "suggestion": "Adjon minden tételnek saját tételszámot"
+    },
+    "oz_format_valid": {
+      "fail": "A '{ordinal}' tételszám nem felel meg a GAEB tételszám formátumának",
+      "suggestion": "Legfeljebb öt szintet használjon, szintenként legfeljebb 14 betűvel vagy számjeggyel, pl. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "A csere nem ad meg pénznemet",
+      "suggestion": "Állítsa be a projekt pénznemét, hogy a fájl feltüntesse"
+    },
+    "xml_schema_valid": {
+      "fail": "A fájl nem érvényes GAEB DA XML 3.3 ({reason})",
+      "suggestion": "Exportálja újra a fájlt a küldő programból GAEB DA XML 3.3 formátumban"
+    },
+    "phase_structure_valid": {
+      "fail": "A {phase} fájl szerkezete nem felel meg a fázisának: {problems}",
+      "suggestion": "Ellenőrizze, hogy a fájl a megfelelő fázisú-e és teljes-e"
+    },
+    "bidder_info_present_x84": {
+      "fail": "A fájl nem nevezi meg az ajánlattevőt",
+      "suggestion": "Adja meg a cég nevét a fájl ajánlattevői adataiban"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "A szkennelési pontok {share} %-a a(z) {surface} felett kívül esik a ±{tol} mm tűrésen; a határ {limit} %.",
+      "suggestion": "Nyissa meg a hőtérképet, ellenőrizze a helyszínen a piros és kék területeket, és javítsa vagy mérje újra őket, mielőtt a mennyiséget felhasználja."
+    },
+    "low_coverage": {
+      "fail": "A szkennelés a(z) {surface} tervezett felület {share} %-át fedi le; legalább {floor} % az elvárt.",
+      "suggestion": "Szkennelje be a hiányzó területeket, vagy a statisztikát csak a beszkennelt részre vonatkozóan olvassa."
+    },
+    "no_overlap": {
+      "fail": "Egyetlen szkennelési pont sincs a(z) {surface} tervezett felület felett.",
+      "suggestion": "Ellenőrizze, hogy a szkennelés és a terv ugyanabban a koordináta-rendszerben van, és a megfelelő felület van kiválasztva."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Szkennelés a tervvel szemben",
+    "scan": "Szkennelés",
+    "design": "Tervezett felület",
+    "tolerance": "Tűrés",
+    "points": "Összevetett / beolvasott pontok",
+    "mean": "Átlagos eltérés",
+    "rms": "Négyzetes középérték",
+    "p95": "Az abszolút eltérés P95 értéke",
+    "within": "Tűrésen belül",
+    "high": "A terv felett",
+    "low": "A terv alatt",
+    "coverage": "Lefedett tervezett terület",
+    "findings": "Megállapítások",
+    "map": "Eltérési térkép (legrosszabb cella blokkonként)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "A(z) '{position}' tételnek nincs egységára, ezért a tervezési költségbecslés kihagyja.",
+      "suggestion": "Adjon meg egységárat, vagy válasszon költségtételt ehhez a tételhez."
+    },
+    "revision_awaiting_decision": {
+      "fail": "A(z) {number}. modellrevízió {days} napja vár elfogadásra.",
+      "suggestion": "Fogadja el vagy utasítsa el a revíziót, hogy a becslés az aktuális modellt kövesse."
+    },
+    "estimate_quantity_missing": {
+      "fail": "A(z) '{position}' tétel nem kapott mennyiséget a modellből, vagy egyes elemeinek nincs mért mennyisége.",
+      "suggestion": "Ellenőrizze, hogy a kiválasztott elemeknek van-e mért mennyisége, vagy adja meg kézzel a mennyiséget."
+    },
+    "brief_plausible": {
+      "unknown_type": "A(z) '{value}' épülettípus nem ismert.",
+      "gfa_invalid": "A bruttó szintterületnek pozitív számnak kell lennie.",
+      "storeys_invalid": "A szintek száma legalább 1 egész szám kell legyen.",
+      "storeys_over_type_max": "Ez az épülettípus legfeljebb {max} szinttel tervezhető.",
+      "quality_invalid": "A minőség gazdaságos, normál vagy magas lehet.",
+      "height_over_limit": "A szintek {height} m-ig érnek, a(z) {limit} m-es magassági korlát fölé.",
+      "clear_height_below_minimum": "A(z) {clear} m belmagasság az ország {minimum} m-es minimuma alatt van.",
+      "storey_too_small": "Minden szint {footprint} m2 lenne, a(z) {minimum} m2 minimum alatt.",
+      "footprint_over_plot": "A(z) {footprint} m2 beépített terület nagyobb a(z) {plot} m2 teleknél.",
+      "fx_invalid": "Az árfolyamnak pozitív számnak kell lennie.",
+      "source_missing": "Egyetlen forrás sem adja meg a(z) '{field}' értéket ehhez az épülettípushoz; adja meg a programban.",
+      "wwr_invalid": "Az ablakarány 0 és 1 között legyen.",
+      "value_invalid": "A(z) '{field}' értéknek pozitív számnak kell lennie ésszerű tartományban."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "{model} modell: {count} {element_type} típusú elem nincs egyetlen költségvetési tételhez sem kapcsolva.",
+      "suggestion": "Kapcsolja az elemeket a BIM-nézőben, vagy adjon a tételnek olyan mértékegységet, amelyet a modell mér (m, m2, m3, kg, db)."
+    },
+    "position_no_elements": {
+      "fail": "A(z) {ordinal} tétel a(z) {model} modellhez van kötve, de a modell egyetlen eleme sincs hozzá kapcsolva.",
+      "suggestion": "Kapcsolja az elemeket a BIM-nézőben, vagy adjon a tételnek olyan mértékegységet, amelyet a modell mér (m, m2, m3, kg, db)."
+    },
+    "unit_no_quantity": {
+      "fail": "A(z) {ordinal} tétel ({unit}) nem kap mennyiséget a(z) {count} kapcsolt elemétől: a modellben nincs ilyen dimenziójú érték hozzájuk.",
+      "suggestion": "Kapcsolja az elemeket a BIM-nézőben, vagy adjon a tételnek olyan mértékegységet, amelyet a modell mér (m, m2, m3, kg, db)."
+    },
+    "suggestion": "Kapcsolja az elemeket a BIM-nézőben, vagy adjon a tételnek olyan mértékegységet, amelyet a modell mér (m, m2, m3, kg, db)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "A(z) {line} tételnek nincsenek erőforrásai, így a teljes költségvetés az Egyéb alá került",
+      "suggestion": "Adja meg a tétel erőforrásait, vagy helyezze át az összeget a megfelelő költségnemre"
+    },
+    "resources_unpriced": {
+      "fail": "A(z) {line} olyan erőforrásokat tartalmaz, amelyek árát olyan pénznemben adták meg, amelyhez nincs árfolyam a projekt pénznemére, ezért nem vettek részt a felosztásban: {resources}",
+      "suggestion": "Adja meg az árfolyamot a projekt pénznem-beállításaiban, majd generálja újra a költségvetést"
+    },
+    "unknown_type": {
+      "fail": "A(z) {line} kategóriája \"{category}\", ez nem költségnem",
+      "suggestion": "Állítsa a sort munkadíjra, anyagra, gépre, alvállalkozóra vagy egyébre"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "A(z) {invoice} számla {excess} összeggel meghaladja a(z) {commitment} még nyitott {remaining} összegét",
+      "suggestion": "Hagyjon jóvá a kötelezettséget növelő változtatást, vagy javítsa a számla összegét"
+    },
+    "commitment_currency": {
+      "fail": "A(z) {invoice} számla pénzneme {invoice_currency}, de a(z) {commitment} pénzneme {commitment_currency}",
+      "suggestion": "Rögzítse a számlát a megrendelés vagy alvállalkozás pénznemében"
+    },
+    "commitment_retention": {
+      "fail": "A(z) {invoice} számla {retention} összeget tart vissza, kevesebbet, mint a(z) {commitment} szerinti {expected} visszatartás ({percent}%)",
+      "suggestion": "Tartsa vissza a megállapodott összeget, vagy jegyezze fel, miért nem érvényes"
+    },
+    "duplicate_number": {
+      "fail": "Ennek a szállítónak a(z) {invoice} számú számláját már rögzítették",
+      "fail_other_project": "Ennek a szállítónak a(z) {invoice} számú számláját már rögzítették egy másik projektben",
+      "suggestion": "Nyissa meg a korábbi számlát; törölje ezt, ha ugyanaz a bizonylat"
+    },
+    "possible_duplicate": {
+      "fail": "A(z) {invoice} számla szállítója, összege ({amount}) és dátuma ({on}) megegyezik a(z) {other} számláéval",
+      "suggestion": "Ellenőrizze, hogy nem ugyanazt a számlát rögzítették-e kétszer más számmal"
+    },
+    "payment_date_before_invoice": {
+      "fail": "A fizetés ütemezett napja {scheduled}, a számla dátuma ({invoice_date}) előtt",
+      "suggestion": "Ütemezze a fizetést a számla dátumára vagy későbbre"
+    },
+    "unallocated_change_order": {
+      "fail": "A(z) {commitment} esetén felosztásig nem számított módosítások: {count}",
+      "suggestion": "Ossza fel ezt a módosítást: adja meg minden érintett rendelés vagy alvállalkozás részét"
+    },
+    "po_line_within_balance": {
+      "fail": "A(z) {invoice} számla {line} tétele {excess} összeggel meghaladja a {balance} hátralékot",
+      "suggestion": "Hagyjon jóvá a túllépést fedező módosítást, vagy javítsa a tétel összegét"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "A(z) {invoice} számla {scheduled} napon volt fizetendő, és nem került a könyvelésbe",
+      "suggestion": "Vegye fel egy könyvelési exportba, vagy módosítsa a tervezett fizetési dátumot"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "A(z) {code} módosítás felosztása {allocated}, nem az összege, {amount}",
+      "suggestion": "Igazítsa a felosztást, hogy kiadja a módosítás összegét"
+    },
+    "missing": {
+      "fail": "A(z) {code} módosítás ennyi kötelezettséget érint: {count}, és nincs felosztva",
+      "suggestion": "Ossza fel ezt a módosítást: adja meg az összeget rendelésenként vagy alvállalkozásonként"
+    }
+  }
+}

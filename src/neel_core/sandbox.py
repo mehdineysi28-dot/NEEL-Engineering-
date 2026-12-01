@@ -169,8 +169,23 @@ class BubblewrapSandbox:
             raise SandboxPolicyError("sandbox preflight executable is not allowlisted")
         result = self.run(selected, ())
         if result.cancelled or result.timed_out or result.returncode != 0:
+            # Preserve a bounded, non-secret host error so CI can distinguish
+            # namespace denial, missing mounts, resource limits, and timeouts.
+            # Never continue to execution when this preflight fails.
+            stderr = result.stderr.decode("utf-8", "replace")[-1200:].strip()
+            stdout = result.stdout.decode("utf-8", "replace")[-400:].strip()
+            details = [
+                f"returncode={result.returncode}",
+                f"timed_out={result.timed_out}",
+                f"cancelled={result.cancelled}",
+            ]
+            if stderr:
+                details.append(f"stderr={stderr!r}")
+            if stdout:
+                details.append(f"stdout={stdout!r}")
             raise SandboxUnavailable(
-                "Bubblewrap runtime preflight failed; refusing sandbox-required execution"
+                "Bubblewrap runtime preflight failed; refusing sandbox-required execution; "
+                + "; ".join(details)
             )
         return result
 

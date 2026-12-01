@@ -5,11 +5,14 @@ from pathlib import Path
 from neel_core.development_agent import (
     DevelopmentMissionError,
     DevelopmentMissionManager,
+    PersistedDevelopmentPlanHandler,
     build_read_only_development_plan,
 )
 from neel_core.worker_queue import PersistentTaskQueue, QueueStore
-from neel_core.worker_runtime import WorkerRuntime
-from neel_core.worker_service import build_read_only_development_plan as worker_planner
+from neel_core.worker_runtime import WorkerContext, WorkerRuntime
+from neel_core.development_core import DevelopmentTask
+from neel_core.development_store import DevelopmentTaskStore
+from neel_core.development_agent import build_read_only_development_plan as worker_planner
 from neel_core.workspace import WorkspaceGuard
 
 
@@ -141,10 +144,118 @@ class DevelopmentMissionManagerTests(unittest.TestCase):
         self.assertTrue(any(step["status"] == "blocked" for step in plan["steps"]))
         self.assertIn("does not inspect repository contents", plan["limitations"][0])
 
+    def test_plan_routes_requests_to_bounded_workstreams(self):
+        cases = {
+            "Please add regression tests for retry": "tests",
+            "Review sandbox security and permissions": "security",
+            "Document the API endpoint behavior": "api",
+            "Improve worker queue lease recovery": "worker",
+            "Fix PWA JavaScript UI state": "pwa",
+            "Update documentation and README": "docs",
+            "Integrate the existing queue with the API": "integration",
+            "A new unrelated engineering task": "general",
+        }
+        for request, expected in cases.items():
+            with self.subTest(request=request):
+                plan = build_read_only_development_plan({"request": request})
+                self.assertEqual(plan["workstream"], expected)
+                self.assertTrue(plan["acceptance_criteria"])
+                self.assertEqual(plan["execution_policy"]["max_patch_attempts"], 0)
+                self.assertEqual(plan["execution_policy"]["test_execution"],
+                                 "blocked_until_verified_sandbox")
+                self.assertFalse(plan["safety"]["repository_write"])
+                self.assertFalse(plan["safety"]["network_access"])
+
+    def test_plan_normalizes_request_and_rejects_non_string_context(self):
+        plan = build_read_only_development_plan({"request": "  Add tests  "})
+        self.assertEqual(plan["request"], "Add tests")
+        with self.assertRaises(DevelopmentMissionError):
+            build_read_only_development_plan({"request": None})
+
     def test_plan_rejects_unbounded_or_malformed_payload(self):
         for payload in ({}, {"request": " "}, {"request": "x" * 4001}, {"request": "ok", "extra": True}):
             with self.subTest(payload_keys=list(payload)), self.assertRaises(DevelopmentMissionError):
                 build_read_only_development_plan(payload)
+
+    def test_persisted_worker_handler_connects_queue_to_owner_scoped_store(self):
+        request = "Review the existing engineering core safely"
+        recovery_manager = DevelopmentMissionManager(
+            self.queue, clock=lambda: self.now, max_attempts=2,
+        )
+        recovery_manager.submit(
+            "mission-persist-01", owner_id="owner-persist-01",
+            project_id="project-persist-01", request=request,
+        )
+        database = Path(self.temp.name) / "development.sqlite3"
+        store = DevelopmentTaskStore(database)
+        store.create(DevelopmentTask.create(
+            "mission-persist-01", "owner-persist-01", "project-persist-01", request,
+        ))
+        handler = PersistedDevelopmentPlanHandler(str(database))
+
+        # Simulate a process crash after the checkpoint write but before the
+        # queue completion transaction: the durable queue still says queued.
+        abandoned_claim = self.queue.claim(
+            "worker-crash-01", now=self.now + 1, lease_seconds=5
+        )
+        first_result = handler(
+            abandoned_claim["payload"]["payload"],
+            WorkerContext(
+                task_id=abandoned_claim["task_id"],
+                worker_id=abandoned_claim["worker_id"],
+                fencing_token=abandoned_claim["fencing_token"],
+                attempt=abandoned_claim["attempt"],
+                lease_until=abandoned_claim["lease_until"],
+                owner_id=abandoned_claim["owner_id"],
+                project_id=abandoned_claim["project_id"],
+            ),
+        )
+        self.assertEqual(first_result["execution"], "not_run")
+        self.assertEqual(recovery_manager.get("mission-persist-01", owner_id="owner-persist-01")["state"], "running")
+
+        runtime = WorkerRuntime(
+            self.queue, "worker-recovery-01",
+            {"development_plan": handler}, lease_seconds=5,
+        )
+        outcome = runtime.run_once(now=self.now + 7)
+        self.assertEqual(outcome["status"], "completed")
+        self.assertEqual(outcome["result"]["mode"], "read_only_planning")
+        self.assertTrue(outcome["result"]["recovered_from_checkpoint"])
+        self.assertEqual(outcome["result"]["artifact"]["size_bytes"], first_result["artifact"]["size_bytes"])
+        self.assertEqual(outcome["result"]["artifact"]["sha256"], first_result["artifact"]["sha256"])
+        self.assertFalse(first_result["recovered_from_checkpoint"])
+        self.assertFalse(outcome["result"]["git_write"])
+        self.assertFalse(outcome["result"]["merge"])
+        self.assertFalse(outcome["result"]["deploy"])
+        events = store.events("mission-persist-01", "owner-persist-01")
+        self.assertEqual(len(events), 2)  # task_created + one deduplicated checkpoint
+        self.assertEqual(events[-1]["event"], "mission_checkpoint")
+        self.assertEqual(events[-1]["payload"]["phase"], "read_only_plan_artifact_persisted")
+        self.assertIn("artifact", events[-1]["payload"])
+        self.assertEqual(
+            self.manager.get("mission-persist-01", owner_id="owner-persist-01")["state"],
+            "completed",
+        )
+
+    def test_persisted_worker_handler_rejects_queue_store_scope_mismatch(self):
+        request = "Review the existing engineering core safely"
+        self.manager.submit(
+            "mission-scope-01", owner_id="owner-scope-01",
+            project_id="project-scope-01", request=request,
+        )
+        database = Path(self.temp.name) / "scope.sqlite3"
+        store = DevelopmentTaskStore(database)
+        store.create(DevelopmentTask.create(
+            "mission-scope-01", "owner-scope-01", "project-other", request,
+        ))
+        handler = PersistedDevelopmentPlanHandler(str(database))
+        runtime = WorkerRuntime(self.queue, "worker-scope-01", {"development_plan": handler})
+        outcome = runtime.run_once(now=self.now + 1)
+        self.assertEqual(outcome["status"], "failed")
+        self.assertEqual(outcome["error"], "handler_failed")
+        events = store.events("mission-scope-01", "owner-scope-01")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event"], "task_created")
 
     def test_worker_executes_only_the_allowlisted_read_only_plan_handler(self):
         self.submit()
