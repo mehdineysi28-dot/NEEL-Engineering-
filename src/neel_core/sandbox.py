@@ -79,7 +79,9 @@ class BubblewrapSandbox:
         for name, (value, minimum, maximum) in limits.items():
             if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
                 raise ValueError(f"{name} must be an integer from {minimum} to {maximum}")
+        identity = root.stat()
         self.workspace = root
+        self._workspace_identity = (identity.st_dev, identity.st_ino)
         self.bwrap_path = bwrap_path
         self.prlimit_path = prlimit_path
         self.timeout_seconds = float(timeout_seconds)
@@ -89,6 +91,18 @@ class BubblewrapSandbox:
         self.max_processes = max_processes
         self.max_file_bytes = max_file_bytes
         self.max_open_files = max_open_files
+
+    def _verify_workspace_identity(self) -> None:
+        """Reject a workspace path replaced after sandbox construction."""
+        try:
+            current = self.workspace.lstat()
+            resolved = self.workspace.resolve(strict=True)
+        except OSError as exc:
+            raise SandboxError("Sandbox workspace changed or disappeared") from exc
+        if self.workspace.is_symlink() or not resolved.is_dir():
+            raise SandboxError("Sandbox workspace must remain a real directory")
+        if (current.st_dev, current.st_ino) != self._workspace_identity:
+            raise SandboxError("Sandbox workspace identity changed after initialization")
 
     @staticmethod
     def _validate_argv(argv: list[str] | tuple[str, ...]) -> tuple[str, ...]:
@@ -185,6 +199,7 @@ class BubblewrapSandbox:
     def run(self, argv: list[str] | tuple[str, ...]) -> SandboxResult:
         """Run argv with no shell, no inherited host environment, and bounded output."""
         args = self._validate_argv(argv)
+        self._verify_workspace_identity()
         bwrap = self._resolve_bwrap()
         prlimit = self._resolve_prlimit()
         command = self._apply_resource_limits(prlimit, self._build_command(bwrap, args))
@@ -234,6 +249,9 @@ class BubblewrapSandbox:
             process.wait()
             raise
         finally:
+            if process.poll() is None:
+                self._kill_process_group(process)
+                process.wait()
             selector.close()
             for stream in (process.stdout, process.stderr):
                 if not stream.closed:
