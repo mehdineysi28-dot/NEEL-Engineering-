@@ -3,11 +3,12 @@ from __future__ import annotations
 
 import os
 import signal
+import threading
 import time
 from typing import Any, Callable
 
 from .audit import JsonlAuditLog
-from .engine import TaskEngine
+from .engine import RetryableTaskError, TaskEngine
 from .models import Task, TaskStatus
 from .task_queue import TaskQueue
 
@@ -54,14 +55,55 @@ class TaskWorker:
     def __init__(
         self, queue: TaskQueue, engine: TaskEngine, audit: JsonlAuditLog,
         worker_id: str, handlers: dict[str, Handler] | None = None,
-        *, lease_seconds: int = 60,
+        *, lease_seconds: int = 60, max_attempts: int = 3,
+        retry_base_seconds: int = 5, retry_max_seconds: int = 300,
     ) -> None:
         if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
             raise ValueError("worker_id must be a non-empty string up to 128 characters")
         self.queue, self.engine, self.audit = queue, engine, audit
         self.worker_id = worker_id
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 1 <= lease_seconds <= 3600:
+            raise ValueError("lease_seconds must be an integer from 1 to 3600")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts must be an integer from 1 to 10")
+        if isinstance(retry_base_seconds, bool) or not isinstance(retry_base_seconds, int) or not 1 <= retry_base_seconds <= 3600:
+            raise ValueError("retry_base_seconds must be an integer from 1 to 3600")
+        if isinstance(retry_max_seconds, bool) or not isinstance(retry_max_seconds, int) or not retry_base_seconds <= retry_max_seconds <= 3600:
+            raise ValueError("retry_max_seconds must be between retry_base_seconds and 3600")
         self.handlers = dict(handlers if handlers is not None else safe_operation_handlers())
         self.lease_seconds = lease_seconds
+        self.max_attempts = max_attempts
+        self.retry_base_seconds = retry_base_seconds
+        self.retry_max_seconds = retry_max_seconds
+
+    def _run_with_heartbeat(self, task: Task, handler: Handler):
+        stop = threading.Event()
+        lease_lost = threading.Event()
+        interval = max(0.05, self.lease_seconds / 3)
+
+        def heartbeat():
+            while not stop.wait(interval):
+                try:
+                    self.queue.renew_lease(task.task_id, self.worker_id, lease_seconds=self.lease_seconds)
+                except Exception:
+                    lease_lost.set()
+                    return
+                try:
+                    self.audit.record("worker_lease_renewed", task_id=task.task_id,
+                                      worker_id=self.worker_id, lease_seconds=self.lease_seconds)
+                except Exception:
+                    pass
+
+        thread = threading.Thread(target=heartbeat, name="neel-lease-heartbeat", daemon=True)
+        thread.start()
+        try:
+            result = self.engine.execute(task, handler)
+        finally:
+            stop.set()
+            thread.join(timeout=max(1.0, interval * 2))
+        if thread.is_alive() or lease_lost.is_set():
+            raise RuntimeError("Worker lease was lost while task was executing")
+        return result
 
     def run_once(self) -> bool:
         item = self.queue.claim(self.worker_id, lease_seconds=self.lease_seconds)
@@ -77,7 +119,21 @@ class TaskWorker:
             self.audit.record("worker_task_rejected", task_id=task.task_id,
                               worker_id=self.worker_id, reason=message)
             return True
-        result = self.engine.execute(task, handler)
+        try:
+            result = self._run_with_heartbeat(task, handler)
+        except RetryableTaskError as exc:
+            delay = min(self.retry_base_seconds * (2 ** max(0, item.attempts - 1)), self.retry_max_seconds)
+            retried = self.queue.retry(task.task_id, self.worker_id, error=str(exc),
+                                       max_attempts=self.max_attempts, delay_seconds=delay)
+            event = "worker_task_failed" if retried.status == "failed" else "worker_task_retry_scheduled"
+            self.audit.record(event, task_id=task.task_id, worker_id=self.worker_id,
+                              attempt=item.attempts, reason=str(exc), status=retried.status,
+                              delay_seconds=(None if retried.status == "failed" else delay))
+            return True
+        except RuntimeError as exc:
+            self.audit.record("worker_lease_lost", task_id=task.task_id,
+                              worker_id=self.worker_id, reason=str(exc))
+            return True
         if result.status == TaskStatus.SUCCEEDED:
             self.queue.finish(task.task_id, self.worker_id, result=result.output)
             self.audit.record("worker_task_completed", task_id=task.task_id,
