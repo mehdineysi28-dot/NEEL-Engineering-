@@ -189,10 +189,21 @@ class TaskQueue:
                                {"owner_id": owner_id, "expires_at": decision.expires_at})
             db.commit()
 
-    def take_approval(self, task_id: str) -> ApprovalDecision | None:
-        """Atomically remove an approval so it can be handed to one worker only."""
+    def take_approval(self, task_id: str, worker_id: str) -> ApprovalDecision | None:
+        """Consume approval only inside the active lease held by the requesting worker."""
+        if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
+            raise ValueError("worker_id must be a non-empty string up to 128 characters")
+        now = int(self.clock())
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
+            lease = db.execute(
+                """SELECT attempts FROM queued_tasks
+                WHERE task_id=? AND status='running' AND worker_id=? AND lease_until > ?""",
+                (task_id, worker_id, now),
+            ).fetchone()
+            if lease is None:
+                db.rollback()
+                return None
             row = db.execute(
                 "SELECT decision_json, issued_by FROM task_approvals WHERE task_id=?",
                 (task_id,),
@@ -200,14 +211,15 @@ class TaskQueue:
             if row is None:
                 db.commit()
                 return None
-            db.execute("DELETE FROM task_approvals WHERE task_id=?", (task_id,))
-            task_row = db.execute(
-                "SELECT attempts FROM queued_tasks WHERE task_id=?", (task_id,)
-            ).fetchone()
-            if task_row is not None:
-                self._record_event(db, task_id, "owner_approval_claimed", None,
-                                   task_row["attempts"], int(self.clock()),
-                                   {"issued_by": row["issued_by"]})
+            cursor = db.execute(
+                "DELETE FROM task_approvals WHERE task_id=?",
+                (task_id,),
+            )
+            if cursor.rowcount != 1:
+                db.rollback()
+                return None
+            self._record_event(db, task_id, "owner_approval_claimed", worker_id,
+                               lease["attempts"], now, {"issued_by": row["issued_by"]})
             data = json.loads(row["decision_json"])
             db.commit()
             return ApprovalDecision(
