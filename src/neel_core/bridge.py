@@ -294,7 +294,8 @@ class NEELBridge:
             except Exception:
                 self.audit.record("bridge_internal_error", path=path)
                 return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})
-        if method != "POST" or path not in {"/v1/tasks", "/v1/plans", "/v1/queue"}:
+        approval_match = re.fullmatch(r"/v1/queue/([A-Za-z0-9._:-]{1,128})/approve", path)
+        if method != "POST" or (path not in {"/v1/tasks", "/v1/plans", "/v1/queue"} and approval_match is None):
             return self._respond(start_response, "404 Not Found", {"error": "not_found"})
         try:
             try:
@@ -316,11 +317,37 @@ class NEELBridge:
             request_id = data.get("request_id")
             if not isinstance(request_id, str) or not REQUEST_ID_RE.fullmatch(request_id):
                 return self._respond(start_response, "400 Bad Request", {"error": "invalid_request_id"})
+            if approval_match is not None and key_id != self.engine.owner_id:
+                return self._respond(start_response, "403 Forbidden", {"error": "owner_approval_required"})
             body_hash = hashlib.sha256(body).hexdigest()
             claim = self.store.claim(request_id, body_hash, nonce, int(self.clock()), key_id)
             if claim["replay"]:
                 return self._respond(start_response, "200 OK", claim["response"])
             try:
+                if approval_match is not None:
+                    if set(data) != {"request_id", "approve"} or data.get("approve") is not True:
+                        raise ValueError("owner approval requires approve=true")
+                    if self.task_queue is None or self.engine.approval_authority is None:
+                        raise RuntimeError("owner approval service is not configured")
+                    task_id = approval_match.group(1)
+                    item = self.task_queue.get(task_id)
+                    if item is None:
+                        raise ValueError("task_not_found")
+                    if item.status != "pending":
+                        raise ValueError("task_must_be_pending_for_approval")
+                    decision = self.engine.approval_authority.issue(item.task, self.engine.owner_id)
+                    self.task_queue.store_approval(task_id, decision, self.engine.owner_id)
+                    response = {
+                        "request_id": request_id, "task_id": task_id,
+                        "status": "approved", "expires_at": decision.expires_at,
+                    }
+                    self.store.complete(request_id, response, key_id)
+                    self.audit.record(
+                        "bridge_owner_approval_granted", request_id=request_id,
+                        client_id=key_id, task_id=task_id,
+                        expires_at=decision.expires_at,
+                    )
+                    return self._respond(start_response, "200 OK", response)
                 if path == "/v1/plans":
                     if set(data) != {"request_id", "request"}:
                         raise ValueError("plan request must contain only request_id and request")
