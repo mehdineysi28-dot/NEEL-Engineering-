@@ -6,6 +6,9 @@ from .engine import TaskEngine, TaskExecutionError
 from .models import ApprovalDecision, RiskLevel, Task, TaskResult, TaskStatus
 from .orchestrator import SpecialistRole, TaskOrchestrator, TaskPlan, WorkStep
 from .security import ApprovalAuthority, ApprovalRequiredError, classify_risk
+from .sandbox import BubblewrapSandbox, SandboxError, SandboxLimitExceeded, SandboxResult, SandboxUnavailableError
+from .task_queue import QueuedTask, TaskQueue
+from .worker import TaskWorker, safe_operation_handlers
 from .workspace import WorkspaceGuard, WorkspaceViolation
 
 __all__ = [
@@ -13,5 +16,8 @@ __all__ = [
     "BridgeStore", "JsonlAuditLog", "NEELBridge", "RiskLevel", "Task",
     "TaskEngine", "TaskExecutionError", "TaskResult", "TaskStatus",
     "SpecialistRole", "TaskOrchestrator", "TaskPlan", "WorkStep",
-    "WorkspaceGuard", "WorkspaceViolation", "classify_risk", "sign_request",
+    "WorkspaceGuard", "WorkspaceViolation", "QueuedTask", "TaskQueue", "TaskWorker", "safe_operation_handlers",
+    "BubblewrapSandbox", "SandboxError", "SandboxLimitExceeded",
+    "SandboxResult", "SandboxUnavailableError",
+    "classify_risk", "sign_request",
 ]

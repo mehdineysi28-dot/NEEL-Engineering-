@@ -1,10 +1,13 @@
 """Risk classification and cryptographically signed owner approvals."""
 
+from contextlib import closing
 import hashlib
 import hmac
 import json
 import secrets
+import sqlite3
 import time
+from pathlib import Path
 from threading import Lock
 
 from .models import ApprovalDecision, RiskLevel, Task
@@ -21,7 +24,10 @@ class ApprovalAuthority:
     environment configuration. Do not commit it to source control.
     """
 
-    def __init__(self, secret: bytes, *, ttl_seconds: int = 120) -> None:
+    def __init__(
+        self, secret: bytes, *, ttl_seconds: int = 120,
+        replay_db_path: str | Path | None = None,
+    ) -> None:
         if len(secret) < 32:
             raise ValueError("Approval secret must contain at least 32 random bytes")
         if ttl_seconds < 1 or ttl_seconds > 900:
@@ -30,11 +36,50 @@ class ApprovalAuthority:
         self.ttl_seconds = ttl_seconds
         self._used_nonces: dict[str, int] = {}
         self._nonce_lock = Lock()
+        self._replay_db_path = str(replay_db_path) if replay_db_path is not None else None
+        if self._replay_db_path is not None:
+            Path(self._replay_db_path).parent.mkdir(parents=True, exist_ok=True)
+            with closing(self._replay_connection()) as db:
+                db.execute("""CREATE TABLE IF NOT EXISTS consumed_approvals (
+                    nonce TEXT PRIMARY KEY,
+                    expires_at INTEGER NOT NULL
+                )""")
+
+    def _replay_connection(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self._replay_db_path, timeout=10, isolation_level=None)
+        db.execute("PRAGMA busy_timeout=10000")
+        return db
 
     @staticmethod
-    def _message(task_id: str, owner_id: str, expires_at: int, nonce: str) -> bytes:
-        payload = {"task_id": task_id, "owner_id": owner_id,
-                   "expires_at": expires_at, "nonce": nonce}
+    def _task_fingerprint(task: Task) -> str:
+        """Hash every task field covered by an owner approval.
+
+        Only canonical JSON-compatible payloads are accepted. NaN and infinity
+        are rejected so equivalent tasks always have one stable representation.
+        """
+        snapshot = {
+            "task_id": task.task_id,
+            "title": task.title,
+            "operation": task.operation,
+            "payload": task.payload,
+            "requested_by": task.requested_by,
+        }
+        encoded = json.dumps(
+            snapshot, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    @staticmethod
+    def _message(
+        task_id: str, owner_id: str, expires_at: int, nonce: str,
+        task_fingerprint: str,
+    ) -> bytes:
+        payload = {
+            "task_id": task_id, "owner_id": owner_id,
+            "expires_at": expires_at, "nonce": nonce,
+            "task_fingerprint": task_fingerprint,
+        }
         return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
     def issue(self, task: Task, owner_id: str, *, now: int | None = None) -> ApprovalDecision:
@@ -43,9 +88,13 @@ class ApprovalAuthority:
         issued = int(time.time()) if now is None else now
         expires_at = issued + self.ttl_seconds
         nonce = secrets.token_urlsafe(24)
-        message = self._message(task.task_id, owner_id, expires_at, nonce)
+        try:
+            fingerprint = self._task_fingerprint(task)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Task payload must contain finite JSON-compatible values") from exc
+        message = self._message(task.task_id, owner_id, expires_at, nonce, fingerprint)
         signature = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
-        return ApprovalDecision(task.task_id, owner_id, expires_at, nonce, signature)
+        return ApprovalDecision(task.task_id, owner_id, expires_at, nonce, signature, fingerprint)
 
     def verify_and_consume(
         self, task: Task, decision: ApprovalDecision | None, owner_id: str,
@@ -58,13 +107,37 @@ class ApprovalAuthority:
             return False
         if not decision.nonce:
             return False
+        try:
+            fingerprint = self._task_fingerprint(task)
+        except (TypeError, ValueError):
+            return False
+        if not hmac.compare_digest(fingerprint, decision.task_fingerprint):
+            return False
         message = self._message(
-            decision.task_id, decision.owner_id, decision.expires_at, decision.nonce
+            decision.task_id, decision.owner_id, decision.expires_at,
+            decision.nonce, decision.task_fingerprint,
         )
         expected = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, decision.signature):
             return False
-        # Atomic consume prevents concurrent requests from replaying one approval.
+        # Use a shared transactional store in server deployments so replay
+        # protection survives restarts and is consistent across worker processes.
+        if self._replay_db_path is not None:
+            with closing(self._replay_connection()) as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute("DELETE FROM consumed_approvals WHERE expires_at < ?", (current,))
+                try:
+                    db.execute(
+                        "INSERT INTO consumed_approvals(nonce, expires_at) VALUES(?, ?)",
+                        (decision.nonce, decision.expires_at),
+                    )
+                except sqlite3.IntegrityError:
+                    db.rollback()
+                    return False
+                db.commit()
+            return True
+
+        # In-memory mode remains useful for isolated unit tests and local use.
         with self._nonce_lock:
             expired = [nonce for nonce, expiry in self._used_nonces.items() if expiry < current]
             for nonce in expired:
@@ -110,7 +183,7 @@ def require_owner_approval(
     owner_id: str,
     authority: ApprovalAuthority | None,
 ) -> None:
-    if risk in (RiskLevel.SAFE, RiskLevel.CONTROLLED):
+    if risk == RiskLevel.SAFE:
         return
     if authority is None or not authority.verify_and_consume(task, decision, owner_id):
         raise ApprovalRequiredError(

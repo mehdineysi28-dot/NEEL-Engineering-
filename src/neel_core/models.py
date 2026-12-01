@@ -44,6 +44,7 @@ class ApprovalDecision:
     expires_at: int
     nonce: str
     signature: str
+    task_fingerprint: str = ""
 
 
 @dataclass(frozen=True)
