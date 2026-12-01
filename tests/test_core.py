@@ -122,6 +122,26 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.authority.issue(task, "owner-1")
 
+    def test_approval_replay_is_blocked_across_authority_instances(self):
+        replay_db = self.root / "approval-replay.sqlite3"
+        issuer = ApprovalAuthority(b"z" * 32, replay_db_path=replay_db)
+        worker_a = ApprovalAuthority(b"z" * 32, replay_db_path=replay_db)
+        worker_b = ApprovalAuthority(b"z" * 32, replay_db_path=replay_db)
+        task = Task("Deploy", "deploy", {"environment": "staging"})
+        approval = issuer.issue(task, "owner-1")
+        self.assertTrue(worker_a.verify_and_consume(task, approval, "owner-1"))
+        self.assertFalse(worker_b.verify_and_consume(task, approval, "owner-1"))
+
+    def test_approval_replay_survives_authority_recreation(self):
+        replay_db = self.root / "approval-restart.sqlite3"
+        issuer = ApprovalAuthority(b"q" * 32, replay_db_path=replay_db)
+        task = Task("Deploy", "deploy")
+        approval = issuer.issue(task, "owner-1")
+        first_process = ApprovalAuthority(b"q" * 32, replay_db_path=replay_db)
+        self.assertTrue(first_process.verify_and_consume(task, approval, "owner-1"))
+        restarted_process = ApprovalAuthority(b"q" * 32, replay_db_path=replay_db)
+        self.assertFalse(restarted_process.verify_and_consume(task, approval, "owner-1"))
+
     def test_owner_approval_is_single_use_under_concurrency(self):
         task = Task("Deploy", "deploy")
         approval = self.authority.issue(task, "owner-1", now=1000)
