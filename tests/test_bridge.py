@@ -188,6 +188,24 @@ class BridgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
 
+    def test_signed_queue_request_is_durably_enqueued_without_inline_execution(self):
+        from neel_core import TaskQueue
+        self.app.task_queue = TaskQueue(self.root / "tasks.sqlite3")
+        body = json.dumps({
+            "request_id": "queued-request-001",
+            "task": {"title": "Add", "operation": "calculate",
+                     "payload": {"action": "add", "a": 2, "b": 3}},
+        }).encode()
+        status, response = self.call(path="/v1/queue", body=body,
+                                     nonce="nonce_queue_test_000001")
+        self.assertEqual(status, "202 Accepted")
+        self.assertEqual(response["status"], "pending")
+        stored = self.app.task_queue.get(response["task_id"])
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored.status, "pending")
+        self.assertFalse(any('"event": "task_received"' in line
+                             for line in self.audit.path.read_text().splitlines()))
+
 
 if __name__ == "__main__":
     unittest.main()
