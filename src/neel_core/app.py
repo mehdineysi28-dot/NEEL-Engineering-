@@ -28,6 +28,8 @@ def build_bridge_from_environment() -> NEELBridge:
     engine = TaskEngine(
         audit,
         owner_id=owner_id,
-        approval_authority=ApprovalAuthority(approval_secret),
+        approval_authority=ApprovalAuthority(
+            approval_secret, replay_db_path=state_dir / "approval_replay.sqlite3"
+        ),
     )
     return NEELBridge.from_environment(engine, store, audit)
