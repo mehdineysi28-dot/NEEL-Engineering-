@@ -27,6 +27,19 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(result.status, TaskStatus.SUCCEEDED)
         self.assertEqual(result.output, 5)
 
+    def test_controlled_task_is_blocked_without_approval(self):
+        task = Task("Write workspace file", "write_workspace_file")
+        called = []
+        result = self.engine.execute(task, lambda _: called.append(True))
+        self.assertEqual(result.status, TaskStatus.BLOCKED)
+        self.assertEqual(called, [])
+
+    def test_valid_approval_allows_controlled_task(self):
+        task = Task("Create branch", "create_branch")
+        approval = self.authority.issue(task, "owner-1")
+        result = self.engine.execute(task, lambda _: "branch-created", approval)
+        self.assertEqual(result.status, TaskStatus.SUCCEEDED)
+
     def test_sensitive_task_is_blocked_without_approval(self):
         task = Task("Deploy", "deploy")
         called = []
