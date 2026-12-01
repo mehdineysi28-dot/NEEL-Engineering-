@@ -35,10 +35,17 @@ class BridgeConflict(RuntimeError):
     pass
 
 
+class BridgeRateLimitError(RuntimeError):
+    pass
+
+
 class BridgeStore:
     """SQLite-backed nonce and idempotency store with transactional claims."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, rate_limit_per_minute: int = 60) -> None:
+        if isinstance(rate_limit_per_minute, bool) or rate_limit_per_minute < 1:
+            raise ValueError("rate_limit_per_minute must be a positive integer")
+        self.rate_limit_per_minute = rate_limit_per_minute
         self.path = str(path)
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
@@ -51,6 +58,12 @@ class BridgeStore:
                 state TEXT NOT NULL, response_json TEXT,
                 created_at INTEGER NOT NULL
             )""")
+            db.execute("""CREATE TABLE IF NOT EXISTS request_rate_events (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                client_id TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )""")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_request_rate_client_time ON request_rate_events(client_id, created_at)")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -63,6 +76,18 @@ class BridgeStore:
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
+            db.execute("DELETE FROM request_rate_events WHERE created_at < ?", (now - 60,))
+            recent = db.execute(
+                "SELECT COUNT(*) AS count FROM request_rate_events WHERE client_id=? AND created_at > ?",
+                (client_id, now - 60),
+            ).fetchone()["count"]
+            if recent >= self.rate_limit_per_minute:
+                db.rollback()
+                raise BridgeRateLimitError("client request rate limit exceeded")
+            db.execute(
+                "INSERT INTO request_rate_events(client_id, created_at) VALUES(?, ?)",
+                (client_id, now),
+            )
             try:
                 # Consume every authenticated nonce, including idempotent retries.
                 db.execute(
@@ -290,6 +315,8 @@ class NEELBridge:
             return self._respond(start_response, "401 Unauthorized", {"error": str(exc)})
         except BridgeConflict as exc:
             return self._respond(start_response, "409 Conflict", {"error": str(exc)})
+        except BridgeRateLimitError as exc:
+            return self._respond(start_response, "429 Too Many Requests", {"error": str(exc)})
         except Exception:
             self.audit.record("bridge_internal_error", path=path)
             return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})
