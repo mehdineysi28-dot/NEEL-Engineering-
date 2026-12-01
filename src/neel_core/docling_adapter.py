@@ -40,18 +40,20 @@ class DoclingDocumentAdapter:
 
     def convert_file(self, file_path: str | Path) -> dict[str, str]:
         candidate = Path(file_path)
-        if candidate.is_absolute():
-            resolved = candidate.resolve(strict=True)
-        else:
-            resolved = (self._root / candidate).resolve(strict=True)
+        unresolved = candidate if candidate.is_absolute() else self._root / candidate
+        if unresolved.is_symlink():
+            raise DoclingAdapterError("Input must not be a symlink.")
 
+        # Resolve without requiring existence so traversal is rejected before
+        # filesystem existence checks; missing files receive a controlled error.
+        resolved = unresolved.resolve(strict=False)
         try:
             resolved.relative_to(self._root)
         except ValueError:
             raise DoclingAdapterError("Input file is outside the NEEL workspace.") from None
 
-        if not resolved.is_file() or resolved.is_symlink():
-            raise DoclingAdapterError("Input must be a regular file inside the workspace.")
+        if not resolved.is_file():
+            raise DoclingAdapterError("Input must be an existing regular file inside the workspace.")
         if resolved.suffix.lower() not in ALLOWED_SUFFIXES:
             raise DoclingAdapterError("This document extension is not allowed.")
         if resolved.stat().st_size > self._max_bytes:
