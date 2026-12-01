@@ -181,6 +181,8 @@ class BridgeTests(unittest.TestCase):
     def test_bridge_rejects_invalid_rate_limit_configuration(self):
         with self.assertRaises(ValueError):
             BridgeStore(self.root / "invalid-rate.sqlite3", rate_limit_per_minute=0)
+        with self.assertRaises(ValueError):
+            BridgeStore(self.root / "invalid-rate-float.sqlite3", rate_limit_per_minute=1.5)
 
     def test_bridge_rejects_empty_client_key_id(self):
         with self.assertRaises(ValueError):
