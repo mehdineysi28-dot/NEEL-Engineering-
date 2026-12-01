@@ -239,7 +239,11 @@ class BridgeTests(unittest.TestCase):
         stored = self.app.task_queue.get(task_id)
         self.assertEqual(stored.status, "pending")
         self.assertEqual(len(self.app.task_queue.events(task_id)), 2)
-        self.assertEqual(self.app.task_queue.claim("worker"), None)
+        claimed = self.app.task_queue.claim("worker")
+        self.assertIsNotNone(claimed)
+        decision = self.app.task_queue.take_approval(task_id)
+        self.assertIsNotNone(decision)
+        self.assertTrue(self.authority.verify_and_consume(claimed.task, decision, "owner"))
 
     def test_signed_queue_request_is_durably_enqueued_without_inline_execution(self):
         from neel_core import TaskQueue
