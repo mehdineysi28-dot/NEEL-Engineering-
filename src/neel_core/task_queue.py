@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from .models import Task
+from .models import ApprovalDecision, Task
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,12 @@ class TaskQueue:
                 details_json TEXT NOT NULL
             )""")
             db.execute("CREATE INDEX IF NOT EXISTS idx_task_queue_events_task ON task_queue_events(task_id, event_id)")
+            db.execute("""CREATE TABLE IF NOT EXISTS task_approvals (
+                task_id TEXT PRIMARY KEY,
+                decision_json TEXT NOT NULL,
+                issued_at INTEGER NOT NULL,
+                issued_by TEXT NOT NULL
+            )""")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -144,6 +150,71 @@ class TaskQueue:
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task.task_id,)).fetchone()
             db.commit()
             return self._item(row)
+
+    def store_approval(self, task_id: str, decision: ApprovalDecision, owner_id: str) -> None:
+        """Persist a signed approval only while its exact task is still pending."""
+        if not isinstance(decision, ApprovalDecision) or decision.task_id != task_id:
+            raise ValueError("Approval must match the requested task")
+        if not isinstance(owner_id, str) or not owner_id or decision.owner_id != owner_id:
+            raise ValueError("Approval owner does not match authenticated owner")
+        encoded = json.dumps({
+            "task_id": decision.task_id, "owner_id": decision.owner_id,
+            "expires_at": decision.expires_at, "nonce": decision.nonce,
+            "signature": decision.signature,
+            "task_fingerprint": decision.task_fingerprint,
+        }, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        now = int(self.clock())
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT status FROM queued_tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if row is None or row["status"] != "pending":
+                db.rollback()
+                raise ValueError("Task must exist and remain pending before approval")
+            db.execute(
+                """INSERT INTO task_approvals(task_id, decision_json, issued_at, issued_by)
+                VALUES(?, ?, ?, ?)
+                ON CONFLICT(task_id) DO UPDATE SET
+                decision_json=excluded.decision_json,
+                issued_at=excluded.issued_at, issued_by=excluded.issued_by""",
+                (task_id, encoded, now, owner_id),
+            )
+            task_row = db.execute(
+                "SELECT attempts FROM queued_tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            self._record_event(db, task_id, "owner_approval_stored", None,
+                               task_row["attempts"], now,
+                               {"owner_id": owner_id, "expires_at": decision.expires_at})
+            db.commit()
+
+    def take_approval(self, task_id: str) -> ApprovalDecision | None:
+        """Atomically remove an approval so it can be handed to one worker only."""
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT decision_json, issued_by FROM task_approvals WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if row is None:
+                db.commit()
+                return None
+            db.execute("DELETE FROM task_approvals WHERE task_id=?", (task_id,))
+            task_row = db.execute(
+                "SELECT attempts FROM queued_tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if task_row is not None:
+                self._record_event(db, task_id, "owner_approval_claimed", None,
+                                   task_row["attempts"], int(self.clock()),
+                                   {"issued_by": row["issued_by"]})
+            data = json.loads(row["decision_json"])
+            db.commit()
+            return ApprovalDecision(
+                task_id=data["task_id"], owner_id=data["owner_id"],
+                expires_at=data["expires_at"], nonce=data["nonce"],
+                signature=data["signature"],
+                task_fingerprint=data["task_fingerprint"],
+            )
 
     def get(self, task_id: str) -> QueuedTask | None:
         with closing(self._connect()) as db:
