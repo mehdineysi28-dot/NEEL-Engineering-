@@ -130,6 +130,12 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(WorkspaceViolation):
             guard.open_file("link-dir/secret.txt")
 
+    def test_workspace_open_file_rejects_directory_target(self):
+        guard = WorkspaceGuard(self.root / "secure-workspace")
+        (guard.root / "subdir").mkdir()
+        with self.assertRaises(WorkspaceViolation):
+            guard.open_file("subdir")
+
     def test_workspace_open_file_rejects_parent_traversal(self):
         guard = WorkspaceGuard(self.root / "secure-workspace")
         with self.assertRaises(WorkspaceViolation):
