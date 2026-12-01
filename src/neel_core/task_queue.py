@@ -53,6 +53,16 @@ class TaskQueue:
             if "available_at" not in columns:
                 db.execute("ALTER TABLE queued_tasks ADD COLUMN available_at INTEGER NOT NULL DEFAULT 0")
             db.execute("CREATE INDEX IF NOT EXISTS idx_queued_tasks_claim ON queued_tasks(status, available_at, created_at)")
+            db.execute("""CREATE TABLE IF NOT EXISTS task_queue_events (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                task_id TEXT NOT NULL,
+                event TEXT NOT NULL,
+                worker_id TEXT,
+                attempts INTEGER NOT NULL,
+                created_at INTEGER NOT NULL,
+                details_json TEXT NOT NULL
+            )""")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_task_queue_events_task ON task_queue_events(task_id, event_id)")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -87,10 +97,39 @@ class TaskQueue:
             result_json=row["result_json"], error=row["error"],
         )
 
+    @staticmethod
+    def _record_event(db: sqlite3.Connection, task_id: str, event: str,
+                      worker_id: str | None, attempts: int, now: int,
+                      details: dict | None = None) -> None:
+        encoded = json.dumps(details or {}, ensure_ascii=False, sort_keys=True,
+                             separators=(",", ":"), allow_nan=False)
+        db.execute(
+            """INSERT INTO task_queue_events
+            (task_id, event, worker_id, attempts, created_at, details_json)
+            VALUES (?, ?, ?, ?, ?, ?)""",
+            (task_id, event, worker_id, attempts, now, encoded),
+        )
+
+    def events(self, task_id: str) -> list[dict]:
+        """Return the append-only transactional transition history for a task."""
+        with closing(self._connect()) as db:
+            rows = db.execute(
+                "SELECT event_id, task_id, event, worker_id, attempts, created_at, details_json "
+                "FROM task_queue_events WHERE task_id=? ORDER BY event_id",
+                (task_id,),
+            ).fetchall()
+            return [{
+                "event_id": row["event_id"], "task_id": row["task_id"],
+                "event": row["event"], "worker_id": row["worker_id"],
+                "attempts": row["attempts"], "created_at": row["created_at"],
+                "details": json.loads(row["details_json"]),
+            } for row in rows]
+
     def enqueue(self, task: Task) -> QueuedTask:
         encoded = self._serialize(task)
         now = int(self.clock())
         with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             try:
                 db.execute(
                     """INSERT INTO queued_tasks
@@ -99,41 +138,69 @@ class TaskQueue:
                     (task.task_id, encoded, now, now),
                 )
             except sqlite3.IntegrityError as exc:
+                db.rollback()
                 raise ValueError("task_id already exists in queue") from exc
+            self._record_event(db, task.task_id, "enqueued", None, 0, now)
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task.task_id,)).fetchone()
+            db.commit()
             return self._item(row)
 
     def get(self, task_id: str) -> QueuedTask | None:
         with closing(self._connect()) as db:
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
+            self._record_event(db, task_id, row["status"], worker_id, row["attempts"], now,
+                               {"error": error} if error is not None else {"result_recorded": True})
+            db.commit()
             return self._item(row) if row else None
 
-    def recover_expired(self) -> int:
-        """Return abandoned running tasks to pending after their lease expires."""
+    def _recover_expired_locked(self, db: sqlite3.Connection, now: int, max_attempts: int) -> int:
+        rows = db.execute(
+            "SELECT task_id, attempts FROM queued_tasks WHERE status='running' AND lease_until <= ?",
+            (now,),
+        ).fetchall()
+        for row in rows:
+            exhausted = row["attempts"] >= max_attempts
+            state = "failed" if exhausted else "pending"
+            message = "worker lease expired after maximum attempts" if exhausted else None
+            db.execute(
+                """UPDATE queued_tasks SET status=?, worker_id=NULL, lease_until=NULL,
+                error=COALESCE(?, error), available_at=?, updated_at=?
+                WHERE task_id=? AND status='running' AND lease_until <= ?""",
+                (state, message, now, now, row["task_id"], now),
+            )
+            self._record_event(
+                db, row["task_id"], "lease_expired", None, row["attempts"], now,
+                {"resulting_status": state, "max_attempts": max_attempts},
+            )
+            if exhausted:
+                self._record_event(
+                    db, row["task_id"], "failed", None, row["attempts"], now,
+                    {"reason": "lease_expired_max_attempts"},
+                )
+        return len(rows)
+
+    def recover_expired(self, *, max_attempts: int = 3) -> int:
+        """Recover abandoned tasks, failing them once the attempt budget is exhausted."""
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts must be an integer from 1 to 10")
         now = int(self.clock())
         with closing(self._connect()) as db:
-            cursor = db.execute(
-                """UPDATE queued_tasks
-                SET status='pending', worker_id=NULL, lease_until=NULL, updated_at=?
-                WHERE status='running' AND lease_until <= ?""",
-                (now, now),
-            )
-            return cursor.rowcount
+            db.execute("BEGIN IMMEDIATE")
+            count = self._recover_expired_locked(db, now, max_attempts)
+            db.commit()
+            return count
 
-    def claim(self, worker_id: str, *, lease_seconds: int = 60) -> QueuedTask | None:
+    def claim(self, worker_id: str, *, lease_seconds: int = 60, max_attempts: int = 3) -> QueuedTask | None:
         if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
             raise ValueError("worker_id must be a non-empty string up to 128 characters")
         if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 1 <= lease_seconds <= 3600:
             raise ValueError("lease_seconds must be an integer from 1 to 3600")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts must be an integer from 1 to 10")
         now = int(self.clock())
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute(
-                """UPDATE queued_tasks
-                SET status='pending', worker_id=NULL, lease_until=NULL, updated_at=?
-                WHERE status='running' AND lease_until <= ?""",
-                (now, now),
-            )
+            self._recover_expired_locked(db, now, max_attempts)
             row = db.execute(
                 "SELECT task_id FROM queued_tasks WHERE status='pending' AND available_at <= ? ORDER BY available_at, created_at, task_id LIMIT 1", (now,)
             ).fetchone()
@@ -150,6 +217,8 @@ class TaskQueue:
                 db.rollback()
                 return None
             claimed = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (row["task_id"],)).fetchone()
+            self._record_event(db, row["task_id"], "claimed", worker_id, claimed["attempts"], now,
+                               {"lease_until": now + lease_seconds})
             db.commit()
             return self._item(claimed)
 
@@ -159,6 +228,7 @@ class TaskQueue:
             raise ValueError("lease_seconds must be an integer from 1 to 3600")
         now = int(self.clock())
         with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             cursor = db.execute(
                 """UPDATE queued_tasks SET lease_until=?, updated_at=?
                 WHERE task_id=? AND status='running' AND worker_id=? AND lease_until > ?""",
@@ -167,6 +237,9 @@ class TaskQueue:
             if cursor.rowcount != 1:
                 raise ValueError("Task is not actively leased to this worker")
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
+            self._record_event(db, task_id, "lease_renewed", worker_id, row["attempts"], now,
+                               {"lease_until": row["lease_until"]})
+            db.commit()
             return self._item(row)
 
     def retry(
@@ -202,6 +275,10 @@ class TaskQueue:
                 db.rollback()
                 raise ValueError("Task lease changed while scheduling retry")
             updated = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
+            self._record_event(db, task_id, "retry_scheduled" if not exhausted else "failed",
+                               None, updated["attempts"], now,
+                               {"error": error, "available_at": updated["available_at"],
+                                "max_attempts": max_attempts})
             db.commit()
             return self._item(updated)
 
@@ -218,6 +295,7 @@ class TaskQueue:
             raise ValueError("Result must contain finite JSON-compatible data") from exc
         now = int(self.clock())
         with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
             cursor = db.execute(
                 """UPDATE queued_tasks SET status=?, result_json=?, error=?,
                 worker_id=NULL, lease_until=NULL, updated_at=?
