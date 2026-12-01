@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from .models import ApprovalDecision, Task
+from .security import RiskLevel, classify_risk
 
 
 @dataclass(frozen=True)
@@ -269,9 +270,28 @@ class TaskQueue:
         with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             self._recover_expired_locked(db, now, max_attempts)
-            row = db.execute(
-                "SELECT task_id FROM queued_tasks WHERE status='pending' AND available_at <= ? ORDER BY available_at, created_at, task_id LIMIT 1", (now,)
-            ).fetchone()
+            candidates = db.execute(
+                "SELECT task_id, task_json FROM queued_tasks WHERE status='pending' AND available_at <= ? ORDER BY available_at, created_at, task_id",
+                (now,),
+            ).fetchall()
+            row = None
+            for candidate in candidates:
+                data = json.loads(candidate["task_json"])
+                candidate_task = Task(
+                    task_id=data["task_id"], title=data["title"],
+                    operation=data["operation"], payload=data["payload"],
+                    requested_by=data["requested_by"],
+                )
+                if classify_risk(candidate_task) == RiskLevel.SAFE:
+                    row = candidate
+                    break
+                approved = db.execute(
+                    "SELECT 1 FROM task_approvals WHERE task_id=?",
+                    (candidate["task_id"],),
+                ).fetchone()
+                if approved is not None:
+                    row = candidate
+                    break
             if row is None:
                 db.commit()
                 return None
