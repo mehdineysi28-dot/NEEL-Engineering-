@@ -241,7 +241,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(len(self.app.task_queue.events(task_id)), 2)
         claimed = self.app.task_queue.claim("worker")
         self.assertIsNotNone(claimed)
-        decision = self.app.task_queue.take_approval(task_id)
+        decision = self.app.task_queue.take_approval(task_id, "worker")
         self.assertIsNotNone(decision)
         self.assertTrue(self.authority.verify_and_consume(claimed.task, decision, "owner"))
 
