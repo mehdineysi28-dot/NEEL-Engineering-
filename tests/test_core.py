@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from neel_core import (
-    ApprovalAuthority, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
+    ApprovalAuthority, ApprovalDecision, JsonlAuditLog, RiskLevel, Task, TaskEngine, TaskStatus,
     WorkspaceGuard, WorkspaceViolation, classify_risk,
 )
 
