@@ -314,6 +314,18 @@ class DurableTaskQueueTests(unittest.TestCase):
         self.assertEqual(recovered.worker_id, "worker-new")
         self.assertEqual(recovered.attempts, 2)
 
+    def test_only_active_lease_owner_can_renew(self):
+        task = Task("Long calculation", "calculate", {"a": 1, "b": 2})
+        self.queue.enqueue(task)
+        self.queue.claim("worker-a", lease_seconds=5)
+        renewed = self.queue.renew_lease(task.task_id, "worker-a", lease_seconds=20)
+        self.assertEqual(renewed.lease_until, self.now[0] + 20)
+        with self.assertRaises(ValueError):
+            self.queue.renew_lease(task.task_id, "worker-b", lease_seconds=20)
+        self.now[0] += 21
+        with self.assertRaises(ValueError):
+            self.queue.renew_lease(task.task_id, "worker-a", lease_seconds=20)
+
     def test_only_lease_owner_can_finish(self):
         task = Task("Inspect", "analyze_text", {"text": "hello"})
         self.queue.enqueue(task)
