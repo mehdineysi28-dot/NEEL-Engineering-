@@ -55,6 +55,34 @@ class BubblewrapSandboxTests(unittest.TestCase):
         self.assertEqual(command[bind_index + 2], "/workspace")
         self.assertEqual(command[-3:], ["/usr/bin/python3", "-c", "print(1)"])
 
+    def test_resource_limits_are_validated_and_applied_before_bubblewrap(self):
+        for kwargs in (
+            {"cpu_seconds": 0},
+            {"address_space_bytes": 1},
+            {"max_processes": 0},
+            {"max_file_bytes": -1},
+            {"max_open_files": 1},
+        ):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                BubblewrapSandbox(self.root, **kwargs)
+        wrapped = self.sandbox._apply_resource_limits(
+            "/usr/bin/prlimit",
+            ["/usr/bin/bwrap", "--unshare-all", "--", "/usr/bin/python3"],
+        )
+        self.assertEqual(wrapped[0], "/usr/bin/prlimit")
+        self.assertIn("--cpu=30", wrapped)
+        self.assertIn("--as=536870912", wrapped)
+        self.assertIn("--nproc=32", wrapped)
+        self.assertIn("--fsize=50000000", wrapped)
+        self.assertIn("--nofile=64", wrapped)
+        self.assertIn("--core=0", wrapped)
+        self.assertIn("--", wrapped)
+
+    def test_fails_closed_when_prlimit_is_missing(self):
+        with patch("neel_core.sandbox.shutil.which", side_effect=lambda name: None if name == "prlimit" else "/usr/bin/bwrap"):
+            with self.assertRaises(SandboxUnavailableError):
+                self.sandbox._resolve_prlimit()
+
     def test_bounds_timeout_and_output_configuration(self):
         with self.assertRaises(ValueError):
             BubblewrapSandbox(self.root, timeout_seconds=0)
