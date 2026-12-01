@@ -314,6 +314,35 @@ class DurableTaskQueueTests(unittest.TestCase):
         self.assertEqual(recovered.worker_id, "worker-new")
         self.assertEqual(recovered.attempts, 2)
 
+    def test_queue_transition_history_is_persistent_and_ordered(self):
+        task = Task("Audit transitions", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        self.queue.claim("worker", lease_seconds=10)
+        self.queue.renew_lease(task.task_id, "worker", lease_seconds=20)
+        self.queue.finish(task.task_id, "worker", result={"ok": True})
+        events = self.queue.events(task.task_id)
+        self.assertEqual(
+            [event["event"] for event in events],
+            ["enqueued", "claimed", "lease_renewed", "succeeded"],
+        )
+        from neel_core import TaskQueue
+        restarted = TaskQueue(self.path, clock=lambda: self.now[0])
+        self.assertEqual(len(restarted.events(task.task_id)), 4)
+
+    def test_crashed_worker_cannot_reclaim_forever_after_attempt_budget(self):
+        task = Task("Crash loop", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        self.queue.claim("worker-1", lease_seconds=2, max_attempts=1)
+        self.now[0] += 3
+        self.assertIsNone(self.queue.claim("worker-2", lease_seconds=2, max_attempts=1))
+        stored = self.queue.get(task.task_id)
+        self.assertEqual(stored.status, "failed")
+        self.assertIn("maximum attempts", stored.error)
+        self.assertEqual(
+            [event["event"] for event in self.queue.events(task.task_id)],
+            ["enqueued", "claimed", "lease_expired", "failed"],
+        )
+
     def test_only_active_lease_owner_can_renew(self):
         task = Task("Long calculation", "calculate", {"a": 1, "b": 2})
         self.queue.enqueue(task)
