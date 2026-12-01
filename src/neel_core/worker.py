@@ -101,7 +101,7 @@ class TaskWorker:
             risk = classify_risk(task)
             approval = None
             if risk != RiskLevel.SAFE:
-                approval = self.queue.take_approval(task.task_id)
+                approval = self.queue.take_approval(task.task_id, self.worker_id)
                 if approval is None:
                     self.queue.finish(
                         task.task_id, self.worker_id,
