@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from neel_core import JsonlAuditLog, Task, TaskEngine, TaskQueue, TaskStatus
+from neel_core import ApprovalAuthority, JsonlAuditLog, Task, TaskEngine, TaskQueue, TaskStatus
 from neel_core.worker import TaskWorker
 
 
@@ -13,7 +13,8 @@ class TaskWorkerTests(unittest.TestCase):
         self.now = [1000]
         self.queue = TaskQueue(self.root / "tasks.sqlite3", clock=lambda: self.now[0])
         self.audit = JsonlAuditLog(self.root / "audit.jsonl")
-        self.engine = TaskEngine(self.audit, owner_id="owner")
+        self.authority = ApprovalAuthority(b"x" * 32, replay_db_path=self.root / "approval-replay.sqlite3")
+        self.engine = TaskEngine(self.audit, owner_id="owner", approval_authority=self.authority)
         self.worker = TaskWorker(self.queue, self.engine, self.audit, "worker-test")
 
     def tearDown(self):
@@ -108,14 +109,28 @@ class TaskWorkerTests(unittest.TestCase):
     def test_worker_empty_queue_returns_false(self):
         self.assertFalse(self.worker.run_once())
 
-    def test_sensitive_operation_is_blocked_by_engine_approval_gate(self):
+    def test_controlled_task_waits_for_owner_approval_then_executes_once(self):
+        task = Task("Deploy", "deploy", {"environment": "staging"})
+        calls = []
+        self.worker.handlers["deploy"] = lambda item: calls.append(item.task_id) or {"deployed": True}
+        self.queue.enqueue(task)
+        self.assertFalse(self.worker.run_once())
+        self.assertEqual(self.queue.get(task.task_id).status, "pending")
+        decision = self.authority.issue(task, "owner")
+        self.queue.store_approval(task.task_id, decision, "owner")
+        self.assertTrue(self.worker.run_once())
+        stored = self.queue.get(task.task_id)
+        self.assertEqual(stored.status, "succeeded")
+        self.assertEqual(calls, [task.task_id])
+        self.assertIsNone(self.queue.take_approval(task.task_id))
+
+    def test_sensitive_operation_waits_for_approval_instead_of_failing(self):
         task = Task("Deploy", "deploy", {"environment": "production"})
         self.queue.enqueue(task)
         self.worker.handlers["deploy"] = lambda item: {"deployed": True}
-        self.worker.run_once()
+        self.assertFalse(self.worker.run_once())
         stored = self.queue.get(task.task_id)
-        self.assertEqual(stored.status, "failed")
-        self.assertIn("owner signature", stored.error.lower())
+        self.assertEqual(stored.status, "pending")
 
 
 if __name__ == "__main__":
