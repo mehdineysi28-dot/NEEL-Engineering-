@@ -51,7 +51,7 @@ jobs:
       - name: Probe real namespace and filesystem isolation
         run: |
           python -m pip install -e .
-          python - <<'PY'
+          python -u - <<'PY'
           import sys
           import tempfile
           from pathlib import Path
