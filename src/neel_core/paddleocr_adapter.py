@@ -43,16 +43,18 @@ class PaddleOCRAdapter:
 
     def _resolve_input(self, file_path: str | Path) -> Path:
         candidate = Path(file_path)
-        if candidate.is_absolute():
-            resolved = candidate.resolve(strict=True)
-        else:
-            resolved = (self._root / candidate).resolve(strict=True)
+        unresolved = candidate if candidate.is_absolute() else self._root / candidate
+        if unresolved.is_symlink():
+            raise PaddleOCRAdapterError("Input must not be a symlink.")
+        # Do not require the target to exist until after workspace containment
+        # has been checked; this avoids leaking raw FileNotFoundError.
+        resolved = unresolved.resolve(strict=False)
         try:
             resolved.relative_to(self._root)
         except ValueError:
             raise PaddleOCRAdapterError("Input is outside the NEEL workspace.") from None
-        if not resolved.is_file() or candidate.is_symlink() or resolved.is_symlink():
-            raise PaddleOCRAdapterError("Input must be a regular, non-symlink workspace file.")
+        if not resolved.is_file():
+            raise PaddleOCRAdapterError("Input must be an existing regular workspace file.")
         if resolved.suffix.lower() not in ALLOWED_SUFFIXES:
             raise PaddleOCRAdapterError("Unsupported OCR input extension.")
         if resolved.stat().st_size > self._max_bytes:
