@@ -161,7 +161,7 @@ class NEELBridge:
         self.client_keys, self.clock = dict(client_keys), clock
 
     @classmethod
-    def from_environment(cls, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog):
+    def from_environment(cls, engine: TaskEngine, store: BridgeStore, audit: JsonlAuditLog, *, task_queue: TaskQueue | None = None):
         raw = os.environ.get("NEEL_BRIDGE_CLIENT_KEYS", "")
         if not raw:
             raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS is not configured")
@@ -170,7 +170,7 @@ class NEELBridge:
             keys = {str(k): bytes.fromhex(v) for k, v in values.items()}
         except (ValueError, TypeError, AttributeError) as exc:
             raise RuntimeError("NEEL_BRIDGE_CLIENT_KEYS must be a JSON object of hex secrets") from exc
-        return cls(engine, store, audit, keys)
+        return cls(engine, store, audit, keys, task_queue=task_queue)
 
     def _authenticate(self, environ: dict[str, Any], path: str, body: bytes) -> tuple[str, str, str]:
         key_id = environ.get("HTTP_X_NEEL_KEY_ID", "")
