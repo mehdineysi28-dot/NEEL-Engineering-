@@ -286,7 +286,7 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(result_status, "200 OK")
         self.assertEqual(result["status"], "succeeded")
         self.assertEqual(result["result"], {"done": True})
-        self.assertIsNone(queue.take_approval(task_id))
+        self.assertIsNone(queue.take_approval(task_id, "e2e-worker"))
 
     def test_internal_queue_error_is_sanitized_and_idempotency_claim_is_completed(self):
         class BrokenQueue:
