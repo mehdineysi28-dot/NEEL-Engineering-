@@ -13,8 +13,8 @@ class JsonlAuditLog:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = Lock()
 
-    def record(self, event: str, **fields: Any) -> None:
-        if not isinstance(event, str) or not event.strip():
+    def record(self, event_name: str, **fields: Any) -> None:
+        if not isinstance(event_name, str) or not event_name.strip():
             raise ValueError("audit event must be a non-empty string")
         reserved = {"timestamp", "event"}.intersection(fields)
         if reserved:
@@ -22,7 +22,7 @@ class JsonlAuditLog:
         entry = {
             **fields,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "event": event,
+            "event": event_name,
         }
         line = json.dumps(entry, ensure_ascii=False, sort_keys=True, default=str)
         with self._lock:
