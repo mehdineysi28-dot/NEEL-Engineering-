@@ -32,9 +32,35 @@ class ApprovalAuthority:
         self._nonce_lock = Lock()
 
     @staticmethod
-    def _message(task_id: str, owner_id: str, expires_at: int, nonce: str) -> bytes:
-        payload = {"task_id": task_id, "owner_id": owner_id,
-                   "expires_at": expires_at, "nonce": nonce}
+    def _task_fingerprint(task: Task) -> str:
+        """Hash every task field covered by an owner approval.
+
+        Only canonical JSON-compatible payloads are accepted. NaN and infinity
+        are rejected so equivalent tasks always have one stable representation.
+        """
+        snapshot = {
+            "task_id": task.task_id,
+            "title": task.title,
+            "operation": task.operation,
+            "payload": task.payload,
+            "requested_by": task.requested_by,
+        }
+        encoded = json.dumps(
+            snapshot, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    @staticmethod
+    def _message(
+        task_id: str, owner_id: str, expires_at: int, nonce: str,
+        task_fingerprint: str,
+    ) -> bytes:
+        payload = {
+            "task_id": task_id, "owner_id": owner_id,
+            "expires_at": expires_at, "nonce": nonce,
+            "task_fingerprint": task_fingerprint,
+        }
         return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
     def issue(self, task: Task, owner_id: str, *, now: int | None = None) -> ApprovalDecision:
@@ -43,9 +69,13 @@ class ApprovalAuthority:
         issued = int(time.time()) if now is None else now
         expires_at = issued + self.ttl_seconds
         nonce = secrets.token_urlsafe(24)
-        message = self._message(task.task_id, owner_id, expires_at, nonce)
+        try:
+            fingerprint = self._task_fingerprint(task)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Task payload must contain finite JSON-compatible values") from exc
+        message = self._message(task.task_id, owner_id, expires_at, nonce, fingerprint)
         signature = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
-        return ApprovalDecision(task.task_id, owner_id, expires_at, nonce, signature)
+        return ApprovalDecision(task.task_id, owner_id, expires_at, nonce, signature, fingerprint)
 
     def verify_and_consume(
         self, task: Task, decision: ApprovalDecision | None, owner_id: str,
@@ -58,8 +88,15 @@ class ApprovalAuthority:
             return False
         if not decision.nonce:
             return False
+        try:
+            fingerprint = self._task_fingerprint(task)
+        except (TypeError, ValueError):
+            return False
+        if not hmac.compare_digest(fingerprint, decision.task_fingerprint):
+            return False
         message = self._message(
-            decision.task_id, decision.owner_id, decision.expires_at, decision.nonce
+            decision.task_id, decision.owner_id, decision.expires_at,
+            decision.nonce, decision.task_fingerprint,
         )
         expected = hmac.new(self._secret, message, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, decision.signature):
