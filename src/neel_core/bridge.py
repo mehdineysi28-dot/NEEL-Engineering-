@@ -74,7 +74,7 @@ class BridgeStore:
     def claim(self, request_id: str, body_hash: str, nonce: str, now: int, client_id: str) -> dict[str, Any]:
         # Idempotency keys are scoped to the authenticated client.
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
-        with self._connect() as db:
+        with closing(self._connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("DELETE FROM used_nonces WHERE expires_at < ?", (now,))
             db.execute("DELETE FROM request_rate_events WHERE created_at < ?", (now - 60,))
@@ -120,11 +120,13 @@ class BridgeStore:
 
     def complete(self, request_id: str, response: dict[str, Any], client_id: str) -> None:
         storage_id = hashlib.sha256((client_id + "\0" + request_id).encode("utf-8")).hexdigest()
-        with self._connect() as db:
-            db.execute(
+        with closing(self._connect()) as db:
+            cursor = db.execute(
                 "UPDATE requests SET state='completed', response_json=? WHERE request_id=? AND state='pending'",
                 (json.dumps(response, ensure_ascii=False, separators=(",", ":")), storage_id),
             )
+            if cursor.rowcount != 1:
+                raise BridgeConflict("request is not pending or was already completed")
 
 
 def canonical_request(method: str, path: str, timestamp: str, nonce: str, body: bytes, key_id: str) -> bytes:
