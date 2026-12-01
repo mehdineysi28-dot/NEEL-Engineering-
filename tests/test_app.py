@@ -18,7 +18,9 @@ class AppFactoryTests(unittest.TestCase):
             with patch.dict(os.environ, env, clear=False):
                 app = build_bridge_from_environment()
             self.assertTrue(callable(app))
-            self.assertTrue((__import__("pathlib").Path(temp) / "bridge.sqlite3").exists())
+            state = __import__("pathlib").Path(temp)
+            self.assertTrue((state / "bridge.sqlite3").exists())
+            self.assertTrue((state / "approval_replay.sqlite3").exists())
 
     def test_rejects_missing_owner(self):
         env = {
