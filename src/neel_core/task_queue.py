@@ -148,9 +148,6 @@ class TaskQueue:
     def get(self, task_id: str) -> QueuedTask | None:
         with closing(self._connect()) as db:
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
-            self._record_event(db, task_id, row["status"], worker_id, row["attempts"], now,
-                               {"error": error} if error is not None else {"result_recorded": True})
-            db.commit()
             return self._item(row) if row else None
 
     def _recover_expired_locked(self, db: sqlite3.Connection, now: int, max_attempts: int) -> int:
@@ -235,6 +232,7 @@ class TaskQueue:
                 (now + lease_seconds, now, task_id, worker_id, now),
             )
             if cursor.rowcount != 1:
+                db.rollback()
                 raise ValueError("Task is not actively leased to this worker")
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
             self._record_event(db, task_id, "lease_renewed", worker_id, row["attempts"], now,
@@ -306,4 +304,7 @@ class TaskQueue:
             if cursor.rowcount != 1:
                 raise ValueError("Task is not leased to this worker or its lease has expired")
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
+            self._record_event(db, task_id, row["status"], worker_id, row["attempts"], now,
+                               {"error": error} if error is not None else {"result_recorded": True})
+            db.commit()
             return self._item(row)
