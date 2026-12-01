@@ -88,6 +88,23 @@ class TaskWorkerTests(unittest.TestCase):
         events = self.audit.path.read_text(encoding="utf-8")
         self.assertIn("worker_lease_renewed", events)
 
+    def test_worker_loop_survives_unexpected_run_once_error(self):
+        from unittest.mock import patch
+        import signal
+        handlers = {}
+        def fake_signal(sig, handler):
+            previous = handlers.get(sig, signal.SIG_DFL)
+            handlers[sig] = handler
+            return previous
+        def stop_after_error(_delay):
+            handlers[signal.SIGTERM](None, None)
+        with patch.object(self.worker, "run_once", side_effect=RuntimeError("temporary worker fault")), \
+             patch("neel_core.worker.signal.signal", side_effect=fake_signal), \
+             patch("neel_core.worker.time.sleep", side_effect=stop_after_error):
+            self.worker.run_forever(idle_seconds=0.1)
+        events = self.audit.path.read_text(encoding="utf-8")
+        self.assertIn("worker_loop_error", events)
+
     def test_worker_empty_queue_returns_false(self):
         self.assertFalse(self.worker.run_once())
 
