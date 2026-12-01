@@ -103,7 +103,15 @@ class TaskWorker:
             if risk != RiskLevel.SAFE:
                 approval = self.queue.take_approval(task.task_id)
                 if approval is None:
-                    raise RuntimeError("approved task lost its one-time owner approval; owner must approve again")
+                    self.queue.finish(
+                        task.task_id, self.worker_id,
+                        error="owner approval is unavailable; owner must approve again",
+                    )
+                    self.audit.record(
+                        "worker_owner_approval_missing", task_id=task.task_id,
+                        worker_id=self.worker_id,
+                    )
+                    return True
             result = self.engine.execute(task, handler, approval=approval)
         finally:
             stop.set()
