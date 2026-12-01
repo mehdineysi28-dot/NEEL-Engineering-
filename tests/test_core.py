@@ -1,4 +1,5 @@
 import json
+import os
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -104,6 +105,35 @@ class CoreTests(unittest.TestCase):
     def test_audit_rejects_empty_event_name(self):
         with self.assertRaises(ValueError):
             self.audit.record("  ")
+
+    def test_workspace_open_file_reads_regular_file(self):
+        guard = WorkspaceGuard(self.root / "secure-workspace")
+        with guard.open_file("note.txt", os.O_WRONLY | os.O_CREAT | os.O_TRUNC) as stream:
+            stream.write(b"safe")
+        with guard.open_file("note.txt") as stream:
+            self.assertEqual(stream.read(), b"safe")
+
+    def test_workspace_open_file_rejects_final_symlink(self):
+        outside = self.root / "outside-secret.txt"
+        outside.write_text("secret")
+        guard = WorkspaceGuard(self.root / "secure-workspace")
+        (guard.root / "link.txt").symlink_to(outside)
+        with self.assertRaises(WorkspaceViolation):
+            guard.open_file("link.txt")
+
+    def test_workspace_open_file_rejects_parent_symlink(self):
+        outside = self.root / "outside-dir"
+        outside.mkdir()
+        (outside / "secret.txt").write_text("secret")
+        guard = WorkspaceGuard(self.root / "secure-workspace")
+        (guard.root / "link-dir").symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(WorkspaceViolation):
+            guard.open_file("link-dir/secret.txt")
+
+    def test_workspace_open_file_rejects_parent_traversal(self):
+        guard = WorkspaceGuard(self.root / "secure-workspace")
+        with self.assertRaises(WorkspaceViolation):
+            guard.open_file("../outside.txt")
 
     def test_workspace_blocks_symlink_escape(self):
         outside = self.root / "outside"
