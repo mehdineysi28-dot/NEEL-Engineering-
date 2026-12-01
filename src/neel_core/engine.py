@@ -12,6 +12,10 @@ class TaskExecutionError(RuntimeError):
     pass
 
 
+class RetryableTaskError(TaskExecutionError):
+    """Handler signal for a transient failure that is safe to retry."""
+
+
 class TaskEngine:
     def __init__(
         self, audit_log: JsonlAuditLog, owner_id: str,
@@ -45,6 +49,9 @@ class TaskEngine:
         self.audit_log.record("task_started", task_id=task.task_id, risk=risk.value)
         try:
             output = handler(task)
+        except RetryableTaskError as exc:
+            self.audit_log.record("task_retryable_failure", task_id=task.task_id, error=str(exc))
+            raise
         except Exception as exc:
             self.audit_log.record("task_failed", task_id=task.task_id, error=str(exc))
             return TaskResult(task.task_id, TaskStatus.FAILED, risk, error=str(exc))
