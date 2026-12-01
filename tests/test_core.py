@@ -366,7 +366,23 @@ class DurableTaskQueueTests(unittest.TestCase):
         claimed = self.queue.claim("worker")
         self.assertIsNotNone(claimed)
         self.queue.finish(task.task_id, "worker", error="rejected")
-        self.assertIsNone(self.queue.take_approval(task.task_id))
+        self.assertIsNone(self.queue.take_approval(task.task_id, "worker"))
+
+    def test_owner_approval_can_only_be_consumed_by_active_lease_owner(self):
+        task = Task("Deploy", "deploy", {"environment": "staging"})
+        self.queue.enqueue(task)
+        decision = ApprovalDecision(
+            task_id=task.task_id, owner_id="owner", expires_at=2000,
+            nonce="lease-bound-nonce", signature="0" * 64, task_fingerprint="0" * 64,
+        )
+        self.queue.store_approval(task.task_id, decision, "owner")
+        self.assertIsNone(self.queue.take_approval(task.task_id, "worker-a"))
+        claimed = self.queue.claim("worker-a")
+        self.assertIsNotNone(claimed)
+        self.assertIsNone(self.queue.take_approval(task.task_id, "worker-b"))
+        consumed = self.queue.take_approval(task.task_id, "worker-a")
+        self.assertEqual(consumed, decision)
+        self.assertIsNone(self.queue.take_approval(task.task_id, "worker-a"))
 
     def test_only_active_lease_owner_can_renew(self):
         task = Task("Long calculation", "calculate", {"a": 1, "b": 2})
