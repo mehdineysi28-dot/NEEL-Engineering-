@@ -31,9 +31,12 @@ class TaskWorkerTests(unittest.TestCase):
         self.assertIn("worker_task_claimed", events)
         self.assertIn("worker_task_completed", events)
 
-    def test_worker_rejects_unregistered_operation_without_execution(self):
+    def test_worker_rejects_unregistered_operation_after_owner_approval(self):
         task = Task("Unknown", "shell", {"command": "unsafe"})
         self.queue.enqueue(task)
+        self.assertFalse(self.worker.run_once())
+        decision = self.authority.issue(task, "owner")
+        self.queue.store_approval(task.task_id, decision, "owner")
         self.worker.run_once()
         stored = self.queue.get(task.task_id)
         self.assertEqual(stored.status, "failed")
