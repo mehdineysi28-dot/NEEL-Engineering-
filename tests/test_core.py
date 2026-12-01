@@ -166,6 +166,21 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(WorkspaceViolation):
             guard.open_file("file.txt")
 
+    def test_workspace_ensure_parent_rejects_symlink_component(self):
+        outside = self.root / "outside-parent"
+        outside.mkdir()
+        guard = WorkspaceGuard(self.root / "parent-guard")
+        (guard.root / "link").symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(WorkspaceViolation):
+            guard.ensure_parent("link/new-file.txt")
+        self.assertFalse((outside / "new-file.txt").exists())
+
+    def test_workspace_ensure_parent_creates_nested_directories(self):
+        guard = WorkspaceGuard(self.root / "parent-create")
+        result = guard.ensure_parent("one/two/file.txt")
+        self.assertTrue((guard.root / "one" / "two").is_dir())
+        self.assertEqual(result, guard.root / "one" / "two" / "file.txt")
+
     def test_workspace_open_file_rejects_parent_traversal(self):
         guard = WorkspaceGuard(self.root / "secure-workspace")
         with self.assertRaises(WorkspaceViolation):
