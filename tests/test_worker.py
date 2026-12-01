@@ -46,6 +46,48 @@ class TaskWorkerTests(unittest.TestCase):
         self.assertEqual(stored.status, "failed")
         self.assertIn("division by zero", stored.error)
 
+    def test_worker_retries_only_explicit_transient_failures(self):
+        from neel_core.engine import RetryableTaskError
+        calls = []
+        def flaky(task):
+            calls.append(task.task_id)
+            if len(calls) == 1:
+                raise RetryableTaskError("temporary upstream timeout")
+            return {"ok": True}
+        self.worker.handlers["analyze_text"] = flaky
+        self.worker.max_attempts = 3
+        self.worker.retry_base_seconds = 1
+        self.worker.retry_max_seconds = 4
+        task = Task("Retry me", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        self.worker.run_once()
+        pending = self.queue.get(task.task_id)
+        self.assertEqual(pending.status, "pending")
+        self.assertEqual(pending.attempts, 1)
+        self.assertIn("temporary upstream timeout", pending.error)
+        self.assertFalse(self.worker.run_once())
+        self.now[0] += 1
+        self.worker.run_once()
+        done = self.queue.get(task.task_id)
+        self.assertEqual(done.status, "succeeded")
+        self.assertEqual(done.attempts, 2)
+        self.assertEqual(len(calls), 2)
+
+    def test_worker_renews_lease_during_long_running_handler(self):
+        import time
+        task = Task("Long", "analyze_text", {"text": "hello"})
+        self.queue.enqueue(task)
+        def slow(_task):
+            time.sleep(0.45)
+            return {"ok": True}
+        self.worker.handlers["analyze_text"] = slow
+        self.worker.lease_seconds = 1
+        self.worker.run_once()
+        stored = self.queue.get(task.task_id)
+        self.assertEqual(stored.status, "succeeded")
+        events = self.audit.path.read_text(encoding="utf-8")
+        self.assertIn("worker_lease_renewed", events)
+
     def test_worker_empty_queue_returns_false(self):
         self.assertFalse(self.worker.run_once())
 
