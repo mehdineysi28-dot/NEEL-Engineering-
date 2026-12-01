@@ -34,7 +34,8 @@ class MissionControlTests(unittest.TestCase):
 
     def test_path_allowlist_blocks_traversal_absolute_and_protected_paths(self):
         for path in ("../outside.py", "/etc/passwd", "tests/../../outside.py",
-                     ".git/config", "tests\\\\evil.py", "tests//test.py"):
+                     ".git/config", "tests/.git/config", "src/neel_core/.github/workflows/ci.yml",
+                     "tests/credentials/token.txt", "tests\\\\evil.py", "tests//test.py"):
             with self.subTest(path=path), self.assertRaises(MissionPolicyError):
                 self.policy.validate_path(path)
         with self.assertRaises(MissionPolicyError):
@@ -46,6 +47,19 @@ class MissionControlTests(unittest.TestCase):
         limited = MissionPolicy(("tests",), MissionBudget(max_files=1))
         with self.assertRaises(MissionPolicyError):
             limited.validate_paths(("tests/a.py", "tests/b.py"))
+
+    def test_path_budget_stops_consuming_oversized_iterables(self):
+        limited = MissionPolicy(("tests",), MissionBudget(max_files=1))
+        visited = []
+
+        def oversized_paths():
+            for path in ("tests/a.py", "tests/b.py", "tests/c.py"):
+                visited.append(path)
+                yield path
+
+        with self.assertRaises(MissionPolicyError):
+            limited.validate_paths(oversized_paths())
+        self.assertEqual(visited, ["tests/a.py", "tests/b.py"])
 
     def test_rejects_bool_as_integer_budget_and_budget_overflow(self):
         for kwargs in ({"max_files": True}, {"max_runtime_seconds": 0},
@@ -90,6 +104,20 @@ class MissionControlTests(unittest.TestCase):
         with self.assertRaises(MissionPolicyError):
             transition_mission(MissionState.RUNNING, MissionState.COMPLETED,
                                elapsed_seconds=-1, budget=MissionBudget())
+        for invalid_elapsed in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(invalid_elapsed=invalid_elapsed), self.assertRaises(MissionPolicyError):
+                transition_mission(
+                    MissionState.RUNNING, MissionState.COMPLETED,
+                    elapsed_seconds=invalid_elapsed, budget=MissionBudget(),
+                )
+
+    def test_planned_mission_cannot_be_timed_out_before_execution(self):
+        budget = MissionBudget(max_runtime_seconds=10)
+        with self.assertRaises(MissionPolicyError):
+            transition_mission(
+                MissionState.PLANNED, MissionState.TIMED_OUT,
+                elapsed_seconds=10, budget=budget,
+            )
 
 
 if __name__ == "__main__":
