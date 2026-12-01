@@ -125,7 +125,7 @@ class TaskWorkerTests(unittest.TestCase):
         stored = self.queue.get(task.task_id)
         self.assertEqual(stored.status, "succeeded")
         self.assertEqual(calls, [task.task_id])
-        self.assertIsNone(self.queue.take_approval(task.task_id))
+        self.assertIsNone(self.queue.take_approval(task.task_id, self.worker.worker_id))
 
     def test_sensitive_operation_waits_for_approval_instead_of_failing(self):
         task = Task("Deploy", "deploy", {"environment": "production"})
