@@ -66,7 +66,9 @@ jobs:
                   "assert not Path('/host-should-not-exist').exists(); "
                   "print('BWRAP_NAMESPACE_AND_WORKSPACE_WRITE_OK')"
               ])
-              print(result.stdout)
+              print("returncode:", result.returncode, flush=True)
+              print("stdout:", result.stdout, flush=True)
+              print("stderr:", result.stderr, flush=True)
               if result.returncode != 0 or "BWRAP_NAMESPACE_AND_WORKSPACE_WRITE_OK" not in result.stdout:
                   raise SystemExit("Bubblewrap runtime probe failed")
           PY
