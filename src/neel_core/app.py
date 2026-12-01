@@ -35,8 +35,7 @@ def build_bridge_from_environment() -> NEELBridge:
         ),
     )
     task_queue = TaskQueue(state_dir / "tasks.sqlite3")
-    app = NEELBridge.from_environment(engine, store, audit)
-    app.task_queue = task_queue
+    app = NEELBridge.from_environment(engine, store, audit, task_queue=task_queue)
     app.task_worker = TaskWorker(
         task_queue, engine, audit,
         worker_id=os.environ.get("NEEL_WORKER_ID", f"neel-worker-{os.getpid()}"),
