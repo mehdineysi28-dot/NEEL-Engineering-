@@ -149,6 +149,22 @@ class TaskQueue:
             db.commit()
             return self._item(claimed)
 
+    def renew_lease(self, task_id: str, worker_id: str, *, lease_seconds: int = 60) -> QueuedTask:
+        """Extend an active lease only for its current owner, before it expires."""
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or not 1 <= lease_seconds <= 3600:
+            raise ValueError("lease_seconds must be an integer from 1 to 3600")
+        now = int(self.clock())
+        with closing(self._connect()) as db:
+            cursor = db.execute(
+                """UPDATE queued_tasks SET lease_until=?, updated_at=?
+                WHERE task_id=? AND status='running' AND worker_id=? AND lease_until > ?""",
+                (now + lease_seconds, now, task_id, worker_id, now),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError("Task is not actively leased to this worker")
+            row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
+            return self._item(row)
+
     def finish(
         self, task_id: str, worker_id: str, *, result: object = None,
         error: str | None = None,
