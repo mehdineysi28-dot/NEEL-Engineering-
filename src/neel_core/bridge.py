@@ -404,7 +404,7 @@ class NEELBridge:
                 self.store.complete(request_id, response, key_id)
                 self.audit.record("bridge_request_completed", request_id=request_id, client_id=key_id, task_id=result["task_id"])
                 return self._respond(start_response, "200 OK", response)
-            except Exception as exc:
+            except ValueError as exc:
                 response = {"request_id": request_id, "status": "failed", "error": str(exc)}
                 self.store.complete(request_id, response, key_id)
                 self.audit.record("bridge_request_failed", request_id=request_id, client_id=key_id, error=str(exc))
@@ -415,8 +415,11 @@ class NEELBridge:
             return self._respond(start_response, "409 Conflict", {"error": str(exc)})
         except BridgeRateLimitError as exc:
             return self._respond(start_response, "429 Too Many Requests", {"error": str(exc)})
-        except Exception:
-            self.audit.record("bridge_internal_error", path=path)
+        except Exception as exc:
+            self.audit.record(
+                "bridge_internal_error", path=path,
+                error_type=type(exc).__name__,
+            )
             return self._respond(start_response, "500 Internal Server Error", {"error": "internal_error"})
 
     @staticmethod
