@@ -52,6 +52,7 @@ class TaskWorkerTests(unittest.TestCase):
     def test_sensitive_operation_is_blocked_by_engine_approval_gate(self):
         task = Task("Deploy", "deploy", {"environment": "production"})
         self.queue.enqueue(task)
+        self.worker.handlers["deploy"] = lambda item: {"deployed": True}
         self.worker.run_once()
         stored = self.queue.get(task.task_id)
         self.assertEqual(stored.status, "failed")
