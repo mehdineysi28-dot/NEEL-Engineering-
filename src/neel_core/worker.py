@@ -106,7 +106,7 @@ class TaskWorker:
         return result
 
     def run_once(self) -> bool:
-        item = self.queue.claim(self.worker_id, lease_seconds=self.lease_seconds)
+        item = self.queue.claim(self.worker_id, lease_seconds=self.lease_seconds, max_attempts=self.max_attempts)
         if item is None:
             return False
         task = item.task
