@@ -156,10 +156,26 @@ class TaskWorker:
         previous = {}
         for sig in (signal.SIGINT, signal.SIGTERM):
             previous[sig] = signal.signal(sig, stop)
+        consecutive_failures = 0
         try:
             while not stopping:
-                if not self.run_once():
-                    time.sleep(idle_seconds)
+                try:
+                    did_work = self.run_once()
+                    consecutive_failures = 0
+                    if not did_work:
+                        time.sleep(idle_seconds)
+                except Exception as exc:
+                    consecutive_failures = min(consecutive_failures + 1, 8)
+                    try:
+                        self.audit.record(
+                            "worker_loop_error", worker_id=self.worker_id,
+                            error_type=type(exc).__name__,
+                            consecutive_failures=consecutive_failures,
+                        )
+                    except Exception:
+                        pass
+                    delay = min(idle_seconds * (2 ** (consecutive_failures - 1)), 30.0)
+                    time.sleep(delay)
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
