@@ -58,8 +58,8 @@ class WorkspaceGuard:
                 raise WorkspaceViolation("Workspace target must be a regular file")
             return os.fdopen(file_fd, "r+b" if flags & os.O_RDWR else "wb" if flags & os.O_WRONLY else "rb")
         except OSError as exc:
-            if exc.errno in (getattr(os, "ELOOP", 40), 40):
-                raise WorkspaceViolation("Symbolic links are not allowed in workspace paths") from exc
+            if exc.errno in (getattr(os, "ELOOP", 40), 40, getattr(os, "ENOTDIR", 20), 20):
+                raise WorkspaceViolation("Symbolic links or non-directory path components are not allowed") from exc
             raise
         finally:
             os.close(dir_fd)
