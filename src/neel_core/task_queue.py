@@ -45,10 +45,14 @@ class TaskQueue:
                 lease_until INTEGER,
                 result_json TEXT,
                 error TEXT,
+                available_at INTEGER NOT NULL DEFAULT 0,
                 created_at INTEGER NOT NULL,
                 updated_at INTEGER NOT NULL
             )""")
-            db.execute("CREATE INDEX IF NOT EXISTS idx_queued_tasks_claim ON queued_tasks(status, created_at)")
+            columns = {row["name"] for row in db.execute("PRAGMA table_info(queued_tasks)")}
+            if "available_at" not in columns:
+                db.execute("ALTER TABLE queued_tasks ADD COLUMN available_at INTEGER NOT NULL DEFAULT 0")
+            db.execute("CREATE INDEX IF NOT EXISTS idx_queued_tasks_claim ON queued_tasks(status, available_at, created_at)")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
@@ -131,7 +135,7 @@ class TaskQueue:
                 (now, now),
             )
             row = db.execute(
-                "SELECT task_id FROM queued_tasks WHERE status='pending' ORDER BY created_at, task_id LIMIT 1"
+                "SELECT task_id FROM queued_tasks WHERE status='pending' AND available_at <= ? ORDER BY available_at, created_at, task_id LIMIT 1", (now,)
             ).fetchone()
             if row is None:
                 db.commit()
@@ -164,6 +168,42 @@ class TaskQueue:
                 raise ValueError("Task is not actively leased to this worker")
             row = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
             return self._item(row)
+
+    def retry(
+        self, task_id: str, worker_id: str, *, error: str,
+        max_attempts: int = 3, delay_seconds: int = 5,
+    ) -> QueuedTask:
+        """Retry only an explicitly classified transient failure with bounded delay."""
+        if not isinstance(error, str) or not error.strip() or len(error) > 2000:
+            raise ValueError("error must be a non-empty string up to 2000 characters")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts must be an integer from 1 to 10")
+        if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, int) or not 1 <= delay_seconds <= 3600:
+            raise ValueError("delay_seconds must be an integer from 1 to 3600")
+        now = int(self.clock())
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT attempts FROM queued_tasks WHERE task_id=? AND status='running' AND worker_id=? AND lease_until > ?",
+                (task_id, worker_id, now),
+            ).fetchone()
+            if row is None:
+                db.rollback()
+                raise ValueError("Task is not actively leased to this worker")
+            exhausted = row["attempts"] >= max_attempts
+            cursor = db.execute(
+                """UPDATE queued_tasks SET status=?, worker_id=NULL, lease_until=NULL,
+                error=?, available_at=?, updated_at=?
+                WHERE task_id=? AND status='running' AND worker_id=? AND lease_until > ?""",
+                ("failed" if exhausted else "pending", error,
+                 now if exhausted else now + delay_seconds, now, task_id, worker_id, now),
+            )
+            if cursor.rowcount != 1:
+                db.rollback()
+                raise ValueError("Task lease changed while scheduling retry")
+            updated = db.execute("SELECT * FROM queued_tasks WHERE task_id=?", (task_id,)).fetchone()
+            db.commit()
+            return self._item(updated)
 
     def finish(
         self, task_id: str, worker_id: str, *, result: object = None,
