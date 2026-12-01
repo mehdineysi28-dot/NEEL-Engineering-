@@ -56,7 +56,7 @@ class TaskWorkerTests(unittest.TestCase):
         self.worker.run_once()
         stored = self.queue.get(task.task_id)
         self.assertEqual(stored.status, "failed")
-        self.assertIn("approval", stored.error.lower())
+        self.assertIn("owner signature", stored.error.lower())
 
 
 if __name__ == "__main__":
