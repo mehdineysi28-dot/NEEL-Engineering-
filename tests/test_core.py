@@ -95,6 +95,16 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(rows[0]["event"], "task_received")
         self.assertEqual(rows[-1]["event"], "task_succeeded")
 
+    def test_audit_fields_cannot_spoof_reserved_metadata(self):
+        with self.assertRaises(ValueError):
+            self.audit.record("legitimate_event", event="forged_event")
+        with self.assertRaises(ValueError):
+            self.audit.record("legitimate_event", timestamp="1900-01-01T00:00:00Z")
+
+    def test_audit_rejects_empty_event_name(self):
+        with self.assertRaises(ValueError):
+            self.audit.record("  ")
+
     def test_workspace_blocks_symlink_escape(self):
         outside = self.root / "outside"
         outside.mkdir()
