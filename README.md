@@ -83,3 +83,11 @@ python -m neel_core.worker
 - workspace باید از قبل وجود داشته و خودش symlink نباشد؛ پوشه جدا و دورریختنی برای هر مأموریت توصیه می‌شود.
 
 این ماژول هنوز به TaskWorker متصل نشده و هیچ handler دلخواه یا کد تولیدشده‌ای را اجرا نمی‌کند. محدودیت‌های RLIMIT عمدتاً per-process/per-UID هستند و جایگزین محدودیت تجمیعی cgroup برای RAM/CPU/PID نیستند؛ بنابراین این نسخه را Sandbox کامل یا مناسب کد نامطمئن تلقی نکنید. کارایی واقعی namespace و سیاست‌های میزبان باید روی Linux runner دارای Bubblewrap آزمایش شود؛ تست‌های فعلی فقط سیاست ساخت فرمان، تنظیم RLIMIT و رفتار fail-closed را بررسی می‌کنند.
+
+
+### نتیجه آزمایش واقعی Bubblewrap در GitHub-hosted runner
+- یک job جداگانه `sandbox-runtime-probe` اضافه شده که Bubblewrap و prlimit واقعی را نصب/بررسی و سپس اجرای واقعی namespace و نوشتن در workspace را امتحان می‌کند؛ این job با `continue-on-error` اجرا می‌شود تا محدودیت محیط runner، تست‌های اصلی پروژه را پنهان یا سبز/قرمز نکند.
+- آزمایش واقعی روی GitHub-hosted Ubuntu runner ناموفق بود: `bwrap: Creating new namespace failed: Resource temporarily unavailable`. ابزارها نصب بودند، اما runner نتوانست namespace لازم را ایجاد کند.
+- این نتیجه نشان می‌دهد این runner برای اجرای Bubblewrap در وضعیت فعلی مناسب نیست؛ **Sandbox عملیاتی اثبات نشده و نیل نباید کد نامطمئن را اجرا کند**. این شکست با fail-closed بودن طراحی سازگار است؛ هیچ اجرای بدون Sandbox انجام نشد.
+- تست‌های واحد شامل بررسی هویت inode پوشه workspace و رد جایگزینی مسیر با symlink هستند؛ اما این تست‌ها جایگزین آزمون واقعی روی میزبان مجاز نیستند.
+- برای آزمون واقعی بعدی به Linux host/runner اختصاصی نیاز است که user namespace و Bubblewrap را مجاز کند؛ هیچ runner جدید یا سرویس پولی در این تغییر فعال نشده است.
