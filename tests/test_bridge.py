@@ -157,6 +157,31 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(status, "400 Bad Request")
         self.assertIn("only", response["error"])
 
+    def test_authenticated_client_rate_limit_is_enforced(self):
+        limited_store = BridgeStore(self.root / "limited-bridge.sqlite3", rate_limit_per_minute=1)
+        self.app.store = limited_store
+        first_status, _ = self.call(
+            body=json.dumps({
+                "request_id": "limited-request-1",
+                "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "one"}},
+            }).encode(),
+            nonce="nonce_limited_test_0001",
+        )
+        second_status, response = self.call(
+            body=json.dumps({
+                "request_id": "limited-request-2",
+                "task": {"title": "Count", "operation": "analyze_text", "payload": {"text": "two"}},
+            }).encode(),
+            nonce="nonce_limited_test_0002",
+        )
+        self.assertEqual(first_status, "200 OK")
+        self.assertEqual(second_status, "429 Too Many Requests")
+        self.assertIn("rate limit", response["error"])
+
+    def test_bridge_rejects_invalid_rate_limit_configuration(self):
+        with self.assertRaises(ValueError):
+            BridgeStore(self.root / "invalid-rate.sqlite3", rate_limit_per_minute=0)
+
     def test_bridge_rejects_empty_client_key_id(self):
         with self.assertRaises(ValueError):
             NEELBridge(self.engine, self.store, self.audit, {"": self.secret})
