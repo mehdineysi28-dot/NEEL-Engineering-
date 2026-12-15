@@ -1,0 +1,13 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="line-height:2.1;max-width:800px">
+<p>اگر این سیستم اینترنت ندارد یا دانلود مدام قطع می‌شود: روی یک سیستم دیگر مدل را دانلود کنید،
+در فهرست مدل‌ها عملیات «ساخت بستهٔ آفلاین (zip)» را بزنید و فایل را اینجا بارگذاری کنید.</p>
+<p>برای فایل‌های خیلی بزرگ، دستور خط فرمان سریع‌تر است:
+<code dir="ltr">python manage.py zaal_models import D:\zaal-stt-whisper-turbo.zip</code></p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{{ form.as_p }}
+<input type="submit" value="نصب">
+</form>
+</div>
+{% endblock %}

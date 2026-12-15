@@ -1,0 +1,150 @@
+{
+  "$comment": "Bron van waarheid voor de labels van deze repository. Zie .github/workflows/label-sync.yml voor het waarom, de synchronisatieregels en wat er bewust NIET gebeurt (verwijderen). Contract per label: name (uniek), color (6 hexcijfers, zonder #), description (max 100 tekens).",
+  "labels": [
+    {
+      "name": "bug",
+      "color": "d73a4a",
+      "description": "Something isn't working"
+    },
+    {
+      "name": "enhancement",
+      "color": "a2eeef",
+      "description": "New feature or request"
+    },
+    {
+      "name": "feedback",
+      "color": "c5def5",
+      "description": "Vraag of opmerking uit de feedbackknop (via Open Feedback Studio)"
+    },
+    {
+      "name": "area:reporting",
+      "color": "1d76db",
+      "description": "rapporten, printen, PDF-export, papierformaten, legenda, rapportageperiodes"
+    },
+    {
+      "name": "area:display",
+      "color": "bf3989",
+      "description": "visuele fouten: overloop, tooltips, thema, uitlijning, tekstgrootte"
+    },
+    {
+      "name": "area:resources",
+      "color": "0e8a16",
+      "description": "resourcebibliotheek, toewijzing, histogram, bezetting, capaciteit"
+    },
+    {
+      "name": "area:table-wbs",
+      "color": "fbca04",
+      "description": "tabel/WBS bewerken, invoegen, toetsenbordnavigatie, kolommen, filters"
+    },
+    {
+      "name": "area:relations",
+      "color": "d93f0b",
+      "description": "afhankelijkheden: types, lag, tekenen, bewerken, navigeren"
+    },
+    {
+      "name": "area:gantt-navigation",
+      "color": "006b75",
+      "description": "scrollen, zoomen, slepen, split view, minimap"
+    },
+    {
+      "name": "area:scheduling",
+      "color": "5319e7",
+      "description": "CPM, speling, oprollen verzameltaken, kalenders, gesplitste taken"
+    },
+    {
+      "name": "area:docs",
+      "color": "6a737d",
+      "description": "help, wegwijs, voorbeeldprojecten, vertaling van content"
+    },
+    {
+      "name": "area:reliability",
+      "color": "b60205",
+      "description": "opslaan, automatisch opslaan, herstel, documentlevenscyclus"
+    },
+    {
+      "name": "area:interop",
+      "color": "8b572a",
+      "description": "import/export: MSPDI, MPP, XER, P6, IFC, CSV/XLSX"
+    },
+    {
+      "name": "needs-triage",
+      "color": "e99695",
+      "description": "Nog niet beoordeeld; de eerste stap voor elk nieuw issue van buiten"
+    },
+    {
+      "name": "needs-info",
+      "color": "fef2c0",
+      "description": "Wacht op meer informatie van de melder"
+    },
+    {
+      "name": "ready-for-agent",
+      "color": "c2e0c6",
+      "description": "Volledig beschreven; een agent kan het zelfstandig oppakken"
+    },
+    {
+      "name": "ready-for-human",
+      "color": "bfdadc",
+      "description": "Vraagt werk of een besluit van een mens"
+    },
+    {
+      "name": "wontfix",
+      "color": "ffffff",
+      "description": "Wordt niet opgepakt"
+    },
+    {
+      "name": "in-progress",
+      "color": "c5def5",
+      "description": "Iemand werkt eraan (claim); haal het label weg als het werk stopt"
+    },
+    {
+      "name": "agent-ticket",
+      "color": "d4c5f9",
+      "description": "Aangemaakt door een agent (to-spec, to-tickets, wayfinder), niet door een gebruiker"
+    },
+    {
+      "name": "wayfinder:map",
+      "color": "f9d0c4",
+      "description": "Wayfinder-kaart: bestemming, besluiten en open vragen van één onderzoek"
+    },
+    {
+      "name": "wayfinder:research",
+      "color": "f9d0c4",
+      "description": "Wayfinder-vraag: uitzoeken in code, docs of op het web"
+    },
+    {
+      "name": "wayfinder:prototype",
+      "color": "f9d0c4",
+      "description": "Wayfinder-vraag: beantwoorden met een snel prototype"
+    },
+    {
+      "name": "wayfinder:grilling",
+      "color": "f9d0c4",
+      "description": "Wayfinder-vraag: beantwoorden in een gesprek met de maintainer"
+    },
+    {
+      "name": "wayfinder:task",
+      "color": "f9d0c4",
+      "description": "Wayfinder-vraag: een kleine klus die het onderzoek verder helpt"
+    },
+    {
+      "name": "browsertests",
+      "color": "0e8a16",
+      "description": "Draait de browsersuite in de CI op deze PR, ook bij elke volgende push"
+    },
+    {
+      "name": "browsertests-reparatie",
+      "color": "b60205",
+      "description": "De reparatie van de browsertests loopt; zolang dit issue open is, wacht de release"
+    },
+    {
+      "name": "good first issue",
+      "color": "7057ff",
+      "description": "Geschikt als eerste bijdrage aan het project"
+    },
+    {
+      "name": "help wanted",
+      "color": "008672",
+      "description": "Hulp van buiten is welkom"
+    }
+  ]
+}

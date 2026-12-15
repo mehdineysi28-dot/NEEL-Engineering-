@@ -1,0 +1,71 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_courseformat/local/content/cm/groupmode_info
+
+    Container to display group mode information on the course page.
+
+    Example context (json):
+    {
+        "activityname": "Course announcements",
+        "groupicon": "i/groupv",
+        "groupalt": "Visible groups",
+        "triggerlabel": "Visible",
+        "accessiblename": "Group mode: Visible groups",
+        "reactprops": "{\"cmid\":42,\"value\":2,\"options\":[]}",
+        "dropwdown": {
+            "buttoncontent": "Visible groups",
+            "choices": {"hasoptions": true, "options": []}
+        }
+    }
+}}
+{{#isInteractive}}
+    {{#react}}
+    {
+        "component": "@moodle/lms/core_course/local/cm/GroupModeDropdown",
+        "props": {{{reactprops}}}
+    }
+    {{#dropwdown}}
+        {{< core/local/dropdown/status}}
+            {{$ buttonclasses }}{{!
+                }}groupmode-information groupmode-trigger mds-btn btn btn-outline-secondary mds-btn--size-md mds-dropdown-trigger{{!
+            }}{{/ buttonclasses }}
+            {{$ buttoncontent }}
+                <span class="visually-hidden">{{accessiblename}}</span>
+                {{{groupicon}}}
+                <span class="groupmode-icon-info" aria-hidden="true">{{triggerlabel}}</span>
+                <i class="mds-dropdown-trigger__chevron" aria-hidden="true"></i>
+            {{/ buttoncontent }}
+        {{/ core/local/dropdown/status}}
+    {{/dropwdown}}
+    {{/react}}
+{{/isInteractive}}
+{{^isInteractive}}
+    <div
+        data-region="groupmode-information"
+        data-activityname="{{activityname}}"
+        class="groupmode-information d-flex align-items-center"
+    >
+        {{! Tooltip on a wrapper: aria-describedby stays off the indicator, and focusin still bubbles up to it. }}
+        <span class="d-inline-flex" data-bs-toggle="tooltip" data-bs-title="{{groupalt}}">
+            <span class="groupmode-indicator d-inline-flex align-items-center" tabindex="0">
+                <span class="d-inline-flex" aria-hidden="true">{{{groupicon}}}</span>
+                <span class="visually-hidden">{{accessiblename}}</span>
+            </span>
+        </span>
+    </div>
+{{/isInteractive}}

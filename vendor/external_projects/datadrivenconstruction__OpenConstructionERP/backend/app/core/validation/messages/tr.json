@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Taahhüt edilen tutar hiçbir maliyet kalemine atanmamış.",
+      "suggestion": "Sözleşme veya sipariş satırlarını maliyet kalemlerine bağlayın, böylece tutar doğru yerde görünür."
+    },
+    "certified_over_committed": {
+      "fail": "Onaylanan hakediş, ihale bedeli ile onaylı değişikliklerin toplamını aşıyor.",
+      "suggestion": "Ek işi kapsayan değişikliği onaylayın veya hakedişi kontrol edin."
+    },
+    "forecast_over_plan": {
+      "fail": "Tahmin, planlanan tutarın üzerinde.",
+      "suggestion": "Tahminin kaynağını kontrol edin; tasarruf bekliyorsanız gerekçesiyle manuel tahmin girin."
+    },
+    "forecast_over_target": {
+      "fail": "Tahmin, bu maliyet satırındaki kalemlerin hedef maliyetinin üzerinde.",
+      "suggestion": "Siparişleri ve taşeron sözleşmelerini hedef fiyatlarla karşılaştırın; hedef artık tutmuyorsa gerekçeli bir manuel tahmin girin."
+    },
+    "partly_awarded": {
+      "fail": "Planlanan tutarın yalnızca bir kısmı ihale edilmiş; tahminde henüz ihale edilecek işler eksik olabilir.",
+      "suggestion": "Bu kalemde ihale edilecek iş kaldıysa manuel tahmin girin."
+    },
+    "pending_changes": {
+      "fail": "Değişiklik emirleri karar bekliyor.",
+      "suggestion": "Bekleyen değişiklik emirleri hakkında karar verin; tahmin bunları henüz içermiyor."
+    },
+    "snapshot_stale": {
+      "fail": "Bir aydan uzun süredir tahmin kaydedilmedi.",
+      "suggestion": "Maliyet geçmişi okunabilir kalsın diye bir tahmin anlık görüntüsü kaydedin."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "{code} hesap kodu maliyet yapısında birden fazla kez geçiyor.",
+      "suggestion": "Kod başına tek hesap bırakın ve maliyet kalemlerini ona taşıyın."
+    },
+    "mixed_standard": {
+      "fail": "Maliyet yapısı kod listelerini karıştırıyor: {standards}.",
+      "suggestion": "Yapıyı tek bir kod listesinden kurun; diğer kodları ona eşleyin."
+    },
+    "account_parent_cycle": {
+      "fail": "{code} hesabı, {count} hesap üzerinden kendi atası.",
+      "suggestion": "Bu hesaplardan birine döngü dışında bir üst hesap verin."
+    },
+    "account_too_deep": {
+      "fail": "{code} hesabı {level}. seviyede, kod listesinin {max} seviyesinden daha derinde.",
+      "suggestion": "Hesabı kod listesinin derinliği içinde bir üst hesaba bağlayın."
+    },
+    "no_account": {
+      "fail": "{amount} değerindeki {count} maliyet kalemi hiçbir hesapta değil (ilki: {code}).",
+      "suggestion": "Bu pozlara yapının kod listesinden bir kod verin veya maliyet kalemlerini bir hesaba atayın."
+    },
+    "invalid_account": {
+      "fail": "{amount} değerindeki {count} maliyet kalemi kapalı bir hesapta veya kayıt kabul etmeyen bir hesapta (ilki: {code}).",
+      "suggestion": "Maliyet kalemlerini kayıt kabul eden açık bir hesaba taşıyın."
+    },
+    "own_amount_on_parent": {
+      "fail": "{code} hesabının alt hesapları var ve ayrıca kendi tutarı da var: {amount}.",
+      "suggestion": "Kendi tutarını bir alt hesaba taşıyın veya bilinçli bir ödenek olarak bırakın."
+    },
+    "rollup_mismatch": {
+      "fail": "Yapı toplamı {reported}, parçalarının toplamı {expected} ile {difference} farklı.",
+      "suggestion": "Yapıyı yeniden yükleyin; fark sürerse üst hesabı eksik hesapları kontrol edin."
+    },
+    "allocation_incomplete": {
+      "fail": "{ordinal} pozunun paylarının toplamı {expected}{unit} yerine {total}{unit} ediyor.",
+      "suggestion": "Payları, pozun tamamı dağıtılacak şekilde, ne fazla ne eksik olacak biçimde düzeltin."
+    },
+    "allocation_mixed_modes": {
+      "fail": "{ordinal} pozu kısmen yüzdeyle, kısmen miktarla bölünmüş.",
+      "suggestion": "Pozu yalnızca tek bir yöntemle bölün."
+    },
+    "vector_not_inherited": {
+      "fail": "{code} sözleşme satırı, metraj pozunun dağıtılmadığı bir maliyet kaleminde duruyor.",
+      "suggestion": "Satırı pozun maliyet kalemlerine geri alın veya sapmayı gerekçesiyle kaydedin."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "\"{markup}\" risk payı, \"{profit}\" kâr kalemini zaten içeren bir matrah üzerinden hesaplanıyor; böylece risk için ayrılan tutara kâr marjı uygulanıyor",
+      "suggestion": "Piyasanın standart yöntemi riski bilinçli olarak genel gider ve kârdan sonra konumlandırmıyorsa bu kalemi doğrudan maliyete uygulayın"
+    },
+    "order_is_declared": {
+      "fail": "Sıralamadaki {order} konumu birden fazla ilave kaleminde kullanılıyor: {markups}",
+      "suggestion": "Hangi kalemin hangisinin üzerine hesaplandığının tesadüfe kalmaması için her ilave kalemine ayrı bir sıra verin"
+    },
+    "percentage_within_band": {
+      "fail": "\"{markup}\", {category} kalemi olarak %{percentage}; 0 ile %{ceiling} arasındaki makul aralığın dışında",
+      "suggestion": "Ondalık ayıracı kontrol edin. Her durumda kalem, girildiği değer üzerinden fiyatlandırılır"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "\"{markup}\", \"{apply_to}\" üzerine uygulanıyor ancak öncesinde kalem yok; bu yüzden yalnızca doğrudan maliyet üzerinden hesaplanıyor",
+      "suggestion": "Üzerine hesaplanması gereken kalemlerden sonraya taşıyın veya doğrudan maliyete uygulayın"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" birim fiyat listesine karşı {percentage}% ile teklif veriyor; bu, ±{band}% olan makul aralığın dışında",
+      "duplicate": "\"{markup}\", \"{other}\" ile aynı kapsam üzerinde ikinci bir ihale primi veya indirimi; bu yüzden ikisi birleşerek uygulanır",
+      "suggestion": "Her metraj veya bölümde tek bir prim veya indirim bulundurun; işaretini ve ondalık ayracını kontrol edin. Satır her durumda girildiği gibi fiyatlandırılır"
+    }
+  },
+  "common": {
+    "ok": "Uygun"
+  },
+  "export": {
+    "generated": "Oluşturuldu",
+    "content_digest": "İçerik özeti"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "{worker} çalışanına bu gün için {hours} saat kaydedilmiş; {max} saat sınırı aşılıyor",
+      "suggestion": "Göndermeden önce saatleri doğru güne veya çalışana dağıtın"
+    },
+    "line_complete": {
+      "fail": "{line} satırı eksik: {reason}",
+      "labour_xor_plant": "işçilik veya makineden yalnızca biri kaydedilmelidir; ikisi birden veya hiçbiri olamaz",
+      "hours_positive": "saat sıfırdan büyük olmalıdır",
+      "cost_code_required": "maliyet kodu gereklidir",
+      "suggestion": "Puantajı göndermeden önce satırı tamamlayın"
+    },
+    "cost_code_resolves": {
+      "fail": "{line} satırındaki '{code}' kodu, bu projedeki hiçbir keşif pozuna veya iş kırılım yapısına (WBS) karşılık gelmiyor",
+      "suggestion": "Proje keşfinde bulunan bir maliyet kodu veya WBS seçin"
+    },
+    "daywork_needs_variation": {
+      "fail": "{line} yevmiyeli iş satırı açık bir değişiklik emrine bağlı değil",
+      "suggestion": "Yevmiyeli işi, yapılmasının talimatlandırıldığı değişiklik emrine bağlayın"
+    },
+    "plant_needs_equipment": {
+      "fail": "{line} makine satırında ekipman belirtilmemiş",
+      "suggestion": "Makine saatlerinin maliyetlendirilmesi için makineyi ekleyin"
+    },
+    "approved_immutable": {
+      "fail": "Bu puantajın durumu {status}; düzenlenemez",
+      "suggestion": "Onaylanan saatleri düzeltmek için ters kayıt niteliğinde bir puantaj girin"
+    },
+    "offline_clock_plausible": {
+      "fail": "Bu günü kaydeden cihazın saati sunucunun saatinden {minutes} dakika ilerideydi",
+      "suggestion": "Kayıt zamanlarının doğru sırada okunabilmesi için cihaz saatini ayarlayın"
+    },
+    "offline_sync_delay": {
+      "fail": "Bu iş günü {date} tarihinde gerçekleşti ancak ofise {days} gün sonra ulaştı",
+      "suggestion": "Onaylamadan önce saatleri ilgili günün kayıtlarıyla karşılaştırın; hakediş dönemi kapanmış olabilir"
+    },
+    "outdoor_heat_ban": {
+      "fail": "{line}. satır, {date} tarihinde {start} - {end} arası çalışma kaydediyor; bu, {ban_from} - {ban_to} arasındaki öğle saatlerinde açık havada çalışma yasağı kapsamına giriyor",
+      "suggestion": "Bu iş açık havada doğrudan güneş altında yapıldıysa yasak saatlerin dışına alın; kapalı alandaki işler ve muaf sektörler etkilenmez"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} saat {time} itibarıyla şantiye çitinin {distance} m dışından giriş yaptı ve hiçbir amir bunu onaylamadı",
+      "suggestion": "Bir amirden, gerekçesiyle birlikte giriş kaydını onaylamasını veya reddetmesini isteyin"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} için {first} ve {second} saatlerinde başlayan vardiyalar birbiriyle çakışıyor",
+      "suggestion": "Vardiyalar çakışmayacak şekilde giriş veya çıkış saatlerini düzeltin"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} saat {time} itibarıyla giriş yaptı ve hiç çıkış yapmadı",
+      "suggestion": "Çıkış saatini kaydedin veya vardiyayı puantaj kaydına elle girin"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} metraj önerisi hâlâ inceleme bekliyor ve burada fiyatlandırılmıyor",
+      "suggestion": "Onaylanan miktarların çizimle eşleşmesi için inceleme kuyruğunu tamamlayın"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "{ordinal} pozunun miktarı sıfır veya eksik olamaz",
+      "suggestion": "0'dan büyük bir miktar girin"
+    },
+    "position_has_unit_rate": {
+      "fail": "{ordinal} pozuna birim fiyat atanmalıdır",
+      "suggestion": "Maliyet veritabanından bir fiyat atayın"
+    },
+    "position_has_description": {
+      "fail": "{ordinal} pozunun açıklaması boş olamaz"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "'{ordinal}' sıra numarası {count} pozda yineleniyor"
+    },
+    "unit_rate_in_range": {
+      "fail": "{ordinal} pozu: {rate} fiyatı >{threshold} (medyanın 5 katı)",
+      "suggestion": "Bu birim fiyatı doğrulayın; olağandışı yüksek"
+    },
+    "negative_values": {
+      "fail": "{ordinal} pozunda negatif değer var: {details}",
+      "suggestion": "Negatif değerleri düzeltin; pozitif sayılar kullanın"
+    },
+    "unrealistic_rate": {
+      "fail": "{ordinal} pozu: {details}",
+      "suggestion": "Bu değeri doğrulayın; gerçekçi olmayacak kadar yüksek görünüyor",
+      "not_assessed_no_currency": "{count} poz değerlendirilmedi: keşifte para birimi belirtilmediğinden {reference} cinsinden tanımlı parasal eşikler bu para birimine dönüştürülemedi",
+      "not_assessed_no_currency_suggestion": "Projenin para birimini belirleyin veya pozlara para birimi kaydedin",
+      "not_assessed_no_rate": "{currency} cinsinden {count} poz değerlendirilmedi: kayıtlı {reference} → {currency} kuru bulunmadığından parasal eşikler bu keşfe uyarlanamadı",
+      "not_assessed_no_rate_suggestion": "Döviz kuru siciline veya projenin döviz kurlarına {currency} için bir {reference} kuru ekleyin"
+    },
+    "total_mismatch": {
+      "fail": "{ordinal} pozu: hesaplanan {computed} != kayıtlı {stored} (fark={diff})",
+      "suggestion": "Toplamı yeniden hesaplayın: miktar × birim fiyat"
+    },
+    "resource_split_mismatch": {
+      "fail": "{ordinal} pozu: {subtotal} kaynak ara toplamı ile {rate} birim fiyatı arasında {diff} fark var",
+      "suggestion": "Kaynak miktarlarını ve fiyatlarını inceleyin; birim başına toplamları pozun birim fiyatına eşit olmalıdır"
+    },
+    "empty_unit": {
+      "fail": "{ordinal} pozunun birimi boş veya eksik",
+      "suggestion": "Bir ölçü birimi atayın (m, m2, m3, kg, adet, götürü vb.)"
+    },
+    "section_without_items": {
+      "fail": "{ordinal} ({title}) bölümünde alt kalem yok",
+      "suggestion": "Bu bölümün altına poz ekleyin veya boş bölümü kaldırın"
+    },
+    "rate_vs_benchmark": {
+      "fail": "{ordinal} pozu: {rate}/{unit} birim fiyatı, {threshold}/{unit} kıyas eşiğini aşıyor; gerçekçi olmayabilir",
+      "suggestion": "Bu fiyatı doğrulayın; {unit} için tipik fiyatlar {threshold} altında olmalıdır. Birim veya ondalık hatalarını kontrol edin.",
+      "not_assessed_no_currency": "{count} poz değerlendirilmedi: keşifte para birimi belirtilmediğinden {reference} cinsinden tanımlı kıyas eşikleri bu para birimine dönüştürülemedi",
+      "not_assessed_no_currency_suggestion": "Projenin para birimini belirleyin veya pozlara para birimi kaydedin",
+      "not_assessed_no_rate": "{currency} cinsinden {count} poz değerlendirilmedi: kayıtlı {reference} → {currency} kuru bulunmadığından kıyas eşikleri bu keşfe uyarlanamadı",
+      "not_assessed_no_rate_suggestion": "Döviz kuru siciline veya projenin döviz kurlarına {currency} için bir {reference} kuru ekleyin"
+    },
+    "lump_sum_ratio": {
+      "fail": "{total_count} pozun {lsum_count} tanesi ({percent}) götürü bedelli; {threshold} eşiğini aşıyor",
+      "suggestion": "Tahmin doğruluğunu artırmak için götürü bedelli pozları ölçülmüş miktarlara (m, m2, m3, kg, adet) ayırın"
+    },
+    "cost_concentration": {
+      "fail": "{ordinal} pozu toplam keşif maliyetinin {share} kadarını oluşturuyor ({grand_total} içinde {value}); {threshold} eşiğini aşıyor",
+      "suggestion": "Bu pozu daha küçük kalemlere ayırın veya maliyeti doğrulayın; tek bir poz maliyet tahminine hâkim olmamalıdır"
+    },
+    "currency_consistency": {
+      "fail": "Farklı para birimleri bulundu: {currencies}",
+      "suggestion": "Keşfin tamamında tek para birimi kullanın"
+    },
+    "measurement_consistency": {
+      "fail": "Keşifte metrik ve emperyal birimler karışık; tek sistemi tutarlı biçimde kullanın",
+      "suggestion": "Tüm miktarları metrik veya emperyal birimlere dönüştürün"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Revizyonun {amount} tutarındaki maliyet etkisi henüz değişiklik emri olarak kaydedilmedi",
+      "suggestion": "Maliyet değişikliğini izlemek için bu revizyon karşılaştırmasından bir taslak değişiklik talebi oluşturun"
+    },
+    "base_date_readable": {
+      "fail": "'{base_date}' baz tarihi geçerli bir tarih değil; bu yüzden keşif kendi tarihinin oranı yerine bugünkü vergi oranıyla vergilendiriliyor",
+      "suggestion": "Fiyat bazını gün, ay, çeyrek veya yıl olarak belirtin ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "'{tax_date}' vergi tarihi geçerli bir tarih değil; bu yüzden keşif kendi tarihinin oranı yerine bugünkü vergi oranıyla vergilendiriliyor",
+      "suggestion": "Vergi tarihini gün, ay, çeyrek veya yıl olarak belirtin ({shapes}); keşfin baz tarihinde vergilendirilmesi için alanı boşaltın"
+    },
+    "exchange_fidelity": {
+      "fail_import": "{format} içe aktarma: poz {ordinal}, {field} bozulmadan ulaşmadı (dosya: {original}, metraj: {written})",
+      "fail_export": "{format} dışa aktarma: poz {ordinal}, {field} bozulmadan çıkmadı (metraj: {original}, dosya: {written})",
+      "suggestion": "Bu dosyanın aktarım raporunu açın, satırı veya kaynağı düzeltin ve aktarımı yineleyin"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "{ordinal} pozunda DIN 276 KG eksik",
+      "suggestion": "Üç haneli DIN 276 maliyet grubu atayın (ör. duvarlar için 330)"
+    },
+    "valid_cost_group": {
+      "fail": "{ordinal} pozunda geçersiz DIN 276 kodu '{code}'"
+    },
+    "hierarchy": {
+      "fail": "{ordinal} pozu: KG {child}, üst KG {parent} altında değil (beklenen ön ek: '{prefix}')",
+      "suggestion": "Pozu doğru üst gruba taşıyın veya KG kodunu üst grubun hiyerarşisine uyarlayın ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "Keşifte KG {group} - {group_name} grubu eksik",
+      "suggestion": "Tam kapsam sağlamak için KG {group} ({group_name}) pozlarını ekleyin"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "'{ordinal}' sıra numarası bu dosyanın GAEB OZ-Maske biçimine uymuyor",
+      "suggestion": "Dosyanın OZ-Maske biçimini kullanın; ör. 001.001.0010 veya 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "{ordinal} pozu: son düzey pozun üst bölümü yok; GAEB LV hiyerarşisi üst Leistungsgruppe gerektirir",
+      "suggestion": "Bu pozu bir üst bölüme atayın (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "{ordinal} pozu: Einheitspreis {rate} negatif (birim='{unit}'); GAEB üzerinden negatif fiyat aktarılamaz",
+      "zero": "{ordinal} pozu: Einheitspreis 0.00 (birim='{unit}'); bunun eksik fiyat değil, teklif edilmiş sıfır fiyat olduğunu doğrulayın",
+      "suggestion": "Pozitif bir Einheitspreis girin veya pozu Bedarfsposition (isteğe bağlı iş kapsamı) ya da götürü bedelli (birim='lsum') olarak işaretleyin"
+    },
+    "trade_section_code": {
+      "fail": "Üst düzey '{ordinal}' bölümünde GAEB Leistungsbereich kodu yok (üç haneli iş kolu kodu bekleniyor, ör. '012')",
+      "suggestion": "Bölüme üç haneli iş kolu kodu (Leistungsbereich) ekleyin; ör. kazı işleri için '012', duvar işleri için '013'"
+    },
+    "quantity_decimals": {
+      "fail": "{ordinal} pozu: {quantity} miktarında {decimals} ondalık basamak var; GAEB X83 kuralı 3 ile sınırlar",
+      "suggestion": "GAEB X83'e göre miktarı en fazla 3 ondalık basamağa yuvarlayın"
+    },
+    "provis_without_total": {
+      "fail": "{ordinal} kalemi toplamsız bir ihtiyaç kalemidir: {total} tutarı gösterilir ancak hiçbir toplama dahil edilmez",
+      "suggestion": "İşveren çağırırsa ayrıca ihale edin; GAEB'e göre teklif toplamının dışında kalır"
+    },
+    "ordinal_changed": {
+      "fail": "{ordinal} kalemi: OZ kaynak dosyaya göre değişti ({source}); işveren teklifi OZ ile eşleştirir",
+      "suggestion": "Teklif ve işverenin atıfları uyuşsun diye özgün OZ'yi geri yükleyin"
+    },
+    "unit_exportable": {
+      "fail": "{ordinal} kalemi: '{unit}' birimi 4 karakterlik GAEB QU alanına sığmaz ve dışa aktarımda kesilir",
+      "suggestion": "En fazla 4 karakterlik bir GAEB birim kodu kullanın (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Poz {ordinal}: kısa metin {length} karakter; GAEB dışa aktarımı onu 70 karaktere kısaltır",
+      "suggestion": "Kısa metni 70 karaktere indirin, ayrıntıları uzun metinde bırakın"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "{ordinal} pozunda NRM eleman kodu eksik",
+      "suggestion": "NRM 1/2 eleman kodu atayın (ör. dış duvarlar için 2.6.1)"
+    },
+    "valid_element": {
+      "fail": "{ordinal} pozunda geçersiz NRM kodu '{code}'"
+    },
+    "completeness": {
+      "fail": "Keşifte NRM {group} - {group_name} grubu eksik",
+      "suggestion": "NRM {group} ({group_name}) grubu için poz ekleyin"
+    },
+    "base_date_declared": {
+      "fail": "Maliyet planında fiyatların geçerli olduğu baz tarih belirtilmiyor",
+      "suggestion": "Baz tarihi keşfe kaydedin. Bu tarih olmadan bir fiyatın güncelliğini veya eklenmesi gereken enflasyon farkını kimse belirleyemez"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Maliyet planı hangi tasarım aşaması için hazırlandığını belirtmiyor",
+      "suggestion": "Aşamayı kaydedin. Maliyet planından beklenen doğruluk, hazırlandığı aşamaya bağlıdır; aşamasını belirtmeyen plan yanlış beklenti yaratır"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Maliyet planında ana yüklenicinin şantiye genel giderleri ne {group} grubu ne de bir ilave kalemi olarak yer alıyor",
+      "overheads_and_profit": "Maliyet planında ana yüklenicinin merkez genel giderleri ve kârı ne {group} grubu ne de bir ilave kalemi olarak yer alıyor",
+      "suggestion": "Bunu NRM grup elemanı veya ölçülmüş işlere uygulanan ilave kalemi olarak ekleyin. İkisi de doğrudur; hariç bırakılması işlerin gerçek maliyetini eksik gösterir"
+    },
+    "risk_allowance_present": {
+      "fail": "Maliyet planında risk karşılığı yok",
+      "suggestion": "NRM 13 grubu veya beklenmeyen gider kalemi olarak risk karşılığı ekleyin. Risk karşılığı olmayan maliyet planı, tek bir tahmini kesinmiş gibi sunar"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "{ordinal} pozunda MasterFormat kodu eksik",
+      "suggestion": "MasterFormat kodu atayın (ör. yerinde dökme beton işleri için 03 30 00)"
+    },
+    "valid_division": {
+      "fail": "{ordinal} pozunda geçersiz MasterFormat kodu '{code}'",
+      "suggestion": "Altı haneli MasterFormat biçimini kullanın: XX XX XX (ör. 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Keşifte {division} - {division_name} bölümü eksik",
+      "suggestion": "{division} ({division_name}) bölümü için poz ekleyin"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "{ordinal} pozunda SINAPI kodu eksik",
+      "suggestion": "SINAPI analiz kodu atayın (ör. C30 beton için 87878)"
+    },
+    "valid_code": {
+      "fail": "{ordinal} pozunda geçersiz SINAPI kodu '{code}'"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "{ordinal} pozunda NBR 12721 bölümü eksik",
+      "suggestion": "Pozu bir NBR 12721 bölümüyle etiketleyin (S1 = hazırlık işleri, S2 = altyapı, ..., S11 = tamamlayıcı işler)"
+    },
+    "valid_section": {
+      "fail": "{ordinal} pozundaki NBR 12721 bölümü '{code}', S1..S11 aralığında değil",
+      "suggestion": "S1 ile S11 arasındaki kodları kullanın (ör. üstyapı için S3)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "{ordinal} pozunda ГЭСН/ФЕР kodu eksik",
+      "suggestion": "ГЭСН kodu atayın (ör. beton için 06-01-001-01)"
+    },
+    "valid_code": {
+      "fail": "ГЭСН kodu '{code}', XX-XX-XXX-XX biçimine uymuyor",
+      "suggestion": "NN-NN-NNN-NN biçimini kullanın (ör. 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "{ordinal} pozu {code} normuna atıf yapıyor ancak kaynak dökümü içermiyor",
+      "suggestion": "Normun işçilik, makine ve malzeme miktarlarını içe aktarın veya bu kalemin bunlardan neden saptığını belirtin"
+    },
+    "labour_hours_present": {
+      "fail": "{ordinal} ({code}) pozunun kaynak dökümünde işçilik saati yok",
+      "suggestion": "Normun gerektirdiği adam-saat miktarını ekleyin; genel gider ve tahmini kâr, ücret maliyeti üzerinden normlandırılır ve bu miktar olmadan hesaplanamaz"
+    },
+    "price_level_declared": {
+      "fail": "Maliyet tahmini, tutarların hangi fiyat seviyesinde olduğunu belirtmiyor",
+      "suggestion": "İnceleyenin aynı toplama ulaşabilmesi için fiyat seviyesini (tarih) ve uygulanan dönüşüm endeksini belirtin"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "{ordinal} pozu herhangi bir teknik iş paketine (Lot technique) atanmamış",
+      "suggestion": "Bir teknik iş paketi atayın (ör. Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Yalnızca {priced}/{total} poz ({percent}) fiyatlandırılmış; %80 eşiğinin altında",
+      "suggestion": "DPGF sunumundan önce tüm pozların fiyatlandırmasını tamamlayın"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "'{ordinal}' sıra numarası ÖNORM XX.XX.XXXXA biçimine uymuyor",
+      "suggestion": "ÖNORM B 2063 biçimini kullanın (ör. 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "{ordinal} pozu: açıklama çok kısa ({length} karakter, en az 20)",
+      "suggestion": "ÖNORM B 2063'e göre poz açıklamasına daha fazla ayrıntı ekleyin"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "{ordinal} pozunda GB/T 50500 kodu eksik",
+      "suggestion": "Dokuz haneli GB/T 50500 kodu atayın (ör. 010101001)"
+    },
+    "valid_code": {
+      "fail": "Geçersiz GB/T 50500 kodu '{code}'; 9 veya 12 hane ya da 01B001 gibi bir ek kod bekleniyor"
+    },
+    "code_unique": {
+      "fail": "'{code}' kalem kodu aynı alt projede birden fazla kez kullanılmış"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "{ordinal} pozunda CPWD/DSR kodu eksik",
+      "suggestion": "CPWD DSR poz referansı atayın (ör. 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "{ordinal} pozundaki '{unit}' birimi IS 1200 standardına uymuyor",
+      "suggestion": "Standart IS 1200 birimlerini kullanın: m, m2, m3, kg, nos, rm vb."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "{ordinal} pozunda Macaristan poz kodu yok",
+      "invalid": "{ordinal} pozundaki '{code}' kodu iki poz sınıflandırmasından hiçbirine uymuyor",
+      "suggestion": "Bina işlerinde MA-CC-SS-II (01 ile 17 arası bölüm), altyapı işlerinde proje kod sözlüğündeki altı veya yedi haneli poz numarası kullanılır"
+    },
+    "chapter_recognised": {
+      "fail": "{ordinal} pozundaki {chapter} bölümü, poz sınıflandırmasındaki on yedi bölümden biri değil"
+    },
+    "material_fee_split": {
+      "fail": "{ordinal} pozu: {material} malzeme bedeli ile {fee} yapım bedelinin toplamı {rate} birim fiyatını vermiyor",
+      "suggestion": "Ayrışımın tutması için malzeme ve yapım birim bedellerini veya birim fiyatı düzeltin"
+    },
+    "item_number_unique": {
+      "fail": "{number} poz numarası {count} pozda kullanılıyor; tek bir pozu tanımlaması gerekir",
+      "suggestion": "Keşif müşteriye gönderilmeden önce her poza ayrı proje poz numarası verin"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "{ordinal} pozundaki '{code}' kodu hangi fiyat listesinden geldiğini göstermiyor",
+      "suggestion": "Resmî voce kodu, fiyat listesinin bölgesi ve yayın yılıyla başlar; ör. TOS25_01.A03.001.001 (Toscana 2025). Kodu bölgesel listede yazıldığı gibi kopyalayın, kalemi listeden içe aktarın veya yeni fiyatı NP.01 olarak numaralandırın"
+    },
+    "voce_reference_present": {
+      "fail": "{ordinal} pozu herhangi bir prezzario voce referansı içermiyor",
+      "suggestion": "Kalemi içe aktarılmış bölgesel fiyat listesinden seçin veya fiyat analiziyle desteklenen yeni fiyat (nuovo prezzo, NP) olarak işaretleyin"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Keşifte ihale indirimine tabi olmayan güvenlik maliyetleri için ayrı kalem yok",
+      "suggestion": "Güvenlik maliyetlerini (oneri della sicurezza), fiyat listesinin güvenlik bölümünden veya güvenlik planından fiyatlandırılmış ayrı bölüm ya da ilave kalemi olarak ekleyin"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "{ordinal} ({code}) pozu işçilik payını belirtmiyor",
+      "suggestion": "İşçilik maliyetinin ihalede ayrı gösterilebilmesi için incidenza della manodopera değerini fiyat listesinden alın veya işçilik kaynağı ekleyin"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Bölgesel fiyat listesi fiyatları genel gideri (%13-17) ve kârı (%10) zaten içerir. Yeniden uygulanmaları toplamı yaklaşık %{percent} artırır.",
+      "suggestion": "Bu keşiften genel gider ve kâr ilavelerini kaldırın veya yalnızca kendi analizinizle fiyatlandırılan kalemlerde (NP) tutun."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "{ordinal} pozunda deviz general bölümü belirtilmemiş",
+      "suggestion": "Kalemi HG 907/2016 bölüm ve alt bölümüne yerleştirin; ör. inşaat ve tesisat işleri için 4.1 veya şantiye organizasyonu için 5.1"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "{ordinal} pozundaki '{code}' deviz kodu, deviz general bölüm veya alt bölümü değil",
+      "suggestion": "HG 907/2016 deviz general içindeki 1 ile 6 arasındaki bölümlerden bir kod kullanın; ör. 1.2, 2, 3.5, 4.1, 5.1 veya 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "{ordinal} pozunda birleşik fiyat listesi (ΝΕΤ) maddesi yok",
+      "suggestion": "Kalemin fiyatlandırıldığı ΝΕΤ maddesini belirtin; ör. ΟΙΚ 32.01.06 veya yeni madde için ΝΑΟΙΚ"
+    },
+    "net_article_valid": {
+      "invalid": "{ordinal} pozundaki '{code}' maddesi ΝΕΤ maddesi biçimine uymuyor",
+      "chapter": "{ordinal} pozundaki '{code}' maddesi, bina işleri fiyat listesinde bulunmayan {chapter} bölümüyle başlıyor",
+      "suggestion": "Liste ön ekini ve madde numarasını yazın; ör. ΟΙΚ 38.20.02, ΟΔΟ Α-2 veya ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "{ordinal} pozunda özet maliyet hesabının bölümü belirtilmemiş",
+      "suggestion": "Kalemi зведений кошторисний розрахунок içindeki 1 ile 12 arasındaki bölümüne yerleştirin; ana yapının bina işleri 2. bölümdedir"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "{ordinal} pozundaki {chapter} bölümü, özet maliyet hesabının on iki bölümünden biri değil",
+      "suggestion": "1 ile 12 arasında bir bölüm numarası kullanın"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "{ordinal} pozunda birim fiyat poz numarası eksik",
+      "suggestion": "Birim fiyat listesindeki poz numarasını atayın (ör. 15.150.1005) veya kendi analiz kaleminizi ÖZEL-1 olarak numaralandırın"
+    },
+    "valid_poz": {
+      "fail": "'{code}' pozu ne güncel birim fiyat kitabı numarası (XX.XXX.XXXX) ne de eski biçimdeki numara (XX.XXX/X)",
+      "suggestion": "Kitaptaki numarayı kullanın; ör. 15.150.1005 veya eski sözleşmelerde 04.013/1; kendi analiz pozlarınızı ÖZEL-1 olarak numaralandırın"
+    },
+    "chapter_recognised": {
+      "fail": "{ordinal} pozundaki '{code}' numarası {chapter} ile başlıyor; bu, denetimin tanıdığı bir birim fiyat listesi bölümü değil",
+      "suggestion": "Bakanlık kitabında inşaat 15, mekanik tesisat 25, elektrik tesisatı 35 ile numaralanır; rayiçler 10, makine analizleri 19 altındadır. Numarayı alındığı listeyle karşılaştırın veya kendi kaleminizi ÖZEL-1 olarak numaralandırın"
+    },
+    "unit_recognised": {
+      "fail": "{ordinal} pozundaki '{unit}' birimi, birim fiyat listelerinin kullandığı ölçü birimlerinden değil",
+      "suggestion": "Listenin o kalem için verdiği birimi kullanın; ör. m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "'{code}' pozu bu keşifte {count} farklı birimle ölçülmüş ({units})",
+      "suggestion": "Bir poz numarası tek bir birimle tanımlanır. Kalemleri listedeki birime getirin veya farklı işe ayrı bir numara verin"
+    },
+    "poz_rate_consistent": {
+      "fail": "'{code}' pozu bu keşifte {count} farklı birim fiyatla fiyatlandırılmış ({rates})",
+      "suggestion": "Bir keşifte bir poz numarasının tek birim fiyatı olur. Tek fiyat kullanın veya farklı kalemi özel poz olarak ayrı numaralandırın"
+    },
+    "own_item_analysed": {
+      "fail": "{ordinal} pozundaki '{code}' özel pozunun fiyat analizi yok",
+      "suggestion": "Listede bulunmayan kalem kendi analiziyle fiyatlandırılır. Kalemin altına işçilik, malzeme ve makine kaynaklarını ekleyin veya analizi kalemin notuna yazın"
+    },
+    "profit_overhead_once": {
+      "fail": "Yüklenici kârı ve genel giderler {count} satırda uygulanmış; toplam yüzde {total}, tek seferlik yüzde {limit} oranının üzerinde",
+      "suggestion": "Yüzde 25 bir kez eklenir. Tek satır bırakın; fiyatlar yayımlanmış kârlı birim fiyatlarsa bu satırı tümüyle kaldırın, çünkü o fiyatlar bu payı zaten içerir"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "{ordinal} pozundaki '{code}' numarası '{unit}' birimiyle ölçülmüş; yüklü birim fiyat kitabı bu pozu '{book_unit}' birimiyle tanımlıyor",
+      "suggestion": "Bir poz numarası tek bir birimle tanımlanır. Kalemi kitaptaki birimle ölçün veya farklı işi özel poz (ÖZEL-1) olarak numaralandırın",
+      "not_installed": "Ulusal birim fiyat veri tabanı ({region}) yüklü değil; bu nedenle {count} poz numarasının birimi ve fiyatı yayımlanmış kitapla karşılaştırılmadı. Veri tabanını maliyet veri tabanı içe aktarma sayfasından yükleyin",
+      "unavailable": "Ulusal birim fiyat veri tabanı ({region}) okunamadı; bu nedenle {count} poz numarasının birimi ve fiyatı yayımlanmış kitapla karşılaştırılmadı"
+    },
+    "unit_rate_within_published_price": {
+      "below": "{ordinal} pozundaki '{code}' numarası: {rate} birim fiyatı, yüklü birim fiyat kitabında yayımlanan {published} fiyatının yüzde {percent} altında",
+      "above": "{ordinal} pozundaki '{code}' numarası: {rate} birim fiyatı, yüklü birim fiyat kitabında yayımlanan {published} fiyatının yüzde {percent} üzerinde",
+      "fail": "Bu fark, bu denetim için belirlenen yüzde {limit} sınırını aşıyor",
+      "suggestion": "Karşılaştırma burada yüklü birim fiyat veri tabanıyla yapılır; veri tabanı kitabın yılını kaydetmez. İnşaat, mekanik tesisat ve elektrik tesisatı bölümlerinin yayımlanmış fiyatları yüzde {markup} yüklenici kârı ve genel giderleri zaten içerir. İhale indiriminden sonra yayımlanmış fiyatın altında bir fiyat olağandır; farkın bilinçli olduğunu doğrulayın",
+      "repriced": "Ulusal birim fiyat veri tabanı ({region}) başka bir pazara veya para birimine çevrilmiş; bu nedenle fiyatlar yayımlanmış fiyatlarla karşılaştırılmadı. Bu denetimi çalıştırmak için veri tabanını kendi pazarına döndürün",
+      "currency_differs": "{count} kalemin fiyatı {currency} cinsinden, birim fiyat kitabı ise {book_currency} cinsinden; bu nedenle yayımlanmış fiyatlarla karşılaştırılmadı",
+      "currency_unknown": "{count} kalemin para birimi kayıtlı değil; bu nedenle fiyatları {book_currency} cinsinden yayımlanmış fiyatlarla karşılaştırılmadı"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Teklif yayımlanmış birim fiyatlarla hazırlanmış; bu fiyatlar yüklenici kârı ve genel giderleri zaten içeriyor, ancak bunlar tekrar ekleniyor (yüzde {percent})",
+      "suggestion": "Kâr ve genel giderler satırını bu tekliften kaldırın; fiyatlarınız bunlar hariç net fiyatlarsa 'Fiyatlar yayımlanmış birim fiyatlardır' ayarını kaldırın"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Vergi satırı '{line}' KDV'yi yüzde {rate} oranında uyguluyor; bu, Türk mevzuatının belirlediği bir oran değildir. KDV oranları yüzde 20, 10 veya 1'dir",
+      "fail_superseded": "Vergi satırı '{line}' KDV'yi yüzde {rate} oranında uyguluyor; bu oran 10 Temmuz 2023 tarihinde değiştirildi. KDV oranları artık yüzde 20, 10 veya 1'dir",
+      "suggestion": "KDV satırını yüzde 20 olarak ayarlayın; teslim ya da hizmet uygunsa yüzde 10 veya 1, istisna kapsamındaysa 0 olarak girin"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "{ordinal} pozunda 積算 kodu eksik",
+      "suggestion": "積算基準 poz kodu atayın"
+    },
+    "metric_units": {
+      "fail": "{ordinal} pozundaki '{unit}' birimi standart değil",
+      "suggestion": "Standart metrik birimleri kullanın: m, m2, m3, kg, t, 式 vb."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "{ordinal} pozunda FIEBDC-3 kavram kodu eksik",
+      "suggestion": "FIEBDC-3 kodu atayın (ör. E04CM040 veya 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "{ordinal} pozunda geçersiz FIEBDC-3 kodu '{code}'",
+      "suggestion": "FIEBDC-3 alfanümerik biçimini kullanın (ör. E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "{ordinal} pozunun APU analizi eksik; eksik maliyet bileşenleri: {missing}",
+      "suggestion": "Birim fiyat analizine eksik doğrudan maliyet (costo directo) bileşenlerini ekleyin: işçilik, malzeme, makine"
+    },
+    "iva_rate_valid": {
+      "fail": "{ordinal} pozundaki IVA oranı {rate} geçersiz; Meksika IVA oranı yüzde 16, 8 (sınır bölgesi) veya 0'dır",
+      "suggestion": "IVA oranını yüzde 16 (standart), yüzde 8 (sınır bölgesi) veya yüzde 0 olarak ayarlayın"
+    },
+    "subcontract_retencion": {
+      "fail": "{ordinal} alt yüklenici pozunda IVA/ISR tevkifatlarının uygulanıp uygulanmadığı kaydedilmemiş",
+      "suggestion": "Alt yüklenici kalemine IVA ve ISR tevkifatlarını kaydedin veya hiçbirinin uygulanmadığını işaretleyin"
+    },
+    "cfdi_rfc_present": {
+      "missing": "İhale dışa aktarımı için CFDI düzenleyen bilgileri eksik: {missing}",
+      "invalid_rfc": "RFC '{rfc}' geçerli bir CFDI RFC değil (şirket için 12, gerçek kişi için 13 karakter)",
+      "suggestion": "CFDI 4.0 faturalandırması için proje profilinde düzenleyenin RFC, regimen fiscal ve uso CFDI bilgilerini ayarlayın"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Onay kapısı bulunmayan, veri değiştiren düğümler: {nodes}",
+      "suggestion": "Yayımlamadan önce tetikleyici/AI düğümünden her yazma düğümüne uzanan tüm yollara doğrulama veya insan onayı kapısı ekleyin."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Gayrimenkul geliştirme için '{regulator}' düzenleyicisine uygun aktif bir emanet hesabı gerekir",
+      "suggestion": "Uyum → Emanet hesapları altında düzenleyici tarafından lisanslanmış bankada bir emanet hesabı açın"
+    },
+    "escrow_iban_valid": {
+      "fail": "{account} emanet hesabı: '{iban}' IBAN'ı ISO 13616 yapısal kontrolünü geçemedi",
+      "suggestion": "IBAN'ı düzeltin: ülke kodu, uzunluk ve kontrol toplamı ISO 13616 ile uyumlu olmalıdır"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "{account} emanet hesabı: {ledger} defter bakiyesi ile {transactions} işlem toplamı arasında {drift} fark var",
+      "suggestion": "Emanet hesabını mutabık hale getirin; kaydedilmemiş tahsilatları veya eksik borç kayıtlarını araştırın"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "{contract} sözleşmesi: mülkiyet payları toplamı %{total} (tam olarak %100 olmalıdır)",
+      "suggestion": "Tarafların yüzdelerini toplam %100.00 olacak şekilde düzenleyin"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "{contract} sözleşmesi: {instalments} taksit toplamı, {contract_value} sözleşme bedelinden farklı (fark {drift})",
+      "suggestion": "Taksitlerin toplamı sözleşme bedeline eşit olacak şekilde ödeme planını dengeleyin"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "{reservation} rezervasyonu: expires_at {expires} gelecekte değil",
+      "suggestion": "Rezervasyonu uzatın veya süresi dolmuş/iptal edilmiş durumuna geçirin"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "{agreement} komisyon sözleşmesi: {issue}",
+      "suggestion": "%0.1 ile %15 arasında oran, sabit tutar veya boş olmayan kademeli tarife kullanın"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "{matrix} fiyat matrisi: '{factor}' kuralının {multiplier} çarpanı [-0.50, 2.00] aralığı dışında",
+      "suggestion": "Gerçekçi olmayan parsel fiyatlarından kaçınmak için düzeltmeleri -%50 ile +%200 arasında sınırlayın"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Emanet hesabı {account}: serbest bırakılan {released}, {cap} sınırını aşıyor (tahsil edilen paranın onaylı ilerlemesi %{progress})",
+      "suggestion": "Sonraki hakediş belgesine kadar yeni serbest bırakmaları bekletin veya ilerlemeyi yükselten belgeyi kaydedin"
+    },
+    "broker_licence_default_label": "emlak komisyoncusu lisansı",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "{broker} komisyoncusunun {deal} işlemi için {date} tarihinde geçerli bir {label} yoktu",
+      "suggestion": "İşlem tarihini kapsayan bir lisans kaydedin veya işlemi lisanslı bir komisyoncuya devredin"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{broker} komisyoncusunun {label} {date} tarihinde sona eriyor, {days} gün kaldı",
+      "suggestion": "Lisansın süresi dolmadan yenileyin ve lisans kaydını güncelleyin"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "{ordinal} numaralı poz '{description}' ({amount}) metrajda fiyatlandırılmış, ancak hiçbir faaliyet onu taşımıyor; bu yüzden maliyeti programda yok",
+      "suggestion": "Poza bir miktar verin veya bir faaliyete bağlayın, ardından programı yeniden oluşturun."
+    },
+    "cost_reconciliation": {
+      "fail": "Program, metrajın {bill} tutarının {planned} kadarını taşıyor: fiyatlandırılmış işin {difference} tutarı hiçbir faaliyette yok",
+      "suggestion": "Kapsam kontrolünün listelediği pozları kontrol edin, ardından programı yeniden oluşturun."
+    },
+    "duration_vs_norm": {
+      "fail": "'{activity}' faaliyeti {duration} iş günü sürüyor, oysa işçilik ve makine normları {norm} veriyor",
+      "suggestion": "Pozun miktarını, ekibini ve norm saatlerini ya da elle değiştirilmiş süreyi kontrol edin."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "'{activity}' faaliyetinde {ends} bağlantısı yok (açık uç / bağlantısız faaliyet)",
+      "both": "öncül veya ardıl",
+      "predecessor": "öncül",
+      "successor": "ardıl",
+      "suggestion": "Faaliyeti öncül ve ardıl bağlantılarıyla ağa bağlayın veya başlangıç/bitiş kilometre taşı olarak tanımlayın"
+    },
+    "negative_lag": {
+      "fail": "{predecessor} -> {successor} ilişkisi negatif gecikme ({lag} gün) kullanıyor; bu, öne çekme anlamına gelir ve kritik yolu bozar",
+      "suggestion": "Sıralamanın gerekçelendirilebilir kalması için öne çekmeyi açık bir faaliyet veya SS/FF ilişkisiyle değiştirin"
+    },
+    "excessive_lag": {
+      "fail": "{predecessor} -> {successor} ilişkisinin {lag} günlük gecikmesi {threshold} günlük eşiğin üzerinde",
+      "suggestion": "Durumu izlenebilsin ve kaynak dengelemesine katılabilsin diye bekleme süresini ayrı bir faaliyet (tedarik, kür, onay) olarak modelleyin"
+    },
+    "hard_constraints": {
+      "fail": "'{activity}' faaliyetinde ağ mantığını geçersiz kılan kesin tarih kısıtı ({constraint}) var",
+      "suggestion": "Öncüller geciktiğinde faaliyetin kayabilmesi için esnek kısıt (belirtilen tarihten önce başlamama) kullanın veya tarihi bağlantı mantığıyla belirleyin"
+    },
+    "negative_float": {
+      "fail": "'{activity}' faaliyetinin toplam bolluğu negatif ({float} gün); mevcut mantıksal bağlantılarla iş programı gerçekleştirilemez",
+      "suggestion": "Bolluğu sıfıra veya üzerine çıkarmak için işleri yeniden sıralayın, kesin kısıtı esnetin veya belgeli bir telafi planı ekleyin"
+    },
+    "high_float": {
+      "fail": "'{activity}' faaliyetinin toplam bolluğu çok yüksek ({float} gün); {threshold} günlük eşiğin üzerinde",
+      "suggestion": "Eksik ardıl bağlantısı olup olmadığını kontrol edin; yüksek bolluk genellikle faaliyetin ağa zayıf bağlandığını gösterir"
+    },
+    "missing_duration": {
+      "fail": "'{activity}' faaliyetinin süresi ({duration} gün), kilometre taşı olmayan iş için geçersiz",
+      "suggestion": "Pozitif iş günü süresi girin veya gerçekten sıfır süreli olay ise satırı kilometre taşı olarak tanımlayın"
+    },
+    "duration_on_project_week": {
+      "fail": "'{activity}' faaliyeti, {start} ile {end} arasındaki Pazartesi-Cuma sayımıyla {stored} iş günü olarak kayıtlı; proje haftası {calendar} esas alındığında bu tarihler {expected} gün içeriyor",
+      "suggestion": "Sürenin projenin çalışma haftasına göre yeniden sayılması için faaliyet tarihlerini tekrar kaydedin veya süreyi bilinçli olarak girin"
+    },
+    "dates_match_source": {
+      "fail": "{activity}, içe aktarılan dosyadaki bitişten {days} gün farkla bitiyor ({source}).",
+      "suggestion": "Yeniden hesaplanan tarihleri kaynak dosyayla karşılaştırın, ardından kabul edin veya kaynak tarihlerini geri yükleyin."
+    },
+    "constraint_date_missing": {
+      "fail": "'{activity}' faaliyetinin {constraint} kısıtı var ancak kısıt tarihi yok, bu nedenle kısıt yok sayılıyor.",
+      "suggestion": "Kısıt tarihini girin veya kısıtı kaldırın."
+    },
+    "constraint_conflict": {
+      "fail": "'{activity}' faaliyeti {constraint} ile {date} tarihine kısıtlı, ancak öncülleri buna ancak {days} gün sonra izin veriyor.",
+      "suggestion": "Kısıt tarihini kaydırın, öncül zincirini kısaltın veya negatif bolluğu kabul edin."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} {planned} miktarına göre boyutlandırıldı, keşif şimdi {current} içeriyor.",
+      "suggestion": "Süreyi yeniden hesaplamak için pozu tekrar kaydedin veya sabitlemek için bir süre girin."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "{sheet} paftası çizim listesinde var ancak yüklenen sette yok",
+      "suggestion": "Eksik paftayı yükleyin veya yayından çekildiğini doğrulayın"
+    },
+    "extra": {
+      "fail": "{sheet} paftası yüklenen sette var ancak çizim listesinde yok",
+      "suggestion": "Paftayı çizim listesine veya yayın siciline ekleyin ya da fazladan paftayı kaldırın"
+    },
+    "revision_mismatch": {
+      "fail": "{sheet} paftasının revizyonu {actual_rev}; listede {expected_rev} bekleniyor",
+      "suggestion": "Beklenen revizyonu yayımlayın veya listeyi mevcut revizyona güncelleyin"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Bu satınalma siparişinde kalem yok; bu nedenle taahhüt tutarı hesaba katılmıyor",
+      "suggestion": "Satınalma siparişini onaylamadan önce sipariş edilen kalemleri ekleyin"
+    },
+    "po_line_amount": {
+      "fail": "{line} kaleminin toplamı {actual}, ancak miktar × birim fiyat {expected}",
+      "suggestion": "Üç değerin uyuşması için miktarı, birim fiyatı veya kalem tutarını düzeltin"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Ara toplam {actual}, ancak kalemlerin toplamı {expected}",
+      "suggestion": "Ara toplamı mevcut kalemlerden yeniden hesaplayın"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Toplam {actual}, ancak ara toplam ve vergi toplamı {expected}",
+      "suggestion": "Toplamı ara toplam artı vergiye eşit olacak şekilde yeniden hesaplayın"
+    },
+    "po_no_negative_line": {
+      "fail": "{line} kaleminin miktarı pozitif değil veya birim fiyatı negatif",
+      "suggestion": "Ters kayıt için negatif kalem yerine alacak dekontu düzenleyin"
+    },
+    "po_currency_set": {
+      "fail": "Bu satınalma siparişinde para birimi yok; tutarı toplulaştırılamaz veya ödenemez",
+      "suggestion": "Para birimini, normalde projenin kullandığı para birimini belirleyin"
+    },
+    "po_vendor_assigned": {
+      "fail": "Bu satınalma siparişinde tedarikçi belirtilmemiş",
+      "suggestion": "Taahhüdü onaylamadan önce tedarikçiyi seçin"
+    },
+    "po_retention_within_bounds": {
+      "fail": "%{percent} teminat kesintisi oranı 0 ile %{max} arasındaki makul aralığın dışında",
+      "suggestion": "Teminat kesintisini yüzde olarak girin; ör. yüzde beş için 5"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Teslimat tarihi {delivery}, düzenleme tarihi {issue} öncesinde",
+      "suggestion": "Teslimat tarihini düzenleme tarihine veya sonrasına taşıyın"
+    },
+    "po_line_cost_coded": {
+      "fail": "{line} kaleminde WBS, maliyet kategorisi veya maliyet kalemi yok; bu nedenle maliyet dökümünde görünmeyecek",
+      "suggestion": "Taahhüdün bütçeye karşı raporlanması için bir maliyet kodu atayın"
+    },
+    "invoice_within_order": {
+      "fail": "{invoice} faturası, {po} siparişinin kalan {remaining} tutarını {excess} aşıyor",
+      "suggestion": "Faturayı siparişle karşılaştırın; ek tutar kararlaştırıldıysa onaylamadan önce sipariş değişikliği olarak kaydedin"
+    },
+    "invoice_quantity_received": {
+      "fail": "{line} kalemi toplam {invoiced} miktarında faturalandırılacak, ancak yalnızca {received} teslim alınmış",
+      "suggestion": "Bu miktarı onaylamadan önce irsaliyeyi bekleyin veya mal kabulünü doğrulayın"
+    },
+    "invoice_value_received": {
+      "fail": "{po} siparişinin faturaları toplam {invoiced} olacak, ancak teslim alınan malların sipariş fiyatlarıyla değeri yalnızca {received}",
+      "suggestion": "Bu tutarı onaylamadan önce irsaliyeyi bekleyin veya mal kabulünü doğrulayın"
+    },
+    "requisition_quantity_positive": {
+      "fail": "{line}. satır {quantity} istiyor, ancak satın alma talebi satırında miktar sıfırdan büyük olmalıdır",
+      "suggestion": "İhtiyaç duyulan miktarı girin veya satırı silin"
+    },
+    "requisition_source_unit": {
+      "fail": "{line}. satır {unit} biriminde, ancak BOQ kaynaklarından biri {source_unit} biriminde",
+      "suggestion": "BOQ kaynağının birimini kullanın veya satırı her birim ayrı olacak şekilde bölün"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "İhtiyaç tarihi {date} geçmişte kaldı (bugün {today})",
+      "suggestion": "Malzemenin şantiyede gerçekten gerektiği tarihi girin"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "{vendor} tedarikçisi tedarikçi rehberinde yok",
+      "suggestion": "Tedarikçiyi tedarikçi rehberinden seçin"
+    },
+    "requisition_vendor_active": {
+      "fail": "{vendor} tedarikçisi tedarikçi rehberinde aktif değil, bu yüzden ondan sipariş verilemez",
+      "suggestion": "Aktif bir tedarikçi seçin veya önce bu tedarikçiyi tedarikçi rehberinde yeniden etkinleştirin"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "{req} malzeme talebinde tedarikçi belirtilmemiş, satınalma siparişi ise bir tedarikçi gerektirir",
+      "suggestion": "Dönüştürmeden önce tedarikçiyi tedarikçi rehberinden seçin"
+    },
+    "requisition_single_currency": {
+      "fail": "{req} malzeme talebinin {currencies} cinsinden fiyatlanmış satırları var, ancak bir satınalma siparişi tek para birimi taşır",
+      "suggestion": "Tüm satırları tek para biriminde fiyatlandırın veya satırları ayrı taleplere bölün"
+    },
+    "requisition_line_cost_line": {
+      "fail": "{line}. satır bir maliyet satırına bağlı değil, bu yüzden siparişi bütçeye karşı taahhüt olarak görünmez",
+      "suggestion": "Satırı BOQ'dan oluşturun veya sipariş vermeden önce bir maliyet satırına bağlayın"
+    },
+    "requisition_value_band_currency": {
+      "fail": "{line} satırı {currency} ile fiyatlandırılmış, ancak onay tutar eşikleri {band_currency} cinsinden, bu yüzden değeri onaylayıcıları belirleyemez",
+      "suggestion": "Satırı eşiklerin para biriminde fiyatlandırın veya ayrı bir talebe taşıyın"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "{line} satırının fiyatı yok, bu nedenle bu talebi kimin onaylayacağını belirleyen tutarda sıfır sayılır",
+      "suggestion": "Göndermeden önce satır için birim maliyet girin"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "{line}. satır, tedarikçi rehberinde olmayan {vendor} tedarikçisini öneriyor",
+      "suggestion": "Önerilen tedarikçiyi tedarikçi rehberinden seçin veya öneriyi silin"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "{line}. satır, tedarikçi rehberinde aktif olmayan {vendor} tedarikçisini öneriyor",
+      "suggestion": "Aktif bir tedarikçi önerin veya seçimi satın almacıya bırakın"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "{line}. satırın BOQ kaynakları birbirinden farklı {count} tedarikçi öneriyor",
+      "suggestion": "Satır için tek bir tedarikçi seçin veya her tedarikçinin kendi satırı olacak şekilde satırı bölün"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "{line}. satır {vendor} tedarikçisini öneriyor, ancak talep başka bir tedarikçiden sipariş edilecek",
+      "suggestion": "Seçilen tedarikçinin bu satırı teslim edebildiğini kontrol edin veya satırı ayrı sipariş edin"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "{line}. satır {date} tarihine kadar gerekli, ancak bu tarih geçmişte kaldı (bugün {today})",
+      "suggestion": "Malzemenin şantiyede gerçekten gerektiği tarihi girin"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "{line}. satır {anchor} tarihinde başlayan bir faaliyet için planlanmıştı, ancak faaliyet şimdi {start} tarihinde başlıyor",
+      "suggestion": "Satırın ihtiyaç tarihini güncel programla karşılaştırın ve gerekirse değiştirin"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "{req} satın alma talebini oluşturan kişi aynı zamanda {step}. onaylayıcı olarak atanmıştır",
+      "suggestion": "Bu adım için başka bir onaylayıcı belirleyin, böylece talep edenden başka biri karar versin"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "{line}. satırın siparişlerde {ordered} {unit} miktarı var, talep edilen {requested} {unit} miktarından fazla",
+      "suggestion": "Fazla miktarın bilerek girilip girilmediğini kontrol edin veya sipariş satırını azaltın"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "{order} siparişi {line}. satırı {unit} cinsinden tutuyor, bu satırın {line_unit} birimine dönüştürülemez",
+      "suggestion": "Sipariş satırındaki birimi düzeltin, miktarı sipariş edilmiş olarak sayılsın"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "{line}. satır {quantity} {unit} istiyor, ancak BOQ kaynaklarının toplamı {sources} {unit}",
+      "suggestion": "Miktarı kaynaklarının toplamına eşitleyin veya satırın kapsamadığı kaynakları çıkarın"
+    },
+    "requisition_over_allocated": {
+      "fail": "{line}. satır, BOQ'un ihtiyacından {excess} {unit} fazla talep ediyor ({demand} {unit} toplam, bunun {covered} {unit} kadarı zaten diğer satın alma taleplerinde ayrılmış)",
+      "suggestion": "Miktarı azaltın veya fazlalık bilerekse satıra bir gerekçe yazın"
+    },
+    "receipt_certificate_present": {
+      "fail": "{line} numaralı kalem {required} ile sipariş edildi, ancak teslimat {delivered} içeriyor",
+      "suggestion": "Siparişin istediği sertifikayı ekleyin veya tedarikçi göndermeden kalemi reddedin"
+    },
+    "receipt_certificate_batch": {
+      "fail": "{line} kalemindeki {certificate} sertifikası {certificate_batch} partisine ait, ancak teslim alınan parti {batch}",
+      "suggestion": "Malzemedeki parti veya ergitme numarasını kontrol edin ve tedarikçiden gelen partinin sertifikasını isteyin"
+    },
+    "receipt_route_approved": {
+      "fail": "{po} siparişine ait {receipt} mal kabul kaydı onay akışında ve henüz onaylanmadı",
+      "suggestion": "Ödemeyi serbest bırakmadan önce mal kabul kaydının onay akışının tamamlanmasını bekleyin"
+    },
+    "receipt_inspection_closed": {
+      "fail": "{po} siparişine ait {receipt} mal kabul kaydının giriş kontrolü henüz geçilmedi",
+      "suggestion": "Kontrolü tamamlayın veya malzemenin kontrolden önce neden ödenebileceğini kaydedin"
+    },
+    "po_line_budget_line": {
+      "fail": "{line} satırı bir bütçe satırına (maliyet kodu ve maliyet türü) bağlı değil",
+      "suggestion": "Bu satırın taahhüt ettiği bütçe satırını seçin"
+    },
+    "po_line_budget_type_known": {
+      "fail": "{line} satırı, maliyet türü olmayan \"{category}\" kategorili bir bütçe satırına bağlı",
+      "suggestion": "Satırı işçilik, malzeme, ekipman, taşeron veya diğer türünde bir bütçe satırına bağlayın"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Bu sözleşmede iş paketi yok; dolayısıyla hakediş talebinin dayanacağı bir kapsam bulunmuyor",
+      "suggestion": "Sözleşmeyi etkinleştirmeden önce sözleşme kapsamını iş paketlerine ayırın"
+    },
+    "package_scope_described": {
+      "fail": "{package} iş paketinin adı var, ancak kapsadığı işin açıklaması yok",
+      "suggestion": "İlerideki değişiklik anlaşmazlıkları için dayanak oluşturması amacıyla paketin neleri içerdiğini yazın"
+    },
+    "agreement_value_positive": {
+      "fail": "Sözleşme bedeli {value}; teminat kesintisinin ve bedel dağılım cetvelinin hesaplanacağı bir temel yok",
+      "suggestion": "Sözleşmeyi etkinleştirmeden önce kararlaştırılan sözleşme bedelini girin"
+    },
+    "packages_within_value": {
+      "fail": "İş paketlerinin değeri {planned}, ancak sözleşme bedeli {total}",
+      "suggestion": "Sözleşmenin kendi iş kapsamını karşılaması için paketleri yeniden fiyatlandırın veya sözleşme bedelini artırın"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Sözleşme {end} tarihinde bitiyor; bu tarih {start} başlangıcından önce",
+      "suggestion": "Sözleşme süresinin ileriye doğru işlemesi için başlangıç veya bitiş tarihini düzeltin"
+    },
+    "agreement_currency_set": {
+      "fail": "Bu sözleşmede para birimi yok; kapsamındaki ödemeler toplulaştırılamaz veya ödenemez",
+      "suggestion": "Para birimini, normalde projenin kullandığı para birimini belirleyin"
+    },
+    "retention_within_bounds": {
+      "fail": "%{percent} teminat kesintisi oranı 0 ile %{max} arasındaki makul aralığın dışında",
+      "suggestion": "Teminat kesintisini tutar olarak değil, her ödemenin yüzdesi olarak girin"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Alt yüklenicinin sigortası {expiry} tarihinde, {reference} iş başlangıcından önce sona ermiş",
+      "suggestion": "Alt yükleniciyi sahaya almadan önce güncel sigorta belgesini alın"
+    },
+    "unlinked_contract_twin": {
+      "fail": "{agreement} alt yüklenici sözleşmesi ile {contract} sözleşmesi aynı işi temsil ediyor gibi görünüyor; finansal hesaplarda iki kez sayılabilir",
+      "suggestion": "Aynı alt yüklenici sözleşmesiyse ilişkilendirin, değilse farklı olduklarını işaretleyin"
+    },
+    "contact_linked": {
+      "fail": "{contact} irtibat kişisi kişi rehberine bağlı değil, bu yüzden aynı kişi iki kez kaydedilmiş olabilir",
+      "suggestion": "Irtibat kişisine e-posta adresi ekleyin, böylece rehberle eşleştirilebilsin"
+    },
+    "change_owner_linked": {
+      "fail": "{code} alt yüklenici değişikliği back-to-back olarak işaretli ancak işverenin hiçbir değişiklik veya değişiklik emrini belirtmiyor",
+      "suggestion": "Aktarılan işveren değişikliğini bağlayın veya back-to-back işaretini kaldırın"
+    },
+    "change_amount_set": {
+      "fail": "{code} alt yüklenici değişikliğinin tutarı yok",
+      "suggestion": "Değişikliğin üzerinde anlaşılan fiyatını girin, işten çıkarma için negatif"
+    },
+    "change_within_owner_value": {
+      "fail": "{code} için alt yüklenici değişiklikleri toplam {sub_total}, işveren değişiklik değeri {owner_value} tutarından fazla",
+      "suggestion": "Onaylamadan önce alt yüklenici fiyatlarını kontrol edin veya farkı işverenden tahsil edin"
+    },
+    "change_owner_approved": {
+      "fail": "{code} alt yüklenici değişikliği back-to-back'tir, ancak işveren değişikliği henüz onaylanmadı (durum: {status})",
+      "suggestion": "Alt yüklenici değişikliğini onaylamadan önce işverenin değişikliği onaylamasını bekleyin"
+    },
+    "change_time_within_owner": {
+      "fail": "{code} için alt yüklenicilerin süre etkileri toplam {sub_days} gündür; işverenin verdiği {owner_days} günden fazladır",
+      "suggestion": "Alt yüklenicilerin süre taleplerini kontrol edin veya işverenden eşdeğer bir uzatma isteyin"
+    },
+    "pay_app_over_complete": {
+      "fail": "{line} kalemi bu dönemden sonra planlanan değerinin %{percent} düzeyine ulaşıyor ({completed} / {scheduled})",
+      "suggestion": "Bu dönemin tutarını düşürün veya planlanan değerin üzerinde fatura edilme nedenini kaydedin"
+    },
+    "pay_app_line_negative": {
+      "fail": "{line} kalemi bugüne kadar {completed} tutarında olurdu, yani sıfırın altında"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Hakedişlerin toplamı {billed}, sözleşme bedeli ile onaylı değişikliklerin toplamını ({limit}) aşıyor"
+    },
+    "pay_app_correct": {
+      "suggestion": "Bu hakedişin tutarlarını düzeltin veya sözleşme bedelini onaylı bir değişiklikle artırın"
+    },
+    "required_documents": {
+      "fail": "Gerekli belge: {document} ({state})",
+      "suggestion": "Belgeyi, imzalı ve geçerli olarak, alt yüklenici sözleşmesine ekleyin",
+      "states": {
+        "missing": "eksik",
+        "unsigned": "imzalanmamış",
+        "expired": "süresi dolmuş"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Şartlar ve koşullar",
+      "safety_agreement": "İş güvenliği sözleşmesi",
+      "safety_plan": "İş güvenliği planı",
+      "insurance": "Sigorta",
+      "method_statement": "Yöntem bildirimi",
+      "other": "Diğer belge"
+    },
+    "levies_reconcile": {
+      "fail": "İş bedeli eksi kesintiler ve teminat kesintisi {expected} ediyor, ancak ödenecek tutar {payable}",
+      "suggestion": "Tutarları elle değiştirmek yerine hesap dökümünü taşeron sözleşmesi koşullarından yeniden hesaplayın."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Erken ödeme iskontosu {discount}, ancak ödenecek tutar üzerinden anlaşılan oran {expected} veriyor",
+      "suggestion": "İskontoyu anlaşılan oran ve ödenecek tutardan yeniden hesaplayın."
+    },
+    "agreement_budget_line": {
+      "fail": "Sözleşme bilinen bir maliyet türüne sahip bir bütçe satırına bağlı değil",
+      "suggestion": "Bu taşeronun taahhüt ettiği bütçe satırını seçin"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Bu onay sunumunda inceleyen belirtilmemiş; dolayısıyla sunum kimsenin sorumluluğuna girmiyor",
+      "suggestion": "Sunmadan önce yanıt verecek inceleyeni atayın"
+    },
+    "required_date_present": {
+      "fail": "Bu onay sunumunda gereken tarih yok; bu nedenle hiçbir zaman gecikmiş olarak raporlanamaz",
+      "suggestion": "Bu sunumun başlamasına izin verdiği işe göre incelemenin tamamlanması gereken tarihi belirleyin"
+    },
+    "required_date_after_submitted": {
+      "fail": "İnceleme {required} tarihinde gerekiyor; bu tarih {submitted} sunum tarihinden önce",
+      "suggestion": "Gereken tarihi, sunumdan sonraki bir iş gününe taşıyın"
+    },
+    "review_window_sufficient": {
+      "fail": "İnceleyenin {days} günü var; olağan inceleme için gereken {minimum} günden az",
+      "suggestion": "Olağan inceleme süresini tanıyın veya daha kısa süreyi önce inceleyenle kararlaştırın"
+    },
+    "spec_section_present": {
+      "fail": "Bu onay sunumunda şartname bölümü belirtilmemiş; sicilde sınıflandırılamaz",
+      "suggestion": "Bu sunumun yanıt verdiği şartname bölümünü girin"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Aynı kişi ({person}) hem inceleyen hem onaylayan; ikinci bir gözün kontrolü yok",
+      "suggestion": "İnceleyenden farklı bir onaylayan atayın"
+    },
+    "linked_scope_present": {
+      "fail": "Bu sunum hiçbir iş kapsamı kalemine bağlı değil; hiçbir paketin toplamına dahil edilmez",
+      "suggestion": "Bu sunumun kapsadığı keşif pozlarını ilişkilendirin"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Bu talepte iş kapsamı ve açıklama yok; tedarikçinin fiyatlandırabileceği bir içerik bulunmuyor",
+      "suggestion": "Gelen tekliflerin karşılaştırılabilmesi için yayımlamadan önce kapsamı açıklayın"
+    },
+    "deadline_present": {
+      "fail": "Bu talepte son teklif tarihi belirtilmemiş; teklif verme süreci kapanmaz",
+      "suggestion": "Tekliflerin ulaşması gereken tarih ve saati belirleyin"
+    },
+    "deadline_parseable": {
+      "fail": "Son teklif tarihi {value}, sistemin okuyabileceği bir tarih değil; tüm teklifler reddedilecek",
+      "suggestion": "Son tarihi tarih biçiminde girin; ör. 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Son teklif tarihi {deadline}, bugün ({today}) itibarıyla geçmiş; talep kapalı olarak iletiliyor",
+      "suggestion": "Yayımlamadan önce son tarihi gelecekteki bir tarihe taşıyın"
+    },
+    "has_recipients": {
+      "fail": "Bu talep hiçbir tedarikçiye yöneltilmemiş; yayımlanması kimseye bildirim göndermez",
+      "suggestion": "Bu talebin gönderileceği tedarikçileri ekleyin"
+    },
+    "currency_set": {
+      "fail": "Bu talepte para birimi belirtilmemiş; teklifler birbirine göre sıralanamaz",
+      "suggestion": "Tekliflerin fiyatlandırılacağı para birimini belirleyin"
+    },
+    "bid_currency_matches": {
+      "fail": "{bid} teklifi {bid_currency} cinsinden, talep ise {rfq_currency} cinsinden",
+      "suggestion": "Teklif verenden talebin para birimiyle yeniden teklif isteyin veya kararlaştırılan dönüşümü kaydedin"
+    },
+    "bid_amounts_parseable": {
+      "fail": "{bid} teklifinin {value} tutarı sıralamada kullanılabilecek bir sayı değil",
+      "suggestion": "İşi vermeden önce teklif tutarını düzeltin"
+    },
+    "bids_still_valid": {
+      "fail": "{bid} teklifinin geçerliliği {expired} tarihinde sona ermiş; bugün {today}, dolayısıyla fiyat artık bağlayıcı değil",
+      "suggestion": "İşi vermeden önce teklif verenden fiyatı teyit etmesini isteyin"
+    },
+    "award_has_competition": {
+      "fail": "Bu iş verme kararı {count} teklife dayanıyor; rekabetçi karşılaştırma için gereken {minimum} tekliften az",
+      "suggestion": "Tek kaynaktan iş vermenin gerekçesini kaydedin veya daha fazla teklif vereni davet edin"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Kaynak bulunamadı",
+    "project_not_found": "Proje bulunamadı",
+    "vendor_not_found": "Tedarikçi bulunamadı",
+    "template_not_found": "Şablon bulunamadı",
+    "position_not_found": "Poz bulunamadı",
+    "boq_not_found": "Keşif bulunamadı",
+    "session_not_found": "Oturum bulunamadı",
+    "document_not_found": "Belge bulunamadı",
+    "documents_batch_delete_referenced": "Başka yerlerdeki kayıtlar bu gruptaki belgelere hâlâ işaret ediyor. Silmenin koparacağı bağlantıları inceleyin ve acknowledge_references ile onaylayın.",
+    "invitation_not_found": "Davet bulunamadı",
+    "agreement_not_found": "Anlaşma bulunamadı",
+    "rejection_not_found": "Ret kaydı bulunamadı",
+    "claim_not_found": "Hakediş talebi bulunamadı",
+    "gaeb_x89_final_account_unsupported": "Kesin hesap veya kısmi kesin hesap henüz GAEB X89 olarak dışa aktarılamaz. Önceki ödemeler düşülmüş kümülatif iş bedelinin faturalandırılması gerekir; hakedişten ise yalnızca tek dönemlik ara fatura oluşturulur. Hakedişi ara fatura olarak dışa aktarın.",
+    "xpwe_native_file_refused": "Bu dosya, bir maliyet hesaplama programının yalnızca o programda açılabilen kendi proje dosyasıdır. Maliyet hesabını programınızdan XPWE biçiminde dışa aktarın ve .xpwe dosyasını yükleyin.",
+    "xpwe_unreadable": "Bu dosya XPWE olarak okunamıyor. Dosya bozuk veya başka bir türde olabilir. Keşfi yeniden XPWE olarak dışa aktarıp .xpwe dosyasını yükleyin.",
+    "plot_not_found": "Parsel bulunamadı",
+    "survey_not_found": "Drone ölçümü bulunamadı",
+    "diary_video_not_found": "Günlük videosu bulunamadı",
+    "diary_photo_not_found": "Günlük fotoğrafı bulunamadı",
+    "bidder_not_found": "Teklif veren bulunamadı",
+    "webhook_not_found": "Webhook bulunamadı",
+    "submission_not_found": "Sunum bulunamadı",
+    "measurement_not_found": "Saha ölçümü bulunamadı",
+    "salescontract_not_found": "Satış sözleşmesi bulunamadı",
+    "prompt_not_found": "İstem şablonu bulunamadı",
+    "prequalification_not_found": "Ön yeterlilik bulunamadı",
+    "purchase_requisition_not_found": "Satınalma talebi bulunamadı",
+    "purchase_order_not_found": "Satınalma siparişi bulunamadı",
+    "group_not_found": "Grup bulunamadı",
+    "final_account_not_found": "Kesin hesap bulunamadı",
+    "estimate_job_not_found": "Maliyet tahmini işi bulunamadı",
+    "escrow_not_found": "Emanet hesabı işlemi bulunamadı",
+    "commission_accrual_not_found": "Komisyon tahakkuku bulunamadı",
+    "baseline_not_found": "Baz plan bulunamadı",
+    "fx_rate_set_locked": "{date} tarihli ECB kurları kilitli; bu yenileme üzerlerine yazmadı. Yeni yayını almaları gerekiyorsa önce bu kur setinin kilidini açın.",
+    "boq_locked": "Keşif kilitli ve değiştirilemez. Değişiklik yapmak için revizyon oluşturun.",
+    "boq_link_owner_locked": "'{code}' kodu kilitli '{bill}' keşfindeki bir kalem tarafından tanımlanıyor; bu koda bağlanmak o keşfi değiştirir. Önce keşfin kilidini açın veya kalemi yeni bir kodla girin.",
+    "boq_budget_nothing_budgetable": "Metraj cetvelinde bütçelenebilir poz bulunamadı.",
+    "boq_fix_position_id_required": "Bu düzeltme için position_id gereklidir",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' boş olmayan bir liste olmalıdır",
+    "boq_budget_requires_lock": "Bütçe oluşturmadan önce metraj cetveli kilitlenmelidir. Önce keşfi kilitleyin.",
+    "boq_not_locked": "Metraj cetveli kilitli değil.",
+    "boq_fix_unit_required": "Boş olmayan bir 'unit' parametresi gereklidir",
+    "project_access_denied": "Bu projeye erişiminiz yok",
+    "boq_costmodel_budget_failed": "Maliyet modeli bütçe satırları oluşturulamadı. Maliyet modeli modülü kullanılamıyor olabilir.",
+    "boq_unlock_role": "Bir metraj cetvelinin kilidini yalnızca yönetici veya müdür açabilir.",
+    "boq_bulk_all_failed": "{count} öğenin tümü doğrulamada başarısız oldu. İlk hata: {error}",
+    "boq_position_not_in_boq": "{position_id} pozu {boq_id} metraj cetvelinde bulunamadı",
+    "boq_already_locked": "Metraj cetveli zaten kilitli.",
+    "boq_budget_failed": "Bütçe satırları oluşturulamadı. Finans modülü kullanılamıyor olabilir.",
+    "boq_bulk_items_required": "'items' listesi zorunludur ve boş olmamalıdır",
+    "boq_classification_unavailable": "Sınıflandırma hizmeti kullanılamıyor",
+    "boq_budget_no_positions": "Metraj cetvelinde poz yok: bütçelenecek bir şey yok.",
+    "boq_fix_unit_rate_required": "Negatif olmayan bir 'unit_rate' parametresi gereklidir",
+    "levy_code_taken": "Bu koda sahip bir kesinti katalogda zaten var.",
+    "role_required": "Bu işlem için {role} veya daha yüksek bir rol gerekir"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Bu değişikliğin keşfindeki {line} kaleminin kaynağı yok; ne bedel dağılım cetveli kalemine ne de maliyet tahmini pozuna bağlı",
+      "suggestion": "Tutarın gerekçelendirilebilmesi için değişikliğin etkilediği sözleşme kalemini veya iş kapsamının alındığı maliyet tahmini pozunu belirtin"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Bu talebin üst bilgideki tahmini {estimate}, ancak fiyatlandırılmış keşfin toplamı {priced}",
+      "suggestion": "Tek bir doğru tutar olması için fiyatlandırılmış toplamı talebe aktarın veya keşfi düzeltin"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "{line} kalemi çıkarılan iş kapsamı olarak işaretli, ancak {quantity} pozitif miktarını taşıyor; eksiltme sözleşmeden negatif miktarla düşülür",
+      "added_negative": "{line} kalemi eklenen iş kapsamı olarak işaretli, ancak {quantity} negatif miktarını taşıyor; sözleşmeden düşülen kapsam eklenen değil, çıkarılan kapsamdır",
+      "removed_needs_contract_line": "{line} kalemi çıkarılan iş kapsamı olarak işaretli, ancak bedel dağılım cetvelinde kaynak kalemi yok; çıkarılacak sözleşme kalemi bulunmuyor",
+      "modified_needs_contract_line": "{line} kalemi değiştirilen iş kapsamı olarak işaretli, ancak bedel dağılım cetvelinde kaynak kalemi yok; değiştirilecek sözleşme kalemi bulunmuyor",
+      "suggestion": "Kalemin kaynak bağlantısındaki değişiklik türünü veya miktarı düzeltin ya da değişikliğin etkilediği sözleşme kalemini belirtin"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Bu senaryoda henüz adım yok; okuyucunun izleyebileceği bir yol bulunmuyor.",
+      "suggestion": "Açılacak ekranı ve yapılacak işi belirten en az bir adım ekleyin."
+    },
+    "step_titled": {
+      "fail": "{count} adımın başlığı veya açılacak ekranı eksik.",
+      "suggestion": "Her adıma kısa bir başlık verin ve açacağı ekranı seçin."
+    },
+    "step_purpose": {
+      "fail": "{total} adımın {count} tanesi neden gerekli olduğunu söylemiyor; senaryo açıklama yerine tıklama listesi gibi okunuyor.",
+      "suggestion": "Her adımın amacını bir satırla açıklayın; yeni başlayanların ihtiyaç duyduğu kısım budur."
+    },
+    "distinct_screens": {
+      "fail": "{count} adım bir önceki adımla aynı ekranı açıyor; okuyucu değişiklik görmediğinden adımları ayırt edemiyor.",
+      "suggestion": "Bu adımları birleştirin veya ikinci adımı işin gerçekten devam ettiği ekrana yönlendirin."
+    },
+    "duration_plausible": {
+      "fail": "Bu senaryo {steps} adım için {minutes} dakika öngörüyor. Yetişemeyen okuyucu tahminin geri kalanına da güvenini kaybeder.",
+      "suggestion": "Tahmini en az {minimum} dakikaya çıkarın veya bazı adımları kaldırın."
+    },
+    "described": {
+      "fail": "Bu senaryonun özeti yok; listede yalnızca başlık görünüyor.",
+      "suggestion": "Okuyucunun sonunda neyi tamamlamış olacağını anlatan bir cümle ekleyin."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Maliyet tahmini, fiyatlandırmanın dayandığı sözleşme türünü belirtmiyor",
+      "suggestion": "Sözleşme türünü kaydedin. Şantiye genel giderleri, risk ve ödeme koşulları türe göre farklı fiyatlandırılır; bu bilgi olmadan tutarın anlamı sınırlıdır"
+    },
+    "payment_regime_declared": {
+      "fail": "Ödeme mekanizması eksik: {missing} kaydedilmemiş",
+      "suggestion": "Her iki tarihi de kaydedin. İkisini de belirlemeyen yapım sözleşmesi bu tarihlerden muaf değildir; Scheme for Construction Contracts ikisini de sağlar ve tarafların ödeme koşulları imzaladıkları metin yerine yasal düzenlemeden kaynaklanır"
+    },
+    "retention_declared": {
+      "fail": "Maliyet tahmini hangi teminat kesintisinin uygulanacağını belirtmiyor",
+      "suggestion": "Teminat kesintisinin yüzdesini ve iadesini kaydedin veya uygulanmadığını belirtin. Kesinti, yüklenicinin hak ettiği ancak çekemediği paradır; bunu belirtmeyen tahmin işletme sermayesini de açıklamaz"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "CDM 2015 sorumluları kaydedilmemiş: {missing} eksik",
+      "suggestion": "Atamaları kaydedin. Projede birden fazla yüklenici çalışıyorsa işveren bir baş tasarımcı ve ana yükleniciyi yazılı olarak atamalıdır; atamazsa bu sorumlulukları kendisi üstlenir"
+    },
+    "hrb_regime_declared": {
+      "fail": "Yüksek riskli bina konusu netleştirilmemiş: {reason}",
+      "unanswered": "maliyet tahmini bunun yüksek riskli bir bina olup olmadığını belirtmiyor",
+      "disagrees": "maliyet tahmini yüksek risk durumunu {declared} olarak bildiriyor, kendi boyutları ise {derived} sonucunu veriyor",
+      "suggestion": "Bina en az 18 m yüksekliğindeyse veya en az 7 katlıysa VE en az iki konut birimi içeriyorsa yüksek risklidir. İki koşul grubu da önemlidir: konut içermeyen yüksek bir bina yüksek riskli değildir; öyle ele almak gereksiz bir aşamalı onay programına yol açar"
+    },
+    "vat_treatment_declared": {
+      "fail": "Maliyet tahmini KDV'nin nasıl ele alınacağını belirtmiyor",
+      "suggestion": "Uygulamayı kaydedin: standart oran, işin uygun olduğu indirimli veya sıfır oran ya da tedarikin kapsamına girdiği yurt içi ters vergi yükümlülüğü. Ters vergi yükümlülüğü KDV'yi müşteriye aktarır ve yüklenicinin faturalandırabileceği tutarı değiştirir"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Projede ülke belirtilmemiş; fiyat bazı, vergi oranı veya çalışma takvimi belirlenemiyor",
+      "suggestion": "Proje ayarlarında ülkeyi belirleyin. Ülke, tüm tutarların hangi bölgesel paket, vergi ve takvime göre yorumlanacağını belirler"
+    },
+    "currency_set": {
+      "fail": "Projede para birimi belirtilmemiş; keşifleri, ilaveleri ve sözleşmeleri toplanamaz",
+      "suggestion": "Proje ayarlarında para birimini seçin. Her keşif ve sözleşme bu para birimiyle fiyatlandırılır, her toplam bu para birimiyle okunur"
+    },
+    "currency_matches_bill": {
+      "fail": "Proje {project_currency} cinsinden fiyatlandırılmış, ancak bu keşfin satırları {bill_currencies} cinsinden",
+      "suggestion": "Keşif toplamının tek tutar olması için satırları belirtilen kurla proje para birimine dönüştürün veya kuru projeye kaydedin"
+    },
+    "priced_bill_present": {
+      "fail": "Projede poz içeren bir keşif yok; maliyet tahminine temel olacak veri bulunmuyor",
+      "suggestion": "Keşif oluşturup poz ekleyin veya CAD modelinden, hesap tablosundan ya da veri alışveriş dosyasından içe aktarın"
+    },
+    "bill_base_date_set": {
+      "fail": "\"{bill}\" keşfi, fiyatlarının geçerli olduğu baz tarihi belirtmiyor",
+      "suggestion": "Baz tarihi keşfe kaydedin. Bu tarih olmadan fiyatlar endekslenemez, kendi tarihindeki vergiyle hesaplanamaz veya başka tahminle karşılaştırılamaz"
+    },
+    "classification_standard_set": {
+      "fail": "Projede sınıflandırma standardı yok; pozların kodları denetlenemiyor",
+      "suggestion": "Projenin kodlandığı sınıflandırma standardını seçin. Bu seçim doğrulamada hangi ülke kural kümelerinin çalışacağını da belirler"
+    },
+    "planned_dates_set": {
+      "both_missing": "Projenin ne planlanan başlangıç ne de planlanan bitiş tarihi var",
+      "start_missing": "Projenin planlanan bitiş tarihi var ancak planlanan başlangıç tarihi yok",
+      "end_missing": "Projenin planlanan başlangıç tarihi var ancak planlanan bitiş tarihi yok",
+      "unreadable": "Planlanan tarih \"{value}\" tarih olarak okunamıyor",
+      "suggestion": "Projenin planlanan başlangıç ve bitişini tarih olarak girin. Süreye bağlı maliyet, fiyat artışı ve iş programı bu tarihler arasında hesaplanır"
+    },
+    "planned_dates_ordered": {
+      "fail": "Projenin {start} tarihinde başlaması ve başlangıcından önceki {end} tarihinde bitmesi planlanmış",
+      "suggestion": "Başlangıcın bitişten önce olması için planlanan tarihleri değiştirin veya düzeltin"
+    },
+    "client_recorded": {
+      "fail": "Projede müşteri kaydı yok ve hiçbir sözleşmede işveren belirtilmemiş",
+      "suggestion": "Maliyet tahmininin muhatabı olması için müşteriyi projeye kaydedin veya işvereni sözleşme tarafı olarak ekleyin"
+    },
+    "procurement_started": {
+      "fail": "Proje {phase} aşamasında, ancak sözleşmesi ve ihale paketi yok",
+      "suggestion": "Keşiften ihale paketi oluşturun, sözleşmeyi kaydedin veya aşamayı projenin gerçekte bulunduğu maliyet tahmini aşamasına geri alın"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "{ordinal} pozu: kaynak satırları kalemi fiyatlandıramıyor; bu nedenle birim fiyat bunlardan yeniden türetilmedi",
+      "fallback_allowance": "{ordinal} pozu: kaynak satırları poz miktarını taşıyan tahmini bir maliyet paylaştırmasıdır; bu nedenle birim fiyat bunlardan yeniden türetilmedi",
+      "assumed_norm": "{ordinal} pozu: kaynak satırları katalogda hiç belirtilmemiş normlar içeriyor; bu nedenle birim fiyat bunlardan yeniden türetilmedi",
+      "norm_collapsed": "{ordinal} pozu: kaynak satırları katalog normunu kaybedip yerine poz miktarını taşıyor; bu nedenle birim fiyat bunlardan yeniden türetilmedi",
+      "whole_position_quantities": "{ordinal} pozu: kaynak satırları birim başına norm yerine tüm pozun miktarlarını taşıyor; bu nedenle birim fiyat bunlardan yeniden türetilmedi",
+      "suggestion": "Analizi inceleyin; kaynak normu incelemesi yoluyla pozu katalog kaleminden yeniden türetin veya satırları elle düzeltin"
+    },
+    "aligned_rate_kept": {
+      "fail": "Kalem {ordinal}: kaynak fiyatları fiyat listesiyle eşitlendi, ancak kaynak satırları birim fiyatı yeniden türetemediği için birim fiyat korundu",
+      "suggestion": "Kalemin kaynak satırlarını inceleyin ve birim fiyatı elle girin ya da analizi düzeltip fiyatları yeniden hesaplayın."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "{ordinal} pozu herhangi bir KNR katalog tablosuna atıf yapmıyor",
+      "suggestion": "Normların alındığı katalog tablosunu podstawa alanında belirtin; ör. KNR 2-02 0201-01; kendi hesabınızla fiyatlandırılan kalem için kalkulacja indywidualna yazın"
+    },
+    "knr_reference_recognised": {
+      "fail": "{ordinal} pozundaki '{code}' referansı herhangi bir KNR katalog ailesini belirtmiyor",
+      "suggestion": "Referansı KNR, KNNR, KNR-W veya KSNR gibi katalog ailesiyle başlatın veya kalemi kalkulacja indywidualna olarak işaretleyin"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Özellik koşulları her özelliği, gereken değeriyle birlikte belirtmelidir.",
+    "unknown_operator": "\"{prop}\" için koşul, bu sürümün tanımadığı bir karşılaştırma kullanıyor. Listeden birini seçin.",
+    "value_not_allowed": "\"{prop}\" için koşul özelliğin boş olup olmadığını denetler ve değer almaz.",
+    "value_required": "\"{prop}\" için koşul bir değer gerektirir.",
+    "value_too_long": "\"{prop}\" koşulunun değeri çok uzun, en fazla 500 karakter.",
+    "value_not_number": "\"{prop}\" için koşul sayıları karşılaştırır ve \"{value}\" bir sayı değildir. Bir sayı yazın, gerekirse mm, m, m2, m3 veya kg gibi bir birimle.",
+    "group_not_found": "Bu kuralın öğelerini aldığı kayıtlı grup veya Smart View bu projede yok. Başka birini seçin ya da alanı temizleyin."
+  },
+  "bim_versions": {
+    "parent_not_found": "Bu yüklemenin yeni sürümü olacağı model bu projede yok. Başka bir model seçin ya da ayrı bir model olarak yükleyin.",
+    "parent_not_ready": "\"{name}\" içe aktarımı henüz bitmedi, bu yüzden henüz yeni sürüm alamaz. Hazır olana kadar bekleyin veya bu dosyayı ayrı bir model olarak yükleyin.",
+    "parent_superseded": "\"{name}\" için daha yeni bir sürüm var: {version}. Bunun yerine bu dosyayı en yeni modelin yeni sürümü olarak yükleyin."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "{code} sözleşmesi {amount} değerinde ama iş kalemleri yok, bu yüzden parası hiçbir maliyet satırında değil.",
+      "suggestion": "Sözleşmeye maliyet kontrolünde bir hesap verin veya iş kalemlerini ekleyin."
+    },
+    "contract_sum_differs": {
+      "fail": "{code} sözleşmesi {total} değerinde, ama iş kalemleri toplamı {lines} ({difference} fark).",
+      "suggestion": "Sözleşme değerini veya iş kalemlerini birbirini tutacak şekilde düzeltin."
+    },
+    "change_without_agreed_amount": {
+      "fail": "{code} değişikliği kararlaştırılmış tutar olmadan onaylanmış.",
+      "suggestion": "Değişikliği onaylamadan önce yüklenici ile anlaşılan tutarı kaydedin."
+    },
+    "change_without_approval_date": {
+      "fail": "{code} değişikliği onay tarihi olmadan onaylanmış.",
+      "suggestion": "Değişikliğin ne zaman onaylandığını kaydedin."
+    },
+    "billed_before_approval": {
+      "fail": "{contract} sözleşmesine {code} değişikliği için {amount} faturalanmış; bu değişiklik {status} durumunda ve onaylı değil.",
+      "suggestion": "Önce değişikliği onaylayın veya faturalamayı hakedişten çıkarın."
+    },
+    "contract_over_target": {
+      "fail": "{code} sözleşmesi {committed} taahhüt ediyor; bu, ihale edildiği metrajın {target} tutarının {difference} üzerinde (%{tolerance} üzeri).",
+      "suggestion": "İhaleyi ve değişikliklerini metrajla karşılaştırın ve işin neden daha pahalı olduğunu kaydedin."
+    },
+    "account_over_plan": {
+      "fail": "{code} hesabında {committed} taahhüt var; bu, {planned} planının {difference} üzerinde (%{tolerance} üzeri).",
+      "suggestion": "Bu hesaptaki taahhütleri kontrol edin veya planı gerekçeyle güncelleyin."
+    },
+    "quantity_overrun": {
+      "fail": "{contract} sözleşmesinin {code} kalemi {measured} {unit} ölçülmüş, sözleşmede {contracted} {unit}; %{over} fazla (izin verilen %{tolerance}).",
+      "suggestion": "Ölçüyü kontrol edin veya fazla miktarı değişiklik olarak anlaşın."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "{code} sözleşmesi {measured} ölçülmüş; bu, onaylı değişikliklerle {committed} olan değerinin {difference} üzerinde.",
+      "suggestion": "Fazla işi kapsayan değişikliği onaylayın veya ölçüyü kontrol edin."
+    },
+    "invoice_without_contract": {
+      "fail": "{amount} tutarındaki {number} tedarikçi faturası hiçbir sözleşmeye veya siparişe bağlı değil.",
+      "suggestion": "Satırlarını bir sözleşmeye bağlayın veya bir hesapta doğrudan maliyet olarak kaydedin."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı fatura bugüne kadar {net} gösteriyor, bu önceki {previous_number} numaralı faturadaki {previous} tutarından az, oysa sözleşme kümülatif faturalanıyor.",
+      "suggestion": "Fatura yalnızca yeni işi faturalıyorsa sözleşme artışlı faturalanır; toplamı düşürüyorsa alacak dekontu olarak girin."
+    },
+    "invoice_after_final": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı fatura, {final} numaralı kesin faturadan sonra geliyor.",
+      "suggestion": "Sonraki işi günlük iş veya alacak dekontu olarak girin ya da doğru faturayı kesin fatura olarak işaretleyin."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı fatura bir talepten oluşturulmuş ve tek bir dönemi faturalıyor, ama sözleşme kümülatif faturalanıyor.",
+      "suggestion": "Sözleşme başına tek bir faturalama yöntemi kullanın: sözleşmeyi artışlı faturalamaya geçirin ya da onun yerine müteahhidin kümülatif faturalarını girin."
+    },
+    "release_differs": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı fatura için onaylanan ödeme serbest bırakma tutarı {stored}, ama sözleşme şartları bugün {computed} veriyor.",
+      "suggestion": "Serbest bırakmadan sonra neyin değiştiğine (şartlar, fatura tutarları, kesintiler) bakın, sonra serbest bırakmayı yeniden açıp tekrar onaylayın."
+    },
+    "rounding_out_of_range": {
+      "fail": "{number} numaralı fatura {rounding} tutarında yuvarlanmış, bu anlaşılan {step} yuvarlama adımının dışında.",
+      "suggestion": "Yuvarlama serbest bırakılan tutarı bir adımdan az düşürür; ödeme şartlarında yuvarlamayı açın veya serbest bırakmayı yeniden açın."
+    },
+    "final_retention_without_warranty": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı kesin fatura {amount} teminat kesintisi tutuyor, ama garanti teminatı kararlaştırılmamış.",
+      "suggestion": "Ödeme şartlarında garanti teminatını kararlaştırın ya da tüm teminatın kesin faturayla ödenmesi için serbest bırakmayı yeniden açın."
+    },
+    "posting_exceeds_held": {
+      "fail": "{contract} sözleşmesinde tutulandan fazla teminat iade edilmiş: {amount} fazla.",
+      "suggestion": "Fazla yüksek teminat iade kaydını iptal edin ve fiilen tutulan tutarı kaydedin."
+    },
+    "posting_before_event": {
+      "fail": "{contract} sözleşmesindeki {amount} teminat, {due} tarihinde gelecek serbest bırakma olayından önce, {posted} tarihinde iade edilmiş.",
+      "suggestion": "Serbest bırakma olayının tarihini kontrol edin ya da olay gerçekleştikten sonra serbest bırakmayı kaydedin."
+    },
+    "posting_without_event_date": {
+      "fail": "{contract} sözleşmesindeki {amount} teminat iade edilmiş, ancak serbest bırakma olayının tarihi kayıtlı değil.",
+      "suggestion": "Serbest bırakma olayının gerçekleştiği tarihi kaydedin, böylece ödeme buna göre kontrol edilebilir."
+    },
+    "retention_still_held": {
+      "fail": "{contract} sözleşmesi tamamlanmış ve hâlâ {amount} teminat tutuyor.",
+      "suggestion": "Teminat kayıt defterinde teminatı olayında serbest bırakın veya garanti süresi boyunca tutmaya devam edin."
+    },
+    "discount_not_agreed": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı faturanın serbest bırakılması {amount} erken ödeme iskontosu uyguluyor, ama sözleşme buna izin vermiyor.",
+      "suggestion": "Ödeme şartlarında erken ödeme iskontosunu açın veya serbest bırakmayı iskontosuz yeniden açın."
+    },
+    "discount_after_deadline": {
+      "fail": "{number} numaralı faturadan {amount} iskonto tutuldu, ama {paid_on} tarihli ödeme {until} iskonto tarihinden sonra geldi.",
+      "suggestion": "İskonto tutarını da ödeyin veya müteahhidin geç iskontoyu neden kabul ettiğini kaydedin."
+    },
+    "invoiced_over_measured": {
+      "fail": "{contract} sözleşmesi {invoiced} faturalanmış, bu ölçülen {measured} tutarının (miktar çarpı birim fiyat) {difference} üzerinde.",
+      "suggestion": "Daha fazla ödeme serbest bırakmadan önce metrajı kontrol edin ya da farkı bir sonraki serbest bırakmada tutun."
+    },
+    "invoiced_over_contract": {
+      "fail": "{contract} sözleşmesi {invoiced} faturalanmış, bu {value} sözleşme bedelinin {difference} üzerinde ve üzerinde hiç metraj yok.",
+      "suggestion": "Daha fazlasını serbest bırakmadan önce fazla tutarı karşılayan metrajı veya değişiklik emrini kaydedin."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "{number} numaralı fatura sorumlu sıfatıyla (reverse charge) düzenlenmiş ama {vat} KDV taşıyor.",
+      "suggestion": "Reverse charge faturada KDV olmaz; KDV tutarını veya satırlarının KDV kategorisini düzeltin."
+    },
+    "line_without_vat_rate": {
+      "fail": "{number} numaralı faturada KDV var, ama {count} satırında KDV oranı belirtilmemiş.",
+      "suggestion": "Kesintiler ve dışa aktarımlar doğru vergiyi alsın diye her satıra KDV oranını girin."
+    },
+    "duplicate_number": {
+      "fail": "Aynı müteahhitten gelen {number} numaralı fatura {count} kez girilmiş.",
+      "suggestion": "Kopyayı iptal edin veya farklı faturalarsa fatura numarasını düzeltin."
+    },
+    "possible_duplicate": {
+      "fail": "{number} numaralı fatura, {other} numaralı faturayla aynı müteahhit, tutar ({amount}) ve tarihe ({on}) sahip.",
+      "suggestion": "Aynı faturanın başka bir numarayla iki kez girilmediğini kontrol edin."
+    },
+    "certificate_missing": {
+      "fail": "{contract} sözleşmesindeki {number} numaralı fatura: ödeme alıcısında {on} tarihinde geçerli bir {certificate} bulunmuyor; {reference} ödeme serbest bırakılmadan önce bunu şart koşuyor.",
+      "suggestion": "Belgeyi alıcının alt yüklenici kaydına işleyin veya belge ibraz edilene kadar ödemeyi bekletin."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "{number} numaralı fatura inşaat işleri veya split payment kapsamındaki diğer malları içeriyor ve {threshold} tutarını aşıyor, ancak «{annotation}» ibaresini taşımıyor.",
+      "suggestion": "Tedarikçiden ibareli düzeltilmiş fatura isteyin ve her durumda split payment ile ödeyin: bu şekilde ödeme yükümlülüğü ibareye bağlı değildir."
+    },
+    "split_payment_not_used": {
+      "fail": "{number} numaralı fatura split payment kapsamında, ancak ödemesi başka bir yöntemle kaydedilmiş. Alıcı ayrıca {sanction} tutarından sorumlu olur, bu KDV'sinin yüzde 30'udur.",
+      "suggestion": "Bu tür faturaları KDV hesabından split payment ile ödeyin ve ödemede yöntemi split_payment olarak kaydedin."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "{number} numaralı fatura {threshold} tutarını aşıyor ve split payment ekindeki mal veya hizmetleri içerip içermediği kayıtlı değil.",
+      "suggestion": "Faturanın ekteki mal veya hizmetleri (annex_15) ya da kodlarını (pkwiu_codes) içerip içermediğini kaydedin, böylece ödeme yöntemi kontrol edilebilsin."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "{number} numaralı fatura fiyatın tamamına yüzde {rate} KDV uyguluyor, ancak konutun kullanım alanı {area_m2} m2 ve indirimli oran {limit_m2} m2'ye kadar geçerli ({reference}).",
+      "suggestion": "İndirimli oranı fiyatın yüzde {reduced_share_percent} kısmına, genel oranı kalanına uygulayın."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "{number} numaralı fatura yüzde {rate} indirimli konut oranını uyguluyor, ancak projede hangi konut için olduğu ve kullanım alanı kayıtlı değil ({reference}).",
+      "suggestion": "Oran ve alan sınırı kontrol edilebilsin diye projede konut türünü ve kullanım alanını kaydedin (vat_housing)."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "{number} numaralı fatura yüzde {rate} indirimli konut oranını {object} için uyguluyor, ancak bu oran için uygun değil ({reference}).",
+      "suggestion": "Genel oranı uygulayın veya projede kayıtlı konutu düzeltin."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "{number} numaralı fatura {count} satıra sorumlu sıfatıyla (reverse charge) uyguluyor, ancak inşaat hizmetlerinde yurt içi reverse charge bu ülkede sona erdi.",
+      "suggestion": "Tedarikçi yurt dışında yerleşik değilse KDV'li fatura isteyin; bu tür faturalar split payment ile ödenir."
+    },
+    "payment_term_over_cap": {
+      "fail": "{contract} sözleşmesi {days} günlük ödeme süresi öngörüyor; bu, geç ödeme yasasının işletmeler arasında izin verdiği {cap} günden uzun.",
+      "suggestion": "Süreyi {cap} güne düşürün veya daha uzun sürenin neden açıkça kararlaştırıldığını ve alt yükleniciye karşı ağır biçimde haksız olmadığını kaydedin."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: {forecast} tutarındaki tahmin, zaten taahhüt edilen veya bekleyen değişikliklerde talep edilen {owed} tutarının altında ({difference} düşük) ve bunu hiçbir şey açıklamıyor.",
+      "suggestion": "Düşük rakamın arkasındaki belgeyi ekleyin (alacak dekontu, uzlaşma, tutanak) veya satırın yöntemi neden daha düşük sonuç verdiğini satıra yazın."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: tahmin, son dondurulmuş anlık görüntüden bu yana {previous} tutarından {current} tutarına ({delta}) değişti, proje eşiğini aşıyor ve henüz yorum ve dayanak belgesi yok.",
+      "suggestion": "Anlık görüntü dondurulmadan önce rakamın neden değiştiğini yazın ve arkasındaki belgeyi veya tutanağı bağlayın."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} için tahmin, projenin {project_method} yöntemi yerine {method} yöntemiyle yapılıyor ve nedenini açıklayan bir yorum yok.",
+      "suggestion": "Satırın yöntemine kısa bir yorum ekleyin veya satırı projenin yöntemine geri alın."
+    },
+    "method": {
+      "best_available": "en iyi mevcut kaynak",
+      "maximum": "en yüksek değer",
+      "evm_cpi": "maliyet performansı (CPI)",
+      "manual": "elle girilen tutar"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "sosyal sigorta borcu yoktur belgesi",
+    "construction_tax_exemption": "inşaat vergisi muafiyet belgesi",
+    "employers_liability_clearance": "işveren sorumluluğu borcu yoktur belgesi",
+    "insurance": "sigorta belgesi",
+    "license": "yüklenici ruhsatı"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Satış fiyatlı dışa aktarım düzenleyici toplamından {gap} farklı, {tolerance} toleransından fazla",
+      "suggestion": "Dışa aktarım önizlemesindeki yuvarlamayı kontrol edin veya bu keşif için toleransı artırın"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "{ordinal} pozunda sınıflandırma kodu yok, bu nedenle ait olduğu iş sınıfı altında gruplanamıyor",
+      "suggestion": "Pozisyona bir sınıflandırma kodu atayın (Pakistan için varsayılan MasterFormat'tır), böylece miktarlar iş sınıfına göre toplansın"
+    },
+    "sales_tax_line_present": {
+      "fail": "Faturada satış vergisi satırı yok",
+      "suggestion": "Satış vergisini ara toplamdan sonra ayrı bir satır olarak ekleyin: bir inşaat sözleşmesi için hizmetlerde eyalet vergisi veya bir teslimat için mallarda federal satış vergisi"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Satış vergisi satırı {percent} yüzde uyguluyor; bu, Pakistan'da inşaat için geçerli bir oran değil",
+      "suggestion": "Oranı eyalete ve ödeyene göre kontrol edin: örneğin Pencap'ta yüzde 16, Sind'de yüzde 15, devlet inşaat işleri için indirimli oran veya mallarda yüzde 18 federal satış vergisi"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Fiyat listesi bulunamadı",
+    "catalog_item_not_found": "Katalog kalemi bulunamadı",
+    "entry_not_found": "Seçilen tedarikçi fiyatı mevcut değil",
+    "entry_other_vendor": "Seçilen fiyat başka bir tedarikçinin fiyat listesine ait",
+    "price_list_expired": "\"{name}\" fiyat listesinin süresi {valid_to} tarihinde doldu. Güncel listeyi içe aktarın veya anlaşılan fiyatı elle girin.",
+    "import_unreadable": "Dosya fiyat listesi olarak okunamıyor ({reason})",
+    "import_needs_price_column": "Fiyatı içeren sütunu seçin",
+    "duplicate_vendor_sku": "Bu tedarikçi stok kodları dosyada birden fazla kez geçiyor: {skus}",
+    "valid_to_before_valid_from": "Bitiş tarihi başlangıç tarihinden önce",
+    "category_not_found": "Kalem kategorisi bulunamadı",
+    "net_above_gross": "Net fiyat {net}, liste fiyatı {gross} değerinden yüksek",
+    "discount_not_found": "İskonto anlaşması bulunamadı",
+    "discount_basis": "İskonto yüzdesi veya sabit net fiyat girin (sabit net fiyat için kalem gerekir)",
+    "attachment_not_found": "Ek bulunamadı",
+    "price_missing": "\"{line}\" satırı için geçerli fiyat yok: birim fiyat girin veya tedarikçinin fiyat listesini içe aktarın"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Kalem {ordinal}: {count} metraj ölçümü miktarı veriyor ancak çizim revizyonu kaydedilmemiş",
+      "suggestion": "Proje Dosyaları'nda çizim revizyonunu tanımlayın, ardından ölçümü yeniden alın veya taşıyın; böylece pafta ve revizyon kaydedilsin"
+    },
+    "superseded_revision": {
+      "fail": "Kalem {ordinal}: miktar {drawing} çiziminin rev. {revision} sürümünden alınmış, ancak artık rev. {current} geçerli",
+      "suggestion": "İki revizyonu karşılaştırın ve miktarı güncelleyin ya da fark için bir değişiklik emri düzenleyin"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Kalem {ordinal}: {drawing} çizimi revizyonsuz girilmiş",
+      "suggestion": "Miktarın birim fiyatlandığı çizimin revizyonunu ekleyin"
+    },
+    "carried_unconfirmed": {
+      "fail": "Poz {ordinal}: {count} ölçüm önceki bir çizim revizyonundan aktarıldı ve henüz onaylanmadı",
+      "suggestion": "Aktarılan her ölçümü yeni revizyonda kontrol edip onaylayın veya yeniden ölçün"
+    },
+    "low_confidence_pending": {
+      "fail": "Kalem {ordinal}: devredilen {count} metraj yeni revizyona düşük güvenle yerleştirildi ve incelenmeyi bekliyor",
+      "suggestion": "Devir incelemesini açın, yeni paftada düşük güvenli her metrajı kontrol edin, ardından onaylayın veya yeniden ölçün"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Bu kayıt {days} günlük, cihazdan eşitleme sınırı olan {limit} günü aşıyor",
+      "suggestion": "Bugünün tarihini taşıması için çevrimiçiyken uygulamada yeniden girin"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "'{field}' alanı hem cihazda hem sunucuda değiştirildi ve bir çözüm seçilmedi",
+      "suggestion": "Bu alan için kendi değerinizi, sunucudaki değeri veya elle girilen bir değeri seçin ve birleştirmeyi yeniden gönderin"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Satır {row}: bu programdaki hiçbir faaliyetin ID değeri {ref} değil.",
+      "duplicate": "Satır {row}: {ref} faaliyeti sayfada birden fazla kez geçiyor.",
+      "suggestion": "Yeni bir sayfa dışa aktarın; satır eklemeyin, kopyalamayın veya yeniden sıralamayın."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Satır {row}: % tamamlanma bir sayı değil.",
+      "actual_start_not_a_date": "Satır {row}: gerçekleşen başlangıç bir tarih değil.",
+      "actual_finish_not_a_date": "Satır {row}: gerçekleşen bitiş bir tarih değil.",
+      "remaining_not_a_whole_number": "Satır {row}: kalan süre tam sayı gün değil.",
+      "percent_out_of_range": "Satır {row}: % tamamlanma {value}, 0 ile 100 arasında olmalı.",
+      "remaining_negative": "Satır {row}: kalan süre {value}, negatif olamaz.",
+      "suggestion": "% tamamlanmayı 0 ile 100 arasında, tarihleri tarih olarak ve kalan süreyi tam iş günü olarak girin."
+    },
+    "date_logic": {
+      "finish_before_start": "Satır {row}: gerçekleşen bitiş {finish}, gerçekleşen başlangıç {start} tarihinden önce.",
+      "finish_without_start": "Satır {row}: gerçekleşen başlangıç olmadan gerçekleşen bitiş {finish} girilmiş.",
+      "after_status_date": "Satır {row}: gerçekleşen tarih {value}, durum tarihi {status_date} tarihinden sonra.",
+      "finish_needs_complete": "Satır {row}: gerçekleşen bitiş girilmiş ancak faaliyet yalnızca %{percent} tamamlanmış.",
+      "suggestion": "Gerçekleşen tarihler sıralı olmalı, durum tarihinden sonra olmamalı ve gerçekleşen bitiş %100 tamamlanma demektir."
+    },
+    "unchanged_since_export": {
+      "fail": "Satır {row}: {activity}, sayfa dışa aktarıldıktan sonra uygulamada değiştirildi.",
+      "suggestion": "Bu satırı uygulamadan önce mevcut değerleri kontrol edin veya yeni bir sayfa dışa aktarın."
+    },
+    "plausibility": {
+      "progress_decreased": "Satır {row}: ilerleme %{old} değerinden %{new} değerine düşüyor.",
+      "complete_without_finish": "Satır {row}: gerçekleşen bitiş olmadan %100 tamamlanma; durum tarihi bitiş olarak kullanılacak.",
+      "started_without_start": "Satır {row}: gerçekleşen başlangıç olmadan ilerleme girilmiş.",
+      "suggestion": "Uygulamadan önce satırı şantiyeyle birlikte kontrol edin."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Dal {days} gündür açık ve ana keşif, dal oluşturulduğundan beri {changes} pozda değişti",
+      "suggestion": "Ana keşfin değişikliklerini dala aktarın, dalı birleştirin veya arşivleyin"
+    },
+    "unresolved_conflicts": {
+      "fail": "{ordinal} nolu \"{description}\" pozu hem bu dalda hem de ana keşifte değiştirildi",
+      "suggestion": "Birleştirme penceresini açın ve pozun hangi sürümünün korunacağına karar verin"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Nakit pozisyonu {period} ayında eksi {amount} seviyesine düşüyor; bu, {threshold} finansman eşiğinin altında.",
+      "suggestion": "{period} tarihinden önce finansmanı sağlayın, tahsilatları öne çekin veya ödemeleri erteleyin."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} tutarındaki ödeme {due} tarihinde vadesi gelmişti ve hâlâ açık ({days} gün gecikmiş).",
+      "suggestion": "Müşteriden ödemeyi takip edin veya tahmindeki beklenen tarihi değiştirin."
+    },
+    "forecast_missing": {
+      "fail": "{project} aktif, ancak nakit akışını tahmin edebileceğiniz bir sözleşme, fatura, sipariş, taşeron sözleşmesi veya plan yok.",
+      "suggestion": "Müşteri sözleşmesini ödeme planıyla birlikte girin veya maliyet modeline planlanmış bir nakit akışı ekleyin."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Bütçede IGV satırı yok",
+      "suggestion": "IGV'yi ara toplamdan sonra ayrı bir satır olarak, yüzde 18 oranında ekleyin (yüzde 16 IGV artı yüzde 2 belediye tanıtım vergisi)"
+    },
+    "igv_rate_18": {
+      "fail": "IGV satırı yasal yüzde 18 yerine yüzde {percent} uyguluyor",
+      "suggestion": "IGV satırını yüzde 18 olarak ayarlayın veya işlerin muaf olduğunu ya da farklı vergilendirildiğini sözleşmede teyit edin"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Bütçe bu kalemleri ayrı satır olarak içermiyor: {missing}",
+      "suggestion": "Gastos generales ve utilidad'ı doğrudan maliyet ile IGV arasında ayrı satırlar olarak ekleyin, kamu ihalesinin belirttiği şekilde"
+    },
+    "partida_numbering": {
+      "fail": "{ordinal} numaralı pozisyon partida olarak numaralandırılmamış (her düzeyde iki hane, örneğin 03.02 veya 03.02.01)",
+      "suggestion": "Her fiyatlandırılmış satırı, bir Peru presupuesto'sunun partida'ları listelediği gibi bölüm ve kalem numarasıyla numaralandırın, örneğin 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: tamamlanan kapsam, {leveled_total} tutarındaki dengelenmiş toplamın {plug_total} kadarıdır (%{share}, eşik %{threshold})",
+      "suggestion": "Dengelenmiş toplama güvenmeden önce teklif verenden eksik kalemleri fiyatlandırmasını isteyin"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} eksik veya hariç tutulan kalemin tamamlama değeri (plug) yok",
+      "suggestion": "Her boşluk için keşif birim fiyatından, diğer tekliflerden veya elle girilen değerden plug belirleyin"
+    },
+    "award_leveled": {
+      "fail": "{package} paketi hesaplanmış teklif dengelemesi olmadan veriliyor",
+      "suggestion": "İhaleden önce eksik kapsamın fiyatlandırılması için dengelemeyi hesaplayın"
+    },
+    "linked_tender_awarded": {
+      "fail": "{package} paketi {tender} ana sözleşme ihalesine bağlı ve henüz verilmedi, bu nedenle o ihalenin sözleşmesi yok",
+      "suggestion": "Paketi verin (sözleşmeyi oluşturur) veya ihalenin kendi sözleşmesini hazırlaması için bağlantısını kaldırın"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Kaybedilen {bid} teklifinde kazanan fiyat yok",
+      "suggestion": "Farkı ölçmek için kazanan fiyatı girin"
+    },
+    "won_matches_price": {
+      "fail": "Kazanılan {bid} teklifi: kazanan fiyat {winning}, bizim fiyatımız {ours} ile farklı",
+      "suggestion": "Kazanılan teklifte kazanan fiyat bizimkidir; ikisinden birini düzeltin"
+    },
+    "second_above_winner": {
+      "fail": "{bid} teklifi: ikinci fiyat {second}, kazanan fiyat {winning} değerinin altında",
+      "suggestion": "İkinci fiyat kazananınkinden düşük olamaz; ikisini de kontrol edin"
+    },
+    "competitors_recorded": {
+      "fail": "Sonuçlanan {bid} teklifinde rakip sayısı yok",
+      "suggestion": "Kaç başka teklif verenin katıldığını girin"
+    },
+    "lost_reason_recorded": {
+      "fail": "Kaybedilen {bid} teklifinde neden yok",
+      "suggestion": "Sonraki teklifin ondan ders alabilmesi için ana nedeni seçin"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Ağırlıkların toplamı 100 değil, {total}."
+    },
+    "all_criteria_rated": {
+      "fail": "{criterion} ölçütü puanlanmamış."
+    },
+    "override_has_reason": {
+      "fail": "Karar öneriden farklı; bir gerekçe girin."
+    },
+    "low_rating_has_note": {
+      "fail": "{criterion} ölçütü 1 puanla notsuz değerlendirilmiş."
+    },
+    "criteria": {
+      "capacity": "Kapasite",
+      "client": "Müşteri",
+      "competition": "Rekabet",
+      "margin": "Kâr marjı",
+      "risk": "Risk düzeyi"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "{page}. sayfada okunabilir bir pafta numarası yok",
+      "suggestion": "Pafta numarasını antetten girin; bu olmadan pafta önceki revizyonların üzerine istiflenemez"
+    },
+    "number_unique_in_set": {
+      "fail": "{sheet} paftası {revision} revizyonu aynı yüklemenin {first_page}. ve {page}. sayfalarında görünüyor",
+      "suggestion": "Her iki sayfanın antetlerini kontrol edin ve birinin numarasını veya revizyonunu düzeltin"
+    },
+    "revision_not_lower": {
+      "fail": "{sheet} paftası {revision} revizyonunda ancak mevcut pafta zaten {current_revision} revizyonunda",
+      "suggestion": "Okumayı yalnızca gerçekten sonraki bir yayınsa onaylayın; aksi halde revizyonu düzeltin veya paftayı atın"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "{sheet} paftası {confidence} güvenle okundu ve onaylanmadı",
+      "suggestion": "Alanları anteyle karşılaştırın ve onaylayın veya düzeltin"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Satır {row}: Poz Kimliği hücresi formül karakteriyle başlıyor ve içe aktarılmadı",
+      "suggestion": "Poz Kimliği sütununu dışa aktarıldığı gibi bırakın veya yeni poz eklemek için hücreyi boşaltın"
+    },
+    "unknown_id": {
+      "fail": "Satır {row}: Poz Kimliği bu cetvele ait değil, bu nedenle satır yeni poz olarak işlendi",
+      "suggestion": "Düzenlemeden önce cetveli yeniden dışa aktarın veya satır yeni olacaksa Poz Kimliği hücresini boşaltın"
+    },
+    "duplicate_id": {
+      "fail": "Satır {row}: Poz Kimliği önceki bir satırda kullanılıyor, bu nedenle bu satır yeni poz olarak işlendi",
+      "suggestion": "Kopyalanan satırların Poz Kimliğini boşaltın veya kopyaları silin"
+    },
+    "stale_row": {
+      "fail": "Satır {row}: {ordinal} pozu, bu sayfa dışa aktarıldıktan sonra uygulamada değiştirildi",
+      "suggestion": "Uygulamadaki değeri koruyun veya üzerine yazmak için bu satır için Excel değerini seçin"
+    },
+    "locked_boq": {
+      "fail": "Bu cetvel kilitli olduğundan Excel'deki değişiklikler uygulanamaz",
+      "suggestion": "Önce cetvelin kilidini açın veya sayfayı sonraya kaydedin"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Maliyet riski analizini yeniden çalıştırıp yedeği yeniden uygulayın veya satırı koruyup nedenini not edin",
+      "fail": "\"{markup}\" yedek satırı {applied_at} tarihinde P{percentile} düzeyinde uygulandı, ancak kaynağı ({source}) o zamandan beri değişti"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Maliyet riski analizini yeniden çalıştırıp yedeği yeniden uygulayın veya satırı koruyup nedenini not edin",
+      "fail": "\"{markup}\" risk yedeği {amount} tutarında, mevcut P50 tahmini olan {p50} değerinden az"
+    },
+    "source": {
+      "positions": "metraj cetveli satır toplamları",
+      "register": "risk kaydı"
+    },
+    "contingency_double_count": {
+      "suggestion": "İki satırdan birini devre dışı bırakın veya ikisinin de neden gerektiğini not edin",
+      "fail": "\"{markup}\" yedek satırı \"{risk_markup}\" risk yedeğinin yanında etkin; aynı belirsizlik iki kez ayrılmış olabilir"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "{ref} pozunda {date_from} ile {date_to} arasında {hours} sa kayıtlı ancak ölçülmüş ilerleme yok",
+      "suggestion": "Poz için bir ölçüm veya ilerleme kaydedin ya da saatleri gerçekten çalışılan poza taşıyın"
+    },
+    "factor_implausible": {
+      "fail": "{ref} pozunun {factor} verimlilik katsayısı makul {low} - {high} aralığının dışında",
+      "suggestion": "Kayıtlı saatleri, monte edilen miktarı ve keşif normunun birimini kontrol edin"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "{activity} ({project}) faaliyeti işçilik yüklüyor ancak meslek belirtmiyor, bu nedenle talebi kimseyle eşleştirilemez",
+      "suggestion": "Faaliyetin işçilik kaynağında bir meslek belirleyin"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Kayıtlı yanıt hiçbir proje belgesine atıf yapmıyor, bu yüzden onu destekleyen bir şey yok.",
+      "suggestion": "Yanıt bir belgeye atıf yapana kadar yeniden sorun veya metni kendi notunuz olarak işaretleyin."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "'{title}' ajan taslağı {days} gündür incelemede bekliyor (sınır {limit}).",
+      "suggestion": "Taslağı kabul edin veya reddedin ya da taslakları kullanılmıyorsa ajanı kapatın."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Sahanın uçuşla görüntülendiği günü girin.",
+      "fail": "Çekim tarihi {captured_on} gelecekte."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Bu projenin programından bir faaliyet seçin.",
+      "fail": "Faaliyet bu projeye ait değil."
+    },
+    "georeferenced": {
+      "suggestion": "Ortofotoyu koordinat sistemiyle birlikte GeoTIFF olarak dışa aktarın.",
+      "fail": "Ortofotonun koordinat sistemi veya sınırları yok, bu nedenle küreye yerleştirilemez."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Miktarları kontrol etmek için daha alçaktan uçun veya tam çözünürlükte dışa aktarın.",
+      "fail": "Yer örnekleme aralığı piksel başına {gsd_cm} cm, miktarları kontrol etmek için çok kaba."
+    },
+    "observed_pct_range": {
+      "suggestion": "0 ile 100 arasında bir yüzde girin.",
+      "fail": "Gözlenen ilerleme {observed_pct} 0 ile 100 aralığının dışında."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Uçuş tarihini veya projenin başlangıç ve bitiş tarihlerini kontrol edin.",
+      "fail": "Çekim tarihi {captured_on} proje tarihlerinin 30 günden fazla dışında."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Dışa aktarmanın koordinat sistemini veya proje çapasını kontrol edin.",
+      "fail": "Ortofoto proje çapasından {distance_km} km uzakta."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Bu aktarımın kalemleri, iki veya daha fazla farklı maliyet kaleminde toplamda sıfır etmelidir (fark: {difference}).",
+      "suggestion": "Aynı tutarı bir maliyet kaleminden düşüp diğerine ekleyin."
+    },
+    "below_committed": {
+      "fail": "{line} kaleminin bütçesi {budget} kalırdı; bu, kalem üzerinde zaten taahhüt edilen {committed} tutarının altında.",
+      "suggestion": "Daha küçük bir tutar aktarın veya önce maliyet kalemindeki taahhütleri serbest bırakın."
+    },
+    "approved_immutable": {
+      "fail": "{code} hakkında karar verildi; artık değiştirilemez veya silinemez.",
+      "suggestion": "Bunu düzeltecek yeni bir aktarım veya bütçe değişikliği girin."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Bütçenin yalnızca %{coverage} kadarı görevlere bağlı öğelerde (sınır %{limit}); geri kalanı modelin yanında gösterilemez.",
+        "suggestion": "Daha fazla öğeyi maliyet yüklü görevlere bağlayın veya EAC bağlantı kurallarını kontrol edin."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "{label} toplamı {stated}, satırlarının toplamı {expected} ile eşleşmiyor.",
+      "suggestion": "Toplamı satırlardan yeniden hesaplayın veya hatalı satırı düzeltin."
+    },
+    "value_in_range": {
+      "fail": "{field} alanının {value} değeri izin verilen {low} ile {high} aralığının dışında.",
+      "suggestion": "Sayıyı ve birimi kontrol edin; genellikle kayan bir ondalık virgül nedendir."
+    },
+    "currency_present": {
+      "fail": "Para birimi belirtilmemiş.",
+      "suggestion": "Tutarlara güvenmeden önce kaydın para birimini belirleyin."
+    },
+    "currency_consistent": {
+      "fail": "Kayıt para birimlerini karıştırıyor ({currencies}).",
+      "suggestion": "Baştan sona tek bir para birimi kullanın veya önce tutarları dönüştürün."
+    },
+    "reference_present": {
+      "fail": "Zorunlu {field} referansı eksik.",
+      "suggestion": "Kaydı projesine, sözleşmesine veya tarafına bağlayın."
+    },
+    "status_transition": {
+      "fail": "Durum {from_status} durumundan {to_status} durumuna geçemez.",
+      "suggestion": "İş akışının sırasını izleyin; kaydın geri dönmesi gerekiyorsa önce yeniden açın."
+    },
+    "dates_ordered": {
+      "fail": "{earlier} ve {later} tarihleri yanlış sırada veya dönemin dışında.",
+      "suggestion": "Tarihleri, erken olan önce gelecek ve her giriş dönemin içinde kalacak şekilde düzeltin."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Durum {state} ancak {field} eksik.",
+      "suggestion": "Eksik alanı doldurun veya kaydı önceki bir duruma döndürün."
+    },
+    "overdue": {
+      "fail": "Son tarih {date} olmasına rağmen hâlâ {status}.",
+      "suggestion": "Tamamlayın ya da yeniden planlayın veya gerekçeyle kapatın."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Sonuç {result}, ancak kontrol listesindeki {count} madde uygun bulunmadı.",
+      "suggestion": "Sonucu düzeltin veya uygun bulunmayan maddeleri inceleyin."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} birden fazla kez listelenmiş ve bu yüzden iki kez sayılıyor.",
+      "suggestion": "Miktarları toplayarak tek satır bırakın veya yinelenen satırı silin."
+    },
+    "burden_high": {
+      "fail": "Yüzdelik ek maliyetler temel ücretin %{percent} oranına ulaşıyor, olağan %{limit} düzeyinin üstünde.",
+      "suggestion": "Sosyal güvenlik, sigorta ve yıllık izin satırlarında kayık virgül veya iki kez hesaplanmış kalem olup olmadığını kontrol edin."
+    },
+    "empty_assembly": {
+      "fail": "{code} birleşik imalatında bileşen yok ya da birim fiyat sıfır; poz sıfır bedelle fiyatlanırdı.",
+      "suggestion": "İmalatı metraj cetveline uygulamadan önce fiyatlı bileşenler ekleyin."
+    },
+    "unit_mismatch": {
+      "fail": "{unit} birimi bu ölçüme uymuyor: mesafe uzunluk birimiyle, alan alan birimiyle, adet parça olarak verilir.",
+      "suggestion": "Miktar metraja geçmeden önce birimi veya işaret türünü düzeltin."
+    },
+    "link_without_measurement": {
+      "fail": "Bu işaretin ölçülmüş değeri yok, pozla ilişkilendirilecek miktar bulunmuyor.",
+      "suggestion": "Öğeyi mesafe, alan veya adet işaretiyle ölçün, sonra ilişkilendirin."
+    },
+    "scale_unit_not_length": {
+      "fail": "Ölçek, uzunluk olmayan {unit} cinsinden kalibre edilmiş.",
+      "suggestion": "Bilinen bir mesafeye göre, örneğin metre cinsinden kalibre edin."
+    },
+    "measurement_without_scale": {
+      "fail": "Bu sayfada kalibre edilmiş ölçek yok, ölçülen değer güvenilir değil.",
+      "suggestion": "Sayfanın ölçeğini bilinen bir mesafeye göre kalibre edin."
+    },
+    "unallocated_share": {
+      "fail": "Doğrudan maliyetin %{share} oranı ({count} poz) kullanılabilir bir NRM 1 öğesine bağlı değil.",
+      "suggestion": "Öğe bazlı dağılım tamamlansın diye bu pozları bir NRM 1 öğesine atayın."
+    },
+    "gifa_missing": {
+      "fail": "Brüt kat alanı belirtilmemiş, bu yüzden m2 başına maliyet gösterilemiyor.",
+      "suggestion": "Alanı projede veya bu görünüm için girin."
+    },
+    "markup_load": {
+      "fail": "Ek oranlar doğrudan maliyetin %{percent} düzeyine ulaşıyor.",
+      "suggestion": "Genel gider, kâr, risk ve fiyat farkı satırlarında tutar olarak girilmiş veya iki kez sayılmış bir yüzde olup olmadığını kontrol edin."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "{field} alanındaki {value} tarihi takvimde yok.",
+      "suggestion": "Takvimde bulunan geçerli bir tarih girin."
+    },
+    "checklist_open": {
+      "fail": "Kontrol listesindeki {total} maddenin {count} tanesi hâlâ açık.",
+      "suggestion": "Görevi tamamlamadan önce açık maddeleri işaretleyin veya kaldırın."
+    },
+    "decision_unrecorded": {
+      "fail": "Karar görevi tamamlandı ancak kayıtlı bir karar yok.",
+      "suggestion": "Şantiye ekibinin buna göre hareket edebilmesi için kararı sonuca yazın."
+    },
+    "owner_missing": {
+      "fail": "Sorumlu kişi belirtilmemiş.",
+      "suggestion": "İşler başlamadan önce bir sorumlu veya irtibat kişisi atayın."
+    },
+    "high_risk_unmitigated": {
+      "fail": "{risk_level} risk düzeyindeki bir değişiklik, azaltma önlemi olmadan kabul edilemez.",
+      "suggestion": "Önlemi bir etki satırına kaydedin, ardından değişikliği kabul edin."
+    },
+    "decline_reason_missing": {
+      "fail": "Değişiklik gerekçe gösterilmeden reddedildi.",
+      "suggestion": "Talep sahibi ve denetim izi takip edebilsin diye neden reddedildiğini kaydedin."
+    },
+    "mitigation_missing": {
+      "fail": "Risk {status} durumunda, ancak kayıtlı bir azaltma stratejisi veya eylemi yok.",
+      "suggestion": "Riski bu duruma almadan önce azaltma önlemini tanımlayın."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Müdahale maliyeti {response}, tam etki olan {impact} değerinden yüksek.",
+      "suggestion": "Her iki tutarı da kontrol edin veya riski ele almak için maliyetinden fazlasını harcamak yerine riski kabul edin."
+    },
+    "closed_unaddressed": {
+      "fail": "{level} şiddetindeki bir risk, azaltılmadan ve gerçekleşmeden kapatıldı.",
+      "suggestion": "Önce riski azaltın veya artık neden geçerli olmadığını not edin."
+    },
+    "progress_regression": {
+      "fail": "%{new} değerindeki ölçüm, önceki %{previous} ölçümünün altında.",
+      "suggestion": "Bu bir düzeltmeyse nedenini yazın; değilse kaydı kontrol edin."
+    },
+    "completion_unevidenced": {
+      "fail": "Kanıt olarak fotoğraf veya not olmadan %100 bildirildi.",
+      "suggestion": "Tamamlanmanın doğrulanabilmesi için fotoğraf ekleyin veya not girin."
+    },
+    "geo_incomplete": {
+      "fail": "Yalnızca enlem veya yalnızca boylam verilmiş.",
+      "suggestion": "Her iki koordinatı da girin veya konumu boş bırakın."
+    },
+    "plan_order": {
+      "fail": "{period} için planlanan %{pct}, {other} için planlanan %{other_pct} ile çelişiyor; kümülatif plan hiçbir zaman düşmez.",
+      "suggestion": "Planlanan yüzdeleri dönemden döneme artacak şekilde düzeltin."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "{numbers} satır numaraları bu iletim formunda birden fazla kez geçiyor."
+    },
+    "item_identifies_document": {
+      "fail": "{numbers} numaralı satır belge, revizyon veya açıklama belirtmiyor."
+    },
+    "recipient_identified": {
+      "fail": "{count} alıcının kuruluşu, kullanıcısı, adı veya e-posta adresi yok."
+    },
+    "action_needs_deadline": {
+      "fail": "{count} alıcıdan işlem isteniyor ancak yanıt tarihi belirlenmemiş."
+    },
+    "suggestion": "Satırları yeniden numaralandırın, gönderilen her belgeyi ve her alıcıyı belirtin ve yayımlamadan önce yanıt tarihi girin."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Yazı, gönderildiği {sent} tarihinden önce, {received} tarihinde alınmış olarak kaydedilmiş."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Yanıt {due} tarihinde bekleniyor; bu, yazı tarihi {start} öncesidir."
+    },
+    "notice_cites_clause": {
+      "fail": "Bu bildirim sözleşmenin hiçbir maddesine dayanmıyor ve sözleşme kapsamında bildirim sayılmayabilir."
+    },
+    "suggestion": "Tarihleri düzeltin ve bildirimin dayandığı sözleşme maddesini belirtin."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "{category}. kategori bir tasarım, kontrol edildi olarak işaretlenmeden önce atanmış bağımsız bir kontrolör gerektirir."
+    },
+    "checker_is_designer": {
+      "fail": "Kontrolör {name} aynı zamanda tasarımcıdır; 2. veya 3. kategori tasarım bağımsız kontrol gerektirir."
+    },
+    "coordinator_assigned": {
+      "fail": "Eleman yüklemeye onaylı veya kullanımda olmasına rağmen geçici işler koordinatörü atanmamış."
+    },
+    "strike_before_load": {
+      "fail": "Söküm tarihi {strike}, yükleme tarihi {load} öncesindedir."
+    },
+    "design_due_after_load": {
+      "fail": "Tasarım {due} tarihinde bekleniyor; bu, gereken yükleme tarihi {load} sonrasıdır."
+    },
+    "valid_to_before_from": {
+      "fail": "İzin, başlangıcı olan {start} öncesinde, {end} tarihinde sona eriyor."
+    },
+    "closed_before_issued": {
+      "fail": "İzin, verildiği {issued} tarihinden önce, {closed} tarihinde kapatılmış."
+    },
+    "design_check_not_accepted": {
+      "fail": "Yürürlükteki bir yükleme izni, kayıtlı ve kabul edilmiş tasarım kontrolünü gerektirir."
+    },
+    "inspection_not_passed": {
+      "fail": "Yürürlükteki bir yükleme izni, kayıtlı ve geçilmiş denetimi gerektirir."
+    },
+    "suggestion": "Bağımsız kontrolörü ve koordinatörü atayın, tarihleri düzeltin ve yüklemeye izin vermeden önce tasarım kontrolünü ve denetimi kaydedin."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Uygunsuzluk, kayıtlı bir çözüm olmadan kapatılmış."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "İşlevsel testler açıkken veya kritik bir uygunsuzluk çözülmemişken testler tamamlandı olarak işaretlenemez."
+    },
+    "prefunctional_failed": {
+      "fail": "Bu sistemin {count} ön kontrolü başarısız oldu."
+    },
+    "prefunctional_open": {
+      "fail": "Bu sistemin {count} ön kontrolü hâlâ açık."
+    },
+    "failed_test_needs_note": {
+      "fail": "Başarısız testte gözlemlenenleri anlatan sonuç notu yok."
+    },
+    "suggestion": "Çözümü veya gözlemi kaydedin; kapatmadan önce ön kontrolleri ve işlevsel testleri tamamlayın."
+  },
+  "site": {
+    "future_date": "{field} tarihi ({value}) gelecektedir.",
+    "contradiction": "{field} ({value}), {other_field} ({other_value}) ile çelişiyor.",
+    "required_when": "{other_field} değeri {other_value} olduğunda {field} belirtilmelidir.",
+    "limit_exceeded": "{field} ({value}), {limit_field} tarafından belirlenen {limit} sınırını aşıyor.",
+    "suggestion": "Kaydı kontrol edin ve kaydetmeden önce hatalı değeri veya tarihi düzeltin."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Bitiş {end}, başlangıç {start} tarihinden sonra değil.",
+      "suggestion": "Bitişin başlangıçtan sonra gelmesi için tarihleri düzeltin."
+    },
+    "period_outside_stay": {
+      "fail": "{start} - {end} fatura dönemi, {stay_start} - {stay_end} konaklamasının dışında kalıyor.",
+      "suggestion": "Fatura dönemini rezervasyon tarihleriyle karşılaştırın."
+    },
+    "currency_missing": {
+      "fail": "{amount} tutarı para birimi olmadan belirtilmiş.",
+      "suggestion": "Para birimini kayıtta, oda ücretinde veya projede belirleyin."
+    },
+    "capacity_exceeded": {
+      "fail": "Odalar toplam {total} yatak yapıyor, anma kapasitesi olan {capacity} değerinden fazla.",
+      "suggestion": "Anma kapasitesini artırın veya oda kapasitelerini gözden geçirin."
+    },
+    "camp_room_charged": {
+      "fail": "İşçi kampındaki {label} odasının ücreti {rate}.",
+      "suggestion": "Kamp barınması genellikle ekibe ücretsizdir; ücretin bilerek girildiğini doğrulayın."
+    },
+    "nothing_recorded": {
+      "fail": "Durum {state} ancak raporda iş, gecikme, not veya işgücü kaydı yok.",
+      "suggestion": "Göndermeden önce günü açıklayın veya raporu taslak olarak tutun."
+    },
+    "delay_unexplained": {
+      "fail": "{hours} saatlik gecikme nedeni belirtilmeden kaydedilmiş.",
+      "suggestion": "Gecikmenin nedenini açıklayın; örneğin hava, geç teslimat veya erişim."
+    },
+    "date_in_future": {
+      "fail": "Kayıt henüz gelmemiş {date} tarihli.",
+      "suggestion": "Tarihi düzeltin veya kaydı gün bittikten sonra girin."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: bir günde kişi veya makine başına {hours} saat, bir günün 24 saatinden fazla.",
+      "suggestion": "Ekip toplamının kişi başı saat olarak girilip girilmediğini veya birim hatası olup olmadığını kontrol edin."
+    },
+    "hours_without_crew": {
+      "fail": "{hours} çalışma saati kaydedilmiş ancak ekip sayısı sıfır.",
+      "suggestion": "Sahada kaç kişi olduğunu girin."
+    },
+    "incident_undescribed": {
+      "fail": "Bir olay açıklama olmadan kaydedilmiş.",
+      "suggestion": "Ne olduğunu, kimlerin dahil olduğunu ve neler yapıldığını açıklayın."
+    },
+    "delay_undescribed": {
+      "fail": "{hours} saatlik bir gecikme nedensiz kaydedilmiş.",
+      "suggestion": "Gecikmenin nedenini ekleyin."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} saat, yalnızca {span} saatlik bir aralıkta kaydedilmiş.",
+      "suggestion": "Saatleri veya başlangıç ve bitiş zamanlarını düzeltin."
+    },
+    "crew_without_record": {
+      "fail": "Sahada {headcount} kişilik bir ekip vardı ancak iş, kontrol veya gecikme kaydı yok.",
+      "suggestion": "Ekibin ne yaptığını veya işi durduran gecikmeyi ekleyin."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "{code} kalemi {agreement} anlaşmasında aktif bir kalem değil; ek iş olarak girin.",
+      "suggestion": "Kalemi siparişten çıkarın ve işi siparişe ek iş olarak kaydedin."
+    },
+    "rate_deviates": {
+      "fail": "{code} kaleminin birim fiyatı {rate}, anlaşma fiyatı {expected} ile farklı.",
+      "suggestion": "Siparişteki fiyatlar çerçeve anlaşmadan gelir; kalemi fiyat listesinden yeniden fiyatlandırın."
+    },
+    "order_outside_validity": {
+      "fail": "Sipariş tarihi {date}, {from} – {to} anlaşma süresinin dışında.",
+      "suggestion": "Siparişi süre içine tarihleyin veya önce anlaşmayı uzatın."
+    },
+    "rate_period_gap": {
+      "fail": "Hiçbir fiyat dönemi {date} tarihini kapsamıyor.",
+      "suggestion": "Fiyatlar ve endeksleme sekmesine bu tarihi kapsayan bir fiyat dönemi ekleyin."
+    },
+    "escalation_unresolved": {
+      "fail": "{series} endeksinin {period} dönemi için değeri yok; birim fiyat düzeltilemiyor.",
+      "suggestion": "Fiyat endeksine o ayın endeks değerini girin, ardından siparişi yeniden fiyatlandırın."
+    },
+    "cap_exceeded": {
+      "fail": "Bu sipariş anlaşmayı {cap} tavanın {total} tutarına çıkarıyor; kalan limit {headroom}.",
+      "suggestion": "Siparişi kalan limite indirin veya gerekçeli bir istisnayla düzenleyin."
+    },
+    "cap_threshold": {
+      "fail": "Anlaşma kullanımı tavanın %{pct} seviyesine ulaştı.",
+      "suggestion": "Devam anlaşmasının hazırlanabilmesi için müşteriyi erken bilgilendirin."
+    },
+    "item_max_qty": {
+      "fail": "{code} kalemi: şimdiye kadar {qty} sipariş verildi; belirtilen en fazla {max} miktarını aşıyor.",
+      "suggestion": "Bir sonraki siparişten önce ek miktarı müşteriyle kararlaştırın."
+    },
+    "min_at_risk": {
+      "fail": "{days} gün kaldı ve garantili asgari miktarın %{pct} kadarı sipariş edildi.",
+      "suggestion": "Sipariş verme süresi dolmadan eksikliği müşteriyle görüşün."
+    },
+    "currency_mismatch": {
+      "fail": "Sipariş para birimi {cur}, anlaşma para birimi {agr} ile farklı.",
+      "suggestion": "Siparişler anlaşmanın para biriminde fiyatlandırılır."
+    },
+    "adjustment_unknown": {
+      "fail": "{tag} koşulu bu anlaşmada bir düzeltmeye sahip değil.",
+      "suggestion": "Düzeltmeyi Koşullar sekmesine ekleyin veya koşulu siparişten çıkarın."
+    },
+    "direct_claim": {
+      "fail": "Hak talepleri çerçeve anlaşmaya değil, çağrılı siparişlere yapılır.",
+      "suggestion": "İşin yapıldığı siparişi açın ve talebi orada yapın."
+    },
+    "duplicate_item": {
+      "fail": "{code} kalem kodu {period} fiyat döneminde iki kez geçiyor.",
+      "suggestion": "Fiyat listesini kaydetmeden önce her kalem kodu için tek satır bırakın."
+    },
+    "measured_over_ordered": {
+      "fail": "{code} satırında ölçülen {m}, sipariş edilen {o} miktarını aşıyor; ek iş düşünün.",
+      "suggestion": "Fazla miktarı siparişte değişiklik olarak kaydedin."
+    },
+    "term_over_legal_max": {
+      "fail": "{years} yıllık süre, {source} (paket) kapsamındaki {max} yıllık sınırı aşıyor.",
+      "suggestion": "Süreyi müşteriyle kontrol edin; sınırı paket belirtir ancak zorunlu değildir."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Parmak izi uyuşmuyor: kayıt {actual} veriyor, mühür {sealed} diyor. Kaydı değiştirilmiş sayın."
+    },
+    "arc_total_mismatch": {
+      "fail": "Mühürlü toplam {seal}, ihale bedeli {award} değerinden {diff} farklı."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} pozisyonda kaynak dökümü yok; fiyatları sonradan izlenemez."
+    },
+    "arc_no_markups": {
+      "fail": "Keşifte mühürlenecek ek yok."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Sözleşme imzalandıktan {days} gün sonra mühürlendi."
+    },
+    "arc_no_receipt": {
+      "fail": "Karşı taraf parmak izini henüz onaylamadı."
+    },
+    "arc_open_not_closed": {
+      "fail": "{id} açılışı {days} gündür tutanaksız açık."
+    },
+    "arc_open_no_reason": {
+      "fail": "Bir açılış için gerekçe ve referans gerekir."
+    },
+    "arc_open_one_party": {
+      "fail": "Yalnızca bir taraf listelenmiş; diğerinin neden olmadığını kaydedin."
+    },
+    "var_basis_no_seal": {
+      "fail": "{code} pozisyonu orijinal esasa göre fiyatlandı, ancak mühürlü keşif yok."
+    },
+    "var_basis_deviation": {
+      "fail": "{code} pozisyonu: {field} not olmadan {old} değerinden {new} değerine değişti."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Yeni kaynak {res} için fiyat tarihi veya teklif referansı yok."
+    },
+    "var_markup_not_sealed": {
+      "fail": "{code} pozisyonu mühürde olmayan {m} ekini uyguluyor."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Aktarılan maliyet {c}, referanstan % {pct} sapıyor."
+    },
+    "arc_mutation_refused": {
+      "fail": "Mühürlü bir keşif değiştirilemez veya silinemez. Yerine geçecek yeni bir sürüm mühürleyin."
+    },
+    "contents_locked": "İçerik resmi bir açılış başlayana kadar mühürlü kalır.",
+    "market_off": "Mühürlü keşifler bu projenin pazar profilinde yer almıyor.",
+    "contract_required": "Tahmini maliyeti sözleşme esası olarak mühürlemeden önce bir müşteri sözleşmesi gerekir."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "{label} revizyonu, sonrasında {later} oluşturulmuş olmasına rağmen hâlâ düzenlenebilir; burada yapılan değişiklikler aktarılmaz",
+      "suggestion": "{label} revizyonunu kilitleyin veya en son revizyonda çalışmaya devam edin"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Bu iş programının birden fazla onaylı temel planı var ({baselines}).",
+      "suggestion": "Geçerli olması gereken temel planı onaylayın; birini onaylamak diğerlerinin onayını geri alır."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "{code} birim fiyatının birimi yok.",
+      "suggestion": "Fiyatın ait olduğu birimi girin, örneğin m2, m3 veya sa."
+    },
+    "duplicate_code": {
+      "fail": "{code} kodu bu projede birden fazla fiyat tarafından kullanılıyor.",
+      "suggestion": "Kod başına bir fiyat tutun veya varyanta kendi kodunu verin."
+    },
+    "currency_differs": {
+      "fail": "{code} fiyatı {currency} cinsinden, ancak proje {project_currency} ile fiyatlandırılıyor.",
+      "suggestion": "Fiyatı proje para birimine çevirin veya yabancı para biriminin bilinçli olduğunu onaylayın."
+    },
+    "override_far": {
+      "fail": "{code} için yerel fiyat, kaynak fiyat {source_rate} değerinden % {percent} sapıyor.",
+      "suggestion": "Kaymış bir ondalık ayırıcı olup olmadığını kontrol edin veya projenin neden farklı bir fiyata ihtiyaç duyduğunu not edin."
+    },
+    "source_changed": {
+      "fail": "{code} kaynak fiyatı, proje kopyaladığından beri {old} değerinden {new} değerine değişti.",
+      "suggestion": "Yeni kaynak fiyatı alın veya yerel fiyatı bilinçli olarak koruyun."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "{ref} \"{name}\" görevinin başlangıç veya bitiş tarihi yok.",
+      "finish_before_start": "{ref} \"{name}\" görevi başlamadan ({start}) önce bitiyor ({finish}).",
+      "suggestion": "Kaynak programdaki tarihleri düzeltip yeniden dışa aktarın. İçe aktarmada tarihler asla tahmin edilmez."
+    },
+    "unique_ids": {
+      "duplicate_uid": "{ref} görev kimliği birden fazla kez geçiyor; yalnızca ilk görev tutulur.",
+      "suggestion": "Kaynak programda her göreve benzersiz bir kimlik verin."
+    },
+    "links_resolve": {
+      "dangling_link": "{ref} \"{name}\" görevi: {predecessor} öncülü dosyada yok, bağlantı atlanıyor.",
+      "duplicate_link": "Görev {ref} \"{name}\": {predecessor} öncülünden ikinci bağlantı atlandı, her çift için bir bağlantı tutulur.",
+      "self_link": "{ref} \"{name}\" görevi kendisine bağlı, bağlantı atlanıyor.",
+      "unknown_link_type": "{ref} \"{name}\" görevi: {type} bağlantı türü bilinmiyor ve bitiş-başlangıç olarak okunuyor.",
+      "suggestion": "Kaynak programdaki mantıksal bağlantıları kontrol edin."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "{ref} \"{name}\" görevi: %{value} tamamlanma 0-100 aralığının dışında ve sınırlanıyor.",
+      "outline_gap": "{ref} \"{name}\" görevi bir anahat düzeyini atlıyor ({level}); üstündeki en yakın özet görevin altına yerleştiriliyor.",
+      "suggestion": "Kaynak programdaki tamamlanma yüzdesini ve girintileri kontrol edin."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "{calendar} takviminde çalışma günü yok.",
+      "suggestion": "Kaynak programda bu takvimin çalışma günlerini işaretleyin."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF'de metin katmanı yok, tablo okunamıyor.",
+      "suggestion": "Programı MS Project XML, XER veya Excel olarak dışa aktarın ve o dosyayı içe aktarın."
+    },
+    "dates_parsed": {
+      "fail": "Satır {row}: bir başlangıç veya bitiş tarih değil.",
+      "suggestion": "Tarih sütunlarını ve gün/ay sırasını kontrol edin ya da kaynaktaki tarihi düzeltin."
+    },
+    "finish_before_start": {
+      "fail": "Satır {row}: bitiş başlangıçtan önce.",
+      "suggestion": "Kaynak programdaki tarihleri düzeltin."
+    },
+    "duration_mismatch": {
+      "fail": "Satır {row}: basılı süre, başlangıç ile bitiş arasındaki iş günlerinden farklı.",
+      "suggestion": "Tarihler korunur; süre sütununu ve proje takvimini kontrol edin."
+    },
+    "unique_ids": {
+      "fail": "Satır {row}: faaliyet kimliği başka bir satırda kullanılıyor.",
+      "suggestion": "Kaynak programda her faaliyete benzersiz bir kimlik verin."
+    },
+    "links_resolve": {
+      "fail": "Satır {row}: bir öncül tablodaki bir faaliyet değil.",
+      "suggestion": "Öncül sütununu kontrol edin; çözülemeyen bağlantılar atlanır."
+    }
+  },
+  "commercial_control": {
+    "ok": "Kontrol edildi, sorun yok",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "Fiyatlı {total} pozdan {missing} tanesinin hedef birim fiyatı yok ve satış fiyatıyla bütçelenmiş (örneğin {sample})",
+        "suggestion": "Bütçenin şantiyenin bağlı olduğu maliyet olması için bu pozlara hedef maliyet fiyatını girin"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} için WBS veya maliyet kodu yok: taahhüt {committed}, gerçekleşen {actual}",
+        "suggestion": "CVR'nin yerleştirebilmesi için sipariş satırını, taşeron sözleşmesini veya faturayı bir WBS öğesine atayın"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "İKY {label}: {field} {total}, ancak kendi satırları ve alt öğeleri toplamı {parts}",
+        "suggestion": "Raporu maliyet yapısından yenileyin veya proje dışındaki bir İKY öğesine bağlı satırları kontrol edin"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "{ordinal} pozu bütçeyi aşan taahhüt içeriyor: {budget_qty} içinden {committed_qty} sipariş edildi, {budget_value} bütçeye karşı {committed_value}",
+        "suggestion": "Daha fazla taahhütten önce çift siparişi kontrol edin veya bir değişiklik ya da bütçe aktarımı kaydedin"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "{low} ile {high} arasındaki tutarlar hiçbir onaylayıcıya ulaşmıyor (adım {step})",
+          "suggestion": "Her tutarın bir onaylayıcısı olması için komşu aralığı genişletin veya bir adım ekleyin"
+        },
+        "overlap": {
+          "fail": "{step}. adım {low} ile {high} arasındaki alt aralıkla çakışıyor; bu tutarları iki onaylayıcı da imzalar",
+          "suggestion": "İkisinin de imzalaması gerekmiyorsa her aralık bir öncekinin bittiği yerde başlasın"
+        },
+        "empty": {
+          "fail": "{step}. adımın {low} ile {high} arasındaki aralığı hiçbir tutar içermiyor",
+          "suggestion": "Minimumu maksimumun altına ayarlayın veya üst sınır yoksa maksimumu boş bırakın"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "{line} satırı: değerlendirilen miktar {assessed}, sunulan {submitted} miktarından fazla",
+        "suggestion": "En fazla sunulanı değerlendirin ve ek işi değişiklik olarak kaydedin"
+      },
+      "certified_within_assessed": {
+        "fail": "{line} satırı: onaylanan miktar {certified}, değerlendirilen {assessed} miktarından fazla",
+        "suggestion": "En fazla değerlendirileni onaylayın veya satırı önce yeniden değerlendirin"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Satır {line}: kümülatif toplam {cumulative}, önceki {prior} değerinin altında ve not yok",
+        "suggestion": "Yeniden ölçümü veya düzeltmeyi açıklayan bir not ekleyin"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "{ordinal}. satır {base} norm kodu belirtmiyor. Norma dayalı bir keşifte her satır bir norma dayanır.",
+      "suggestion": "Norm kodunu satırın {classification} sınıflandırmasına girin."
+    },
+    "code_shape": {
+      "fail": "{ordinal}. satırdaki \"{code}\" bir {base} kodu değil. {example} gibi bir kod beklenir."
+    },
+    "legacy_prefix": {
+      "fail": "{ordinal}. satırdaki \"{code}\" kaldırılmış {old} önekini kullanıyor. Geçerli kod {new}."
+    },
+    "resource_breakdown": {
+      "fail": "{code} norm satırında işçilik saati veya ortalama işçi derecesi yok.",
+      "suggestion": "İşçilik kaynağını birim başına saatleri ve normun ortalama derecesiyle ekleyin."
+    },
+    "grade_range": {
+      "fail": "{ordinal}. satırdaki {grade} derecesi {min}–{max} aralığının dışında veya {step} adımlı değil."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} %{percent}, üst sınır doğrudan maliyetlerin %{cap} kadarı ({source}).",
+      "suggestion": "Kesintiyi üst sınıra indirin veya iş kamu kaynağıyla ödenmiyorsa finansmanı özel olarak ayarlayın."
+    },
+    "investor_exact": {
+      "fail": "İşveren keşfi, {funding}: {markup} tam olarak %{cap} olmalı ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: {ordinal}. satırdaki {material} malzemesinin {required} fiyat teklifinden {count} tanesi var ve fiyat analizi yok.",
+      "suggestion": "Malzeme için tedarikçi tekliflerini kaydedin veya fiyat analizi raporunu ekleyin."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} %{percent}; {country} için standart KDV oranı %{rate}.",
+      "suggestion": "Vergi satırını standart orana ayarlayın veya keşifte neden başka bir oran ya da istisna uygulandığını kaydedin."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "{name} nokta kümesinin koordinat sistemi yok: hacim veya parsel öncesinde EPSG ya da yerel ağ belirtin.",
+      "suggestion": "Projenin koordinat sistemini ayarlayın, ardından bu dosyanın hangi sistemde ölçüldüğünü belirtin."
+    },
+    "crs_unconfirmed": {
+      "fail": "Koordinat sistemi otomatik algılandı (güven {confidence}); kullanmadan önce onaylayın.",
+      "suggestion": "Proje koordinat sistemini ayarla penceresini açın ve algılanan sistemi onaylayın ya da başkasını seçin."
+    },
+    "duplicate_point": {
+      "fail": "Farklı koordinatlara sahip yinelenen nokta numarası {point_id}.",
+      "suggestion": "Tek bir ölçüm tutun: yanlış olanı içeren kümeyi silin ve yeniden içe aktarın."
+    },
+    "traverse_misclosure": {
+      "fail": "{name} poligonu 1:{r} ile kapanıyor, profil minimumu 1:{min} altında.",
+      "suggestion": "Kenarlarda kaba hata arayın, en zayıf kenarı yeniden ölçün veya profil değerini onaylayın."
+    },
+    "level_misclosure": {
+      "fail": "Nivelman kapanma hatası {f} mm, k = {k} mm ile k·√km değerini aşıyor.",
+      "suggestion": "Nivelmanı tekrarlayın veya kullanılan röper kotlarını kontrol edin."
+    },
+    "cogo_parallel": {
+      "fail": "Doğrular paralel: kesişim yok.",
+      "suggestion": "Semt açılarını kontrol edin veya kesişen iki doğru seçin."
+    },
+    "cogo_two_solutions": {
+      "fail": "Kenar kestirmesinin iki çözümü var; birini seçin.",
+      "suggestion": "Noktayı taban çizgisinin doğru tarafında tutun."
+    },
+    "angular_misclosure": {
+      "fail": "Açı kapanma hatası {a}\", {k}\" × √{n} değerini aşıyor.",
+      "suggestion": "Açılarda kaba hata arayın, yeniden ölçün veya doğruluk sınıfını onaylayın."
+    },
+    "level_arithmetic": {
+      "fail": "{name} nivelman defteri: aritmetik kontrol tutmadı, ΣGeri − ΣİLeri = {d} ancak son kot − ilk kot = {r}.",
+      "suggestion": "Okumaları ve her satırın hesabını yeniden kontrol edin."
+    },
+    "geoid_missing": {
+      "fail": "{v} düşey datumu {g} jeoit gridine ihtiyaç duyuyor ve bu grid kurulu değil; yükseklikler ölçüldüğü gibi korunuyor.",
+      "suggestion": "Yöneticiden grid dosyasını PROJ veri klasörüne kurmasını isteyin veya ölçülen yükseklikleri koruyun."
+    },
+    "legacy_grid": {
+      "fail": "{epsg} gridi {country} için eski bir sistem; ana sistem {p}.",
+      "suggestion": "Çizimler kullanıyorsa koruyun; yeni işler genellikle ana sistemde yapılır."
+    },
+    "local_grid_points": {
+      "fail": "Yerel grid için en az 2 ortak nokta gerekir.",
+      "suggestion": "Hem şantiye gridinde hem ulusal gridde bilinen noktalar ekleyin."
+    },
+    "local_grid_residual": {
+      "fail": "{id} noktasında {r} mm artık, {t} mm sınırının üzerinde.",
+      "suggestion": "Noktayı iki listede de kontrol edin veya yalnızca kontrol noktası olarak kullanın."
+    },
+    "local_grid_scale": {
+      "fail": "{s} ppm ölçek 1'den {t} ppm'den fazla sapıyor; birimleri kontrol edin (fit veya metre).",
+      "suggestion": "Her iki koordinat listesinin aynı birimi kullandığından emin olun."
+    },
+    "ground_grid": {
+      "fail": "Aplikasyon föyündeki mesafeler grid mesafesidir; {d} m üzerinde arazi/grid farkı {mm} mm.",
+      "suggestion": "Sahada ölçülen mesafeler arazi mesafesidir: grid mesafelerini birleşik ölçek faktörüne bölün."
+    },
+    "gsi_unit": {
+      "fail": "GSI kelimesi {wi} bilinmeyen birim kodu {u} içeriyor.",
+      "suggestion": "Dosyayı metre veya fit birimiyle yeniden dışa aktarın."
+    },
+    "foot_definition": {
+      "fail": "Dosya fit cinsinden, proje metre kullanıyor; fit tanımını seçin.",
+      "suggestion": "Uluslararası fit (0,3048 m) veya ABD ölçme fiti (1200/3937 m) seçin."
+    },
+    "raw_skipped": {
+      "fail": "İndirgenmiş koordinatı olmayan {n} ham gözlem atlandı.",
+      "suggestion": "Gözlemleri kontrolörde indirgeyin ve koordinatları dışa aktarın."
+    },
+    "export_crs": {
+      "fail": "Dışa aktarma KRS'si {a}, proje KRS'si {b} ile farklı; koordinatlar dönüştürüldü.",
+      "suggestion": "Alıcı yazılımın dışa aktarma sistemini beklediğinden emin olun."
+    },
+    "control_check": {
+      "fail": "Poligon noktası {id}: kontrol ölçümü {r} mm sapıyor, {t} mm toleransın üzerinde.",
+      "suggestion": "Noktayı yeniden ölçün; yeri değiştiyse yeniden tesis edilene kadar ondan aplikasyon yapmayın."
+    },
+    "lsq_global_test": {
+      "fail": "Dengelemenin global testi geçmedi: sigma0 {s}, düzeltmelerin ağırlıklı kareler toplamı {v}, [{lo}, {hi}] aralığının dışında.",
+      "suggestion": "Önsel standart sapmaları kullanılan aletle karşılaştırın, ardından işaretli ölçüde kaba hata arayın."
+    },
+    "lsq_outlier": {
+      "fail": "{obs} noktasındaki ölçünün standartlaştırılmış düzeltmesi {w}, 3,29 kritik değerinin üzerinde.",
+      "suggestion": "Dengelemeyi kabul etmeden önce ölçünün kaydını kontrol edin veya ölçüyü yineleyin."
+    },
+    "code_unknown": {
+      "fail": "{code} kodu kod kitaplığında yok ({count} nokta).",
+      "suggestion": "Kodu kitaplığa ekleyin veya noktaların kodlarını düzeltin."
+    },
+    "string_short": {
+      "fail": "{name} dizisinde tek nokta var, bu yüzden çizgi çizilmez.",
+      "suggestion": "Dizinin ikinci noktasını kodlayın veya dizi numarasını düzeltin."
+    },
+    "string_short_closed": {
+      "fail": "{name} dizisi kapalı ancak yalnızca {count} noktası var.",
+      "suggestion": "Kapalı bir dizi en az üç nokta gerektirir."
+    },
+    "ring_open": {
+      "fail": "Çizilen bir çokgenin üçten az farklı köşesi var.",
+      "suggestion": "Köşe ekleyin veya çokgeni silin."
+    },
+    "ring_crosses": {
+      "fail": "Çizilen bir çokgen E {e}, N {n} yakınında kendini kesiyor.",
+      "suggestion": "Kenarlar artık kesişmesin diye bir köşeyi taşıyın veya silin."
+    },
+    "code_duplicate": {
+      "fail": "Kod kitaplığında {code} kodu birden fazla kez geçiyor.",
+      "suggestion": "Her kod için tek bir kayıt bırakın."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "İki yüzey alanın yalnızca %{p} kadarında örtüşüyor: hacim anlamsız.",
+      "suggestion": "İki yüzeyin aynı koordinat sisteminde olduğunu ve aynı araziyi kapsadığını kontrol edin."
+    },
+    "low_coverage": {
+      "fail": "Alanın yalnızca %{c} kadarında iki yüzeyde de veri var (minimum %{min}).",
+      "suggestion": "Yüzeyin eksik olduğu yerlere nokta ekleyin veya sınırı kapsanan alana daraltın."
+    },
+    "coarse_scan": {
+      "fail": "Bu hacmi gerekçe belirtilmeden kaba bir tarama (LOA10) besliyor.",
+      "suggestion": "Ölçme hassasiyetinde bir tarama kullanın veya bu taramanın neden yeterli olduğunu yazın."
+    },
+    "bank_volume": {
+      "fail": "Miktar yerinde (zemindeki) hacimdir; kabarma katsayısı uygulanmadı.",
+      "suggestion": "Keşif kalemi gevşek malzeme olarak ölçülüyorsa gevşek kazıyı gönderin."
+    },
+    "no_ground_class": {
+      "fail": "Nokta bulutunda zemin noktası (sınıf 2) yok; {code} yüzeyi için tüm noktalar kullanıldı.",
+      "suggestion": "Bulutu tarama yazılımında sınıflandırın veya bitki örtüsü ve makinelerin yüzeyde olmadığını kontrol edin."
+    },
+    "breakline_missed": {
+      "fail": "{code} yüzeyinin {n} kırık çizgi parçası üçgen kenarı olarak korunamadı.",
+      "suggestion": "Kırık çizgilerin birbirini kesmediğini ve yüzeyin içinde kaldığını kontrol edin."
+    },
+    "no_factors": {
+      "fail": "{material} için kabarma ve sıkışma katsayısı yok: yalnızca yerinde hacimler gösteriliyor.",
+      "suggestion": "Bu malzemenin katsayılarını zemin etüdü raporundan girin."
+    },
+    "pad_ring_open": {
+      "fail": "{name} platformunun sınırı alanı olan kapalı bir halka değil.",
+      "suggestion": "En az üç köşe çizin ve halkayı kapatın."
+    },
+    "pad_self_intersects": {
+      "fail": "{name} platformunun sınırı kendisini {n} kez kesiyor.",
+      "suggestion": "Köşeleri, hiçbir kenar kesişmeyecek şekilde taşıyın."
+    },
+    "pad_no_level": {
+      "fail": "{name} platformunun kotu yok.",
+      "suggestion": "Platformun proje kotunu metre olarak girin."
+    },
+    "pad_batter_open": {
+      "fail": "{name} platformunun {n} şev köşesi zemine ulaşmadı.",
+      "suggestion": "Platform çevresindeki zemin yüzeyini genişletin veya şevi azaltın."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Aplikasyon noktası {id} {d} mm sapmış, tolerans {t} mm",
+      "suggestion": "Noktayı yeniden aplike edip kaydedin veya NCR taslağı oluşturun."
+    },
+    "record_untraceable": {
+      "fail": "{id} aplikasyon kaydında alet veya poligon noktası yok.",
+      "suggestion": "Aleti ve istasyonun kurulduğu poligon noktalarını girin."
+    },
+    "sheet": {
+      "title": "Aplikasyon föyü",
+      "project": "Proje",
+      "crs": "Koordinat sistemi",
+      "request": "Talep",
+      "tolerance": "Tolerans",
+      "element": "Eleman",
+      "generated": "Oluşturuldu",
+      "point": "Nokta",
+      "design_e": "Proje E",
+      "design_n": "Proje N",
+      "design_z": "Proje Z",
+      "measured_e": "Ölçülen E",
+      "measured_n": "Ölçülen N",
+      "verdict": "Sonuç",
+      "by": "Ölçen",
+      "verdict_pass": "Uygun",
+      "verdict_fail": "Uygun değil",
+      "verdict_open": "Açık",
+      "verdict_no_tolerance": "Profil yok",
+      "counts": "Uygun: {passed} · Uygun değil: {failed} · Açık: {open}",
+      "findings": "Bulgular",
+      "no_profile": "Profil yok, bir tane belirleyin",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Grid / arazi",
+      "scale_line": "BÖF {csf} (k {k}, h {h} m): {grid} m grid = {ground} m arazi"
+    },
+    "profile_uncovered": {
+      "fail": "Boy kesit {c} kilometresini kapsamıyor.",
+      "suggestion": "Boy kesiti uzatın veya aplikasyon listesini onun aralığıyla sınırlayın."
+    },
+    "spiral_skipped": {
+      "fail": "Klotoid parametresi eksik; {n} numaralı eleman atlandı.",
+      "suggestion": "Güzergâhı klotoid uzunluğu ve iki yarıçapla yeniden dışa aktarın."
+    },
+    "stake_unresolved": {
+      "fail": "Aplikasyon noktası {id} tolerans dışında ve ne NCR'si ne de kabul edilmiş sapması var.",
+      "suggestion": "Bir NCR taslağı oluşturun veya sapmayı gerekçesiyle kabul edin."
+    },
+    "radius_below_min": {
+      "fail": "{ip} noktasındaki {r} m yarıçap, {v} km/sa için en az {rmin} m değerinin altında.",
+      "suggestion": "Yarıçapı artırın veya proje hızını düşürün ve nedeni kaydedin."
+    },
+    "curves_overlap": {
+      "fail": "{a} ve {b} kurbaları çakışıyor: {have} m uzunluğundaki aliymandan {need} m gerekiyor.",
+      "suggestion": "Yarıçaplardan birini küçültün veya bir kırılma noktasını taşıyın."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Parsel {id}: hesaplanan alan {a} m2, tapu alanı {l} m2'den toleranstan fazla farklı ({t}).",
+      "suggestion": "Sınır noktalarını kayıt örneğiyle karşılaştırın veya alanların neden farklı olduğunu not edin."
+    },
+    "ring_invalid": {
+      "fail": "Parsel {id}: sınır kapalı değil veya kendini kesiyor.",
+      "suggestion": "Sınır noktalarını, parselin çevresinde kesişmeden bir kez dolaşacak şekilde düzeltin."
+    },
+    "zone_not_acquired": {
+      "fail": "Çalışma alanı henüz edinilmemiş {id} parseliyle çakışıyor ({area} m2).",
+      "suggestion": "İşler başlamadan parseli edinin veya erişim için anlaşın ya da çalışma alanını taşıyın."
+    },
+    "overlap": {
+      "fail": "{a} ve {b} parselleri {area} m2 çakışıyor.",
+      "suggestion": "Ortak sınırı, iki parsel de aynı noktaları kullanacak şekilde düzeltin."
+    },
+    "gap": {
+      "fail": "{a} ve {b} parselleri arasında {gap} m boşluk.",
+      "suggestion": "İki parselin de aynı sınır noktalarını kullanmasını sağlayın veya şeridin başka bir parsele ait olduğunu doğrulayın."
+    },
+    "id_format": {
+      "fail": "{id} numarası {label} biçimine uymuyor (örneğin {example}).",
+      "suggestion": "Numarayı kayıtta yazıldığı gibi aynen kopyalayın."
+    },
+    "pdf": {
+      "title": "Parsel listesi",
+      "project": "Proje",
+      "crs": "Koordinat sistemi",
+      "method": "Yöntem",
+      "method_value": "Sınır koordinatlarından alan (Gauss formülü), {decimals} ondalığa yuvarlanmış, m2",
+      "printed": "Yazdıran",
+      "legal": "Tapu alanı (m2)",
+      "computed": "Hesaplanan (m2)",
+      "diff": "Fark (m2)",
+      "status": "Durum",
+      "rights": "Haklar",
+      "cost": "Maliyet",
+      "findings": "Bulgular",
+      "total": "Toplam, {count} parsel",
+      "acquired_of": "Edinilen {acquired} / {total}",
+      "findings_title": "Bulgular",
+      "no_findings": "Bulgu yok.",
+      "disclaimer": "Malikler ve haklar bu projede kaydedildiği şekliyle gösterilir. Bu liste hukuki görüş veya tapu kaydı örneği değildir.",
+      "status_needed": "Gerekli",
+      "status_negotiating": "Müzakere",
+      "status_acquired": "Edinildi",
+      "status_expropriation": "Kamulaştırma"
+    },
+    "subdivision_area": {
+      "fail": "Parça alanları {a} + {b} ana parselden {p} farklı (fark {d} m²).",
+      "suggestion": "Ayırma çizgisini kontrol edin: parçaların toplamı ana parsel olmalı."
+    },
+    "corner_rpp": {
+      "fail": "{id} sınır noktasının doğruluğu {r} m, {limit} m sınırını aşıyor.",
+      "suggestion": "Noktayı yeniden ölçün veya atanan doğruluk sınıfını kontrol edin."
+    },
+    "setback": {
+      "fail": "{f} oturumu {b} sınırından {d} m uzakta; gerekli çekme mesafesi {s} m.",
+      "suggestion": "Oturumun konumunu gerekli çekme mesafesine göre kontrol edin."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "{id} noktasında {d} mm yer değiştirme veya {r} mm/day hız {level} eşiğini aştı",
+      "suggestion": "Noktayı ve yapıyı kontrol edin, ardından uyarıyı bir notla onaylayın."
+    },
+    "level": {
+      "ok": "Uygun",
+      "alert": "Uyarı",
+      "action": "Eylem",
+      "alarm": "Alarm seviyesi"
+    },
+    "risk": {
+      "title": "{id} izleme noktası, {level} seviyesinde",
+      "description": "Yer değiştirme {d} mm, hız {r} mm/day, {profile} değerine göre. Taslak izleme tarafından açıldı: inceleyin ve bir sorumlu atayın."
+    },
+    "report": {
+      "title": "İzleme alarm raporu",
+      "project": "Proje",
+      "crs": "Koordinat sistemi",
+      "profile": "Eşik profili",
+      "generated": "Oluşturulma",
+      "point": "Nokta",
+      "baseline": "Başlangıç (m)",
+      "latest": "Son (m)",
+      "displacement": "Yer değiştirme (mm)",
+      "rate": "Hız (mm/day)",
+      "level": "Seviye",
+      "acknowledged": "Onaylandı",
+      "counts": "Alarm seviyesi: {alarm} · Eylem: {action} · Uyarı: {alert} · Uygun: {ok}",
+      "findings": "Bulgular",
+      "no_profile": "Profil yok, bir profil belirleyin",
+      "ack_yes": "Evet",
+      "ack_no": "Hayır"
+    },
+    "forecast": {
+      "fail": "{id} noktasının {d} gün içinde {level} seviyesine ulaşması bekleniyor.",
+      "suggestion": "Ek bir ölçüm planlayın ve eşiğe ulaşılmadan önce eğilimi inceleyin."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Yoğunluk varsayılmış, ölçülmemiş: tonlar bu tahmin kadar güvenilirdir.",
+      "suggestion": "Bir numune tartın veya yoğunluğu tedarikçinin irsaliyelerinden alın."
+    },
+    "variance_high": {
+      "fail": "Ölçüm kayıtlı stoktan %{v} sapıyor, %{t} toleransın üzerinde.",
+      "suggestion": "Yoğunluğu ve taban yüzeyini kontrol edin, ardından düzeltme önerin ve fark gerçekse onaylayın."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Dönem gerçekleşmesi {c} %, {lo}-{hi} % bandının dışında.",
+      "suggestion": "Planı ve ölçümü kontrol edin, hakedişten önce farkı dönem notunda açıklayın."
+    },
+    "truck_differs": {
+      "fail": "Kamyon sayımına göre tonaj, ölçülen tonajdan {v} % farklı ve {t} % kontrol sınırını aşıyor.",
+      "suggestion": "Sefer başına yükü ve yoğunluğu kontrol edin, ardından iki yüzeyi yeniden karşılaştırın."
+    },
+    "material_unassigned": {
+      "fail": "Malzeme poligonları birimin yalnızca % {p} kadarını kapsıyor; kalanın yoğunluğu ve tonajı yok."
+    },
+    "overbreak": {
+      "fail": "Galerinin aşırı kazısı % {o} ({n} kesit projenin altında) % {t} kontrolünü aşıyor."
+    },
+    "profile_outside": {
+      "fail": "{c} m kilometredeki kesit galerinin proje kilometrajı dışında."
+    },
+    "hole_collar": {
+      "fail": "Delik {id}: ağız projeden {v} m uzakta, {t} m toleransın üzerinde."
+    },
+    "hole_depth": {
+      "fail": "Delik {id}: derinlik projeden {v} m farklı, {t} m toleransın üzerinde."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Sözleşme Cap. 652 (Security of Payment) kapsamında: talepten itibaren 30 gün içinde yanıt, 60 gün içinde ödeme"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Özel sözleşme yalnızca yeni bina veya Building Authority onayı gereken işlerde Cap. 652 kapsamındadır: kapsamı doğrulayın"
+    },
+    "sopo_response_late": {
+      "fail": "{date} tarihine kadar ödeme yanıtı tebliğ edilmedi: talep edilen tutar ihtilaflı, hakem kararına gidebilir"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "{n} günlük ödeme süresi Cap. 652'nin izin verdiği 60 günü aşıyor"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "{n} günlük yanıt süresi Cap. 652'nin izin verdiği 30 günü aşıyor"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Ödeme uyuşmazlığı doğdu: hakem kararı bildirimini {date} tarihine kadar tebliğ edin"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Pay-when-paid maddesi: Cap. 652 koşullu ödemeyi uygulanamaz kılar"
+    },
+    "levy_missing": {
+      "fail": "İşler HK$3,000,000'u aşıyor ancak keşifte CIC harcı (%0,5) veya CWR harcı (%0,03) yok"
+    },
+    "levy_below_threshold": {
+      "fail": "İşler en fazla HK$3,000,000: CIC veya CWR harcı yok"
+    },
+    "tax_nonzero": {
+      "fail": "KDV veya GST satırı uygulanmış, ancak Hong Kong'da böyle bir vergi yok: sıfır yapın"
+    },
+    "retention_over_limit": {
+      "fail": "Tutulan teminat {x}, sözleşme sınırı {limit} değerini aşıyor"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Prime cost tutarında kâr ve hizmet kalemleri yok"
+    },
+    "index_attribution": {
+      "fail": "ArchSD fiyat endeksinde kaynak belirtilmemiş: Architectural Services Department'ı belirtin"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Firma şantiyeye {distance} km uzaklıkta, {radius} km arama yarıçapının dışında",
+      "suggestion": "Firma bu bölgede çalışıyorsa tutun ya da yarıçapı büyütün."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "{discount} erken ödeme iskontosu uygulandı ancak sözleşmede kararlaştırılmadı (VOB/B 16 (5) 2)",
+      "suggestion": "İskonto oranını ve gününü taşeron sözleşmesine yazın ya da iskontosuz ödeyin."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Ödeme başına %{rate} teminat kesintisi %{maximum} üzerinde (VOB/B 17 (6) 1)",
+      "suggestion": "Ödeme başına teminat kesintisini VOB/B üst sınırına indirin."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "{code} kaleminde {project} projesi için pay yok; maliyet bölünemez.",
+      "suggestion": "Projenin miktarını girin, bu kalemden almıyorsa 0 yazın."
+    },
+    "share_sum_mismatch": {
+      "fail": "{code} kaleminin paylarının toplamı {sum}, kalem miktarı {qty}.",
+      "suggestion": "Payları veya miktarı tam eşleşecek şekilde düzeltin."
+    },
+    "share_cost_line_missing": {
+      "fail": "{project} projesinin {code} kalemindeki payının maliyet satırı yok; maliyet raporunda görünmeyecek.",
+      "suggestion": "Bu pay için projenin maliyet satırını seçin."
+    },
+    "entity_missing": {
+      "fail": "{project} projesinin tüzel kişiliği yok; sözleşme alıcıyı belirtemez.",
+      "suggestion": "Proje ayarlarında projeyi grubun bir şirketine bağlayın."
+    },
+    "project_over_budget": {
+      "fail": "{project}: {net} ihale bedeli {budget} bütçesini {delta} aşıyor.",
+      "suggestion": "Proje bütçesini kontrol edin veya aşımı ihaleden önce onaylayın."
+    },
+    "award_split_unreconciled": {
+      "fail": "Proje paylarının toplamı {sum}, ihale bedeli {total}.",
+      "suggestion": "Dağılımı yeniden hesaplayın; yuvarlama kuruşu en büyük projeye gider."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "{project} projesi bu toplu alımın parçası değil.",
+      "suggestion": "Yalnızca toplu alımdaki projeler için çağrı yapın."
+    },
+    "calloff_over_share": {
+      "fail": "{project}, {code} kaleminde {share} {unit} payın {used} kadarını çağırdı.",
+      "suggestion": "Projenin payını artırın veya ek miktarı önce onaylayın."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} taşeron rehberinde engelli ve ihale alamaz.",
+      "suggestion": "Rehberdeki engeli kaldırın veya başka bir firmaya verin."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "{ordinal} numaralı kalemin metni yok",
+      "suggestion": "Kaleme kısa bir metin girin; alıcı metraj cetvelini bu metinle okur"
+    },
+    "unit_specified_per_item": {
+      "fail": "{ordinal} numaralı kalemin birimi yok",
+      "suggestion": "Kalemin birimini girin (m, m2, m3, adet, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "{ordinal} numaralı kalemin miktarı yok",
+      "suggestion": "Teklif verenlerin fiyatlandırması istenen miktarı girin"
+    },
+    "unit_price_present_x84": {
+      "fail": "{ordinal} numaralı kalemin birim fiyatı yok",
+      "suggestion": "Dosya gönderilmeden önce her kalemi fiyatlandırın"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "{ordinal} numaralı kalem: toplam {total}, miktar x birim fiyat ({expected}) değerine eşit değil",
+      "suggestion": "Kalemin toplam tutarını yeniden hesaplayın"
+    },
+    "lv_numbering_consistent": {
+      "fail": "{ordinal} kalem numarası birden fazla kullanılmış",
+      "suggestion": "Her kaleme kendine özgü bir kalem numarası verin"
+    },
+    "oz_format_valid": {
+      "fail": "'{ordinal}' kalem numarası bir GAEB kalem numarası biçimine uymuyor",
+      "suggestion": "En fazla beş düzey kullanın; her düzey en fazla 14 harf veya rakam içersin, ör. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Veri alışverişinde para birimi belirtilmemiş",
+      "suggestion": "Dosyada yer alması için proje para birimini ayarlayın"
+    },
+    "xml_schema_valid": {
+      "fail": "Dosya geçerli bir GAEB DA XML 3.3 değil ({reason})",
+      "suggestion": "Dosyayı gönderen programdan GAEB DA XML 3.3 olarak yeniden dışa aktarın"
+    },
+    "phase_structure_valid": {
+      "fail": "{phase} dosyasının yapısı, ait olduğu aşamanın yapısıyla uyuşmuyor: {problems}",
+      "suggestion": "Dosyanın doğru aşamaya ait ve eksiksiz olduğunu kontrol edin"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Dosyada teklif veren belirtilmemiş",
+      "suggestion": "Dosyadaki teklif veren bilgilerine firma adını girin"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{surface} üzerindeki tarama noktalarının % {share} kadarı ±{tol} mm toleransın dışında; sınır % {limit}.",
+      "suggestion": "Isı haritasını açın, kırmızı ve mavi alanları sahada kontrol edin ve miktar kullanılmadan önce düzeltin veya yeniden ölçün."
+    },
+    "low_coverage": {
+      "fail": "Tarama, {surface} proje yüzeyinin % {share} kadarını kapsıyor; en az % {floor} bekleniyor.",
+      "suggestion": "Eksik alanları tarayın veya istatistikleri yalnızca taranan kısım için geçerli sayın."
+    },
+    "no_overlap": {
+      "fail": "{surface} proje yüzeyinin üzerinde hiçbir tarama noktası yok.",
+      "suggestion": "Tarama ile projenin aynı koordinat sisteminde olduğunu ve doğru yüzeyin seçildiğini kontrol edin."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Tarama ve proje karşılaştırması",
+    "scan": "Tarama",
+    "design": "Proje yüzeyi",
+    "tolerance": "Tolerans",
+    "points": "Karşılaştırılan / okunan nokta",
+    "mean": "Ortalama sapma",
+    "rms": "Karesel ortalama",
+    "p95": "Mutlak sapmanın P95 değeri",
+    "within": "Tolerans içinde",
+    "high": "Projenin üstünde",
+    "low": "Projenin altında",
+    "coverage": "Kapsanan proje alanı",
+    "findings": "Bulgular",
+    "map": "Sapma haritası (blok başına en kötü hücre)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "'{position}' pozisyonunun birim fiyatı yok, bu yüzden tasarım maliyet tahmini onu dışarıda bırakıyor.",
+      "suggestion": "Bu pozisyon için birim fiyat girin veya bir maliyet kalemi seçin."
+    },
+    "revision_awaiting_decision": {
+      "fail": "{number} numaralı model revizyonu {days} gündür onay bekliyor.",
+      "suggestion": "Tahminin güncel modeli izlemesi için revizyonu kabul edin veya reddedin."
+    },
+    "estimate_quantity_missing": {
+      "fail": "'{position}' kaleminin modelden gelen miktarı yok veya bazı elemanlarında ölçülmüş miktar bulunmuyor.",
+      "suggestion": "Seçilen elemanların ölçülmüş miktarı olduğunu kontrol edin veya miktarı elle girin."
+    },
+    "brief_plausible": {
+      "unknown_type": "'{value}' bina türü bilinmiyor.",
+      "gfa_invalid": "Brüt alan pozitif bir sayı olmalıdır.",
+      "storeys_invalid": "Kat sayısı en az 1 olan bir tam sayı olmalıdır.",
+      "storeys_over_type_max": "Bu bina türü en fazla {max} katlı planlanır.",
+      "quality_invalid": "Kalite ekonomik, standart veya yüksek olmalıdır.",
+      "height_over_limit": "Katlar {height} m'ye ulaşıyor, {limit} m yükseklik sınırının üstünde.",
+      "clear_height_below_minimum": "{clear} m net yükseklik ülkenin {minimum} m asgarisinin altında.",
+      "storey_too_small": "Her kat {footprint} m2 olur, {minimum} m2 asgarinin altında.",
+      "footprint_over_plot": "{footprint} m2 taban alanı {plot} m2 parselden büyük.",
+      "fx_invalid": "Döviz kuru pozitif bir sayı olmalıdır.",
+      "source_missing": "Bu bina türü için '{field}' değerini veren bir kaynak yok; brife girin.",
+      "wwr_invalid": "Pencere oranı 0 ile 1 arasında olmalıdır.",
+      "value_invalid": "'{field}' makul bir aralıkta pozitif bir sayı olmalıdır."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {element_type} türündeki {count} eleman hiçbir keşif kalemine bağlı değil.",
+      "suggestion": "Elemanları BIM görüntüleyicide bağlayın veya kaleme modelin ölçtüğü bir birim verin (m, m2, m3, kg, adet)."
+    },
+    "position_no_elements": {
+      "fail": "{ordinal} kalemi {model} modeline bağlı, ancak bu modelin hiçbir elemanı ona bağlanmamış.",
+      "suggestion": "Elemanları BIM görüntüleyicide bağlayın veya kaleme modelin ölçtüğü bir birim verin (m, m2, m3, kg, adet)."
+    },
+    "unit_no_quantity": {
+      "fail": "{unit} birimindeki {ordinal} kalemi, bağlı {count} elemanından miktar almıyor: modelde bunlar için bu boyutta bir değer yok.",
+      "suggestion": "Elemanları BIM görüntüleyicide bağlayın veya kaleme modelin ölçtüğü bir birim verin (m, m2, m3, kg, adet)."
+    },
+    "suggestion": "Elemanları BIM görüntüleyicide bağlayın veya kaleme modelin ölçtüğü bir birim verin (m, m2, m3, kg, adet)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} kaynak içermiyor, bu yüzden bütçesinin tamamı Diğer'e gitti",
+      "suggestion": "Pozun kaynaklarını ekleyin veya tutarı doğru maliyet türüne taşıyın"
+    },
+    "resources_unpriced": {
+      "fail": "{line} için proje para birimine çevrim kuru tanımlı olmayan bir para biriminde fiyatlanmış kaynaklar var, bu yüzden dağıtıma dahil edilmediler: {resources}",
+      "suggestion": "Proje para birimi ayarlarına döviz kurunu ekleyin, ardından bütçeyi yeniden oluşturun"
+    },
+    "unknown_type": {
+      "fail": "{line} kategorisi \"{category}\", bu bir maliyet türü değil",
+      "suggestion": "Satırı işçilik, malzeme, ekipman, taşeron veya diğer olarak ayarlayın"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "{invoice} faturası, {commitment} üzerinde hâlâ açık olan {remaining} tutarını {excess} aşıyor",
+      "suggestion": "Taahhüdü artıran bir değişiklik emrini onaylayın veya fatura tutarını düzeltin"
+    },
+    "commitment_currency": {
+      "fail": "{invoice} faturası {invoice_currency} cinsinden, ancak {commitment} {commitment_currency} cinsinden",
+      "suggestion": "Faturayı siparişinin veya taşeron sözleşmesinin para biriminde girin"
+    },
+    "commitment_retention": {
+      "fail": "{invoice} faturası {retention} kesinti yapıyor; bu, {commitment} üzerinde kararlaştırılan {expected} teminat kesintisinden az ({percent}%)",
+      "suggestion": "Kararlaştırılan kesintiyi uygulayın veya neden uygulanmadığını not edin"
+    },
+    "duplicate_number": {
+      "fail": "Bu tedarikçinin {invoice} numaralı faturası zaten girilmiş",
+      "fail_other_project": "Bu tedarikçinin {invoice} numaralı faturası başka bir projede zaten girilmiş",
+      "suggestion": "Önceki faturayı açın; aynı belgeyse bunu iptal edin"
+    },
+    "possible_duplicate": {
+      "fail": "{invoice} faturası, {other} faturasıyla aynı tedarikçiye, tutara ({amount}) ve tarihe ({on}) sahip",
+      "suggestion": "Aynı faturanın başka bir numarayla iki kez girilmediğini kontrol edin"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Ödeme {scheduled} tarihine, {invoice_date} fatura tarihinden önceye planlanmış",
+      "suggestion": "Ödemeyi fatura tarihinde veya sonrasında planlayın"
+    },
+    "unallocated_change_order": {
+      "fail": "{commitment} üzerinde dağıtılana kadar sayılmayan değişiklik emirleri: {count}",
+      "suggestion": "Bu değişiklik emrini dağıtın: etkilediği her sipariş veya taşeron sözleşmesinin payını girin"
+    },
+    "po_line_within_balance": {
+      "fail": "{invoice} faturasının {line} kalemi kalan {balance} bakiyesini {excess} aşıyor",
+      "suggestion": "Aşımı karşılayan bir değişiklik emrini onaylayın veya kalem tutarını düzeltin"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "{invoice} faturası {scheduled} tarihinde ödenecekti ve muhasebeye aktarılmadı",
+      "suggestion": "Bir muhasebe aktarımına ekleyin veya planlanan ödeme tarihini değiştirin"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "{code} değişiklik emrinin dağılımı {allocated} ediyor, {amount} tutarını değil",
+      "suggestion": "Dağılımı değişiklik emri tutarını verecek şekilde düzeltin"
+    },
+    "missing": {
+      "fail": "{code} değişiklik emri şu kadar taahhüdü etkiliyor: {count} ve dağıtılmadı",
+      "suggestion": "Bu değişiklik emrini dağıtın: her sipariş veya taşeron için tutarı girin"
+    }
+  }
+}

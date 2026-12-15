@@ -1,0 +1,512 @@
+import { useCallback, useMemo, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
+import { useLatestRef } from '@/hooks/useLatestRef';
+import { editableSplitPieces, useBarDrag } from './useBarDrag';
+import { usePan } from './usePan';
+import { useBoxSelect } from './useBoxSelect';
+import { useDependencyDraw } from './useDependencyDraw';
+import { useSplitGesture } from './useSplitGesture';
+import { canSplitTask } from '@/engine/scheduler/splitEdit';
+import { isSummaryTask } from '@/engine/scheduler/relationRules';
+import type { Task } from '@/types/task';
+import { formatDate } from '@/utils/dateUtils';
+import { effHoursPerDay } from '@/utils/taskDuration';
+import type { GanttRenderer } from '@/engine/renderer/GanttRenderer';
+import type {
+  GanttContextMenuState,
+  GanttPointerCoordinatorInput,
+  GanttPointerCoordinatorOutput,
+  GanttRelationPopoverState,
+  GanttTooltipState,
+} from './ganttCoordinatorTypes';
+import { finishIsActual, shownFinish, shownStart, startIsActual } from '@/utils/taskDates';
+
+export function useGanttPointerCoordinator(
+  input: GanttPointerCoordinatorInput,
+): GanttPointerCoordinatorOutput {
+  const {
+    host,
+    viewport,
+    tasks,
+    calendar,
+    effectiveCalendarByTaskId,
+    selectedTaskIds,
+    headerHeight,
+    dependencyMode,
+    splitMode,
+    scrollMode,
+    enableQuarterHourZoom,
+    workdayDurationMeasure,
+
+    compressNonWorkdays,
+    selectTask,
+    selectTasks,
+    setGridActiveRowKey,
+    deselectAll,
+    updateTask,
+    setTaskSplits,
+    undo,
+    historyMark,
+    revertHistorySince,
+    endHistorySession,
+    setScroll,
+    openTask,
+    clearHistogramTooltip,
+    startVerticalRowDrag,
+    isStartDrivenByPredecessor,
+    looseDayEndMilestone,
+    notify,
+    dateNotation,
+    timeNotation,
+  } = input;
+  const canvasRef = host.primaryCanvasRef;
+  const rendererRef = host.primaryRendererRef;
+  const containerRef = viewport.refs.primaryContainerRef;
+  const view = viewport.effectiveView;
+
+  const justBoxSelectedRef = useRef(false);
+  const justRowDraggedRef = useRef(false);
+  const [hoverCursor, setHoverCursor] = useState('default');
+  const [contextMenu, setContextMenu] = useState<GanttContextMenuState | null>(null);
+  const [relationPopover, setRelationPopover] = useState<GanttRelationPopoverState | null>(null);
+  const [tooltip, setTooltip] = useState<GanttTooltipState | null>(null);
+
+  const latestTasks = useLatestRef(tasks);
+  const getTask = useCallback(
+    (taskId: string) => latestTasks.current.find(candidate => candidate.id === taskId),
+    [latestTasks],
+  );
+  const pan = usePan({ setScroll, justBoxSelectedRef });
+  const boxSelect = useBoxSelect({
+    canvasRef,
+    rendererRef,
+    selectTasks,
+    setGridActiveRowKey,
+    deselectAll,
+    justBoxSelectedRef,
+  });
+  const onVerticalBodyDrag = useCallback((candidate: {
+    taskId: string;
+    startClientX: number;
+    startClientY: number;
+  }) => {
+    justRowDraggedRef.current = true;
+    startVerticalRowDrag?.(candidate);
+  }, [startVerticalRowDrag]);
+  const barTopOf = useCallback(
+    (taskId: string) => rendererRef.current?.getTaskBarRect(taskId)?.top ?? null,
+    [rendererRef],
+  );
+  const barDrag = useBarDrag({
+    zoom: view.zoom,
+    enableQuarterHourZoom,
+
+    calendar,
+    effectiveCalById: effectiveCalendarByTaskId,
+    compressNonWorkdays,
+    getTask,
+    updateTask,
+    historyMark,
+    revertHistorySince,
+    endHistorySession,
+    suppressClickRef: justRowDraggedRef,
+    onVerticalBodyDrag: startVerticalRowDrag ? onVerticalBodyDrag : undefined,
+    axis: viewport.sharedAxis,
+    canvasRef,
+    setTaskSplits,
+    barTopOf,
+    isStartDrivenByPredecessor,
+    looseDayEndMilestone,
+    notify,
+    dateNotation,
+    timeNotation,
+    workdayDurationMeasure,
+  });
+  const splitGesture = useSplitGesture({
+    canvasRef,
+    containerRef,
+    overlayCanvasRef: host.dependencyCanvasRef,
+    rendererRef,
+    axis: viewport.sharedAxis,
+    calendar,
+    effectiveCalById: effectiveCalendarByTaskId,
+    zoom: view.zoom,
+    enableQuarterHourZoom,
+    workdayDurationMeasure,
+
+    getTask,
+    setTaskSplits,
+    undo,
+  });
+
+  const splitRefusalFor = useCallback((task: Task) => {
+    const hoursPerDay = effHoursPerDay(effectiveCalendarByTaskId.get(task.id) ?? calendar);
+    return canSplitTask(task, hoursPerDay, isSummaryTask(task));
+  }, [effectiveCalendarByTaskId, calendar]);
+
+  const dragHit = useCallback((hit: NonNullable<ReturnType<GanttRenderer['getTaskBarBounds']>>) => {
+    if (finishIsActual(hit.task)) return { ...hit, edge: 'body' as const, segmentIndex: 0, segmentCount: 1 };
+    if (hit.edge === 'left' && startIsActual(hit.task)) hit = { ...hit, edge: 'body' as const };
+    if (hit.segmentCount <= 1) return hit;
+    const cal = effectiveCalendarByTaskId.get(hit.task.id) ?? calendar;
+    if (editableSplitPieces(hit.task, cal, hit.segmentCount)) return hit;
+    const last = hit.segmentIndex === hit.segmentCount - 1;
+    return {
+      ...hit,
+      edge: hit.edge === 'right' && !last ? 'body' as const : hit.edge,
+      segmentIndex: 0,
+      segmentCount: 1,
+    };
+  }, [effectiveCalendarByTaskId, calendar]);
+
+  const onRelationDrawn = useCallback((sourceTaskId: string, targetTaskId: string, x: number, y: number) => {
+    setRelationPopover({ sourceTaskId, targetTaskId, x, y });
+  }, []);
+  const dependencyDraw = useDependencyDraw({
+    canvasRef,
+    containerRef,
+    depLineCanvasRef: host.dependencyCanvasRef,
+    rendererRef,
+    onRelationDrawn,
+  });
+
+  const onClick = useCallback((event: ReactMouseEvent<HTMLCanvasElement>) => {
+    if (justBoxSelectedRef.current) {
+      justBoxSelectedRef.current = false;
+      return;
+    }
+    if (justRowDraggedRef.current) {
+      justRowDraggedRef.current = false;
+      return;
+    }
+    clearHistogramTooltip();
+    const canvas = canvasRef.current;
+    const renderer = rendererRef.current;
+    if (!canvas || !renderer) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (y < headerHeight) return;
+
+    const task = renderer.getRelationSourceAt(x, y) ?? renderer.getTaskNameAt(x, y);
+    if (!task) {
+      deselectAll();
+      return;
+    }
+    const group = renderer.getMilestoneGroup(task.id);
+    selectTask(task.id, event.ctrlKey || event.metaKey, event.shiftKey, {
+      rowKey: renderer.getRowAtY(y)?.rowKey,
+      taskIds: group?.map(member => member.id),
+    });
+  }, [canvasRef, rendererRef, clearHistogramTooltip, headerHeight, deselectAll, selectTask]);
+
+  const onDoubleClick = useCallback((event: ReactMouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    const renderer = rendererRef.current;
+    if (!canvas || !renderer) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const task = renderer.getRelationSourceAt(x, y) ?? renderer.getTaskNameAt(x, y);
+    if (task && !renderer.getMilestoneGroup(task.id)) openTask(task.id);
+  }, [canvasRef, rendererRef, openTask]);
+
+  const onContextMenu = useCallback((event: ReactMouseEvent<HTMLCanvasElement>) => {
+    event.preventDefault();
+    setTooltip(null);
+    clearHistogramTooltip();
+    const canvas = canvasRef.current;
+    const renderer = rendererRef.current;
+    if (!canvas || !renderer) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (y < headerHeight) return;
+    const nameTask = renderer.getTaskNameAt(x, y);
+    const task = nameTask ?? renderer.getRelationSourceAt(x, y);
+    if (!task) {
+      const clicked = viewport.sharedAxis?.xToDate(x);
+      setContextMenu({
+        x: event.clientX,
+        y: event.clientY,
+        task: null,
+        barHit: false,
+        group: null,
+        splitGapIndex: null,
+        clickDate: clicked ? formatDate(clicked) : null,
+      });
+      return;
+    }
+    const group = renderer.getMilestoneGroup(task.id);
+    if (group) {
+      if (!group.every(member => selectedTaskIds.includes(member.id))) selectTasks(group.map(member => member.id), false);
+      return;
+    }
+    const rowKey = renderer.getRowAtY(y)?.rowKey;
+    if (!selectedTaskIds.includes(task.id)) selectTask(task.id, false, false, { rowKey });
+    let splitGapIndex: number | null = null;
+    if (!nameTask && task.splitGaps && task.splitGaps.length > 0) {
+      const gap = renderer.getSplitGapAt(x, y);
+      const bounds = gap ? null : renderer.getTaskBarBounds(x, y);
+      const index = gap?.task.id === task.id
+        ? gap.gapIndex
+        : bounds?.task.id === task.id && bounds.segmentIndex > 0 ? bounds.segmentIndex - 1 : null;
+      const drawn = gap?.segmentCount ?? bounds?.segmentCount ?? 0;
+      const cal = effectiveCalendarByTaskId.get(task.id) ?? calendar;
+      if (index !== null && editableSplitPieces(task, cal, drawn)) splitGapIndex = index;
+    }
+    setContextMenu({
+      x: event.clientX,
+      y: event.clientY,
+      task,
+      barHit: true,
+      group: null,
+      splitGapIndex,
+      rowKey,
+    });
+  }, [canvasRef, rendererRef, clearHistogramTooltip, headerHeight, selectedTaskIds, selectTask, selectTasks, effectiveCalendarByTaskId, calendar, viewport.sharedAxis]);
+
+  const beginPan = useCallback((event: ReactMouseEvent<HTMLCanvasElement>, button: number) => {
+    pan.startPan({
+      button,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      originScrollX: view.scrollX,
+      originScrollY: view.scrollY,
+    });
+  }, [pan, view.scrollX, view.scrollY]);
+
+  const onMouseDown = useCallback((event: ReactMouseEvent<HTMLCanvasElement>) => {
+    justRowDraggedRef.current = false;
+    justBoxSelectedRef.current = false;
+    if (event.button === 1) {
+      event.preventDefault();
+      if (barDrag.active || dependencyDraw.active || splitGesture.active || boxSelect.active || pan.active) return;
+      beginPan(event, 1);
+      return;
+    }
+    if (event.button !== 0 || pan.active) return;
+
+    const canvas = canvasRef.current;
+    const renderer = rendererRef.current;
+    if (!canvas || !renderer) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    if (y < headerHeight) return;
+
+    if (renderer.getTaskNameAt(x, y)) {
+      event.preventDefault();
+      return;
+    }
+
+    if (event.shiftKey || dependencyMode) {
+      const source = renderer.getRelationSourceAt(x, y);
+      if (source && renderer.getMilestoneGroup(source.id)) {
+        event.preventDefault();
+        return;
+      }
+      if (source) {
+        event.preventDefault();
+        dependencyDraw.startDepDraw({
+          sourceTaskId: source.id,
+          sourceX: event.clientX,
+          sourceY: event.clientY,
+          currentX: event.clientX,
+          currentY: event.clientY,
+        });
+        return;
+      }
+    }
+
+    const hit = renderer.getTaskBarBounds(x, y);
+
+    if (splitMode && hit) {
+      if (splitRefusalFor(hit.task) === null) {
+        event.preventDefault();
+        if (splitGesture.startSplitGesture({ taskId: hit.task.id, startClientX: event.clientX })) {
+          selectTask(hit.task.id, false);
+        }
+      }
+      return;
+    }
+    if (splitMode && renderer.getSplitGapAt(x, y)) {
+      event.preventDefault();
+      return;
+    }
+    const gapHit = hit ? null : renderer.getSplitGapAt(x, y);
+    if (gapHit) {
+      event.preventDefault();
+      selectTask(gapHit.task.id, false);
+      return;
+    }
+
+    if (hit) {
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      const grip = dragHit(hit);
+      const group = renderer.getMilestoneGroup(hit.task.id);
+      barDrag.startBarDrag({
+        taskId: hit.task.id,
+        companionIds: group?.slice(1).map(member => member.id),
+        edge: grip.edge,
+        segmentIndex: grip.segmentIndex,
+        segmentCount: grip.segmentCount,
+        startX: event.clientX,
+        startY: event.clientY,
+        originalStart: shownStart(hit.task) || shownFinish(hit.task),
+        originalFinish: shownFinish(hit.task) || shownStart(hit.task),
+        originalDuration: hit.task.time.scheduleDuration,
+        originalDurationMinutes: hit.task.time.durationMinutes,
+      });
+      if (group) selectTasks(group.map(member => member.id), false);
+      else selectTask(hit.task.id, false);
+      return;
+    }
+
+    if (scrollMode === 'drag' && !(event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      beginPan(event, 0);
+      return;
+    }
+    event.preventDefault();
+    boxSelect.startBoxSelect({ startClientX: event.clientX, startClientY: event.clientY });
+  }, [barDrag, dependencyDraw, splitGesture, boxSelect, pan.active, beginPan, canvasRef, rendererRef, headerHeight, dependencyMode, splitMode, splitRefusalFor, dragHit, selectTask, selectTasks, scrollMode]);
+
+  const onMouseMove = useCallback((event: ReactMouseEvent<HTMLCanvasElement>) => {
+    if (barDrag.active || dependencyDraw.active || splitGesture.active || pan.active || boxSelect.active || contextMenu) {
+      setTooltip(null);
+      return;
+    }
+    const canvas = canvasRef.current;
+    const renderer = rendererRef.current;
+    if (!canvas || !renderer) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (y < headerHeight) {
+      setHoverCursor('default');
+      setTooltip(null);
+      return;
+    }
+    const nameTask = renderer.getTaskNameAt(x, y);
+    if (nameTask) {
+      setHoverCursor('default');
+      if (splitMode) {
+        splitGesture.clearHover();
+        setTooltip(null);
+      } else {
+        setTooltip({ x: event.clientX, y: event.clientY, task: nameTask });
+      }
+      return;
+    }
+    const hit = renderer.getTaskBarBounds(x, y);
+    if (splitMode) {
+      setTooltip(null);
+      if (!hit) {
+        splitGesture.clearHover();
+        setHoverCursor(renderer.getSplitGapAt(x, y) ? 'not-allowed' : 'default');
+        return;
+      }
+      const splittable = splitRefusalFor(hit.task) === null
+        && splitGesture.updateHover(event.clientX, event.clientY);
+      setHoverCursor(splittable ? 'col-resize' : 'not-allowed');
+      if (!splittable) splitGesture.clearHover();
+      return;
+    }
+    const baselineHit = renderer.getBaselineAt(x, y);
+    if (hit) {
+      const grip = dragHit(hit);
+      if (event.shiftKey || dependencyMode) setHoverCursor('crosshair');
+      else if (grip.edge === 'left' || grip.edge === 'right') setHoverCursor('ew-resize');
+      else setHoverCursor('grab');
+      setTooltip(baselineHit
+        ? { x: event.clientX, y: event.clientY, task: baselineHit.task, baselineSlots: baselineHit.slots }
+        : { x: event.clientX, y: event.clientY, task: hit.task, group: renderer.getMilestoneGroup(hit.task.id) ?? undefined });
+      return;
+    }
+    if (baselineHit) {
+      setTooltip({ x: event.clientX, y: event.clientY, task: baselineHit.task, baselineSlots: baselineHit.slots });
+      setHoverCursor('default');
+      return;
+    }
+    const hoveredTask = renderer.getRelationSourceAt(x, y);
+    if (hoveredTask) {
+      setTooltip({ x: event.clientX, y: event.clientY, task: hoveredTask, group: renderer.getMilestoneGroup(hoveredTask.id) ?? undefined });
+    } else {
+      setTooltip(null);
+    }
+    if (renderer.getSplitGapAt(x, y)) {
+      setHoverCursor('default');
+      return;
+    }
+    if (scrollMode === 'drag') {
+      setHoverCursor(event.ctrlKey || event.metaKey ? 'crosshair' : 'grab');
+      return;
+    }
+    setHoverCursor('default');
+  }, [barDrag.active, dependencyDraw.active, splitGesture, pan.active, boxSelect.active, contextMenu, canvasRef, rendererRef, headerHeight, dependencyMode, splitMode, splitRefusalFor, dragHit, scrollMode]);
+
+  const onMouseLeave = useCallback(() => {
+    setTooltip(null);
+    splitGesture.clearHover();
+  }, [splitGesture]);
+  const tooltipTaskId = tooltip?.task.id;
+  const tooltipTask = useMemo(() => tooltipTaskId ? tasks.find(task => task.id === tooltipTaskId) : undefined, [tasks, tooltipTaskId]);
+  const tooltipGroupIds = tooltip?.group?.map(task => task.id).join('\u0000');
+  const tooltipGroup = useMemo(() => {
+    if (!tooltipGroupIds) return undefined;
+    const ids = tooltipGroupIds.split('\u0000');
+    return ids.map(id => tasks.find(task => task.id === id)).filter((task): task is Task => !!task);
+  }, [tasks, tooltipGroupIds]);
+
+  const closeContextMenu = useCallback(() => setContextMenu(null), []);
+  const closeRelationPopover = useCallback(() => setRelationPopover(null), []);
+  const closeForDocumentSwitch = useCallback(() => {
+    setContextMenu(null);
+    setRelationPopover(null);
+  }, []);
+
+  const cursor = pan.panState
+      ? 'grabbing'
+      : splitGesture.active
+        ? 'col-resize'
+      : barDrag.dragState
+          ? (barDrag.dragState.edge === 'body' ? 'grabbing' : 'ew-resize')
+        : dependencyDraw.active
+          ? 'crosshair'
+          : boxSelect.boxSelectState
+            ? 'crosshair'
+            : dependencyMode && (hoverCursor === 'grab' || hoverCursor === 'ew-resize')
+              ? 'crosshair'
+              : hoverCursor;
+
+  return {
+    onClick,
+    onDoubleClick,
+    onContextMenu,
+    onMouseDown,
+    onMouseMove,
+    onMouseLeave,
+    cursor,
+    overlays: {
+      barDrag: barDrag.dragState,
+      barSplitDrag: barDrag.splitLabel,
+      pan: pan.panState,
+      boxSelectCandidate: boxSelect.boxSelectCandidate,
+      boxSelect: boxSelect.boxSelectState,
+      dependency: dependencyDraw.depDragState,
+      split: splitGesture.gestureState,
+    },
+    contextMenu,
+    relationPopover,
+    tooltip: tooltip && tooltipTask ? { ...tooltip, task: tooltipTask, group: tooltipGroup } : null,
+    closeContextMenu,
+    closeRelationPopover,
+    closeForDocumentSwitch,
+  };
+}

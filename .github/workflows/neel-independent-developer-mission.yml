@@ -1,0 +1,192 @@
+name: NEEL Independent Developer Mission
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - 'docs/NEEL_INDEPENDENT_DEVELOPER_ADVANCED_UPGRADE_MISSION.md'
+      - 'docs/NEEL_AUTONOMOUS_DEVELOPER_AND_TEST_ENGINEER_EXECUTION_MISSION.md'
+      - 'docs/NEEL_30_DAY_EXECUTION_PLAN.md'
+      - 'scripts/neel_independent_developer.py'
+      - 'src/neel_core/advanced_independent_developer.py'
+      - 'src/neel_core/sandbox_test_runner.py'
+      - 'src/neel_core/independent_developer.py'
+      - 'tests/test_independent_developer.py'
+      - 'src/neel_core/development_store.py'
+      - 'src/neel_core/development_task_api.py'
+      - 'src/neel_core/development_agent.py'
+      - 'src/neel_core/mission_engine.py'
+      - 'src/neel_core/independent_test_engineer.py'
+      - 'tests/test_independent_test_engineer.py'
+      - 'src/neel_core/supervised_mission.py'
+      - 'tests/test_independent_test_engineer.py'
+      - 'tests/test_supervised_mission.py'
+      - 'scripts/neel_supervised_mission_e2e.py'
+      - 'scripts/neel_provider_preflight.py'
+      - 'tests/test_neel_provider_preflight.py'
+      - 'tests/test_mission_engine.py'
+      - 'tests/test_independent_developer_script.py'
+      - 'docs/NEEL_DEVELOPMENT_TASK_API.md'
+      - 'src/neel_core/app.py'
+      - 'tests/test_development_task_api.py'
+      - 'tests/test_app.py'
+      - 'src/neel_core/task_api.py'
+      - 'src/neel_core/worker_queue.py'
+      - 'src/neel_core/worker_runtime.py'
+      - 'src/neel_core/advanced_independent_developer.py'
+      - 'tests/test_development_store.py'
+      - 'tests/test_task_api.py'
+      - 'docs/NEEL_DEVELOPMENT_TASK_STORE.md'
+      - 'src/neel_core/__init__.py'
+      - 'tests/test_sandbox_test_runner.py'
+      - 'docs/NEEL_SANDBOXED_TEST_RUNNER.md'
+      - '.github/workflows/neel-independent-developer-mission.yml'
+  workflow_dispatch:
+    inputs:
+      mission:
+        description: "Optional custom task; leave blank to run the dual-agent completion mission file"
+        required: false
+        default: ""
+        type: string
+      enable_live_provider:
+        description: "Explicitly request a live model call; requires repository approval variable and provider secrets"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neel-independent-mission-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-review-patch:
+    if: github.ref == 'refs/heads/feature/neel-independent-developer-runtime-v0.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated feature branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Validate selected mission
+        env:
+          NEEL_MISSION: ${{ inputs.mission }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          mission = os.environ.get("NEEL_MISSION", "")
+          if not mission:
+              mission = Path("docs/NEEL_AUTONOMOUS_DEVELOPER_AND_TEST_ENGINEER_EXECUTION_MISSION.md").read_text(encoding="utf-8")
+          if not mission.strip() or len(mission) > 30000:
+              raise SystemExit("Selected mission file must contain 1-30000 characters")
+          print(f"Validated mission: {len(mission)} characters")
+          PY
+      - name: Install local package
+        run: python -m pip install --no-deps -e .
+      - name: Run existing and new Python test suite
+        run: python -m unittest discover -s tests -v
+      - name: Run no-network provider readiness preflight
+        env:
+          NEEL_MODEL_ENDPOINT: ${{ secrets.NEEL_MODEL_ENDPOINT }}
+          NEEL_MODEL_API_KEY: ${{ secrets.NEEL_MODEL_API_KEY }}
+          NEEL_MODEL_NAME: ${{ secrets.NEEL_MODEL_NAME }}
+          NEEL_LIVE_PROVIDER_APPROVED: ${{ vars.NEEL_LIVE_PROVIDER_APPROVED }}
+        run: |
+          python scripts/neel_provider_preflight.py --output neel-mission-output/provider-preflight/report.json
+      - name: Prepare Docker sandbox image
+        run: docker pull python:3.12-slim
+      - name: Run full developer, independent test engineer, Docker and repair E2E proof
+        run: |
+          python scripts/neel_supervised_mission_e2e.py --output neel-mission-output/supervised-e2e
+          test -s neel-mission-output/supervised-e2e/report.json
+      - name: Check provider configuration without exposing values
+        id: provider-check
+        env:
+          NEEL_MODEL_ENDPOINT: ${{ secrets.NEEL_MODEL_ENDPOINT }}
+          NEEL_MODEL_API_KEY: ${{ secrets.NEEL_MODEL_API_KEY }}
+          NEEL_MODEL_NAME: ${{ secrets.NEEL_MODEL_NAME }}
+          NEEL_LIVE_PROVIDER_APPROVED: ${{ vars.NEEL_LIVE_PROVIDER_APPROVED }}
+          NEEL_LIVE_PROVIDER_REQUESTED: ${{ inputs.enable_live_provider }}
+        run: |
+          if [ -n "$NEEL_MODEL_ENDPOINT" ] && [ -n "$NEEL_MODEL_API_KEY" ] && [ -n "$NEEL_MODEL_NAME" ] && [ "$NEEL_LIVE_PROVIDER_APPROVED" = "true" ] && [ "$NEEL_LIVE_PROVIDER_REQUESTED" = "true" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            mkdir -p neel-mission-output
+            python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          present = all(os.environ.get(key, "") for key in (
+              "NEEL_MODEL_ENDPOINT", "NEEL_MODEL_API_KEY", "NEEL_MODEL_NAME"
+          ))
+          approved = os.environ.get("NEEL_LIVE_PROVIDER_APPROVED", "").lower() == "true"
+          requested = os.environ.get("NEEL_LIVE_PROVIDER_REQUESTED", "").lower() == "true"
+          report = {
+              "schema_version": 1,
+              "agent": "NEEL Independent Developer",
+              "status": (
+                  "blocked_missing_configuration" if not present
+                  else "blocked_owner_approval_required" if not (approved and requested)
+                  else "blocked"
+              ),
+              "provider": {
+                  "configured": present,
+                  "required_settings": [
+                      "NEEL_MODEL_ENDPOINT",
+                      "NEEL_MODEL_API_KEY",
+                      "NEEL_MODEL_NAME"
+                  ],
+                  "values_exposed": False
+              },
+              "live_provider_approval_present": approved,
+              "live_provider_requested_for_this_run": requested,
+              "execution": "not_run",
+              "patch_generation": "not_run",
+              "network_request_to_model": False,
+              "sandbox_execution": "not_run",
+              "git_write": False,
+              "commit": False,
+              "push": False,
+              "merge": False,
+              "deploy": False
+          }
+          Path("neel-mission-output/report.json").write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + "\\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(report, ensure_ascii=False))
+          PY
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generate isolated patch proposal
+        if: steps.provider-check.outputs.configured == 'true'
+        env:
+          NEEL_MODEL_ENDPOINT: ${{ secrets.NEEL_MODEL_ENDPOINT }}
+          NEEL_MODEL_API_KEY: ${{ secrets.NEEL_MODEL_API_KEY }}
+          NEEL_MODEL_NAME: ${{ secrets.NEEL_MODEL_NAME }}
+          NEEL_MODEL_TIMEOUT_SECONDS: "45"
+          NEEL_MISSION: ${{ inputs.mission }}
+        run: |
+          if [ -n "$NEEL_MISSION" ]; then
+            python scripts/neel_independent_developer.py --mission "$NEEL_MISSION" --output neel-mission-output
+          else
+            python scripts/neel_independent_developer.py --mission-file docs/NEEL_AUTONOMOUS_DEVELOPER_AND_TEST_ENGINEER_EXECUTION_MISSION.md --output neel-mission-output
+          fi
+      - name: Upload review-only proposal
+        if: always() && hashFiles('neel-mission-output/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: neel-independent-developer-proposal-${{ github.run_id }}
+          path: neel-mission-output/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7

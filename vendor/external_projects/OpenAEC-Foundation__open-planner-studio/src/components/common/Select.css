@@ -1,0 +1,208 @@
+/* ============================================================================
+   Reusable themed Select (replaces native <select>)
+   Trigger mirrors the .input form-control language; the open menu portals to
+   document.body so it can never be clipped by dialog/panel overflow.
+   ============================================================================ */
+
+.ops-select__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  width: 100%;
+  /* Structureel (issue #38 punt 3): zonder dit blijft de trigger, als flex-item van een rij die
+     zelf krap gezet wordt (bv. `flex-1 min-w-0`), toch nooit smaller dan zijn ongewrapte label-
+     tekst — de browser-default `min-width: auto` neemt anders de min-content-breedte van
+     `.ops-select__value` (white-space: nowrap) over, en die duwt de kolom uit z'n voegen. */
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1.5px solid var(--theme-control-border);
+  border-radius: var(--radius-md);
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  cursor: pointer;
+  text-align: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ops-select__trigger:focus,
+.ops-select__trigger:focus-visible {
+  outline: none;
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.20);
+}
+
+.ops-select__trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Een taakeenheid is een kort suffix naast een waardeveld. Zelfde opvulling, tekstrol en hoogte als
+   de kleine panelvelden ernaast (`.input !px-2.5 !text-small` en het Type-keuzeveld), zodat woord
+   en pijltje niet tegen de rand zitten. De breedte volgt het langste label (`fitWidestOption`). */
+.ops-select__trigger.ops-select__trigger--duration {
+  height: 2.25rem;
+  padding-block: 0;
+  padding-inline: calc(var(--spacing) * 2.5);
+  font-size: var(--text-small);
+  line-height: 1rem;
+}
+
+/* Compacte trigger voor dichte rijen (relatietype in paneel, tabelcel en Gantt-popover): even
+   hoog als de `.input`-vakjes ernaast, zodat de rij niet verspringt. */
+.ops-select__trigger.ops-select__trigger--compact {
+  gap: var(--sp-1);
+  height: 1.5rem;
+  padding-block: 0;
+  padding-inline: var(--sp-2) var(--sp-1);
+  border-width: 1px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+}
+
+.ops-select__trigger--compact .ops-select__chevron {
+  width: 12px;
+  height: 12px;
+}
+
+.ops-select__value {
+  /* Zonder `min-width: 0` blijft dit een flex-item met `min-width: auto`, en omdat de tekst
+     `white-space: nowrap` heeft is de min-content-breedte gelijk aan de volledige, ongewrapte
+     tekst — `overflow: hidden`/`text-overflow: ellipsis` krijgen dan nooit de kans om iets af
+     te knippen, want de doos wordt nooit smaller dan de tekst. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* `fitWidestOption`: gekozen label en onzichtbare maatvoerders liggen in één gridcel; de cel is zo
+   breed als het langste label. */
+.ops-select__value.ops-select__value--fit {
+  display: grid;
+}
+
+.ops-select__value--fit > .ops-select__value-text,
+.ops-select__value--fit > .ops-select__sizer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ops-select__sizer {
+  visibility: hidden;
+}
+
+.ops-select__sizer::before {
+  content: attr(data-label);
+}
+
+.ops-select__value.is-placeholder {
+  color: var(--theme-text-muted);
+}
+
+.ops-select__chevron {
+  flex-shrink: 0;
+  color: var(--theme-text-dim);
+}
+
+/* Open menu (portaled, fixed positioning) */
+.ops-select__menu {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: var(--sp-1);
+  background: var(--theme-dropdown-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+}
+
+.ops-select__option {
+  display: flex;
+  /* Een rij krimpt niet in de flexkolom van het menu: met `min-height` mag hij anders tot 2rem
+     krimpen, en dan ligt de volgende rij over een tweede tekstregel (`hint`). Het menu scrolt. */
+  flex-shrink: 0;
+  align-items: center;
+  min-height: 2rem;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-sm);
+  color: var(--theme-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.ops-select__option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ops-select__option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-block: var(--sp-1);
+}
+
+.ops-select__option-hint {
+  font-size: var(--text-small);
+  line-height: 1.35;
+  white-space: normal;
+  color: var(--theme-text-muted);
+}
+
+.ops-select__option.is-selected .ops-select__option-hint {
+  color: var(--theme-accent-on);
+}
+
+.ops-select__option-info {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  padding-inline-start: var(--sp-3);
+  color: var(--theme-text-dim);
+}
+
+.ops-select__option-info:hover {
+  color: var(--theme-text);
+}
+
+.ops-select__option.is-selected .ops-select__option-info {
+  color: var(--theme-accent-on);
+}
+
+.ops-select__option.is-highlighted {
+  background: var(--theme-hover);
+}
+
+.ops-select__option.is-selected {
+  background: var(--theme-accent);
+  color: var(--theme-accent-on);
+}
+
+.ops-select__option.is-selected.is-highlighted {
+  background: var(--theme-accent-hover);
+  color: var(--theme-accent-on);
+}
+
+.ops-select__option.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* RTL: flip the chevron so it sits on the leading edge naturally; logical
+   properties above handle padding/text alignment. */
+[dir="rtl"] .ops-select__trigger {
+  text-align: start;
+}

@@ -1,0 +1,51 @@
+{
+  "name": "nova-personal-agent",
+  "version": "1.0.2",
+  "description": "Install and launch the Nova Personal Agent desktop client from the command line.",
+  "type": "module",
+  "bin": {
+    "npa": "./bin/novapersonal.mjs",
+    "novapersonal": "./bin/novapersonal.mjs",
+    "novaaudio": "./bin/novapersonal.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "release-assets.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --import ./test/home-guard.mjs --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deepnovacore/NovaPersonalAgent.git"
+  },
+  "homepage": "https://deepnovacore.github.io/NovaPersonalAgent/",
+  "bugs": {
+    "url": "https://github.com/deepnovacore/NovaPersonalAgent/issues"
+  },
+  "keywords": [
+    "personal-agent",
+    "voice-assistant",
+    "ai-agent",
+    "local-first",
+    "voice-first",
+    "desktop-app",
+    "computer-use",
+    "mobile-use",
+    "memory",
+    "mcp",
+    "codex",
+    "cli"
+  ],
+  "license": "GPL-3.0-or-later"
+}

@@ -1,0 +1,188 @@
+import { installDOMParser } from './xmldom-shim';
+import { useAppStore } from '@/state/appStore';
+import { applyProgressInvariants } from '@/engine/taskMutationRules';
+import { normalizeImportedProgress } from '@/services/importNormalize';
+import { readCSV } from '@/services/csv/csvReader';
+import { writeIFC } from '@/services/ifc/ifcWriter';
+import { readIFC } from '@/services/ifc/ifcReader';
+import { writeMSPDI } from '@/services/msproject/mspdiWriter';
+import { readMSPDI } from '@/services/msproject/mspdiReader';
+import { writeP6XML } from '@/services/p6/p6xmlWriter';
+import { readP6XML } from '@/services/p6/p6xmlReader';
+import { buildWriteIFCInput } from '@/state/ifcSaveInput';
+import { createDefaultTaskTime } from '@/utils/taskDefaults';
+import type { ImportResult } from '@/services/importTypes';
+import type { Task } from '@/types/task';
+
+installDOMParser();
+
+const S = () => useAppStore.getState();
+const THIS_YEAR = new Date().getFullYear().toString();
+
+let checks = 0;
+const diffs: string[] = [];
+function ok(label: string, cond: boolean): void {
+  checks++;
+  if (!cond) diffs.push(label);
+}
+function eq(label: string, got: unknown, want: unknown): void {
+  ok(`${label} (kreeg ${JSON.stringify(got)}, verwacht ${JSON.stringify(want)})`,
+    JSON.stringify(got) === JSON.stringify(want));
+}
+const byName = (tasks: readonly Task[], name: string): Task => {
+  const t = tasks.find(x => x.name === name);
+  if (!t) throw new Error(`taak ${name} ontbreekt`);
+  return t;
+};
+function open(parsed: ImportResult, name: string): void {
+  S().openAsDocument(parsed, { name, ref: null });
+}
+
+{
+  const make = (earlyFinish: string): Task => ({
+    id: 'x', name: 'X', description: '', wbsCode: '1', taskType: 'CONSTRUCTION', status: 'NOT_STARTED',
+    isMilestone: false, priority: 500, parentId: null, childIds: [], resourceIds: [],
+    time: { ...createDefaultTaskTime('2015-01-05', 5), scheduleFinish: '2015-01-09', earlyFinish, completion: 1 },
+  });
+  for (const statusDate of [undefined, '2015-01-07', '2015-01-20']) {
+    for (const earlyFinish of ['2015-01-12', '']) {
+      const store = make(earlyFinish);
+      const imported = make(earlyFinish);
+      applyProgressInvariants(store, statusDate);
+      normalizeImportedProgress([imported], statusDate);
+      const tag = `1 [statusDate=${statusDate ?? '-'}, earlyFinish=${earlyFinish || '-'}]`;
+      const finish = earlyFinish || '2015-01-09';
+      eq(`${tag} store-AF = gepland tot de statusdatum`, store.time.actualFinish,
+        statusDate && statusDate < finish ? statusDate : finish);
+      eq(`${tag} import-status === store-status`, imported.status, store.status);
+      eq(`${tag} import-remainingTime === store-remainingTime`, imported.time.remainingTime, store.time.remainingTime);
+      eq(`${tag} AF = statusdatum ‖ earlyFinish ‖ scheduleFinish`,
+        imported.time.actualFinish, statusDate || earlyFinish || '2015-01-09');
+    }
+  }
+}
+
+{
+  const csv = [
+    'WBS;Name;Duration;Start;Finish;Predecessors;Completion (%);Actual Start;Actual Finish',
+    '1;A;5;2015-01-05;2015-01-09;;100;;',
+    '2;B;5;2015-01-12;2015-01-16;1FS;0;;',
+  ].join('\r\n');
+  const parsed = readCSV(csv);
+  const a = byName(parsed.tasks, 'A');
+  eq('2a CSV: 100 % zonder AF ⇒ AF = eigen geplande finish', a.time.actualFinish, '2015-01-09');
+  ok(`2b CSV: AF is niet "vandaag" (${a.time.actualFinish})`, !a.time.actualFinish?.startsWith(THIS_YEAR));
+  eq('2c CSV: status COMPLETED', a.status, 'COMPLETED');
+  eq('2c2 CSV: 100 % zonder AS ⇒ AS = eigen geplande start (zoals setTaskProgress)', a.time.actualStart, '2015-01-05');
+
+  open(parsed, 'spreadsheet.csv');
+  const b = byName(S().tasks, 'B');
+  eq('2d CSV → Openen: opvolger B start direct ná A, niet ná vandaag', b.time.earlyStart, "2015-01-12T07:00");
+  eq('2e CSV → Openen: A blijft op zijn geplande finish', byName(S().tasks, 'A').time.actualFinish, "2015-01-09T16:00");
+  eq('2f CSV → Openen: de voltooide balk krimpt niet (A start nog op 2015-01-05)',
+    byName(S().tasks, 'A').time.earlyStart, "2015-01-05T07:00");
+}
+
+{
+  S().newProject();
+  S().setProject({ startDate: '2015-01-05' });
+  ok('3 setup: geen statusdatum', S().project.statusDate === undefined);
+  const idA = S().addTask({ name: 'A', time: createDefaultTaskTime('2015-01-05', 5) });
+  const idB = S().addTask({ name: 'B', time: createDefaultTaskTime('2015-01-12', 5) });
+  S().addSequence({ predecessorId: idA, successorId: idB, type: 'FINISH_START', lagDays: 0 });
+  S().runCPM();
+  const plannedFinish = byName(S().tasks, 'A').time.earlyFinish;
+  eq('3 setup: geplande finish van A', plannedFinish, "2015-01-09T16:00");
+  S().updateTask(idA, { time: { ...byName(S().tasks, 'A').time, completion: 1 } });
+  S().runCPM();
+  ok('3 setup: A staat op 100 % zonder AF', byName(S().tasks, 'A').time.completion === 1
+    && !byName(S().tasks, 'A').time.actualFinish);
+
+  const s = S();
+  const ifc = writeIFC(buildWriteIFCInput(s, 'planOnly'));
+  const mspdi = writeMSPDI(s.project, s.calendar, s.tasks, s.sequences, s.resources, s.assignments, s.calendars);
+
+  S().setTaskProgress(idA, 1);
+  const storeAF = byName(S().tasks, 'A').time.actualFinish;
+  const storeAS = byName(S().tasks, 'A').time.actualStart;
+  eq('3 store: setTaskProgress(1) zonder statusdatum ⇒ AF = geplande finish', storeAF, plannedFinish);
+  eq('3 store: setTaskProgress(1) zonder AS ⇒ AS = geplande start', storeAS, "2015-01-05T07:00");
+
+  const fromIfc = byName(readIFC(ifc).tasks, 'A');
+  eq('3a IFC-lezer: AF === store-AF (geplande finish)', fromIfc.time.actualFinish, '2015-01-09');
+  ok(`3b IFC-lezer: AF is niet "vandaag" (${fromIfc.time.actualFinish})`, !fromIfc.time.actualFinish?.startsWith(THIS_YEAR));
+  eq('3b2 IFC-lezer: AS === store-AS (geplande start)', fromIfc.time.actualStart, '2015-01-05');
+
+  const fromMspdi = byName(readMSPDI(mspdi).tasks, 'A');
+  eq('3c MSPDI-lezer: AF === store-AF (geplande finish)', fromMspdi.time.actualFinish, storeAF);
+  ok(`3d MSPDI-lezer: AF is niet "vandaag" (${fromMspdi.time.actualFinish})`, !fromMspdi.time.actualFinish?.startsWith(THIS_YEAR));
+  eq('3d2 MSPDI-lezer: AS === store-AS (geplande start)', fromMspdi.time.actualStart, storeAS);
+
+  open(readIFC(ifc), 'eigen.ifc');
+  eq('3e IFC → Openen: opvolger B start direct ná A, niet ná vandaag', byName(S().tasks, 'B').time.earlyStart, "2015-01-12T07:00");
+  eq('3f IFC → Openen: A eindigt op zijn geplande finish, niet vandaag', byName(S().tasks, 'A').time.earlyFinish, "2015-01-09T16:00");
+  eq('3g IFC → Openen: opvolger B eindigt waar het bestand hem had', byName(S().tasks, 'B').time.earlyFinish, "2015-01-16T16:00");
+  eq('3h IFC → Openen: document ongewijzigd', S().isDirty, false);
+  eq('3i IFC → Openen: de voltooide balk krimpt niet (A start nog op 2015-01-05)',
+    byName(S().tasks, 'A').time.earlyStart, "2015-01-05T07:00");
+  eq('3j IFC → Openen: herberekening verschuift geen taak t.o.v. het bestand (geen "datums zoals opgeslagen"-aanbod)',
+    S().recordedDates?.shifted ?? 0, 0);
+}
+
+{
+  const half: Task = {
+    id: 'h', name: 'H', description: '', wbsCode: '1', taskType: 'CONSTRUCTION', status: 'NOT_STARTED',
+    isMilestone: false, priority: 500, parentId: null, childIds: [], resourceIds: [],
+    time: { ...createDefaultTaskTime('2015-01-05', 4), completion: 0.5 },
+  };
+  normalizeImportedProgress([half], undefined);
+  eq('4a import: completion 0,5 zonder AS ⇒ STARTED', half.status, 'STARTED');
+  eq('4b import: geen verzonnen actualStart', half.time.actualStart, undefined);
+  eq('4c import: geen actualFinish', half.time.actualFinish, undefined);
+}
+
+{
+  S().newProject();
+  S().setProject({ startDate: '2015-01-05', statusDate: '2015-01-07' });
+  const idF = S().addTask({ name: 'F', time: createDefaultTaskTime('2015-01-12', 5) });
+  S().runCPM();
+  S().updateTask(idF, { time: { ...byName(S().tasks, 'F').time, completion: 1 } });
+  ok('5 setup: F staat op 100 % zonder actuals, geplande start ná de statusdatum',
+    byName(S().tasks, 'F').time.completion === 1 && !byName(S().tasks, 'F').time.actualStart
+    && byName(S().tasks, 'F').time.earlyStart === '2015-01-12T07:00');
+  const s = S();
+  const routes: [string, ImportResult][] = [
+    ['IFC', readIFC(writeIFC(buildWriteIFCInput(s, 'planOnly')))],
+    ['MSPDI', readMSPDI(writeMSPDI(s.project, s.calendar, s.tasks, s.sequences, s.resources, s.assignments, s.calendars))],
+    ['P6', readP6XML(writeP6XML(s.project, s.calendar, s.tasks, s.sequences, s.resources, s.assignments, s.calendars))],
+  ];
+  for (const [label, parsed] of routes) {
+    const f = byName(parsed.tasks, 'F').time;
+    eq(`5 ${label}-lezer: AS = AF = statusdatum (geen AS ná AF)`,
+      { actualStart: f.actualStart, actualFinish: f.actualFinish },
+      { actualStart: '2015-01-07', actualFinish: '2015-01-07' });
+  }
+  open(routes[0][1], 'statusdatum.ifc');
+  const opened = byName(S().tasks, 'F').time;
+  ok(`5 IFC → Openen: AS niet ná AF (${opened.actualStart} / ${opened.actualFinish})`,
+    !!opened.actualStart && !!opened.actualFinish && opened.actualStart <= opened.actualFinish);
+
+  const late: Task = {
+    id: 'l', name: 'L', description: '', wbsCode: '1', taskType: 'CONSTRUCTION', status: 'NOT_STARTED',
+    isMilestone: false, priority: 500, parentId: null, childIds: [], resourceIds: [],
+    time: { ...createDefaultTaskTime('2015-01-05', 3), completion: 1, actualStart: '2015-01-14' },
+  };
+  normalizeImportedProgress([late], undefined);
+  eq('5 zonder statusdatum: vastgelegde AS blijft, AF niet ervóór',
+    { actualStart: late.time.actualStart, actualFinish: late.time.actualFinish },
+    { actualStart: '2015-01-14', actualFinish: '2015-01-14' });
+}
+
+if (diffs.length === 0) {
+  console.log(`OK  import-progress-default: alle checks groen (${checks})`);
+  process.exit(0);
+} else {
+  console.log(`XX  import-progress-default: ${diffs.length} afwijking(en) van ${checks}`);
+  for (const d of diffs) console.log(`   - ${d}`);
+  process.exit(1);
+}

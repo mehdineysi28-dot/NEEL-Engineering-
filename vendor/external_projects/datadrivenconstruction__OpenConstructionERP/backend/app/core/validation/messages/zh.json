@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "已承诺的金额未分配到任何成本行。",
+      "suggestion": "请将合同或订单行关联到成本行,这样金额才会显示在正确的位置。"
+    },
+    "certified_over_committed": {
+      "fail": "已确认的工程量超出了合同授予额加已批准变更之和。",
+      "suggestion": "请批准涵盖额外工作的变更,或核查付款申请。"
+    },
+    "forecast_over_plan": {
+      "fail": "预测高于计划金额。",
+      "suggestion": "请核查预测的来源;如预计会有节省,请登记手动预测并注明原因。"
+    },
+    "forecast_over_target": {
+      "fail": "预测高于此成本行下清单项目的目标成本。",
+      "suggestion": "将订单和分包合同与目标单价对比；如果目标已无法实现，请填写带理由的手动预测。"
+    },
+    "partly_awarded": {
+      "fail": "计划金额中只有一部分已发包,预测可能遗漏了尚未发包的工作。",
+      "suggestion": "如果该成本行上还有未发包的工作,请录入手动预测。"
+    },
+    "pending_changes": {
+      "fail": "变更单正在等待决定。",
+      "suggestion": "请对待处理的变更单作出决定;预测目前尚未包含它们。"
+    },
+    "snapshot_stale": {
+      "fail": "已有一个多月没有保存预测。",
+      "suggestion": "请保存一份预测快照,以便成本历史保持可读。"
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "科目编码 {code} 在成本结构中出现了多次。",
+      "suggestion": "每个编码只保留一个科目,并把其成本行移到该科目下。"
+    },
+    "mixed_standard": {
+      "fail": "成本结构混用了多种编码体系:{standards}。",
+      "suggestion": "请只用一种编码体系搭建结构,并把其他编码映射过去。"
+    },
+    "account_parent_cycle": {
+      "fail": "科目 {code} 通过 {count} 个科目成为了自己的上级。",
+      "suggestion": "请为其中一个科目指定循环之外的上级科目。"
+    },
+    "account_too_deep": {
+      "fail": "科目 {code} 位于第 {level} 级,超过了其编码体系的 {max} 级。",
+      "suggestion": "请把该科目挂到不超过编码体系层级深度的上级科目下。"
+    },
+    "no_account": {
+      "fail": "{count} 个成本行(合计 {amount})不属于任何科目(第一个:{code})。",
+      "suggestion": "请给这些清单项赋予结构编码体系中的编码,或把成本行分配到某个科目。"
+    },
+    "invalid_account": {
+      "fail": "{count} 个成本行(合计 {amount})位于已关闭或不接受记账的科目上(第一个:{code})。",
+      "suggestion": "请把成本行移到可记账的开放科目。"
+    },
+    "own_amount_on_parent": {
+      "fail": "科目 {code} 既有下级科目,又有自身金额 {amount}。",
+      "suggestion": "请把自身金额移到某个下级科目,或将其作为有意设置的备用金保留。"
+    },
+    "rollup_mismatch": {
+      "fail": "结构合计 {reported} 与各部分之和 {expected} 相差 {difference}。",
+      "suggestion": "请重新加载结构;如果差额仍在,请检查缺少上级的科目。"
+    },
+    "allocation_incomplete": {
+      "fail": "清单项 {ordinal} 的各份额合计为 {total}{unit},而不是 {expected}{unit}。",
+      "suggestion": "请调整份额,使整个清单项恰好分配完,不多也不少。"
+    },
+    "allocation_mixed_modes": {
+      "fail": "清单项 {ordinal} 一部分按百分比拆分,一部分按数量拆分。",
+      "suggestion": "清单项只能用一种方式拆分。"
+    },
+    "vector_not_inherited": {
+      "fail": "合同行 {code} 所在的成本行并未分配其对应的工程量清单项。",
+      "suggestion": "请把该行放回清单项对应的成本行,或登记例外并注明原因。"
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "风险预备费“{markup}”的计算基数已包含利润项“{profit}”，因此对预留的风险资金也计取了利润。",
+      "suggestion": "将此项计取于直接费，除非当地通行计价方法明确要求在管理费和利润之后计取风险费用。"
+    },
+    "order_is_declared": {
+      "fail": "多个附加费项使用了同一顺序号 {order}：{markups}",
+      "suggestion": "为每个附加费项分配唯一的顺序号，明确各项费用的累加计取关系。"
+    },
+    "percentage_within_band": {
+      "fail": "“{markup}”作为 {category} 类费用的费率为 {percentage}%，超出 0 至 {ceiling}% 的合理范围。",
+      "suggestion": "请检查小数点位置。无论如何，系统都会按输入的原值计算此项费用。"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "“{markup}”的计取基数为“{apply_to}”，但它之前没有其他费用项，因此仅按直接费计算。",
+      "suggestion": "将其移至应纳入计取基数的费用项之后，或改为按直接费计取。"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" 相对单价表报价 {percentage}%，超出 ±{band}% 的合理范围",
+      "duplicate": "\"{markup}\" 与 \"{other}\" 针对同一范围的第二个投标上浮或下浮，两者会叠加计算",
+      "suggestion": "每份清单或分部只保留一个上浮或下浮，并核对正负号和小数点。无论如何，该项均按输入值计价"
+    }
+  },
+  "common": {
+    "ok": "通过"
+  },
+  "export": {
+    "generated": "生成时间",
+    "content_digest": "内容摘要"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "工人 {worker} 当日记录了 {hours} 小时，超过 {max} 小时的上限。",
+      "suggestion": "提交前，请将工时分配到正确的日期或工人名下。"
+    },
+    "line_complete": {
+      "fail": "第 {line} 行信息不完整：{reason}",
+      "labour_xor_plant": "必须记录人工或机械中的一种，不可同时记录或均不记录",
+      "hours_positive": "工时必须大于零",
+      "cost_code_required": "必须填写成本编码",
+      "suggestion": "提交工时表前，请补全此行。"
+    },
+    "cost_code_resolves": {
+      "fail": "第 {line} 行的编码“{code}”不对应此项目中的任何工程量清单项或 WBS。",
+      "suggestion": "请选择项目工程量清单中已有的成本编码或 WBS。"
+    },
+    "daywork_needs_variation": {
+      "fail": "第 {line} 行计日工未关联尚未关闭的变更。",
+      "suggestion": "请将计日工关联至下达该施工指令的变更。"
+    },
+    "plant_needs_equipment": {
+      "fail": "第 {line} 行机械工时未指定设备。",
+      "suggestion": "请关联具体机械设备，以便计算机械使用费用。"
+    },
+    "approved_immutable": {
+      "fail": "此工时表的状态为 {status}，不能编辑。",
+      "suggestion": "请提交冲销工时表，以更正已批准的工时。"
+    },
+    "offline_clock_plausible": {
+      "fail": "记录当日工时的设备时钟比服务器快 {minutes} 分钟。",
+      "suggestion": "请校准设备时钟，确保记录的时间顺序正确。"
+    },
+    "offline_sync_delay": {
+      "fail": "此记录对应 {date} 的作业，但在 {days} 天后才传至办公室。",
+      "suggestion": "批准前，请核对实际作业当日的工时；对应计价期间可能已经结算。"
+    },
+    "outdoor_heat_ban": {
+      "fail": "第 {line} 行记录了 {date} 从 {start} 到 {end} 的工作，落在 {ban_from} 至 {ban_to} 的正午户外作业禁止时段内",
+      "suggestion": "如果该工作为烈日下的户外作业，请调整到禁止时段之外；室内作业和豁免行业不受影响"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} 于 {time} 打卡，位置距工地围栏 {distance} 米，且未经任何主管批准",
+      "suggestion": "请主管批准或驳回该打卡记录，并注明原因"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} 的班次时间重叠，分别始于 {first} 和 {second}",
+      "suggestion": "更正上班或下班打卡时间，使班次不再重叠"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} 于 {time} 上班打卡，但从未下班打卡",
+      "suggestion": "补录下班打卡时间，或在工时表中手动登记该班次"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "仍有 {count} 条工程量提取建议等待审核，尚未纳入此处计价。",
+      "suggestion": "请完成待审核队列，确保确认的工程量与图纸一致。"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "清单项 {ordinal} 的工程量不得为零或缺失。",
+      "suggestion": "请填写大于 0 的工程量。"
+    },
+    "position_has_unit_rate": {
+      "fail": "清单项 {ordinal} 应设置单价。",
+      "suggestion": "请从造价数据库中选取单价。"
+    },
+    "position_has_description": {
+      "fail": "清单项 {ordinal} 的描述不能为空。"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "有 {count} 个清单项使用了重复的序号“{ordinal}”。"
+    },
+    "unit_rate_in_range": {
+      "fail": "清单项 {ordinal}：单价 {rate} 大于 {threshold}（中位数的 5 倍）。",
+      "suggestion": "请核实此单价，其数值异常偏高。"
+    },
+    "negative_values": {
+      "fail": "清单项 {ordinal} 的 {details} 为负值。",
+      "suggestion": "请更正负值，使用正数。"
+    },
+    "unrealistic_rate": {
+      "fail": "清单项 {ordinal}：{details}",
+      "suggestion": "请核实此数值，其数值可能高得不合理。",
+      "not_assessed_no_currency": "有 {count} 个清单项未评估：清单未注明币种，无法将以 {reference} 表示的金额阈值换算为清单币种。",
+      "not_assessed_no_currency_suggestion": "请设置项目币种，或在清单项中注明币种。",
+      "not_assessed_no_rate": "有 {count} 个以 {currency} 计价的清单项未评估：未记录从 {reference} 到 {currency} 的汇率，无法将金额阈值换算至此清单。",
+      "not_assessed_no_rate_suggestion": "请在汇率登记表或项目汇率中添加从 {reference} 到 {currency} 的汇率。"
+    },
+    "total_mismatch": {
+      "fail": "清单项 {ordinal}：计算值 {computed} 不等于已存储值 {stored}（差额为 {diff}）。",
+      "suggestion": "请重新计算：合价 = 工程量 × 单价。"
+    },
+    "resource_split_mismatch": {
+      "fail": "清单项 {ordinal}：资源费用小计 {subtotal} 与单价 {rate} 相差 {diff}。",
+      "suggestion": "请核查资源用量和价格；按单位工程量汇总的资源费用应与清单项单价一致。"
+    },
+    "empty_unit": {
+      "fail": "清单项 {ordinal} 的计量单位为空或缺失。",
+      "suggestion": "请指定计量单位（m、m2、m3、kg、pcs、lsum 等）。"
+    },
+    "section_without_items": {
+      "fail": "分部 {ordinal}（{title}）没有子项。",
+      "suggestion": "请在此分部下添加清单项，或删除空分部。"
+    },
+    "rate_vs_benchmark": {
+      "fail": "清单项 {ordinal}：单价 {rate}/{unit} 超出基准阈值 {threshold}/{unit}，可能不合理。",
+      "suggestion": "请核实此单价；以 {unit} 计量的通常单价应低于 {threshold}。请检查单位或小数点是否有误。",
+      "not_assessed_no_currency": "有 {count} 个清单项未评估：清单未注明币种，无法将以 {reference} 表示的基准阈值换算为清单币种。",
+      "not_assessed_no_currency_suggestion": "请设置项目币种，或在清单项中注明币种。",
+      "not_assessed_no_rate": "有 {count} 个以 {currency} 计价的清单项未评估：未记录从 {reference} 到 {currency} 的汇率，无法将基准阈值换算至此清单。",
+      "not_assessed_no_rate_suggestion": "请在汇率登记表或项目汇率中添加从 {reference} 到 {currency} 的汇率。"
+    },
+    "lump_sum_ratio": {
+      "fail": "共 {total_count} 个清单项中，有 {lsum_count} 个采用总价计价（{percent}），超过 {threshold} 的阈值。",
+      "suggestion": "请将总价项目细分为可计量的工程量（m、m2、m3、kg、pcs），以提高估算准确性。"
+    },
+    "cost_concentration": {
+      "fail": "清单项 {ordinal} 占清单总价的 {share}（总价 {grand_total} 中的 {value}），超过 {threshold} 的阈值。",
+      "suggestion": "请拆分此清单项或核实其费用；不应由单个清单项占据估算总价的过大比例。"
+    },
+    "currency_consistency": {
+      "fail": "发现混用币种：{currencies}",
+      "suggestion": "请在整份工程量清单中使用同一币种。"
+    },
+    "measurement_consistency": {
+      "fail": "工程量清单混用了公制与英制单位，请统一单位制。",
+      "suggestion": "请将所有工程量统一换算为公制或英制单位。"
+    },
+    "revision_cost_impact_review": {
+      "fail": "此次修订产生的 {amount} 费用影响尚未记录为变更。",
+      "suggestion": "请根据此次修订对比创建变更申请草稿，以跟踪费用变化。"
+    },
+    "base_date_readable": {
+      "fail": "基准日期“{base_date}”无效，因此清单使用当前税率，而非其基准日期对应的税率。",
+      "suggestion": "请以日、月、季度或年份注明价格基准期（{shapes}）。"
+    },
+    "tax_date_readable": {
+      "fail": "计税日期“{tax_date}”无效，因此清单使用当前税率，而非其计税日期对应的税率。",
+      "suggestion": "请以日、月、季度或年份注明计税日期（{shapes}），或清空该字段以按清单基准日期计税。"
+    },
+    "exchange_fidelity": {
+      "fail_import": "从 {format} 导入：清单项 {ordinal}，{field} 未完整到达（文件：{original}，清单：{written}）",
+      "fail_export": "导出至 {format}：清单项 {ordinal}，{field} 未完整输出（清单：{original}，文件：{written}）",
+      "suggestion": "打开此文件的交换报告，更正该行或来源，然后重复交换"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "清单项 {ordinal} 缺少 DIN 276 费用组 KG。",
+      "suggestion": "请指定三位数的 DIN 276 Kostengruppe 费用组编码（例如墙体为 330）。"
+    },
+    "valid_cost_group": {
+      "fail": "清单项 {ordinal} 中的 DIN 276 编码“{code}”无效。"
+    },
+    "hierarchy": {
+      "fail": "清单项 {ordinal}：KG {child} 不属于上级 KG {parent}（应以前缀“{prefix}”开头）。",
+      "suggestion": "请将清单项移至正确的上级分组，或调整 KG 编码以符合上级层级（{prefix}xx）。"
+    },
+    "completeness": {
+      "fail": "工程量清单缺少 KG 费用组 {group} - {group_name}。",
+      "suggestion": "请添加 KG {group}（{group_name}）对应的清单项，以确保覆盖完整。"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "序号“{ordinal}”不符合此文件的 GAEB OZ-Maske 编码格式。",
+      "suggestion": "请使用文件指定的 OZ-Maske 格式，例如 001.001.0010 或 01.02.0030。"
+    },
+    "lv_structure": {
+      "fail": "清单项 {ordinal}：末级清单项没有上级分部；GAEB LV 层级要求其隶属于 Leistungsgruppe。",
+      "suggestion": "请为此清单项指定上级分部（Leistungsgruppe / Titel）。"
+    },
+    "einheitspreis_sanity": {
+      "negative": "清单项 {ordinal}：单价 Einheitspreis {rate} 为负值（单位为“{unit}”），GAEB 不支持传输负单价。",
+      "zero": "清单项 {ordinal}：单价 Einheitspreis 为 0.00（单位为“{unit}”），请确认这是有意报出的零价，而非漏填单价。",
+      "suggestion": "请提供正数单价 Einheitspreis，或将该项标记为 Bedarfsposition（可选范围）或总价项目（unit='lsum'）。"
+    },
+    "trade_section_code": {
+      "fail": "顶层分部“{ordinal}”缺少 GAEB Leistungsbereich 专业编码（应为三位数，例如“012”）。",
+      "suggestion": "请为分部添加三位数专业编码 Leistungsbereich，例如土方工程为“012”，砌筑工程为“013”。"
+    },
+    "quantity_decimals": {
+      "fail": "清单项 {ordinal}：工程量 {quantity} 有 {decimals} 位小数，GAEB X83 约定最多保留 3 位。",
+      "suggestion": "请按 GAEB X83 将工程量四舍五入至最多 3 位小数。"
+    },
+    "provis_without_total": {
+      "fail": "条目 {ordinal} 是不计总额的备选条目：金额 {total} 会显示，但不计入任何合计",
+      "suggestion": "如业主调用请单独委托；按 GAEB 规定它不计入投标总价"
+    },
+    "ordinal_changed": {
+      "fail": "条目 {ordinal}：OZ 与源文件不一致（{source}）；业主按 OZ 匹配投标",
+      "suggestion": "恢复原始 OZ，使投标与业主的文字引用保持一致"
+    },
+    "unit_exportable": {
+      "fail": "条目 {ordinal}：单位“{unit}”超出 GAEB QU 字段的 4 个字符，导出时会被截断",
+      "suggestion": "请使用不超过 4 个字符的 GAEB 单位代码（m、m2、m3、St、h、psch、kg、t）"
+    },
+    "short_text_length": {
+      "fail": "条目 {ordinal}：短文本有 {length} 个字符；GAEB 导出会截断为 70 个",
+      "suggestion": "将短文本缩短到 70 个字符以内，详细内容保留在长文本中"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "清单项 {ordinal} 缺少 NRM 构件分类编码。",
+      "suggestion": "请指定 NRM 1/2 构件分类编码（例如外墙为 2.6.1）。"
+    },
+    "valid_element": {
+      "fail": "清单项 {ordinal} 中的 NRM 编码“{code}”无效。"
+    },
+    "completeness": {
+      "fail": "工程量清单缺少 NRM 分组 {group} - {group_name}。",
+      "suggestion": "请添加 NRM 分组 {group}（{group_name}）对应的清单项。"
+    },
+    "base_date_declared": {
+      "fail": "造价计划未注明其单价所对应的基准日期。",
+      "suggestion": "请在清单中记录基准日期，否则无法判断单价是否过时，以及还需计入多少通胀调整。"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "造价计划未注明其编制所对应的设计阶段。",
+      "suggestion": "请记录设计阶段。造价计划可达到的精度取决于编制阶段；未注明阶段会导致使用者产生错误预期。"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "造价计划未计入总承包商的开办及现场一般费用，既无分组 {group}，也无相应附加费项。",
+      "overheads_and_profit": "造价计划未计入总承包商的管理费和利润，既无分组 {group}，也无相应附加费项。",
+      "suggestion": "请将其作为 NRM 分组项或已计量工程上的附加费项列入。两种方式均可；漏计将导致工程造价不完整。"
+    },
+    "risk_allowance_present": {
+      "fail": "造价计划未计入风险预备费。",
+      "suggestion": "请以 NRM 第 13 组或预备费项计入风险预备费。没有风险预备费的造价计划，相当于将单一估算值当作确定金额。"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "清单项 {ordinal} 缺少 MasterFormat 编码。",
+      "suggestion": "请指定 MasterFormat 编码（例如现浇混凝土工程为 03 30 00）。"
+    },
+    "valid_division": {
+      "fail": "清单项 {ordinal} 中的 MasterFormat 编码“{code}”无效。",
+      "suggestion": "请使用六位数 MasterFormat 格式：XX XX XX（例如 03 30 00）。"
+    },
+    "completeness": {
+      "fail": "工程量清单缺少分部 {division} - {division_name}。",
+      "suggestion": "请添加分部 {division}（{division_name}）对应的清单项。"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少 SINAPI 编码。",
+      "suggestion": "请指定 SINAPI 组价编码（例如 C30 混凝土为 87878）。"
+    },
+    "valid_code": {
+      "fail": "清单项 {ordinal} 中的 SINAPI 编码“{code}”无效。"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "清单项 {ordinal} 缺少 NBR 12721 分部。",
+      "suggestion": "请为清单项标注 NBR 12721 分部（S1 为前期工程，S2 为下部结构，……，S11 为附属工程）。"
+    },
+    "valid_section": {
+      "fail": "清单项 {ordinal} 的 NBR 12721 分部“{code}”不在 S1 至 S11 范围内。",
+      "suggestion": "请使用 S1 至 S11 编码（例如上部结构为 S3）。"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少 ГЭСН/ФЕР 编码。",
+      "suggestion": "请指定 ГЭСН 编码（例如混凝土为 06-01-001-01）。"
+    },
+    "valid_code": {
+      "fail": "ГЭСН 编码“{code}”不符合 XX-XX-XXX-XX 格式。",
+      "suggestion": "请使用 NN-NN-NNN-NN 格式（例如 06-01-001-01）。"
+    },
+    "resource_breakdown": {
+      "fail": "清单项 {ordinal} 引用了定额 {code}，但没有资源组成明细。",
+      "suggestion": "请导入定额中的人工、机械和材料消耗量，或说明此清单项偏离定额的原因。"
+    },
+    "labour_hours_present": {
+      "fail": "清单项 {ordinal}（{code}）的资源组成明细中没有人工工时。",
+      "suggestion": "请补充定额人工工时；管理费和估算利润按人工费基数计取，缺少人工工时将无法计算。"
+    },
+    "price_level_declared": {
+      "fail": "估算未注明所采用的价格水平。",
+      "suggestion": "请注明价格基准期及采用的换算指数，以便审核人员复核出相同的总价。"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "清单项 {ordinal} 未分配至任何专业标段 Lot technique。",
+      "suggestion": "请指定专业标段 Lot technique（例如 Lot 01 Gros Œuvre，主体工程）。"
+    },
+    "pricing_complete": {
+      "fail": "仅 {priced}/{total} 个清单项已计价（{percent}），低于 80% 的阈值。",
+      "suggestion": "提交 DPGF 前，请完成所有清单项的计价。"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "序号“{ordinal}”不符合 ÖNORM 的 XX.XX.XXXXA 格式。",
+      "suggestion": "请使用 ÖNORM B 2063 格式（例如 01.02.01A）。"
+    },
+    "description_length": {
+      "fail": "清单项 {ordinal}：描述过短（{length} 个字符，至少需要 20 个）。",
+      "suggestion": "请按 ÖNORM B 2063 补充清单项描述。"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少 GB/T 50500 编码。",
+      "suggestion": "请指定九位数的 GB/T 50500 编码（例如 010101001）。"
+    },
+    "valid_code": {
+      "fail": "GB/T 50500 编码“{code}”无效，应为 9 位或 12 位数字，或 01B001 这类补充编码。"
+    },
+    "code_unique": {
+      "fail": "清单编码“{code}”在同一单项工程内重复使用。"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少 CPWD/DSR 编码。",
+      "suggestion": "请指定 CPWD DSR 项目编号（例如 4.1.1）。"
+    },
+    "measurement_units": {
+      "fail": "清单项 {ordinal} 的单位“{unit}”不符合 IS 1200 标准。",
+      "suggestion": "请使用 IS 1200 标准单位：m、m2、m3、kg、nos、rm 等。"
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "清单项 {ordinal} 未填写匈牙利项目编码。",
+      "invalid": "清单项 {ordinal} 的编码“{code}”不符合两种项目编码体系中的任何一种。",
+      "suggestion": "建筑工程使用 MA-CC-SS-II 格式（章节为 01 至 17）；基础设施工程使用项目编码字典中的六位或七位项目编号。"
+    },
+    "chapter_recognised": {
+      "fail": "清单项 {ordinal} 的章节 {chapter} 不属于项目编码体系的十七个章节。"
+    },
+    "material_fee_split": {
+      "fail": "清单项 {ordinal}：材料费 {material} 与作业费 {fee} 之和不等于单价 {rate}。",
+      "suggestion": "请更正材料及作业费的单位价格，或调整单价，使费用组成与单价一致。"
+    },
+    "item_number_unique": {
+      "fail": "项目编号 {number} 被 {count} 个清单项共用，但必须唯一标识一个清单项。",
+      "suggestion": "将清单发送给客户前，请为每个清单项分配唯一的项目编号。"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "清单项 {ordinal} 的编码“{code}”未标明其价格表来源。",
+      "suggestion": "官方 voce 编码以价格表的地区和版本年份开头，例如 TOS25_01.A03.001.001（托斯卡纳 2025 年版）。请原样复制地区价格表中的编码、从价格表导入该项，或将新编价格编号为 NP.01。"
+    },
+    "voce_reference_present": {
+      "fail": "清单项 {ordinal} 未引用 prezzario 价格表条目。",
+      "suggestion": "请从已导入的地区价格表中选取条目，或将其标记为有单价分析依据的 nuovo prezzo（NP，新编价格）。"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "清单未单独列出不适用投标折扣的安全费用。",
+      "suggestion": "请将 oneri della sicurezza 安全费用作为独立分部或附加费项，依据价格表的安全章节或安全计划计价。"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "清单项 {ordinal}（{code}）未注明人工费用占比。",
+      "suggestion": "请采用价格表中的 incidenza della manodopera 人工占比，或添加人工资源，以便在投标中单独列明人工费。"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "地区价格表的单价已包含一般管理费（13–17%）和利润（10%）。重复计取将使总价增加约 {percent}%。",
+      "suggestion": "请从此清单中删除一般管理费和利润附加项，或仅对自行分析组价的清单项（NP）保留这些费用。"
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "清单项 {ordinal} 未指定 deviz general 总概算章节。",
+      "suggestion": "请按 HG 907/2016 对应的章和节归类，例如建筑安装工程为 4.1，施工现场组织费用为 5.1。"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "清单项 {ordinal} 的 deviz 编码“{code}”不属于 deviz general 总概算的章或节。",
+      "suggestion": "请使用 HG 907/2016 deviz general 第 1 至第 6 章的编码，例如 1.2、2、3.5、4.1、5.1 或 6.2。"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "清单项 {ordinal} 未注明统一价格表（ΝΕΤ）条目。",
+      "suggestion": "请注明用于计价的 ΝΕΤ 条目，例如 ΟΙΚ 32.01.06；新编条目可使用 ΝΑΟΙΚ。"
+    },
+    "net_article_valid": {
+      "invalid": "清单项 {ordinal} 的条目“{code}”不符合 ΝΕΤ 条目格式。",
+      "chapter": "清单项 {ordinal} 的条目“{code}”以章节 {chapter} 开头，但建筑工程价格表中没有该章节。",
+      "suggestion": "请填写价格表前缀和条目编号，例如 ΟΙΚ 38.20.02、ΟΔΟ Α-2 或 ΑΤΗΕ 8151.1。"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "清单项 {ordinal} 未指定总概算章节。",
+      "suggestion": "请将此项归入 зведений кошторисний розрахунок 总概算的第 1 至第 12 章；主体工程的建筑工程归入第 2 章。"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "清单项 {ordinal} 的章节 {chapter} 不属于总概算的十二个章节。",
+      "suggestion": "请使用 1 至 12 的章节编号。"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少 birim fiyat 单价条目编号 poz。",
+      "suggestion": "请指定 Bayındırlık 的 poz 编号（例如 04.013/1）。"
+    },
+    "valid_poz": {
+      "fail": "Poz 编码“{code}”既不符合现行单价册编号格式（XX.XXX.XXXX），也不符合旧版格式（XX.XXX/X）。",
+      "suggestion": "请使用单价册编号，例如 15.140.1002；旧合同可使用 04.013/1。自行分析组价的项目请编号为 ÖZEL-1。"
+    },
+    "chapter_recognised": {
+      "fail": "清单项 {ordinal} 的 poz '{code}' 以 {chapter} 开头，它不是本检查所知任何单价表的章",
+      "suggestion": "部委手册将建筑工程编为 15，机械安装编为 25，电气安装编为 35，资源价格编在 10 以下，机械分析编在 19 以下。请对照取号的单价表核对编号，或将自有项目编为 ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "清单项 {ordinal} 的单位 '{unit}' 不是单价表所用的计量单位",
+      "suggestion": "请使用单价表为该项目给出的单位，例如 m、m²、m³、Ad、Tk、Kg、Ton、Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "poz '{code}' 在本工程量清单中以 {count} 种不同单位计量 ({units})",
+      "suggestion": "一个 poz 编号只定义一种单位。请将各行统一为单价表的单位，或给不同的工作另编独立编号"
+    },
+    "poz_rate_consistent": {
+      "fail": "poz '{code}' 在本工程量清单中按 {count} 种不同单价计价 ({rates})",
+      "suggestion": "一个 poz 编号在清单中只有一个单价。请统一为一个单价，或将不同的项目另编为自有项目"
+    },
+    "own_item_analysed": {
+      "fail": "清单项 {ordinal} 的自有项目 '{code}' 没有单价分析",
+      "suggestion": "单价表中没有的项目按自身分析计价。请在该行下补充人工、材料和机械资源，或把分析写入备注"
+    },
+    "profit_overhead_once": {
+      "fail": "承包商利润和管理费已用于 {count} 行，合计 {total} 个百分点，超过唯一的 {limit} 个百分点",
+      "suggestion": "这 25% 只加一次。请保留一行；若单价为已公布的单价，其中已含此项，则应全部删除"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "该清单按已公布单价计价，而这些单价已包含承包商利润和管理费，却又被重复计入（{percent}%）",
+      "suggestion": "从此清单中删除利润和管理费行，或者如果您的单价不含这些费用，请关闭设置“价格为已公布的单价”"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "第 {ordinal} 项的 poz“{code}”按“{unit}”计量，但已安装的单价册将其定义为“{book_unit}”",
+      "suggestion": "一个 poz 编号只定义一种单位。请按单价册的单位计量该行，或把不同的工作作为自建条目（ÖZEL-1）编号",
+      "not_installed": "国家单价库（{region}）未安装，因此 {count} 个 poz 编号的单位和单价未与已发布的单价册核对。请从成本数据库导入页面加载",
+      "unavailable": "无法读取国家单价库（{region}），因此 {count} 个 poz 编号的单位和单价未与已发布的单价册核对"
+    },
+    "unit_rate_within_published_price": {
+      "below": "第 {ordinal} 项的 poz“{code}”：单价 {rate} 比已安装单价册中的发布价 {published} 低 {percent}%",
+      "above": "第 {ordinal} 项的 poz“{code}”：单价 {rate} 比已安装单价册中的发布价 {published} 高 {percent}%",
+      "fail": "这超出了本检查设定的 {limit}%",
+      "suggestion": "比较使用此处已安装的单价库，该库不记录单价册的年份。建筑、机械和电气各章的发布价已包含 {markup}% 的承包商利润和综合管理费。投标让利后单价低于发布价属常见情况，请确认该差异是有意为之",
+      "repriced": "国家单价库（{region}）已切换到其他市场或币种，因此单价未与发布价比较。请将该库恢复到其原属市场后再运行本检查",
+      "currency_differs": "{count} 行的单价币种为 {currency}，而单价册币种为 {book_currency}，因此未与发布价比较",
+      "currency_unknown": "{count} 行的币种未记录，因此其单价未与 {book_currency} 的发布价比较"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "税务行“{line}”按百分之 {rate} 计征 KDV，这不是土耳其法律规定的税率；KDV 税率为百分之 20、10 或 1",
+      "fail_superseded": "税务行“{line}”按百分之 {rate} 计征 KDV，该税率已于 2023 年 7 月 10 日被取代；KDV 现为百分之 20、10 或 1",
+      "suggestion": "请将 KDV 行设为百分之 20；符合条件的供应可设为百分之 10 或 1，免税供应设为 0"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少日本積算编码。",
+      "suggestion": "请指定積算基準项目编码。"
+    },
+    "metric_units": {
+      "fail": "清单项 {ordinal} 的单位“{unit}”不是标准单位。",
+      "suggestion": "请使用标准公制单位：m、m2、m3、kg、t、式等。"
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "清单项 {ordinal} 缺少 FIEBDC-3 项目编码。",
+      "suggestion": "请指定 FIEBDC-3 编码（例如 E04CM040 或 01.02.01）。"
+    },
+    "valid_code": {
+      "fail": "清单项 {ordinal} 中的 FIEBDC-3 编码“{code}”无效。",
+      "suggestion": "请使用 FIEBDC-3 字母数字格式（例如 E04CM040、01.02.01、CAP01#）。"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "清单项 {ordinal} 的 APU 单价分析不完整，缺少费用组成：{missing}",
+      "suggestion": "请在单价分析中补充缺少的直接费组成 costo directo（人工 mano de obra、材料 materiales、机械 maquinaria）。"
+    },
+    "iva_rate_valid": {
+      "fail": "清单项 {ordinal} 的 IVA 税率 {rate} 无效；墨西哥 IVA 税率为 16%、8%（边境地区）或 0%。",
+      "suggestion": "请将 IVA 税率设为 16%（标准税率）、8%（边境地区）或 0%。"
+    },
+    "subcontract_retencion": {
+      "fail": "分包清单项 {ordinal} 未记录是否适用 IVA/ISR 代扣税款。",
+      "suggestion": "请记录分包清单项适用的 IVA 和 ISR 代扣税款，或注明不适用。"
+    },
+    "cfdi_rfc_present": {
+      "missing": "用于投标导出的 CFDI 开票方资料不完整，缺少：{missing}",
+      "invalid_rfc": "RFC“{rfc}”不是有效的 CFDI RFC（企业为 12 个字符，个人为 13 个字符）。",
+      "suggestion": "请在项目资料中设置开票方 RFC、regimen fiscal 税制和 uso CFDI 发票用途，以便开具 CFDI 4.0 发票。"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "以下产生外部影响的节点缺少控制关卡：{nodes}",
+      "suggestion": "发布前，请在从触发器或 AI 节点到每个写入节点的所有路径上添加校验关卡或人工审批关卡。"
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "开发项目需要符合监管机构“{regulator}”要求的有效资金监管账户。",
+      "suggestion": "请在“合规 → 资金监管账户”中，通过监管机构许可的银行开设资金监管账户。"
+    },
+    "escrow_iban_valid": {
+      "fail": "资金监管账户 {account}：IBAN“{iban}”未通过 ISO 13616 结构检查。",
+      "suggestion": "请更正 IBAN：国家代码、长度和校验位必须符合 ISO 13616。"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "资金监管账户 {account}：账面余额 {ledger} 与交易合计 {transactions} 相差 {drift}。",
+      "suggestion": "请核对资金监管账户，检查未登记的收款或遗漏的支出。"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "合同 {contract}：所有权份额合计为 {total}%（必须恰好为 100%）。",
+      "suggestion": "请调整各方比例，使其合计为 100.00%。"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "合同 {contract}：分期付款合计 {instalments} 与合同金额 {contract_value} 不一致（差额为 {drift}）。",
+      "suggestion": "请调整付款计划，使各期付款金额之和等于合同总金额。"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "预订 {reservation}：到期时间 expires_at {expires} 不是未来时间。",
+      "suggestion": "请延长预订期限，或将其状态改为已到期或已取消。"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "佣金协议 {agreement}：{issue}",
+      "suggestion": "请使用 0.1% 至 15% 的费率、固定金额，或非空的阶梯费率表。"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "价格矩阵 {matrix}：规则“{factor}”的系数 {multiplier} 超出 [-0.50, 2.00] 范围。",
+      "suggestion": "请将调整幅度限制在 -50% 至 +200% 之间，避免地块价格失真。"
+    },
+    "escrow_release_within_progress": {
+      "fail": "托管账户 {account}：已释放 {released} 超过上限 {cap}（已收资金的认证进度为 {progress}%）",
+      "suggestion": "在下一份进度证书出具前暂停后续释放，或登记可提高进度的证书"
+    },
+    "broker_licence_default_label": "房地产经纪人执照",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "经纪人{broker}在{date}办理{deal}时没有有效的{label}",
+      "suggestion": "请登记覆盖交易日期的执照，或将该交易转给持照经纪人"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "经纪人{broker}的{label}将于{date}到期，还有{days}天",
+      "suggestion": "请在到期前续期，并更新执照记录"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "清单项 {ordinal}“{description}”（{amount}）在工程量清单中已计价，但没有任何活动承载它，因此其费用不在进度计划中",
+      "suggestion": "为清单项填写工程量或将其关联到某个活动，然后重新生成进度计划。"
+    },
+    "cost_reconciliation": {
+      "fail": "进度计划承载了工程量清单 {bill} 中的 {planned}：已计价工程中有 {difference} 不在任何活动上",
+      "suggestion": "检查覆盖检查列出的清单项，然后重新生成进度计划。"
+    },
+    "duration_vs_norm": {
+      "fail": "活动“{activity}”持续 {duration} 个工作日，而人工和机械定额给出的是 {norm}",
+      "suggestion": "检查清单项的工程量、班组和定额工时，或手动修改过的工期。"
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "活动“{activity}”缺少{ends}逻辑关系，形成开口或悬空活动。",
+      "both": "紧前或紧后",
+      "predecessor": "紧前",
+      "successor": "紧后",
+      "suggestion": "请为活动添加紧前和紧后关系，将其纳入网络计划；或将其设为开始或完成里程碑。"
+    },
+    "negative_lag": {
+      "fail": "关系 {predecessor} -> {successor} 使用了负时滞（{lag} 天），这相当于提前量，会扭曲关键路径。",
+      "suggestion": "请用明确的活动或 SS/FF 关系替代提前量，使施工顺序具有可核查的依据。"
+    },
+    "excessive_lag": {
+      "fail": "关系 {predecessor} -> {successor} 的时滞为 {lag} 天，超过 {threshold} 天的阈值。",
+      "suggestion": "请将等待时间单独建模为活动（采购、养护或审批），以便跟踪状态和进行资源平衡。"
+    },
+    "hard_constraints": {
+      "fail": "活动“{activity}”设置了强制日期约束（{constraint}），覆盖了网络逻辑关系。",
+      "suggestion": "请使用软约束（开始不早于某日），或通过逻辑关系推算日期，以便紧前活动延期时本活动能相应调整。"
+    },
+    "negative_float": {
+      "fail": "活动“{activity}”的总时差为负值（{float} 天），按当前逻辑关系无法实现计划。",
+      "suggestion": "请调整施工顺序、放宽强制约束，或补充有记录的赶工方案，使总时差恢复为零或正值。"
+    },
+    "high_float": {
+      "fail": "活动“{activity}”的总时差过大（{float} 天），超过 {threshold} 天的阈值。",
+      "suggestion": "请检查是否缺少紧后关系；时差过大通常意味着活动与网络计划的联系不充分。"
+    },
+    "missing_duration": {
+      "fail": "活动“{activity}”不是里程碑，但其工期（{duration} 天）无效。",
+      "suggestion": "请设置大于零的工作日工期；若确为零工期事件，则将此项设为里程碑。"
+    },
+    "duration_on_project_week": {
+      "fail": "活动“{activity}”存储的工期为 {stored} 个工作日，这是按周一至周五计算 {start} 至 {end} 的结果；按项目工作周 {calendar} 计算，这段日期应为 {expected} 个工作日。",
+      "suggestion": "请重新保存活动日期，以按项目工作周重新计算工期，或明确手动填写工期。"
+    },
+    "dates_match_source": {
+      "fail": "{activity} 的完成日期与导入文件中的完成日期（{source}）相差 {days} 天。",
+      "suggestion": "将重新计算的日期与源文件进行对比，然后接受它们或恢复源文件日期。"
+    },
+    "constraint_date_missing": {
+      "fail": "活动“{activity}”有约束 {constraint} 但没有约束日期，因此该约束被忽略。",
+      "suggestion": "请输入约束日期，或删除该约束。"
+    },
+    "constraint_conflict": {
+      "fail": "活动“{activity}”被 {constraint} 约束在 {date}，但其前置活动要晚 {days} 天才允许。",
+      "suggestion": "请移动约束日期、缩短前置活动链，或接受负浮动。"
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} 按数量 {planned} 计算工期，清单现在为 {current}。",
+      "suggestion": "重新保存该清单项以重算工期，或手动输入工期将其锁定。"
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "图纸 {sheet} 已列入图纸目录，但不在上传的图纸集中。",
+      "suggestion": "请上传缺失图纸，或确认该图纸已从本次发图中撤回。"
+    },
+    "extra": {
+      "fail": "图纸 {sheet} 已上传，但未列入图纸目录。",
+      "suggestion": "请将其补充到目录或发图登记表，或删除误上传的图纸。"
+    },
+    "revision_mismatch": {
+      "fail": "图纸 {sheet} 当前为修订版 {actual_rev}，但目录要求 {expected_rev}。",
+      "suggestion": "请发布所需修订版，或将目录更新为当前修订版。"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "此采购订单没有明细行，因此未计入已承诺金额。",
+      "suggestion": "批准采购订单前，请添加订购物项。"
+    },
+    "po_line_amount": {
+      "fail": "第 {line} 行的合价为 {actual}，但数量乘以单价应为 {expected}。",
+      "suggestion": "请更正数量、单价或行金额，使三者一致。"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "小计为 {actual}，但各行合计为 {expected}。",
+      "suggestion": "请按当前明细行重新计算小计。"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "总额为 {actual}，但小计加税额应为 {expected}。",
+      "suggestion": "请重新计算总额，使其等于小计加税额。"
+    },
+    "po_no_negative_line": {
+      "fail": "第 {line} 行的数量不大于零，或单价为负值。",
+      "suggestion": "如需冲销，请开具贷项通知单，而非使用负数明细行。"
+    },
+    "po_currency_set": {
+      "fail": "此采购订单未注明币种，无法汇总或支付其金额。",
+      "suggestion": "请设置币种，通常采用项目币种。"
+    },
+    "po_vendor_assigned": {
+      "fail": "此采购订单未指定供应商。",
+      "suggestion": "批准采购承诺前，请选择供应商。"
+    },
+    "po_retention_within_bounds": {
+      "fail": "保留金比例 {percent}% 超出 0 至 {max}% 的合理范围。",
+      "suggestion": "请以百分数填写保留金比例，例如百分之五填写 5。"
+    },
+    "po_delivery_after_issue": {
+      "fail": "交货日期 {delivery} 早于签发日期 {issue}。",
+      "suggestion": "请将交货日期改为签发当日或之后。"
+    },
+    "po_line_cost_coded": {
+      "fail": "第 {line} 行未指定 WBS、成本类别或成本明细项，因此不会出现在成本分解中。",
+      "suggestion": "请指定成本编码，使已承诺费用可对应到预算。"
+    },
+    "invoice_within_order": {
+      "fail": "发票 {invoice} 超出订单 {po} 的未结余额 {remaining}，超出金额为 {excess}。",
+      "suggestion": "请将发票与订单核对；如额外费用已经约定，请先将其记录为订单变更，再予批准。"
+    },
+    "invoice_quantity_received": {
+      "fail": "第 {line} 行的累计开票数量将达到 {invoiced}，但实际仅收到 {received}。",
+      "suggestion": "批准此数量前，请等待送货单或确认收货。"
+    },
+    "invoice_value_received": {
+      "fail": "订单 {po} 的累计发票金额将达到 {invoiced}，但按订单单价计算的已收货物价值仅为 {received}。",
+      "suggestion": "批准此金额前，请等待送货单或确认收货。"
+    },
+    "requisition_quantity_positive": {
+      "fail": "第 {line} 行请购 {quantity},但请购单的行数量必须大于零",
+      "suggestion": "请填写所需数量,或删除该行"
+    },
+    "requisition_source_unit": {
+      "fail": "第 {line} 行的单位是 {unit},但其某个 BOQ 来源的单位是 {source_unit}",
+      "suggestion": "请使用 BOQ 资源的单位,或拆分该行,使每种单位各占一行"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "需求日期 {date} 已经过去(今天是 {today})",
+      "suggestion": "请设置材料在现场实际需要的日期"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "供应商 {vendor} 不在供应商名录中",
+      "suggestion": "请从供应商名录中选择供应商"
+    },
+    "requisition_vendor_active": {
+      "fail": "供应商 {vendor} 在供应商名录中未启用,因此无法向其下单",
+      "suggestion": "请选择已启用的供应商,或先在供应商名录中重新启用该供应商"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "请购单 {req} 未指定供应商,而采购订单必须有供应商",
+      "suggestion": "转换前请从供应商名录中选择供应商"
+    },
+    "requisition_single_currency": {
+      "fail": "请购单 {req} 有以 {currencies} 计价的行,但一张采购订单只能用一种币种",
+      "suggestion": "请将所有行统一为一种币种计价,或把这些行拆分到不同的请购单"
+    },
+    "requisition_line_cost_line": {
+      "fail": "第 {line} 行未关联成本行,因此其订单不会显示为对预算的已占用金额",
+      "suggestion": "请从 BOQ 生成该行,或在下单前将其关联到成本行"
+    },
+    "requisition_value_band_currency": {
+      "fail": "第 {line} 行以 {currency} 计价，但审批金额档位以 {band_currency} 设定，因此该行金额无法决定审批人",
+      "suggestion": "请以金额档位的币种为该行计价，或将其移至单独的请购单"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "第 {line} 行没有价格，因此在决定本请购单审批人的金额中按零计算",
+      "suggestion": "提交前请为该行填写单价"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "第 {line} 行建议的供应商 {vendor} 不在供应商名录中",
+      "suggestion": "请从供应商名录中选择建议的供应商,或清除该建议"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "第 {line} 行建议的供应商 {vendor} 在供应商名录中未启用",
+      "suggestion": "请建议一个已启用的供应商,或把选择交给采购人员"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "第 {line} 行的 BOQ 来源建议了 {count} 个不同的供应商",
+      "suggestion": "请为该行选定一个供应商,或拆分该行,使每个供应商各有一行"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "第 {line} 行建议 {vendor},但该请购单要向另一家供应商下单",
+      "suggestion": "请确认所选供应商能供应该行,或将其单独下单"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "第 {line} 行要求在 {date} 前到货,该日期已经过去(今天是 {today})",
+      "suggestion": "请填写材料在现场实际需要的日期"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "第 {line} 行是按开始于 {anchor} 的工序计划的,但该工序现在开始于 {start}",
+      "suggestion": "请对照当前进度计划检查该行的需求日期,必要时修改"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "请购单 {req} 的创建人同时也是其指定的第 {step} 级审批人",
+      "suggestion": "请为该步骤另指定审批人,使决定由请购人以外的人做出"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "第 {line} 行已下单 {ordered} {unit},超过请购的 {requested} {unit}",
+      "suggestion": "请确认多出的数量是否有意为之,或减少订单行"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "订单 {order} 中第 {line} 行的单位是 {unit},无法换算为该行的单位 {line_unit}",
+      "suggestion": "请更正订单行上的单位,使其数量计入已订购"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "第 {line} 行请购 {quantity} {unit},但其 BOQ 来源合计为 {sources} {unit}",
+      "suggestion": "将数量设为其来源之和,或删除该行未涵盖的来源"
+    },
+    "requisition_over_allocated": {
+      "fail": "第 {line} 行超出 BOQ 需求 {excess} {unit}(共需 {demand} {unit},其中 {covered} {unit} 已被其他请购单占用)",
+      "suggestion": "减少数量;若超量是有意为之,请在该行注明原因"
+    },
+    "receipt_certificate_present": {
+      "fail": "第{line}行订购的是{required}，但送货内容为{delivered}",
+      "suggestion": "请附上订单要求的证书；若供应商尚未提供，请先拒收该行"
+    },
+    "receipt_certificate_batch": {
+      "fail": "第{line}行的证书{certificate}对应批次{certificate_batch}，但实际到货批次为{batch}",
+      "suggestion": "请核对材料上的批号或炉号，并向供应商索取到货批次的证书"
+    },
+    "receipt_route_approved": {
+      "fail": "订单{po}的收货单{receipt}正在审批流程中，尚未批准",
+      "suggestion": "请等收货单审批流程完成后再放行付款"
+    },
+    "receipt_inspection_closed": {
+      "fail": "订单{po}的收货单{receipt}的入库检验尚未通过",
+      "suggestion": "请完成检验，或记录为何该材料可以在检验前付款"
+    },
+    "po_line_budget_line": {
+      "fail": "第 {line} 行未计入预算行（成本代码和成本类型）",
+      "suggestion": "请选择此行所承诺的预算行"
+    },
+    "po_line_budget_type_known": {
+      "fail": "第 {line} 行计入了类别为“{category}”的预算行，该类别不是成本类型",
+      "suggestion": "请将此行计入人工、材料、机械、分包或其他类型的预算行"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "此协议没有工作包，付款申请因而没有可申报的对应范围。",
+      "suggestion": "启用协议前，请将合同范围划分为工作包。"
+    },
+    "package_scope_described": {
+      "fail": "工作包 {package} 有名称，但未描述其涵盖的工作内容。",
+      "suggestion": "请写明工作包所包含的内容，为日后处理变更争议提供依据。"
+    },
+    "agreement_value_positive": {
+      "fail": "合同金额为 {value}，保留金和合同价值分解表缺少计算依据。",
+      "suggestion": "启用协议前，请填写约定的合同金额。"
+    },
+    "packages_within_value": {
+      "fail": "工作包总价为 {planned}，但合同金额为 {total}。",
+      "suggestion": "请重新确定工作包价格，或提高合同金额，使协议金额覆盖其工作范围。"
+    },
+    "agreement_dates_ordered": {
+      "fail": "协议结束日期 {end} 早于开始日期 {start}。",
+      "suggestion": "请更正开始或结束日期，使合同期间顺序正确。"
+    },
+    "agreement_currency_set": {
+      "fail": "此协议未注明币种，无法汇总或支付协议项下款项。",
+      "suggestion": "请设置币种，通常采用项目币种。"
+    },
+    "retention_within_bounds": {
+      "fail": "保留金比例 {percent}% 超出 0 至 {max}% 的合理范围。",
+      "suggestion": "请按每笔付款的百分比填写保留金，而不是填写金额。"
+    },
+    "insurance_valid_at_start": {
+      "fail": "分包商保险于 {expiry} 到期，早于开工日期 {reference}。",
+      "suggestion": "允许分包商进场前，请取得有效的保险凭证。"
+    },
+    "unlinked_contract_twin": {
+      "fail": "分包协议 {agreement} 与合同 {contract} 似乎对应同一分包，可能导致财务重复计入。",
+      "suggestion": "如属同一分包，请将两者关联；否则请标记为不同分包。"
+    },
+    "contact_linked": {
+      "fail": "联系人 {contact} 未关联到联系人目录，因此同一人可能被重复录入",
+      "suggestion": "为联系人添加电子邮件地址，以便与目录进行匹配"
+    },
+    "change_owner_linked": {
+      "fail": "分包变更 {code} 为背靠背,但未指明业主的变更或变更指令",
+      "suggestion": "关联被转递的业主变更,或取消背靠背标记"
+    },
+    "change_amount_set": {
+      "fail": "分包变更 {code} 没有金额",
+      "suggestion": "填写变更的约定价格,减项为负数"
+    },
+    "change_within_owner_value": {
+      "fail": "{code} 的分包变更合计 {sub_total},高于业主变更价值 {owner_value}",
+      "suggestion": "批准前请核对分包单价,或向业主追回差额"
+    },
+    "change_owner_approved": {
+      "fail": "分包变更 {code} 为背靠背，但业主变更尚未批准（状态：{status}）",
+      "suggestion": "请等待业主批准变更后，再批准分包变更"
+    },
+    "change_time_within_owner": {
+      "fail": "{code} 的分包工期影响合计 {sub_days} 天，超过业主批准的 {owner_days} 天",
+      "suggestion": "请核对分包商的工期索赔，或向业主申请相应的延期"
+    },
+    "pay_app_over_complete": {
+      "fail": "明细 {line} 在本期后达到计划价值的 {percent}%（{scheduled} 中的 {completed}）",
+      "suggestion": "请降低本期金额，或记录超出计划价值计价的原因"
+    },
+    "pay_app_line_negative": {
+      "fail": "明细 {line} 的累计将为 {completed}，低于零"
+    },
+    "pay_app_within_agreement": {
+      "fail": "付款申请合计 {billed}，超过合同价值加已批准变更之和（{limit}）"
+    },
+    "pay_app_correct": {
+      "suggestion": "请更正本付款申请的金额，或通过已批准的变更提高合同价值"
+    },
+    "required_documents": {
+      "fail": "必需文件：{document}（{state}）",
+      "suggestion": "请将已签署且有效的文件附到分包合同上",
+      "states": {
+        "missing": "缺失",
+        "unsigned": "未签署",
+        "expired": "已过期"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "合同条款",
+      "safety_agreement": "安全协议",
+      "safety_plan": "安全计划",
+      "insurance": "保险",
+      "method_statement": "施工方案",
+      "other": "其他文件"
+    },
+    "levies_reconcile": {
+      "fail": "工程价值扣除分摊费和保留金后为 {expected}，但应付金额为 {payable}",
+      "suggestion": "请按分包合同条款重新计算明细，不要手动修改金额。"
+    },
+    "payment_discount_reconciles": {
+      "fail": "付款折扣为 {discount}，但按约定比例计算应付金额得 {expected}",
+      "suggestion": "请按约定比例和应付金额重新计算折扣。"
+    },
+    "agreement_budget_line": {
+      "fail": "该合同未计入具有已知成本类型的预算行",
+      "suggestion": "请选择此分包所承诺的预算行"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "此报审资料未指定审核人，提交后无人负责处理。",
+      "suggestion": "提交前，请指定负责答复的审核人。"
+    },
+    "required_date_present": {
+      "fail": "此报审资料未设置要求完成日期，因此无法判定逾期。",
+      "suggestion": "请根据依赖此报审结果才能开展的工作，设置审核应完成的日期。"
+    },
+    "required_date_after_submitted": {
+      "fail": "要求审核完成日期 {required} 早于报审提交日期 {submitted}。",
+      "suggestion": "请将要求完成日期调整为提交后的工作日。"
+    },
+    "review_window_sufficient": {
+      "fail": "审核人可用时间为 {days} 天，少于通常所需的 {minimum} 天。",
+      "suggestion": "请预留通常的审核周期，或事先与审核人商定更短的周期。"
+    },
+    "spec_section_present": {
+      "fail": "此报审资料未注明技术规范章节，登记表无法归类。",
+      "suggestion": "请填写此报审资料所对应的技术规范章节。"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "审核人和批准人均为同一人（{person}），缺少独立复核。",
+      "suggestion": "请指定与审核人不同的批准人。"
+    },
+    "linked_scope_present": {
+      "fail": "此报审资料未关联任何工作范围项，因此无法归集到工作包。",
+      "suggestion": "请关联此报审资料涵盖的工程量清单项。"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "此询价单既无工作范围也无描述，供应商无法报价。",
+      "suggestion": "发布前，请描述工作范围，以确保收到的报价具有可比性。"
+    },
+    "deadline_present": {
+      "fail": "此询价单未注明提交截止时间，报价将无法截止。",
+      "suggestion": "请设置报价必须送达的截止日期和时间。"
+    },
+    "deadline_parseable": {
+      "fail": "提交截止时间 {value} 无法被系统识别为日期，所有报价都将被拒收。",
+      "suggestion": "请以日期格式填写截止时间，例如 2026-08-31。"
+    },
+    "deadline_in_future": {
+      "fail": "截至今日 {today}，提交截止日期 {deadline} 已过，因此询价单一经发布即已截止。",
+      "suggestion": "发布前，请将截止日期调整为未来日期。"
+    },
+    "has_recipients": {
+      "fail": "此询价单未指定接收供应商，发布后不会通知任何人。",
+      "suggestion": "请添加本次询价的接收供应商。"
+    },
+    "currency_set": {
+      "fail": "此询价单未注明币种，各报价无法相互比较排序。",
+      "suggestion": "请设置报价使用的币种。"
+    },
+    "bid_currency_matches": {
+      "fail": "报价 {bid} 使用 {bid_currency} 计价，但询价单使用 {rfq_currency}。",
+      "suggestion": "请要求报价人按询价币种重新报价，或记录双方约定的换算方式。"
+    },
+    "bid_amounts_parseable": {
+      "fail": "报价 {bid} 的金额 {value} 不是可用于排序的有效数值。",
+      "suggestion": "授标前，请更正报价金额。"
+    },
+    "bids_still_valid": {
+      "fail": "报价 {bid} 已于 {expired} 失效，今日为 {today}，其价格不再具有约束力。",
+      "suggestion": "授标前，请要求报价人确认价格。"
+    },
+    "award_has_competition": {
+      "fail": "本次授标依据 {count} 份报价，少于竞争性比较所需的 {minimum} 份。",
+      "suggestion": "请记录采用单一来源授标的正当理由，或邀请更多报价人。"
+    }
+  },
+  "errors": {
+    "resource_not_found": "未找到资源。",
+    "project_not_found": "未找到项目。",
+    "vendor_not_found": "未找到供应商。",
+    "template_not_found": "未找到模板。",
+    "position_not_found": "未找到清单项。",
+    "boq_not_found": "未找到工程量清单。",
+    "session_not_found": "未找到会话。",
+    "document_not_found": "未找到文档。",
+    "documents_batch_delete_referenced": "其他位置的记录仍引用此批次中的文档。请检查删除将断开的关联，并通过 acknowledge_references 确认。",
+    "invitation_not_found": "未找到邀请。",
+    "agreement_not_found": "未找到协议。",
+    "rejection_not_found": "未找到驳回记录。",
+    "claim_not_found": "未找到进度款申请。",
+    "gaeb_x89_final_account_unsupported": "目前尚不支持将最终结算或部分最终结算导出为 GAEB X89。最终结算需要按累计完成工程额扣除先前付款，而进度款申请只能生成单个期间的进度发票。请将该申请导出为进度发票。",
+    "xpwe_native_file_refused": "这是某造价软件的专有项目文件，仅可由该软件打开。请从原造价软件将估算导出为 XPWE，再上传 .xpwe 文件。",
+    "xpwe_unreadable": "无法将此文件读取为 XPWE。文件可能已损坏或属于其他类型。请重新将估算导出为 XPWE，并上传 .xpwe 文件。",
+    "plot_not_found": "未找到地块。",
+    "survey_not_found": "未找到无人机测绘记录。",
+    "diary_video_not_found": "未找到施工日志视频。",
+    "diary_photo_not_found": "未找到施工日志照片。",
+    "bidder_not_found": "未找到报价人。",
+    "webhook_not_found": "未找到 Webhook。",
+    "submission_not_found": "未找到提交记录。",
+    "measurement_not_found": "未找到现场测量记录。",
+    "salescontract_not_found": "未找到销售合同。",
+    "prompt_not_found": "未找到提示词模板。",
+    "prequalification_not_found": "未找到资格预审记录。",
+    "purchase_requisition_not_found": "未找到采购申请。",
+    "purchase_order_not_found": "未找到采购订单。",
+    "group_not_found": "未找到分组。",
+    "final_account_not_found": "未找到最终结算。",
+    "estimate_job_not_found": "未找到估算任务。",
+    "escrow_not_found": "未找到资金监管交易。",
+    "commission_accrual_not_found": "未找到佣金计提记录。",
+    "baseline_not_found": "未找到基准版本。",
+    "fx_rate_set_locked": "{date} 的欧洲央行汇率已锁定，本次刷新未覆盖这些汇率。如需采用新发布的汇率，请先解锁该组汇率。",
+    "boq_locked": "工程量清单已锁定，无法修改。请创建修订版后再进行更改。",
+    "boq_link_owner_locked": "编码“{code}”由已锁定清单“{bill}”中的一行定义，关联该编码会修改该清单。请先解锁清单，或使用新编码录入此行。",
+    "boq_budget_nothing_budgetable": "在工程量清单中未找到可编制预算的项目。",
+    "boq_fix_position_id_required": "此修复需要 position_id",
+    "boq_fix_duplicates_required": "“duplicate_position_ids”必须是非空列表",
+    "boq_budget_requires_lock": "创建预算之前必须锁定工程量清单。请先锁定估算。",
+    "boq_not_locked": "工程量清单未锁定。",
+    "boq_fix_unit_required": "需要非空的“unit”参数",
+    "project_access_denied": "您没有访问此项目的权限",
+    "boq_costmodel_budget_failed": "创建成本模型预算行失败。成本模型模块可能不可用。",
+    "boq_unlock_role": "只有管理员或经理才能解锁工程量清单。",
+    "boq_bulk_all_failed": "全部 {count} 项均未通过校验。第一个错误：{error}",
+    "boq_position_not_in_boq": "在工程量清单 {boq_id} 中未找到项目 {position_id}",
+    "boq_already_locked": "工程量清单已锁定。",
+    "boq_budget_failed": "创建预算行失败。财务模块可能不可用。",
+    "boq_bulk_items_required": "“items”列表为必填项，且不能为空",
+    "boq_classification_unavailable": "分类服务不可用",
+    "boq_budget_no_positions": "工程量清单没有项目：没有可编制预算的内容。",
+    "boq_fix_unit_rate_required": "需要非负的“unit_rate”参数",
+    "levy_code_taken": "目录中已有使用此代码的分摊费。",
+    "role_required": "此操作需要 {role} 或更高角色"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "此变更清单的第 {line} 行无来源关联，既未关联合同价值分解表条目，也未关联估算清单项。",
+      "suggestion": "请指定此变更影响的合同条目，或工作范围来源的估算清单项，以便核实该金额的依据。"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "此申请中的估算金额为 {estimate}，但其已计价清单的合计为 {priced}。",
+      "suggestion": "请将清单计价合计同步至申请，或更正清单，使金额一致。"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "第 {line} 行标记为删减范围，却记录了正工程量 {quantity}；删减项应以负工程量从合同中扣除。",
+      "added_negative": "第 {line} 行标记为新增范围，却记录了负工程量 {quantity}；从合同中扣除的范围应标记为删减，而非新增。",
+      "removed_needs_contract_line": "第 {line} 行标记为删减范围，但未关联合同价值分解表条目，因此没有可删减的已签约项目。",
+      "modified_needs_contract_line": "第 {line} 行标记为修改范围，但未关联合同价值分解表条目，因此没有可修改的已签约项目。",
+      "suggestion": "请更正此行来源记录中的变更类型或工程量，或指定变更影响的合同条目。"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "此案例尚无步骤，读者无法按步骤操作。",
+      "suggestion": "请至少添加一个步骤，注明要打开的页面及要执行的操作。"
+    },
+    "step_titled": {
+      "fail": "有 {count} 个步骤缺少标题或要打开的页面。",
+      "suggestion": "请为每个步骤填写简短标题，并选择要打开的页面。"
+    },
+    "step_purpose": {
+      "fail": "共 {total} 个步骤中，有 {count} 个未说明其作用，使案例变成点击操作清单而非解释。",
+      "suggestion": "请为每个步骤补充一句用途说明，这是新用户需要的信息。"
+    },
+    "distinct_screens": {
+      "fail": "有 {count} 个步骤打开的页面与前一步相同，读者看不到变化，也无法区分这些步骤。",
+      "suggestion": "请将其合并为一个步骤，或将后一步指向实际继续工作的页面。"
+    },
+    "duration_plausible": {
+      "fail": "此案例声称 {steps} 个步骤仅需 {minutes} 分钟。读者若无法跟上，将不再信任其余时间估算。",
+      "suggestion": "请将预计时长提高至至少 {minimum} 分钟，或减少步骤。"
+    },
+    "described": {
+      "fail": "此案例没有摘要，列表中只能显示标题。",
+      "suggestion": "请用一句话说明读者完成案例后将取得什么结果。"
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "估算未注明计价依据的合同形式。",
+      "suggestion": "请记录合同形式。开办及现场一般费用、风险和付款条件在不同合同形式下的计价不同，缺少该信息则金额缺乏明确含义。"
+    },
+    "payment_regime_declared": {
+      "fail": "付款机制不完整，尚未记录：{missing}",
+      "suggestion": "请记录这两个日期。建设合同未约定它们，并不意味着无需遵守；Scheme for Construction Contracts 将补充这两个日期，双方的付款条件将由法定文件而非所签合同确定。"
+    },
+    "retention_declared": {
+      "fail": "估算未注明适用的保留金。",
+      "suggestion": "请记录保留金比例及返还条件，或注明不适用保留金。保留金是承包商已经赚取但尚不能支取的款项；估算对此不作说明，也就没有反映相应的营运资金需求。"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "未记录 CDM 2015 规定的责任承担方，缺少：{missing}",
+      "suggestion": "请记录任命情况。当一个项目有多家承包商参与时，业主必须书面任命 principal designer（主要设计责任方）和 principal contractor（主要施工责任方）；否则由业主自行承担这些职责。"
+    },
+    "hrb_regime_declared": {
+      "fail": "是否属于较高风险建筑尚未确定：{reason}",
+      "unanswered": "估算未说明是否属于较高风险建筑",
+      "disagrees": "估算中声明的较高风险建筑状态为 {declared}，但按其自身尺寸推导的结果为 {derived}",
+      "suggestion": "建筑高度至少为 18 米或至少有 7 层，并且包含至少两个住宅单元时，属于较高风险建筑。两部分条件缺一不可：没有住宅的高层建筑不属于此类，将其误列会增加不必要的 gateway 阶段审批计划。"
+    },
+    "vat_treatment_declared": {
+      "fail": "估算未注明增值税处理方式。",
+      "suggestion": "请记录处理方式：标准税率、符合条件工程适用的优惠税率或零税率，或适用供应范围内的境内反向征税。反向征税将增值税缴纳义务转移至客户，并改变承包商可开票的金额。"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "项目未注明国家，无法确定价格依据、税率或工作日历。",
+      "suggestion": "请在项目设置中选择国家。国家决定各项数值所依据的地区数据包、税制和日历。"
+    },
+    "currency_set": {
+      "fail": "项目未注明币种，无法汇总其清单、附加费和合同金额。",
+      "suggestion": "请在项目设置中选择币种。所有清单和合同均以该币种计价，所有合计金额也以该币种表示。"
+    },
+    "currency_matches_bill": {
+      "fail": "项目使用 {project_currency} 计价，但此清单的行项目使用 {bill_currencies}。",
+      "suggestion": "请按注明的汇率将行项目换算为项目币种，或在项目中记录汇率，以得到统一币种的清单合计。"
+    },
+    "priced_bill_present": {
+      "fail": "项目没有包含清单项的工程量清单，因此缺少估算依据。",
+      "suggestion": "请创建工程量清单并添加清单项，或从 CAD 模型、电子表格或交换文件中导入清单。"
+    },
+    "bill_base_date_set": {
+      "fail": "清单“{bill}”未注明其单价所对应的基准日期。",
+      "suggestion": "请在清单中记录基准日期，否则无法进行价格指数调整、按对应日期计税或与其他估算比较。"
+    },
+    "classification_standard_set": {
+      "fail": "项目未设置分类标准，其清单项编码无法核查。",
+      "suggestion": "请选用项目编码所依据的分类标准。该标准也决定校验时执行哪些国家规则集。"
+    },
+    "planned_dates_set": {
+      "both_missing": "项目既未设置计划开始日期，也未设置计划结束日期。",
+      "start_missing": "项目已设置计划结束日期，但未设置计划开始日期。",
+      "end_missing": "项目已设置计划开始日期，但未设置计划结束日期。",
+      "unreadable": "计划日期“{value}”无法识别为有效日期。",
+      "suggestion": "请在项目中以日期格式填写计划开始和结束日期。工期相关费用、价格上涨调整和进度计划均在此期间内计算。"
+    },
+    "planned_dates_ordered": {
+      "fail": "项目计划于 {start} 开始、{end} 结束，但结束日期早于开始日期。",
+      "suggestion": "请调换或更正计划日期，使开始日期早于结束日期。"
+    },
+    "client_recorded": {
+      "fail": "项目未记录客户，也没有任何合同指定发包人。",
+      "suggestion": "请在项目中记录客户，或将发包人作为合同一方添加，以明确估算的接收方。"
+    },
+    "procurement_started": {
+      "fail": "项目处于 {phase} 阶段，但既无合同，也无招标包。",
+      "suggestion": "请根据清单创建招标包、录入合同，或将项目阶段改回其实际所处的估算阶段。"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "清单项 {ordinal}：资源明细无法用于组价，因此未据此重新计算单价。",
+      "fallback_allowance": "清单项 {ordinal}：资源明细是估计费用的分摊，记录的是清单项总工程量，因此未据此重新计算单价。",
+      "assumed_norm": "清单项 {ordinal}：资源明细中的消耗定额并未在目录中给出，因此未据此重新计算单价。",
+      "norm_collapsed": "清单项 {ordinal}：资源明细丢失了目录中的消耗定额，改为记录清单项总工程量，因此未据此重新计算单价。",
+      "whole_position_quantities": "清单项 {ordinal}：资源明细记录的是整个清单项的用量，而非单位工程量的消耗定额，因此未据此重新计算单价。",
+      "suggestion": "请核查组价，通过资源定额审核从目录条目重新推导清单项，或手动更正资源明细。"
+    },
+    "aligned_rate_kept": {
+      "fail": "清单项 {ordinal}：资源价格已与价格表对齐，但由于资源行无法重新推导单价，单价保持不变",
+      "suggestion": "请检查该清单项的资源行并手动设置单价，或修正组价后重新计算单价。"
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "清单项 {ordinal} 未引用 KNR 定额目录表。",
+      "suggestion": "请在 podstawa 依据字段中注明消耗定额来源的目录表，例如 KNR 2-02 0201-01；自行计算计价的行项目请填写 kalkulacja indywidualna。"
+    },
+    "knr_reference_recognised": {
+      "fail": "清单项 {ordinal} 的引用“{code}”未注明 KNR 目录系列。",
+      "suggestion": "请以目录系列名称开头，例如 KNR、KNNR、KNR-W 或 KSNR，或将该项标记为 kalkulacja indywidualna。"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "属性条件必须为每个属性写明所需的值。",
+    "unknown_operator": "\"{prop}\" 的条件使用了此版本不认识的比较方式。请从列表中选择一个。",
+    "value_not_allowed": "\"{prop}\" 的条件用于检查属性是否为空,不接受数值。",
+    "value_required": "\"{prop}\" 的条件需要一个值。",
+    "value_too_long": "\"{prop}\" 的条件值过长,最多 500 个字符。",
+    "value_not_number": "\"{prop}\" 的条件比较的是数字,而 \"{value}\" 不是数字。请输入数字,需要时可加单位,如 mm、m、m2、m3 或 kg。",
+    "group_not_found": "此规则取构件所用的已保存分组或 Smart View 不在本项目中。请选择其他项或清除。"
+  },
+  "bim_versions": {
+    "parent_not_found": "本次上传应作为其新版本的模型不在此项目中。请另选一个，或将其作为独立模型上传。",
+    "parent_not_ready": "“{name}”尚未导入完成，暂时无法接收新版本。请等待其就绪，或将本文件作为独立模型上传。",
+    "parent_superseded": "“{name}”已有更新的版本 {version}。请改为将本文件作为最新版本的新版本上传。"
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "合同{code}价值{amount},但没有明细行,所以它的金额不在任何成本行上。",
+      "suggestion": "请在成本控制中为该合同设置一个科目,或添加它的明细行。"
+    },
+    "contract_sum_differs": {
+      "fail": "合同{code}价值{total},但其明细行合计为{lines}(相差{difference})。",
+      "suggestion": "请修正合同金额或明细行,使两者一致。"
+    },
+    "change_without_agreed_amount": {
+      "fail": "变更{code}已批准,但没有商定金额。",
+      "suggestion": "批准变更之前,请先记录与承包商商定的金额。"
+    },
+    "change_without_approval_date": {
+      "fail": "变更{code}已批准,但没有批准日期。",
+      "suggestion": "请记录该变更的批准时间。"
+    },
+    "billed_before_approval": {
+      "fail": "合同{contract}已为变更{code}开票{amount},但该变更状态为{status},尚未批准。",
+      "suggestion": "请先批准该变更,或把这笔开票从付款申请中撤下。"
+    },
+    "contract_over_target": {
+      "fail": "合同{code}承诺{committed},比其发包所依据的工程量清单{target}高出{difference}(超过{tolerance} %)。",
+      "suggestion": "请对照工程量清单核对发包和变更,并记录工程造价偏高的原因。"
+    },
+    "account_over_plan": {
+      "fail": "科目{code}的承诺额为{committed},比计划{planned}高出{difference}(超过{tolerance} %)。",
+      "suggestion": "请检查该科目上的承诺,或附上原因更新计划。"
+    },
+    "quantity_overrun": {
+      "fail": "合同{contract}的第{code}行计量为{measured}{unit},合同量为{contracted}{unit},超出{over} %(允许{tolerance} %)。",
+      "suggestion": "请核对计量,或把多出的数量作为变更商定。"
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "合同{code}的计量额为{measured},比含已批准变更的合同价{committed}高出{difference}。",
+      "suggestion": "请批准涵盖额外工作的变更,或核对计量。"
+    },
+    "invoice_without_contract": {
+      "fail": "供应商发票{number}({amount})不属于任何合同或订单。",
+      "suggestion": "请把它的明细行关联到某个合同,或作为直接成本记入一个科目。"
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "合同{contract}的发票{number}累计金额为{net},低于上一张发票{previous_number}的{previous},而该合同按累计方式开票。",
+      "suggestion": "如果发票只结算新增工程量,则合同按增量方式开票;如果发票使合计减少,请录入为贷项通知单。"
+    },
+    "invoice_after_final": {
+      "fail": "合同{contract}的发票{number}排在最终发票{final}之后。",
+      "suggestion": "请将之后的工作录入为计日工或贷项通知单,或把正确的发票标记为最终发票。"
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "合同{contract}的发票{number}由索赔生成且只结算一个期间,但该合同按累计方式开票。",
+      "suggestion": "每个合同只使用一种开票方式:把合同改为增量开票,或改为录入承包商的累计发票。"
+    },
+    "release_differs": {
+      "fail": "合同{contract}的发票{number}已确认的放款金额为{stored},但按合同条款今天算出的是{computed}。",
+      "suggestion": "请检查放款之后有什么变化(条款、发票金额、扣款),然后重新打开放款并再次确认。"
+    },
+    "rounding_out_of_range": {
+      "fail": "发票{number}的尾数调整为{rounding},超出了约定的取整步长{step}。",
+      "suggestion": "取整只会让放款金额减少不到一个步长;请在付款条款中启用取整,或重新打开放款。"
+    },
+    "final_retention_without_warranty": {
+      "fail": "合同{contract}的最终发票{number}扣留了{amount}质保金,但并未约定质保期保留金。",
+      "suggestion": "请在付款条款中约定质保期保留金,或重新打开放款,把全部保留金随最终发票一并支付。"
+    },
+    "posting_exceeds_held": {
+      "fail": "合同{contract}退还的保留金多于已扣留的金额,多退了{amount}。",
+      "suggestion": "请作废过高的保留金退还记账,按实际扣留的金额重新记账。"
+    },
+    "posting_before_event": {
+      "fail": "合同{contract}的{amount}保留金已于{posted}退还,早于其释放事件的到期日{due}。",
+      "suggestion": "请核对释放事件的日期,或在事件发生后再记账释放。"
+    },
+    "posting_without_event_date": {
+      "fail": "合同{contract}的{amount}保留金已退还,但未记录其释放事件的日期。",
+      "suggestion": "请记录释放事件达成的日期,以便将该笔付款与之核对。"
+    },
+    "retention_still_held": {
+      "fail": "合同{contract}已完工,但仍扣留着{amount}保留金。",
+      "suggestion": "请在保留金台账中按其事件释放保留金,或继续扣留至质保期结束。"
+    },
+    "discount_not_agreed": {
+      "fail": "合同{contract}的发票{number}放款时扣减了{amount}提前付款折扣,但合同不允许折扣。",
+      "suggestion": "请在付款条款中启用提前付款折扣,或在不含折扣的情况下重新打开放款。"
+    },
+    "discount_after_deadline": {
+      "fail": "发票{number}已扣留{amount}折扣,但{paid_on}的付款晚于折扣截止日{until}。",
+      "suggestion": "请连同折扣金额一并支付,或记录承包商接受逾期折扣的原因。"
+    },
+    "invoiced_over_measured": {
+      "fail": "合同{contract}已开票{invoiced},比已计量的{measured}(数量乘单价)多出{difference}。",
+      "suggestion": "在继续放款之前请核对计量,或在下次放款时扣留差额。"
+    },
+    "invoiced_over_contract": {
+      "fail": "合同{contract}已开票{invoiced},比合同价值{value}多出{difference},且没有任何计量。",
+      "suggestion": "在继续放款之前,请先录入能覆盖超出金额的计量或变更。"
+    },
+    "reverse_charge_with_vat": {
+      "fail": "发票{number}适用反向征税,却带有{vat}增值税。",
+      "suggestion": "反向征税的发票不含增值税;请更正增值税金额或其明细行的增值税类别。"
+    },
+    "line_without_vat_rate": {
+      "fail": "发票{number}含增值税,但有{count}个明细行没有填写税率。",
+      "suggestion": "请在每个明细行填写增值税税率,以便扣款和导出使用正确的税额。"
+    },
+    "duplicate_number": {
+      "fail": "同一承包商的发票号{number}被录入了{count}次。",
+      "suggestion": "请作废重复的那张,或者若是不同的发票,请更正发票号。"
+    },
+    "possible_duplicate": {
+      "fail": "发票{number}与发票{other}的承包商、金额({amount})和日期({on})相同。",
+      "suggestion": "请核对是不是同一张发票以另一个号码重复录入。"
+    },
+    "certificate_missing": {
+      "fail": "合同 {contract} 的发票 {number}：收款方在 {on} 没有有效的{certificate}，而 {reference} 要求在付款放行前具备。",
+      "suggestion": "请将证书登记到收款方的分包商记录中，或在出示证书前暂缓付款。"
+    },
+    "split_payment_annotation_missing": {
+      "fail": "发票{number}包含建筑工程或其他适用split payment的货物,且超过{threshold},但未带有注记“{annotation}”。",
+      "suggestion": "请供应商开具带注记的更正发票,并无论如何都通过split payment支付:以此方式付款的义务不取决于注记。"
+    },
+    "split_payment_not_used": {
+      "fail": "发票{number}适用split payment,但其付款以另一种方式记录。买方还需额外承担{sanction},即其增值税的30%。",
+      "suggestion": "此类发票应从增值税账户通过split payment支付,并在付款上将方式记录为split_payment。"
+    },
+    "split_payment_annex_unknown": {
+      "fail": "发票{number}超过{threshold},且未记录其是否包含split payment附件所列的货物或服务。",
+      "suggestion": "请在发票上记录其是否包含附件所列的货物或服务(annex_15)或其编码(pkwiu_codes),以便核查付款方式。"
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "发票{number}对全部价款按{rate}%计征增值税,但该住宅的使用面积为{area_m2} m2,优惠税率仅适用至{limit_m2} m2({reference})。",
+      "suggestion": "请对价款的{reduced_share_percent}%适用优惠税率,其余部分适用标准税率。"
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "发票{number}按{rate}%的住房优惠税率计征,但项目中未记录其对应哪套住宅及其使用面积({reference})。",
+      "suggestion": "请在项目中记录住宅类型和使用面积(vat_housing),以便核查税率及其面积上限。"
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "发票{number}对{object}按{rate}%的住房优惠税率计征,但其不符合适用条件({reference})。",
+      "suggestion": "请适用标准税率,或更正项目中记录的住宅。"
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "发票{number}对{count}个明细行适用反向征税,但建筑服务的国内反向征税在该国已经终止。",
+      "suggestion": "除非供应商设立于境外,否则请索取含增值税的发票;此类发票通过split payment支付。"
+    },
+    "payment_term_over_cap": {
+      "fail": "合同{contract}约定付款期限为{days}天,超过逾期付款法允许企业之间的{cap}天。",
+      "suggestion": "请将期限缩短至{cap}天,或记录为何明确约定较长期限且对分包商并非严重不公平。"
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}：预测 {forecast} 低于已承诺或在待定变更中提出的 {owed}（低 {difference}），且没有任何说明。",
+      "suggestion": "请附上支撑较低数字的文件（贷项通知单、结算协议、会议纪要），或在该条目中说明其方法为何得出较少金额。"
+    },
+    "move_without_evidence": {
+      "fail": "{code}：自上一份冻结快照以来，预测从 {previous} 变为 {current}（{delta}），超过项目阈值，且尚无说明和依据。",
+      "suggestion": "冻结快照前，请写明数字变动的原因，并关联相应的文件或会议纪要。"
+    },
+    "method_override_without_comment": {
+      "fail": "{code} 采用{method}而非项目的{project_method}进行预测，且没有说明原因的备注。",
+      "suggestion": "请在该条目的方法上补一条简短备注，或将该条目改回项目的方法。"
+    },
+    "method": {
+      "best_available": "最佳可得来源",
+      "maximum": "最大值",
+      "evm_cpi": "成本绩效（CPI）",
+      "manual": "手动金额"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "社会保险无欠费证明",
+    "construction_tax_exemption": "建筑税免税证明",
+    "employers_liability_clearance": "雇主责任无欠费证明",
+    "insurance": "保险证明",
+    "license": "承包商执照"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "销售单价导出与编辑器总额相差 {gap}，超过容差 {tolerance}",
+      "suggestion": "请在导出预览中检查舍入，或提高此清单的容差"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "清单项 {ordinal} 缺少分类编码，因而无法归入其所属的工作项类别",
+      "suggestion": "为该清单项指定分类编码（巴基斯坦默认采用 MasterFormat），以便工程量按工作项类别汇总"
+    },
+    "sales_tax_line_present": {
+      "fail": "账单中没有销售税行",
+      "suggestion": "在小计之后将销售税单列为一行：建筑合同适用省级服务税，供货适用联邦商品销售税"
+    },
+    "sales_tax_rate_known": {
+      "fail": "销售税行按{percent}%计税，这不是巴基斯坦建筑业适用的税率",
+      "suggestion": "请按省份和付款方核对税率，例如旁遮普省16%、信德省15%，政府土木工程适用减免税率，或商品适用18%联邦销售税"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "未找到价目表",
+    "catalog_item_not_found": "未找到目录项",
+    "entry_not_found": "所选供应商价格不存在",
+    "entry_other_vendor": "所选价格属于其他供应商的价目表",
+    "price_list_expired": "价目表“{name}”已于 {valid_to} 过期。请导入最新价目表，或手动录入协商价格。",
+    "import_unreadable": "无法将该文件作为价目表读取 ({reason})",
+    "import_needs_price_column": "请选择价格所在的列",
+    "duplicate_vendor_sku": "以下供应商料号在文件中出现多次: {skus}",
+    "valid_to_before_valid_from": "结束日期早于开始日期",
+    "category_not_found": "未找到项目分类",
+    "net_above_gross": "净价 {net} 高于标价 {gross}",
+    "discount_not_found": "未找到折扣协议",
+    "discount_basis": "请填写折扣百分比或固定净价（固定净价需要指定项目）",
+    "attachment_not_found": "未找到附件",
+    "price_missing": "清单行“{line}”没有当前有效价格：请输入单价或导入供应商价目表"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "清单项 {ordinal}：{count} 条算量记录给出了工程量，但未记录图纸修订版",
+      "suggestion": "在项目文件中设置图纸修订版，然后重新量取或调整该量取记录，使其记录图纸编号和修订版"
+    },
+    "superseded_revision": {
+      "fail": "清单项 {ordinal}：工程量取自图纸 {drawing} 修订版 {revision}，但当前有效版本已是 {current}",
+      "suggestion": "比对两个修订版并更新工程量，或就差额提出变更单"
+    },
+    "manual_ref_without_revision": {
+      "fail": "清单项 {ordinal}：图纸 {drawing} 录入时未填写修订版",
+      "suggestion": "补充该工程量据以计价的图纸修订版"
+    },
+    "carried_unconfirmed": {
+      "fail": "项目 {ordinal}：有 {count} 项测量值从早期图纸版本沿用而来，尚未确认",
+      "suggestion": "请在新版本上检查每个沿用的测量值，并确认或重新测量"
+    },
+    "low_confidence_pending": {
+      "fail": "条目 {ordinal}：{count} 项结转的测量以较低置信度放置在新版本上，等待审核",
+      "suggestion": "打开结转审核，逐项检查新图纸上置信度较低的测量，然后确认或重新测量"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "此记录已有 {days} 天，超过设备同步 {limit} 天的期限",
+      "suggestion": "请在联网时于应用中重新录入，使其带上今天的日期"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "字段“{field}”在设备和服务器上都被修改过，且尚未选择处理方式",
+      "suggestion": "请为该字段选择我的值、服务器的值或手动输入的值，然后重新发送合并"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "第 {row} 行：此进度计划中没有 ID 为 {ref} 的作业。",
+      "duplicate": "第 {row} 行：作业 {ref} 在表格中出现多次。",
+      "suggestion": "请导出新表格，不要添加、复制或重新排序行。"
+    },
+    "values_in_range": {
+      "percent_not_a_number": "第 {row} 行：完成百分比不是数字。",
+      "actual_start_not_a_date": "第 {row} 行：实际开始不是日期。",
+      "actual_finish_not_a_date": "第 {row} 行：实际完成不是日期。",
+      "remaining_not_a_whole_number": "第 {row} 行：剩余工期不是整数天。",
+      "percent_out_of_range": "第 {row} 行：完成百分比为 {value}，必须介于 0 和 100 之间。",
+      "remaining_negative": "第 {row} 行：剩余工期为 {value}，不能为负数。",
+      "suggestion": "请输入 0 到 100 的完成百分比，日期使用日期格式，剩余工期使用整数工作日。"
+    },
+    "date_logic": {
+      "finish_before_start": "第 {row} 行：实际完成 {finish} 早于实际开始 {start}。",
+      "finish_without_start": "第 {row} 行：填写了实际完成 {finish}，但没有实际开始。",
+      "after_status_date": "第 {row} 行：实际日期 {value} 晚于状态日期 {status_date}。",
+      "finish_needs_complete": "第 {row} 行：填写了实际完成，但作业仅完成 {percent}%。",
+      "suggestion": "实际日期必须按顺序，且不得晚于状态日期；有实际完成日期即表示已完成 100%。"
+    },
+    "unchanged_since_export": {
+      "fail": "第 {row} 行：{activity} 在表格导出后已在应用中被更改。",
+      "suggestion": "应用此行之前请检查当前值，或导出新表格。"
+    },
+    "plausibility": {
+      "progress_decreased": "第 {row} 行：进度从 {old}% 降至 {new}%。",
+      "complete_without_finish": "第 {row} 行：已完成 100% 但没有实际完成日期；将使用状态日期作为完成日期。",
+      "started_without_start": "第 {row} 行：填写了进度，但没有实际开始。",
+      "suggestion": "应用之前请与现场核对此行。"
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "此分支已开启 {days} 天，自创建以来主估算已有 {changes} 个清单项发生变更",
+      "suggestion": "将主估算的变更带入分支、合并该分支，或将其归档"
+    },
+    "unresolved_conflicts": {
+      "fail": "清单项 {ordinal}“{description}”在此分支和主估算中都被修改",
+      "suggestion": "打开合并对话框，决定保留该清单项的哪个版本"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "{period} 现金头寸将降至负 {amount}，低于 {threshold} 的资金阈值。",
+      "suggestion": "请在 {period} 前安排资金，提前回款或推迟付款。"
+    },
+    "receipt_overdue": {
+      "fail": "{document}：{amount} 应于 {due} 到期，目前仍未收回（逾期 {days} 天）。",
+      "suggestion": "向客户催收款项，或在预测中调整预计日期。"
+    },
+    "forecast_missing": {
+      "fail": "{project} 已启动，但没有合同、发票、采购订单、分包合同或计划，无法据此预测现金流。",
+      "suggestion": "录入客户合同及其付款计划，或在成本模型中录入计划现金流。"
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "预算中没有 IGV 行",
+      "suggestion": "在小计之后将 IGV 单列一行，税率 18%（IGV 16% 加市政推广税 2%）"
+    },
+    "igv_rate_18": {
+      "fail": "IGV 行按 {percent}% 计征，而非法定的 18%",
+      "suggestion": "将 IGV 行设为 18%，或在合同中确认该工程免税或适用其他税率"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "预算中没有单独列出以下项目：{missing}",
+      "suggestion": "在直接费用与 IGV 之间分别列出 gastos generales 和 utilidad，与公开招标文件的写法一致"
+    },
+    "partida_numbering": {
+      "fail": "第 {ordinal} 项未按 partida 编号（每级两位数字，如 03.02 或 03.02.01）",
+      "suggestion": "按章节和子项为每个计价行编号，与秘鲁 presupuesto 列示 partida 的方式一致，例如 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}:补足(plug)的范围为 {plug_total},占调平后合计 {leveled_total}({share}%,阈值 {threshold}%)",
+      "suggestion": "在采信调平后合计之前,请让投标人对漏项报价"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}:{count} 个漏项或除外项没有补足值(plug)",
+      "suggestion": "为每个缺口按估算单价、其他投标或手工值设置 plug"
+    },
+    "award_leveled": {
+      "fail": "标段 {package} 在未计算投标调平(bid leveling)的情况下被授标",
+      "suggestion": "请先计算调平,使漏项在授标前已有定价"
+    },
+    "linked_tender_awarded": {
+      "fail": "包 {package} 已关联到主合同招标 {tender}，但尚未授标，因此该招标没有合同",
+      "suggestion": "请授标该包（会创建合同），或取消关联该招标，让它起草自己的合同"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "失标的投标 {bid} 没有中标价",
+      "suggestion": "请输入中标价以衡量差额"
+    },
+    "won_matches_price": {
+      "fail": "中标的投标 {bid}：中标价 {winning} 与我方报价 {ours} 不一致",
+      "suggestion": "中标的投标中，中标价即我方报价；请修正其中之一"
+    },
+    "second_above_winner": {
+      "fail": "投标 {bid}：第二名报价 {second} 低于中标价 {winning}",
+      "suggestion": "第二名报价不能低于中标方；请检查两者"
+    },
+    "competitors_recorded": {
+      "fail": "已有结果的投标 {bid} 没有竞争对手数",
+      "suggestion": "请输入参与的其他投标人数量"
+    },
+    "lost_reason_recorded": {
+      "fail": "失标的投标 {bid} 没有原因",
+      "suggestion": "请选择主要原因，以便下次投标从中吸取经验"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "权重之和为 {total}，不是 100。"
+    },
+    "all_criteria_rated": {
+      "fail": "评分项 {criterion} 尚未评分。"
+    },
+    "override_has_reason": {
+      "fail": "决定与建议不一致，请填写理由。"
+    },
+    "low_rating_has_note": {
+      "fail": "评分项 {criterion} 评为 1 分，但没有备注。"
+    },
+    "criteria": {
+      "capacity": "承接能力",
+      "client": "客户",
+      "competition": "竞争",
+      "margin": "利润率",
+      "risk": "风险"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "第 {page} 页没有可读的图纸编号",
+      "suggestion": "请从图框标题栏输入图纸编号；没有编号，图纸无法叠加到早期版本上"
+    },
+    "number_unique_in_set": {
+      "fail": "图纸 {sheet} 版本 {revision} 同时出现在同一次上传的第 {first_page} 页和第 {page} 页",
+      "suggestion": "请检查两页的标题栏，并更正其中一页的编号或版本"
+    },
+    "revision_not_lower": {
+      "fail": "图纸 {sheet} 处于版本 {revision}，但当前图纸已是 {current_revision}",
+      "suggestion": "仅当这确实是较新的发布时才确认读取；否则请更正版本或丢弃该图纸"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "图纸 {sheet} 的读取置信度为 {confidence}，尚未确认",
+      "suggestion": "请将各字段与标题栏对照，然后确认或更正"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "第 {row} 行：项目 ID 单元格以公式字符开头，未导入",
+      "suggestion": "请保持项目 ID 列为导出时的样子，或清空单元格以添加新项目"
+    },
+    "unknown_id": {
+      "fail": "第 {row} 行：项目 ID 不属于此清单，因此该行被视为新项目",
+      "suggestion": "编辑前请重新导出清单；若该行本应是新项目，请清空项目 ID 单元格"
+    },
+    "duplicate_id": {
+      "fail": "第 {row} 行：项目 ID 已被前面的行使用，因此该行被视为新项目",
+      "suggestion": "请清空复制行的项目 ID，或删除这些副本"
+    },
+    "stale_row": {
+      "fail": "第 {row} 行：此工作表导出之后，项目 {ordinal} 已在应用中被修改",
+      "suggestion": "保留应用中的值，或为该行选择 Excel 中的值以覆盖它"
+    },
+    "locked_boq": {
+      "fail": "此清单已锁定，因此无法应用来自 Excel 的更改",
+      "suggestion": "请先解锁清单，或保存工作表以便稍后处理"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "请重新运行成本风险分析并再次应用应急费，或保留该行并记录原因",
+      "fail": "应急费行“{markup}”于 {applied_at} 按 P{percentile} 应用，但其来源 ({source}) 此后已发生变化"
+    },
+    "contingency_below_p50": {
+      "suggestion": "请重新运行成本风险分析并再次应用应急费，或保留该行并记录原因",
+      "fail": "风险应急费“{markup}”为 {amount}，低于当前 P50 估算 {p50}"
+    },
+    "source": {
+      "positions": "工程量清单行合计",
+      "register": "风险登记册"
+    },
+    "contingency_double_count": {
+      "suggestion": "请停用这两行之一，或记录两者都需要的原因",
+      "fail": "应急费行“{markup}”与风险应急费“{risk_markup}”同时启用；同一不确定性可能被重复预留"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "项目 {ref} 在 {date_from} 至 {date_to} 之间记录了 {hours} 小时，但没有测得的进度",
+      "suggestion": "请为该项目记录测量值或进度，或将工时转到实际施工的项目"
+    },
+    "factor_implausible": {
+      "fail": "项目 {ref} 的生产率系数 {factor} 超出合理区间 {low} 至 {high}",
+      "suggestion": "请检查记录的工时、安装数量以及估算定额的单位"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "活动 {activity} ({project}) 分配了人工但未指明工种，因此其需求无法与任何人匹配",
+      "suggestion": "请在该活动的人工资源上设置工种"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "保存的回答没有引用任何项目文档，因此没有依据。",
+      "suggestion": "请重新提问，直到回答引用某份文档，或将该文本标记为您自己的备注。"
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "代理草稿“{title}”已等待审核 {days} 天（上限 {limit}）。",
+      "suggestion": "请接受或拒绝该草稿；若其草稿未被使用，请关闭该代理。"
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "请输入对现场进行航飞的日期。",
+      "fail": "采集日期 {captured_on} 在未来。"
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "请从此项目的进度计划中选择一项活动。",
+      "fail": "该活动不属于此项目。"
+    },
+    "georeferenced": {
+      "suggestion": "请将正射影像连同其坐标系导出为 GeoTIFF。",
+      "fail": "正射影像没有坐标系或范围，因此无法放置到地球上。"
+    },
+    "gsd_reasonable": {
+      "suggestion": "请降低飞行高度，或以完整分辨率导出，以便核对数量。",
+      "fail": "地面采样距离为每像素 {gsd_cm} 厘米，过于粗糙，无法核对数量。"
+    },
+    "observed_pct_range": {
+      "suggestion": "请输入 0 到 100 之间的百分比。",
+      "fail": "观测进度 {observed_pct} 超出 0 到 100 的范围。"
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "请检查飞行日期，或项目的开始和结束日期。",
+      "fail": "采集日期 {captured_on} 超出项目日期 30 天以上。"
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "请检查导出的坐标系，或项目锚点。",
+      "fail": "正射影像距项目锚点 {distance_km} 公里。"
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "本次调拨的各笔必须在两个或更多不同成本项上合计为零（差额：{difference}）。",
+      "suggestion": "从一个成本项扣减同样金额，并加到另一个成本项上。"
+    },
+    "below_committed": {
+      "fail": "{line} 的预算将剩 {budget}，低于其上已承诺的 {committed}。",
+      "suggestion": "请调拨较小金额，或先释放该成本项上的承诺。"
+    },
+    "approved_immutable": {
+      "fail": "{code} 已有决定，不能再修改或删除。",
+      "suggestion": "请录入一笔新的调拨或预算变更来更正。"
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "仅有 {coverage}% 的预算位于已关联任务的构件上（上限 {limit}%）；其余部分无法与模型并排显示。",
+        "suggestion": "将更多构件关联到带成本的任务，或检查 EAC 关联规则。"
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "{label}合计 {stated} 与其明细之和 {expected} 不一致。",
+      "suggestion": "请根据明细重新计算合计，或更正有误的明细。"
+    },
+    "value_in_range": {
+      "fail": "{field} 的值 {value} 超出允许范围 {low} 至 {high}。",
+      "suggestion": "请检查数字及其单位；常见原因是小数点位置错误。"
+    },
+    "currency_present": {
+      "fail": "未填写币种。",
+      "suggestion": "在依赖金额之前，请先设置记录的币种。"
+    },
+    "currency_consistent": {
+      "fail": "记录中混用了多种币种（{currencies}）。",
+      "suggestion": "请全程使用同一币种，或先换算金额。"
+    },
+    "reference_present": {
+      "fail": "缺少必需的引用 {field}。",
+      "suggestion": "请将记录关联到其项目、合同或相关方。"
+    },
+    "status_transition": {
+      "fail": "状态不能从 {from_status} 变为 {to_status}。",
+      "suggestion": "请遵循流程顺序；如需退回，请先重新打开记录。"
+    },
+    "dates_ordered": {
+      "fail": "日期 {earlier} 与 {later} 顺序错误或超出期间。",
+      "suggestion": "请修正日期，使较早的日期在前，且每个条目都落在期间内。"
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "状态为 {state}，但缺少 {field}。",
+      "suggestion": "请填写缺失字段，或将记录退回到较早状态。"
+    },
+    "overdue": {
+      "fail": "截止日期为 {date}，但仍为 {status}。",
+      "suggestion": "请完成或重新安排，或说明原因后关闭。"
+    },
+    "result_contradicts_checklist": {
+      "fail": "结果为 {result}，但有 {count} 项检查清单未通过。",
+      "suggestion": "请更正结果，或复核未通过的检查项。"
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} 被列出多次，因此会被重复计算。",
+      "suggestion": "保留一行并合并数量，或删除重复项。"
+    },
+    "burden_high": {
+      "fail": "按比例计取的附加费用合计为基本工资的 {percent} %，高于通常的 {limit} %。",
+      "suggestion": "请检查社保、保险和休假工资各行，是否有小数点错位或重复计取。"
+    },
+    "empty_assembly": {
+      "fail": "组合定额 {code} 没有组成项或单价为零，该清单项将按零计价。",
+      "suggestion": "将组合定额套用到工程量清单前，请先添加带单价的组成项。"
+    },
+    "unit_mismatch": {
+      "fail": "单位 {unit} 与此次量测不符：距离应使用长度单位，面积使用面积单位，计数使用件数。",
+      "suggestion": "在数量进入清单之前，请更正单位或标注类型。"
+    },
+    "link_without_measurement": {
+      "fail": "此标注没有量测值，因此没有可关联到清单项的数量。",
+      "suggestion": "请先用距离、面积或计数标注量测该构件，再进行关联。"
+    },
+    "scale_unit_not_length": {
+      "fail": "比例尺以 {unit} 校准，而它不是长度单位。",
+      "suggestion": "请按已知距离校准，例如以米为单位。"
+    },
+    "measurement_without_scale": {
+      "fail": "此页面没有已校准的比例尺，量测值不可靠。",
+      "suggestion": "请按已知距离校准该页面的比例尺。"
+    },
+    "unallocated_share": {
+      "fail": "{share} % 的直接费用（{count} 个清单项）没有可用的 NRM 1 要素。",
+      "suggestion": "请将这些清单项归入 NRM 1 要素，使按要素的划分完整。"
+    },
+    "gifa_missing": {
+      "fail": "未填写建筑面积，因此无法显示每平方米造价。",
+      "suggestion": "请在项目中或为本次查看输入面积。"
+    },
+    "markup_load": {
+      "fail": "各项加成合计为直接费用的 {percent} %。",
+      "suggestion": "请检查管理费、利润、风险和价差各行，是否把百分比误按金额输入或重复计取。"
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "字段 {field} 中的日期 {value} 在日历中不存在。",
+      "suggestion": "请输入日历上真实存在的日期。"
+    },
+    "checklist_open": {
+      "fail": "检查清单 {total} 项中仍有 {count} 项未关闭。",
+      "suggestion": "完成任务前，请勾选或删除未关闭的项目。"
+    },
+    "decision_unrecorded": {
+      "fail": "决策任务已完成，但未记录任何决定。",
+      "suggestion": "请把决定写入结果，便于现场团队据此执行。"
+    },
+    "owner_missing": {
+      "fail": "未指定责任人。",
+      "suggestion": "开工前请指定责任人或联系人。"
+    },
+    "high_risk_unmitigated": {
+      "fail": "风险等级为 {risk_level} 的变更，在没有缓解措施的情况下不能批准。",
+      "suggestion": "请先在影响行中记录缓解措施，再批准该变更。"
+    },
+    "decline_reason_missing": {
+      "fail": "该变更被驳回，但未说明原因。",
+      "suggestion": "请记录驳回原因，以便提出人和审计轨迹可以追溯。"
+    },
+    "mitigation_missing": {
+      "fail": "该风险的状态为 {status}，但未记录缓解策略或措施。",
+      "suggestion": "将风险转入此状态之前，请先说明缓解措施。"
+    },
+    "response_exceeds_exposure": {
+      "fail": "应对成本 {response} 高于全部影响 {impact}。",
+      "suggestion": "请核对两个金额，或接受该风险，而不是为处理它花费超过其可能造成的损失。"
+    },
+    "closed_unaddressed": {
+      "fail": "严重程度为 {level} 的风险在未缓解、也未发生的情况下被关闭。",
+      "suggestion": "请先缓解该风险，或注明其不再适用的原因。"
+    },
+    "progress_regression": {
+      "fail": "读数 {new}% 低于上一次读数 {previous}%。",
+      "suggestion": "如果是更正，请注明原因；否则请检查录入。"
+    },
+    "completion_unevidenced": {
+      "fail": "上报了 100%，但没有照片或备注作为依据。",
+      "suggestion": "请附上照片或添加备注，以便核实完工情况。"
+    },
+    "geo_incomplete": {
+      "fail": "只填写了纬度或经度中的一个。",
+      "suggestion": "请同时填写两个坐标，或将位置留空。"
+    },
+    "plan_order": {
+      "fail": "{period} 的计划 {pct}% 与 {other} 的计划 {other_pct}% 相矛盾；累计计划不会下降。",
+      "suggestion": "请修正计划百分比，使其逐期递增。"
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "文件传送单中的行号 {numbers} 重复出现。"
+    },
+    "item_identifies_document": {
+      "fail": "第 {numbers} 行未注明文件、版本或说明。"
+    },
+    "recipient_identified": {
+      "fail": "{count} 个收件方缺少单位、用户、姓名或电子邮件地址。"
+    },
+    "action_needs_deadline": {
+      "fail": "已要求 {count} 个收件方采取行动，但未设定回复截止日期。"
+    },
+    "suggestion": "请重新编号各行，注明每份所发文件和每个收件方，并在签发前设定回复截止日期。"
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "该函件登记的收到日期 {received} 早于发出日期 {sent}。"
+    },
+    "response_deadline_after_notice": {
+      "fail": "回复到期日 {due} 早于函件日期 {start}。"
+    },
+    "notice_cites_clause": {
+      "fail": "该通知未引用任何合同条款，可能不被视为合同项下的有效通知。"
+    },
+    "suggestion": "请更正日期，并注明发出该通知所依据的合同条款。"
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "{category} 类设计须先指定独立复核人，方可标记为已复核。"
+    },
+    "checker_is_designer": {
+      "fail": "复核人 {name} 同时是设计人；2 类或 3 类设计须经独立复核。"
+    },
+    "coordinator_assigned": {
+      "fail": "该构件已批准加载或已在使用，但未指定临时工程协调员。"
+    },
+    "strike_before_load": {
+      "fail": "拆除日期 {strike} 早于加载日期 {load}。"
+    },
+    "design_due_after_load": {
+      "fail": "设计到期日 {due} 晚于要求的加载日期 {load}。"
+    },
+    "valid_to_before_from": {
+      "fail": "许可于 {end} 到期，早于其生效日期 {start}。"
+    },
+    "closed_before_issued": {
+      "fail": "许可于 {closed} 关闭，早于其签发日期 {issued}。"
+    },
+    "design_check_not_accepted": {
+      "fail": "有效的加载许可须记录已接受的设计复核。"
+    },
+    "inspection_not_passed": {
+      "fail": "有效的加载许可须记录已通过的检查。"
+    },
+    "suggestion": "请指定独立复核人和协调员、更正日期，并在准许加载前记录设计复核和检查。"
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "该问题已关闭，但未记录处理结果。"
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "在仍有功能测试未完成或存在未解决的严重问题时，不能将测试标记为完成。"
+    },
+    "prefunctional_failed": {
+      "fail": "该系统有 {count} 项预功能检查未通过。"
+    },
+    "prefunctional_open": {
+      "fail": "该系统有 {count} 项预功能检查仍未完成。"
+    },
+    "failed_test_needs_note": {
+      "fail": "未通过的测试没有记录所观察到情况的结果备注。"
+    },
+    "suggestion": "请记录处理结果或观察情况，并在关闭前完成预功能检查和功能测试。"
+  },
+  "site": {
+    "future_date": "日期 {field}（{value}）晚于当前时间。",
+    "contradiction": "{field}（{value}）与 {other_field}（{other_value}）相矛盾。",
+    "required_when": "当 {other_field} 为 {other_value} 时，必须填写 {field}。",
+    "limit_exceeded": "{field}（{value}）超出了 {limit_field} 规定的限值 {limit}。",
+    "suggestion": "请检查该记录，并在保存前更正错误的数值或日期。"
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "结束时间 {end} 不晚于开始时间 {start}。",
+      "suggestion": "请更正日期，使结束晚于开始。"
+    },
+    "period_outside_stay": {
+      "fail": "计费期 {start} 至 {end} 超出入住期 {stay_start} 至 {stay_end}。",
+      "suggestion": "请对照预订日期核对计费期。"
+    },
+    "currency_missing": {
+      "fail": "金额 {amount} 未注明币种。",
+      "suggestion": "请在记录、房价或项目上设置币种。"
+    },
+    "capacity_exceeded": {
+      "fail": "房间合计 {total} 个床位，超过额定容量 {capacity}。",
+      "suggestion": "请提高额定容量或核对各房间容量。"
+    },
+    "camp_room_charged": {
+      "fail": "工人营地的房间 {label} 设有费率 {rate}。",
+      "suggestion": "营地住宿通常对班组免费；请确认该费率是有意设置。"
+    },
+    "nothing_recorded": {
+      "fail": "状态为 {state}，但报告没有记录施工内容、延误、备注或人员。",
+      "suggestion": "请在提交前描述当天情况，或将报告保留为草稿。"
+    },
+    "delay_unexplained": {
+      "fail": "记录了 {hours} 小时延误但未说明原因。",
+      "suggestion": "请说明延误原因，例如天气、材料迟到或进场受阻。"
+    },
+    "date_in_future": {
+      "fail": "记录日期为 {date}，该日尚未到来。",
+      "suggestion": "请更正日期，或在当天结束后再录入。"
+    },
+    "hours_exceed_day": {
+      "fail": "{item}：一天内每人或每台设备 {hours} 小时，超过一天的 24 小时。",
+      "suggestion": "请检查是否把班组总工时录成了人均工时，或单位有误。"
+    },
+    "hours_without_crew": {
+      "fail": "记录了 {hours} 小时工时，但出勤人数为零。",
+      "suggestion": "请填写现场人数。"
+    },
+    "incident_undescribed": {
+      "fail": "记录了一起事件但没有描述。",
+      "suggestion": "请说明发生了什么、涉及哪些人以及采取了哪些措施。"
+    },
+    "delay_undescribed": {
+      "fail": "记录了 {hours} 小时延误但没有原因。",
+      "suggestion": "请补充延误原因。"
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} 小时被记录在仅 {span} 小时的时间窗内。",
+      "suggestion": "请更正工时或起止时间。"
+    },
+    "crew_without_record": {
+      "fail": "现场有 {headcount} 人的班组，但未记录施工、检查或延误。",
+      "suggestion": "请补充班组所做工作，或导致停工的延误。"
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "行 {code} 不是协议 {agreement} 的有效项目；请作为增项录入。",
+      "suggestion": "从订单中删除该行，并将工作作为增项记录在订单上。"
+    },
+    "rate_deviates": {
+      "fail": "行 {code} 的单价 {rate} 与协议单价 {expected} 不一致。",
+      "suggestion": "订单单价来自框架协议；请按价目表重新计价该行。"
+    },
+    "order_outside_validity": {
+      "fail": "订单日期 {date} 不在协议期限 {from} 至 {to} 之内。",
+      "suggestion": "将订单日期改为期限之内，或先延长协议。"
+    },
+    "rate_period_gap": {
+      "fail": "没有单价期间覆盖 {date}。",
+      "suggestion": "请在“单价与调价”页签中添加覆盖该日期的单价期间。"
+    },
+    "escalation_unresolved": {
+      "fail": "指数 {series} 在 {period} 没有数值，无法调整单价。",
+      "suggestion": "请在价格指数中录入该月的指数值，然后重新计价订单。"
+    },
+    "cap_exceeded": {
+      "fail": "本订单使协议累计达到 {total}，而上限为 {cap}；剩余额度 {headroom}。",
+      "suggestion": "将订单减少到剩余额度以内，或附说明理由的超限批准后再下达。"
+    },
+    "cap_threshold": {
+      "fail": "协议已使用 {pct}% 的上限。",
+      "suggestion": "请尽早告知业主，以便准备后续协议。"
+    },
+    "item_max_qty": {
+      "fail": "项目 {code}：目前已订购 {qty}，超过规定的最大数量 {max}。",
+      "suggestion": "下一份订单之前，请与业主商定增加的数量。"
+    },
+    "min_at_risk": {
+      "fail": "剩余 {days} 天，保证最低量的 {pct}% 已订购。",
+      "suggestion": "趁仍可下单的时间，与业主沟通尚缺的数量。"
+    },
+    "currency_mismatch": {
+      "fail": "订单币种 {cur} 与协议币种 {agr} 不一致。",
+      "suggestion": "订单按协议币种计价。"
+    },
+    "adjustment_unknown": {
+      "fail": "条件 {tag} 在本协议中没有对应的调整。",
+      "suggestion": "请在“条件”页签中添加调整，或从订单中删除该条件。"
+    },
+    "direct_claim": {
+      "fail": "索赔应在调用订单上提出，而不是在框架协议上。",
+      "suggestion": "请打开完成该工作所依据的订单，并在那里提出索赔。"
+    },
+    "duplicate_item": {
+      "fail": "项目编码 {code} 在单价期间 {period} 中出现两次。",
+      "suggestion": "保存价目表前，请确保每个项目编码只保留一行。"
+    },
+    "measured_over_ordered": {
+      "fail": "行 {code} 的实测量 {m} 超过订购量 {o}；请考虑增项。",
+      "suggestion": "请将增加的数量作为订单变更登记。"
+    },
+    "term_over_legal_max": {
+      "fail": "工期 {years} 年超过了 {source}（数据包）规定的 {max} 年上限。",
+      "suggestion": "请与业主核实工期；上限由数据包给出，系统不强制执行。"
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "指纹不一致：记录为 {actual}，封存值为 {sealed}。请视为记录已被改动。"
+    },
+    "arc_total_mismatch": {
+      "fail": "封存总额 {seal} 与中标金额 {award} 相差 {diff}。"
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} 个清单项没有资源分解，日后无法追溯其单价。"
+    },
+    "arc_no_markups": {
+      "fail": "预算中没有可封存的取费项。"
+    },
+    "arc_sealed_after_signing": {
+      "fail": "在合同签署 {days} 天后封存。"
+    },
+    "arc_no_receipt": {
+      "fail": "对方尚未确认指纹。"
+    },
+    "arc_open_not_closed": {
+      "fail": "开启 {id} 已持续 {days} 天且无会议纪要。"
+    },
+    "arc_open_no_reason": {
+      "fail": "开启需要理由和依据。"
+    },
+    "arc_open_one_party": {
+      "fail": "只列出了一方；请记录另一方缺席的原因。"
+    },
+    "var_basis_no_seal": {
+      "fail": "清单项 {code} 按原始基准计价，但没有封存的预算。"
+    },
+    "var_basis_deviation": {
+      "fail": "清单项 {code}：{field} 从 {old} 改为 {new}，没有说明。"
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "新资源 {res} 没有价格日期或报价依据。"
+    },
+    "var_markup_not_sealed": {
+      "fail": "清单项 {code} 使用了封存中没有的取费 {m}。"
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "沿用成本 {c} 偏离基准 {pct} %。"
+    },
+    "arc_mutation_refused": {
+      "fail": "已封存的预算不能修改或删除。请封存一个替代它的新版本。"
+    },
+    "contents_locked": "在正式开启之前，内容保持封存。",
+    "market_off": "封存预算不属于本项目的市场配置。",
+    "contract_required": "将估算封存为合同依据之前，需要先有客户合同。"
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "修订 {label} 仍可编辑，但之后已创建 {later}；在此所做的更改不会带入后续修订",
+      "suggestion": "锁定 {label}，或在最新修订中继续工作"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "此进度计划有多个已批准的基线（{baselines}）。",
+      "suggestion": "批准应当生效的基线；批准其中一个会撤销其他基线的批准。"
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "单价 {code} 没有计量单位。",
+      "suggestion": "请输入单价对应的单位,例如 m2、m3 或 h。"
+    },
+    "duplicate_code": {
+      "fail": "编码 {code} 在本项目中被多个单价使用。",
+      "suggestion": "每个编码只保留一个单价,或为变体指定单独的编码。"
+    },
+    "currency_differs": {
+      "fail": "单价 {code} 以 {currency} 计价,但项目以 {project_currency} 计价。",
+      "suggestion": "请将单价换算为项目币种,或确认使用外币是有意为之。"
+    },
+    "override_far": {
+      "fail": "{code} 的本地单价与来源单价 {source_rate} 相差 {percent} %。",
+      "suggestion": "检查小数点是否错位,或注明本项目需要不同价格的原因。"
+    },
+    "source_changed": {
+      "fail": "{code} 的来源单价自复制到项目后已从 {old} 变为 {new}。",
+      "suggestion": "采用新的来源单价,或有意保留本地单价。"
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "任务 {ref}“{name}”没有开始或完成日期。",
+      "finish_before_start": "任务 {ref}“{name}”在开始 ({start}) 之前就完成 ({finish})。",
+      "suggestion": "请在源进度计划中更正日期后重新导出。导入时从不猜测日期。"
+    },
+    "unique_ids": {
+      "duplicate_uid": "任务 ID {ref} 出现多次；仅保留第一个任务。",
+      "suggestion": "请在源进度计划中为每个任务设置唯一 ID。"
+    },
+    "links_resolve": {
+      "dangling_link": "任务 {ref}“{name}”：前置任务 {predecessor} 不在文件中，已跳过该链接。",
+      "duplicate_link": "任务 {ref} \"{name}\"：来自前置任务 {predecessor} 的第二个链接已跳过，每对任务只保留一个链接。",
+      "self_link": "任务 {ref}“{name}”链接到自身，已跳过该链接。",
+      "unknown_link_type": "任务 {ref}“{name}”：链接类型 {type} 未知，按完成-开始读取。",
+      "suggestion": "请检查源进度计划中的逻辑链接。"
+    },
+    "values_in_range": {
+      "percent_out_of_range": "任务 {ref}“{name}”：完成百分比 {value}% 超出 0-100，已被限制。",
+      "outline_gap": "任务 {ref}“{name}”跳过了一个大纲级别 ({level})；已放在其上方最近的摘要任务下。",
+      "suggestion": "请检查源进度计划中的完成百分比和缩进。"
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "日历 {calendar} 没有工作日。",
+      "suggestion": "请在源进度计划中标出此日历的工作日。"
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "该 PDF 没有文本层，无法读取其表格。",
+      "suggestion": "请将进度计划导出为 MS Project XML、XER 或 Excel，然后导入该文件。"
+    },
+    "dates_parsed": {
+      "fail": "第 {row} 行：开始或完成不是日期。",
+      "suggestion": "请检查日期列和日/月顺序，或在源文件中更正日期。"
+    },
+    "finish_before_start": {
+      "fail": "第 {row} 行：完成日期早于开始日期。",
+      "suggestion": "请在源进度计划中更正日期。"
+    },
+    "duration_mismatch": {
+      "fail": "第 {row} 行：打印的工期与开始和完成之间的工作日不一致。",
+      "suggestion": "日期保持不变；请检查工期列和项目日历。"
+    },
+    "unique_ids": {
+      "fail": "第 {row} 行：作业编号已被其他行使用。",
+      "suggestion": "请在源进度计划中为每项作业指定唯一编号。"
+    },
+    "links_resolve": {
+      "fail": "第 {row} 行：某个紧前作业不是表中的作业。",
+      "suggestion": "请检查紧前作业列；无法匹配的关系将被跳过。"
+    }
+  },
+  "commercial_control": {
+    "ok": "已检查，未发现问题",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{total} 个已计价清单项中有 {missing} 个没有目标单价，按销售单价计入预算（例如 {sample}）",
+        "suggestion": "请为这些清单项填写目标成本单价，使预算成为现场必须控制的成本"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} 没有 WBS 或成本编码：已承诺 {committed}，实际 {actual}",
+        "suggestion": "请将订单行、分包或发票归入一个 WBS 元素，以便成本价值核对表能够归集"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}：{field} 为 {total}，但其自身行与子项合计为 {parts}",
+        "suggestion": "从成本结构刷新报告，或检查挂在项目外 WBS 元素上的行"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "清单项 {ordinal} 超额承诺：已订 {committed_qty}，预算量 {budget_qty}；金额 {committed_value}，预算 {budget_value}",
+        "suggestion": "继续承诺前请检查是否重复订货，或登记变更或预算调拨"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "{low} 至 {high}（不含）之间的金额没有任何审批人（步骤 {step}）",
+          "suggestion": "请扩大相邻区间或增加步骤，使每个金额都有审批人"
+        },
+        "overlap": {
+          "fail": "步骤 {step} 与较低区间 {low} 至 {high}（不含）重叠，这些金额需两位审批人都签字",
+          "suggestion": "除非两位都应签字，否则请让每个区间从上一个区间结束处开始"
+        },
+        "empty": {
+          "fail": "步骤 {step} 的区间 {low} 至 {high} 不包含任何金额",
+          "suggestion": "请将最小值设为小于最大值，或将最大值留空表示无上限"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "第 {line} 行：审核数量 {assessed} 大于申报数量 {submitted}",
+        "suggestion": "审核数量不应超过申报数量，额外工作请登记为变更"
+      },
+      "certified_within_assessed": {
+        "fail": "第 {line} 行：核定数量 {certified} 大于审核数量 {assessed}",
+        "suggestion": "核定数量不应超过审核数量，或先重新审核该行"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "第 {line} 行：累计 {cumulative} 低于上期 {prior}，且无说明",
+        "suggestion": "请添加说明，解释重新计量或更正的原因"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "第 {ordinal} 行未引用 {base} 定额编号。按定额编制的预算每一行都应引用定额。",
+      "suggestion": "请在该行的 {classification} 分类中填写定额编号。"
+    },
+    "code_shape": {
+      "fail": "第 {ordinal} 行的“{code}”不是 {base} 编号。应为类似 {example} 的编号。"
+    },
+    "legacy_prefix": {
+      "fail": "第 {ordinal} 行的“{code}”使用了已废止的前缀 {old}。现行编号为 {new}。"
+    },
+    "resource_breakdown": {
+      "fail": "定额行 {code} 缺少人工工时或平均等级。",
+      "suggestion": "请添加人工资源，并填写每单位工时和定额的平均等级。"
+    },
+    "grade_range": {
+      "fail": "第 {ordinal} 行的等级 {grade} 超出 {min} 至 {max} 范围，或不是 {step} 的整数倍。"
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}：{markup} 为 {percent} %，上限为直接费的 {cap} %（{source}）。",
+      "suggestion": "请将费率降至上限；如工程不由公共资金支付，请将资金类型设为私人。"
+    },
+    "investor_exact": {
+      "fail": "{funding} 的业主预算：{markup} 应恰好为 {cap} %（{source}）。"
+    },
+    "material_price_evidence": {
+      "fail": "{funding}：第 {ordinal} 行的材料 {material} 有 {count}/{required} 份报价，且没有价格分析。",
+      "suggestion": "请记录该材料的供应商报价，或附上价格分析报告。"
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} 为 {percent} %；{country} 的标准增值税税率为 {rate} %。",
+      "suggestion": "请将税额行设为标准税率，或在预算中注明适用其他税率或免税的原因。"
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "点集 {name} 没有坐标参考系：在计算土方量或宗地之前，请指定 EPSG 或局部坐标系。",
+      "suggestion": "请设置项目坐标系，然后指明此文件是在哪个坐标系中测量的。"
+    },
+    "crs_unconfirmed": {
+      "fail": "已自动检测到坐标系（置信度 {confidence}），使用前请确认。",
+      "suggestion": "打开“设置项目坐标系”，确认检测到的坐标系或选择其他坐标系。"
+    },
+    "duplicate_point": {
+      "fail": "点号 {point_id} 重复且坐标不同。",
+      "suggestion": "只保留一个测量值：删除含有错误值的点集，然后重新导入。"
+    },
+    "traverse_misclosure": {
+      "fail": "导线 {name} 闭合比为 1:{r}，低于配置最低值 1:{min}。",
+      "suggestion": "检查各边是否有粗差，重测最弱的边，或确认配置值。"
+    },
+    "level_misclosure": {
+      "fail": "水准路线闭合差 {f} mm 超过 k·√km（k = {k} mm）。",
+      "suggestion": "重新进行水准测量，或检查所用水准点的高程。"
+    },
+    "cogo_parallel": {
+      "fail": "直线平行：没有交点。",
+      "suggestion": "检查方位角，或选择两条相交的直线。"
+    },
+    "cogo_two_solutions": {
+      "fail": "距离交会有两个解；请选择一个。",
+      "suggestion": "保留基线正确一侧的点。"
+    },
+    "angular_misclosure": {
+      "fail": "角度闭合差 {a}\" 超过 {k}\" × √{n}。",
+      "suggestion": "检查角度是否有粗差，重新观测或确认精度等级。"
+    },
+    "level_arithmetic": {
+      "fail": "水准手簿 {name}：计算校核未通过，ΣBS − ΣFS = {d}，而末点高程 − 起点高程 = {r}。",
+      "suggestion": "重新检查读数和每一行的计算。"
+    },
+    "geoid_missing": {
+      "fail": "高程基准 {v} 需要大地水准面格网 {g}，但未安装；高程按实测保留。",
+      "suggestion": "请管理员把格网文件安装到 PROJ 数据目录，或保留实测高程。"
+    },
+    "legacy_grid": {
+      "fail": "坐标系 {epsg} 在 {country} 属于旧系统；主要系统是 {p}。",
+      "suggestion": "图纸使用时可保留；新工作通常采用主要系统。"
+    },
+    "local_grid_points": {
+      "fail": "局部坐标系至少需要 2 个公共点。",
+      "suggestion": "添加在施工坐标系和国家坐标系中都已知的点。"
+    },
+    "local_grid_residual": {
+      "fail": "{id} 的残差 {r} mm 超过 {t} mm。",
+      "suggestion": "在两份坐标表中核对该点，或仅作检核点使用。"
+    },
+    "local_grid_scale": {
+      "fail": "比例 {s} ppm 与 1 的偏差超过 {t} ppm；请检查单位（英尺或米）。",
+      "suggestion": "确认两份坐标表使用相同单位。"
+    },
+    "ground_grid": {
+      "fail": "放样单上的距离为投影距离；{d} m 上的地面/投影差为 {mm} mm。",
+      "suggestion": "现场丈量的距离为地面距离：投影距离除以综合比例因子。"
+    },
+    "gsi_unit": {
+      "fail": "GSI 字 {wi} 的单位代码 {u} 无法识别。",
+      "suggestion": "以米或英尺为单位重新导出文件。"
+    },
+    "foot_definition": {
+      "fail": "文件使用英尺而项目使用米；请选择英尺定义。",
+      "suggestion": "选择国际英尺（0.3048 m）或美国测量英尺（1200/3937 m）。"
+    },
+    "raw_skipped": {
+      "fail": "跳过了 {n} 条没有归算坐标的原始观测。",
+      "suggestion": "在控制器上归算观测并导出坐标。"
+    },
+    "export_crs": {
+      "fail": "导出坐标系 {a} 与项目坐标系 {b} 不同；坐标已转换。",
+      "suggestion": "确认接收软件需要该导出坐标系。"
+    },
+    "control_check": {
+      "fail": "控制点 {id}:检核测量偏差 {r} mm,超出 {t} mm 限差。",
+      "suggestion": "请重新观测该点;如已移动,在重新埋设前不要从该点放样。"
+    },
+    "lsq_global_test": {
+      "fail": "平差整体检验未通过：sigma0 {s}，改正数加权平方和 {v} 超出 [{lo}, {hi}]。",
+      "suggestion": "请将先验中误差与所用仪器核对，然后在标记的观测值中查找粗差。"
+    },
+    "lsq_outlier": {
+      "fail": "{obs} 处观测值的标准化改正数为 {w}，超过临界值 3.29。",
+      "suggestion": "接受平差前，请检查该观测值的记录或重新观测。"
+    },
+    "code_unknown": {
+      "fail": "代码 {code} 不在代码库中（{count} 个点）。",
+      "suggestion": "将该代码加入代码库，或更正这些点的代码。"
+    },
+    "string_short": {
+      "fail": "线串 {name} 只有一个点，无法绘制线。",
+      "suggestion": "为该线串再编码一个点，或更正线串编号。"
+    },
+    "string_short_closed": {
+      "fail": "线串 {name} 是闭合的，但只有 {count} 个点。",
+      "suggestion": "闭合线串至少需要三个点。"
+    },
+    "ring_open": {
+      "fail": "绘制的多边形少于三个不同顶点。",
+      "suggestion": "添加顶点或删除该多边形。"
+    },
+    "ring_crosses": {
+      "fail": "绘制的多边形在 E {e}、N {n} 附近自相交。",
+      "suggestion": "移动或删除一个顶点，使各边不再相交。"
+    },
+    "code_duplicate": {
+      "fail": "代码库中代码 {code} 出现多次。",
+      "suggestion": "每个代码只保留一条。"
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "两个曲面仅在 {p} % 的面积上重叠：体积没有意义。",
+      "suggestion": "检查两个曲面是否在同一坐标系中并覆盖同一地块。"
+    },
+    "low_coverage": {
+      "fail": "仅 {c} % 的面积在两个曲面中都有数据（最低 {min} %）。",
+      "suggestion": "在缺少曲面的地方补充测点，或把边界缩小到已覆盖区域。"
+    },
+    "coarse_scan": {
+      "fail": "此体积来自粗精度扫描（LOA10），且未说明原因。",
+      "suggestion": "使用测量级扫描，或写明为何此扫描足够。"
+    },
+    "bank_volume": {
+      "fail": "数量为自然方（原状土）；未应用松散系数。",
+      "suggestion": "如果清单项按松方计量，请改为发送松方挖方。"
+    },
+    "no_ground_class": {
+      "fail": "点云中没有地面点(第 2 类),曲面 {code} 使用了全部点。",
+      "suggestion": "请在扫描软件中对点云分类,或检查植被和机械是否混入曲面。"
+    },
+    "breakline_missed": {
+      "fail": "曲面 {code} 的 {n} 段特征线未能保留为三角形边。",
+      "suggestion": "请检查特征线互不相交且位于曲面范围内。"
+    },
+    "no_factors": {
+      "fail": "{material} 没有松散系数和压实系数:仅显示自然方量。",
+      "suggestion": "请根据岩土报告输入该材料的系数。"
+    },
+    "pad_ring_open": {
+      "fail": "场坪 {name} 的轮廓不是具有面积的闭合环。",
+      "suggestion": "至少绘制三个角点并闭合轮廓。"
+    },
+    "pad_self_intersects": {
+      "fail": "场坪 {name} 的轮廓自相交 {n} 处。",
+      "suggestion": "移动角点，使各边互不相交。"
+    },
+    "pad_no_level": {
+      "fail": "场坪 {name} 未设置标高。",
+      "suggestion": "输入场坪的设计标高（米）。"
+    },
+    "pad_batter_open": {
+      "fail": "场坪 {name} 有 {n} 个边坡角点未到达地面。",
+      "suggestion": "扩大场坪周围的地面模型，或减小边坡。"
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "放样点 {id} 偏差 {d} mm，允许偏差 {t} mm",
+      "suggestion": "重新放样该点并记录，或创建 NCR 草稿。"
+    },
+    "record_untraceable": {
+      "fail": "放样记录 {id} 缺少仪器或控制点。",
+      "suggestion": "填写所用仪器以及设站所依据的控制点。"
+    },
+    "sheet": {
+      "title": "放样记录表",
+      "project": "项目",
+      "crs": "坐标系",
+      "request": "放样任务",
+      "tolerance": "允许偏差",
+      "element": "构件",
+      "generated": "生成时间",
+      "point": "点",
+      "design_e": "设计 E",
+      "design_n": "设计 N",
+      "design_z": "设计 Z",
+      "measured_e": "实测 E",
+      "measured_n": "实测 N",
+      "verdict": "结论",
+      "by": "测量人",
+      "verdict_pass": "合格",
+      "verdict_fail": "不合格",
+      "verdict_open": "未测",
+      "verdict_no_tolerance": "无偏差配置",
+      "counts": "合格：{passed} · 不合格：{failed} · 未测：{open}",
+      "findings": "问题",
+      "no_profile": "无偏差配置，请设置",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "投影 / 地面",
+      "scale_line": "综合比例因子 {csf}（k {k}，h {h} m）：投影 {grid} m = 地面 {ground} m"
+    },
+    "profile_uncovered": {
+      "fail": "纵断面未覆盖里程 {c}。",
+      "suggestion": "延长纵断面，或将放样列表限制在其范围内。"
+    },
+    "spiral_skipped": {
+      "fail": "缺少缓和曲线参数；已跳过要素 {n}。",
+      "suggestion": "重新导出线形，并包含缓和曲线长度和两个半径。"
+    },
+    "stake_unresolved": {
+      "fail": "放样点 {id} 超出允许偏差，既没有 NCR 也没有已接受的偏差。",
+      "suggestion": "创建 NCR 草稿，或注明理由后接受该偏差。"
+    },
+    "radius_below_min": {
+      "fail": "{ip} 处半径 {r} m 小于设计速度 {v} km/h 的最小半径 {rmin} m。",
+      "suggestion": "增大半径或降低设计速度，并记录原因。"
+    },
+    "curves_overlap": {
+      "fail": "曲线 {a} 与 {b} 重叠：需要长 {have} m 直线中的 {need} m。",
+      "suggestion": "减小其中一个半径或移动交点。"
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "宗地 {id}：计算面积 {a} m2 与登记面积 {l} m2 之差超出容差 ({t})。",
+      "suggestion": "请将界址点与登记簿摘录核对，或注明两者不同的原因。"
+    },
+    "ring_invalid": {
+      "fail": "宗地 {id}：界线未闭合或自相交。",
+      "suggestion": "修正界址点，使其不交叉地绕宗地一周。"
+    },
+    "zone_not_acquired": {
+      "fail": "施工区与尚未取得的宗地 {id} 重叠 ({area} m2)。",
+      "suggestion": "在施工前取得宗地或商定进入，或移动施工区。"
+    },
+    "overlap": {
+      "fail": "宗地 {a} 与 {b} 重叠 {area} m2。",
+      "suggestion": "修正共用界线，使两个宗地使用相同的点。"
+    },
+    "gap": {
+      "fail": "宗地 {a} 与 {b} 之间有 {gap} m 的缝隙。",
+      "suggestion": "让两个宗地使用相同的界址点，或确认该带属于另一宗地。"
+    },
+    "id_format": {
+      "fail": "宗地号 {id} 不符合 {label} 格式 (例如 {example})。",
+      "suggestion": "请严格按登记簿的写法复制宗地号。"
+    },
+    "pdf": {
+      "title": "宗地清单",
+      "project": "项目",
+      "crs": "坐标系",
+      "method": "方法",
+      "method_value": "按界址坐标计算面积 (坐标法)，保留 {decimals} 位小数，m2",
+      "printed": "打印人",
+      "legal": "登记面积 (m2)",
+      "computed": "计算面积 (m2)",
+      "diff": "差值 (m2)",
+      "status": "状态",
+      "rights": "权利",
+      "cost": "费用",
+      "findings": "问题",
+      "total": "合计，{count} 宗",
+      "acquired_of": "已取得 {acquired} / {total}",
+      "findings_title": "问题",
+      "no_findings": "没有问题。",
+      "disclaimer": "所有人和权利按本项目中的记录显示。本清单不是法律意见，也不是登记簿摘录。",
+      "status_needed": "需要",
+      "status_negotiating": "协商中",
+      "status_acquired": "已取得",
+      "status_expropriation": "征收"
+    },
+    "subdivision_area": {
+      "fail": "分割后面积 {a} + {b} 与原宗地 {p} 不符（差 {d} m²）。",
+      "suggestion": "检查分割线：各部分之和必须等于原宗地。"
+    },
+    "corner_rpp": {
+      "fail": "界址点 {id} 精度 {r} m 超过 {limit} m。",
+      "suggestion": "重新测量界址点，或检查为其指定的精度等级。"
+    },
+    "setback": {
+      "fail": "建筑轮廓 {f} 距边界 {b} {d} m；要求退距 {s} m。",
+      "suggestion": "对照要求的退距检查建筑轮廓的位置。"
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "测点 {id} 位移 {d} mm 或速率 {r} mm/day 超过 {level}",
+      "suggestion": "请检查测点和结构，然后附注确认该预警。"
+    },
+    "level": {
+      "ok": "正常",
+      "alert": "预警值",
+      "action": "控制值",
+      "alarm": "报警值"
+    },
+    "risk": {
+      "title": "监测点 {id} 达到 {level}",
+      "description": "位移 {d} mm，速率 {r} mm/day，对照 {profile}。监测系统已生成草稿：请复核并指定负责人。"
+    },
+    "report": {
+      "title": "监测报警报告",
+      "project": "项目",
+      "crs": "坐标系",
+      "profile": "阈值方案",
+      "generated": "生成时间",
+      "point": "测点",
+      "baseline": "初始值 (m)",
+      "latest": "最新值 (m)",
+      "displacement": "位移 (mm)",
+      "rate": "速率 (mm/day)",
+      "level": "等级",
+      "acknowledged": "已确认",
+      "counts": "报警值: {alarm} · 控制值: {action} · 预警值: {alert} · 正常: {ok}",
+      "findings": "发现",
+      "no_profile": "无阈值方案，请设置",
+      "ack_yes": "是",
+      "ack_no": "否"
+    },
+    "forecast": {
+      "fail": "预计点 {id} 将在 {d} 天后达到 {level}。",
+      "suggestion": "在达到阈值之前安排一次补充观测并检查趋势。"
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "密度是假定的，不是实测：吨数的可靠性只有这个估计那么高。",
+      "suggestion": "称一个样品，或从供应商的送货单取密度。"
+    },
+    "variance_high": {
+      "fail": "测量结果与账面库存相差 {v} %，超过容差 {t} %。",
+      "suggestion": "检查密度和基准曲面，然后提出调整；如果差异属实，请确认。"
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "本期完成率 {c} % 超出 {lo}-{hi} % 范围。",
+      "suggestion": "请核对计划和测量结果，并在申报前于期间备注中说明差异。"
+    },
+    "truck_differs": {
+      "fail": "按车次统计的吨数与测量吨数相差 {v} %，超过 {t} % 的核对限值。",
+      "suggestion": "请核对每车载重和密度，然后重新比较两个曲面。"
+    },
+    "material_unassigned": {
+      "fail": "材料多边形仅覆盖单元的 {p} %，其余部分没有密度也没有吨数。"
+    },
+    "overbreak": {
+      "fail": "巷道超挖 {o} %（{n} 个断面小于设计）超过 {t} % 的核对限值。"
+    },
+    "profile_outside": {
+      "fail": "里程 {c} m 处的断面位于巷道设计里程之外。"
+    },
+    "hole_collar": {
+      "fail": "炮孔 {id}：孔口偏离设计 {v} m，超过 {t} m 的允许偏差。"
+    },
+    "hole_depth": {
+      "fail": "炮孔 {id}：孔深与设计相差 {v} m，超过 {t} m 的允许偏差。"
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "本合同受 Cap. 652（付款保障）规管：须于付款申索后 30 天内回应，60 天内付款"
+    },
+    "sopo_private_scope_check": {
+      "fail": "私人合同仅在新建建筑或需屋宇署批准的工程时受 Cap. 652 规管：请确认范围"
+    },
+    "sopo_response_late": {
+      "fail": "{date} 前未送达付款回应：申索金额已成争议，可提交审裁"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "{n} 天的付款期超过 Cap. 652 允许的 60 天"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "{n} 天的付款回应期超过 Cap. 652 允许的 30 天"
+    },
+    "sopo_adjudication_window": {
+      "fail": "已产生付款争议：须于 {date} 前送达审裁通知"
+    },
+    "contract_pay_when_paid": {
+      "fail": "有条件付款条款：Cap. 652 规定此类条款不可执行"
+    },
+    "levy_missing": {
+      "fail": "工程超过 HK$3,000,000，但工程量清单缺少 CIC 征款（0.5%）或 CWR 征款（0.03%）"
+    },
+    "levy_below_threshold": {
+      "fail": "工程不超过 HK$3,000,000：无须缴付 CIC 或 CWR 征款"
+    },
+    "tax_nonzero": {
+      "fail": "计算了增值税或 GST 行，但香港没有此类税项：请设为零"
+    },
+    "retention_over_limit": {
+      "fail": "保留金 {x} 超过合同上限 {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "主要成本金额缺少利润及照料项目"
+    },
+    "index_attribution": {
+      "fail": "ArchSD 投标价格指数未注明来源：请注明建筑署"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "该公司距工地 {distance} 公里，超出 {radius} 公里搜索半径",
+      "suggestion": "如该公司服务此地区可保留，或扩大半径。"
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "使用了 {discount} 的付款折扣，但合同未约定 (VOB/B 16 (5) 2)",
+      "suggestion": "请在分包合同中记录折扣比例和天数，或不打折付款。"
+    },
+    "retention_over_vob_cap": {
+      "fail": "每次付款保留金 {rate}% 超过 {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "请将每次付款的保留金降至 VOB/B 上限。"
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "条目 {code} 没有项目 {project} 的份额，成本无法分摊。",
+      "suggestion": "输入该项目的数量；若不使用此条目则填 0。"
+    },
+    "share_sum_mismatch": {
+      "fail": "条目 {code} 的份额合计为 {sum}，条目数量为 {qty}。",
+      "suggestion": "修改份额或数量，使两者完全一致。"
+    },
+    "share_cost_line_missing": {
+      "fail": "{project} 在条目 {code} 上的份额没有成本科目，不会出现在成本报告中。",
+      "suggestion": "为该份额选择项目的成本科目。"
+    },
+    "entity_missing": {
+      "fail": "项目 {project} 没有法人主体，合同无法写明买方。",
+      "suggestion": "在项目设置中将项目归属到集团内的公司。"
+    },
+    "project_over_budget": {
+      "fail": "{project}：中标金额 {net} 超出预算 {budget}，超出 {delta}。",
+      "suggestion": "核对项目预算，或在定标前确认超支。"
+    },
+    "award_split_unreconciled": {
+      "fail": "各项目份额合计 {sum}，中标金额为 {total}。",
+      "suggestion": "重新计算分摊；舍入差额计入最大的项目。"
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "项目 {project} 不属于本次集中采购。",
+      "suggestion": "只能为参与集中采购的项目下达订单。"
+    },
+    "calloff_over_share": {
+      "fail": "{project} 已在条目 {code} 上订购 {used}，份额为 {share} {unit}。",
+      "suggestion": "提高该项目的份额，或先确认追加数量。"
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} 在分包商名录中被禁用，无法授标。",
+      "suggestion": "在名录中解除禁用，或授标给其他公司。"
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "第 {ordinal} 项没有文字说明",
+      "suggestion": "为该项填写简短说明；接收方将据此阅读工程量清单"
+    },
+    "unit_specified_per_item": {
+      "fail": "第 {ordinal} 项没有单位",
+      "suggestion": "填写该项的计量单位（m、m2、m3、个等）"
+    },
+    "quantity_present_x83": {
+      "fail": "第 {ordinal} 项没有工程量",
+      "suggestion": "填写投标人需要报价的工程量"
+    },
+    "unit_price_present_x84": {
+      "fail": "第 {ordinal} 项没有单价",
+      "suggestion": "文件发出前为所有项目完成单价"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "第 {ordinal} 项：合价 {total} 不等于工程量 x 单价（{expected}）",
+      "suggestion": "重新计算该项合价"
+    },
+    "lv_numbering_consistent": {
+      "fail": "项目编号 {ordinal} 被重复使用",
+      "suggestion": "为每个项目分配唯一的项目编号"
+    },
+    "oz_format_valid": {
+      "fail": "项目编号 '{ordinal}' 不符合 GAEB 项目编号格式",
+      "suggestion": "最多使用五级，每级不超过 14 个字母或数字，例如 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "交换文件中未注明货币",
+      "suggestion": "设置项目货币，使文件中明确货币单位"
+    },
+    "xml_schema_valid": {
+      "fail": "文件不是有效的 GAEB DA XML 3.3 格式（{reason}）",
+      "suggestion": "请从发送程序重新导出为 GAEB DA XML 3.3 格式"
+    },
+    "phase_structure_valid": {
+      "fail": "{phase} 文件的结构与其阶段不符：{problems}",
+      "suggestion": "请检查文件所属阶段是否正确且内容完整"
+    },
+    "bidder_info_present_x84": {
+      "fail": "文件中未注明投标人",
+      "suggestion": "请在文件的投标人信息中填写公司名称"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{surface} 上方 {share} % 的扫描点超出 ±{tol} mm 容差；限值为 {limit} %。",
+      "suggestion": "打开热力图，在现场核查红色和蓝色区域，在使用该工程量之前返工或重新测量。"
+    },
+    "low_coverage": {
+      "fail": "扫描覆盖设计面 {surface} 的 {share} %；应至少为 {floor} %。",
+      "suggestion": "补扫缺失区域，或将统计视为仅针对已扫描部分。"
+    },
+    "no_overlap": {
+      "fail": "没有任何扫描点位于设计面 {surface} 上方。",
+      "suggestion": "检查扫描与设计是否在同一坐标系，以及是否选择了正确的面。"
+    }
+  },
+  "pointcloud_report": {
+    "title": "扫描与设计对比",
+    "scan": "扫描",
+    "design": "设计面",
+    "tolerance": "容差",
+    "points": "已比较 / 已读取点数",
+    "mean": "平均偏差",
+    "rms": "均方根",
+    "p95": "绝对偏差 P95",
+    "within": "容差内",
+    "high": "高于设计",
+    "low": "低于设计",
+    "coverage": "设计面积覆盖率",
+    "findings": "检查结果",
+    "map": "偏差图（每块最差单元）"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "条目 '{position}' 没有单价，因此设计估算未计入该项。",
+      "suggestion": "请输入单价，或为该条目选择一个成本项。"
+    },
+    "revision_awaiting_decision": {
+      "fail": "模型修订 {number} 已等待验收 {days} 天。",
+      "suggestion": "请接受或拒绝该修订，使估算与当前模型一致。"
+    },
+    "estimate_quantity_missing": {
+      "fail": "条目“{position}”没有来自模型的工程量，或其部分构件没有测量工程量。",
+      "suggestion": "请检查所选构件是否带有测量工程量，或手动输入工程量。"
+    },
+    "brief_plausible": {
+      "unknown_type": "未知的建筑类型 '{value}'。",
+      "gfa_invalid": "总建筑面积必须为正数。",
+      "storeys_invalid": "层数必须为不小于 1 的整数。",
+      "storeys_over_type_max": "此类建筑最多按 {max} 层规划。",
+      "quality_invalid": "质量必须为经济、标准或高档。",
+      "height_over_limit": "楼层高度达到 {height} 米，超过限高 {limit} 米。",
+      "clear_height_below_minimum": "净高 {clear} 米低于本国最低值 {minimum} 米。",
+      "storey_too_small": "每层将为 {footprint} 平方米，低于最小值 {minimum} 平方米。",
+      "footprint_over_plot": "占地面积 {footprint} 平方米大于地块 {plot} 平方米。",
+      "fx_invalid": "汇率必须为正数。",
+      "source_missing": "没有来源给出此类建筑的 '{field}'；请在任务书中填写。",
+      "wwr_invalid": "窗墙比必须在 0 到 1 之间。",
+      "value_invalid": "'{field}' 必须是合理范围内的正数。"
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "模型 {model}：{count} 个 {element_type} 类型的构件未关联任何清单项。",
+      "suggestion": "请在 BIM 查看器中关联构件，或为清单项设置模型可计量的单位（m、m2、m3、kg、个）。"
+    },
+    "position_no_elements": {
+      "fail": "清单项 {ordinal} 绑定到模型 {model}，但该模型没有任何构件与其关联。",
+      "suggestion": "请在 BIM 查看器中关联构件，或为清单项设置模型可计量的单位（m、m2、m3、kg、个）。"
+    },
+    "unit_no_quantity": {
+      "fail": "单位为 {unit} 的清单项 {ordinal} 无法从其 {count} 个关联构件获得工程量：模型中没有这些构件该维度的数值。",
+      "suggestion": "请在 BIM 查看器中关联构件，或为清单项设置模型可计量的单位（m、m2、m3、kg、个）。"
+    },
+    "suggestion": "请在 BIM 查看器中关联构件，或为清单项设置模型可计量的单位（m、m2、m3、kg、个）。"
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} 没有资源，因此全部预算计入了其他",
+      "suggestion": "请补充清单项的资源，或将金额移到正确的成本类型"
+    },
+    "resources_unpriced": {
+      "fail": "{line} 中有以无项目货币汇率的货币计价的资源，因此它们未参与拆分：{resources}",
+      "suggestion": "请在项目货币设置中添加汇率，然后重新生成预算"
+    },
+    "unknown_type": {
+      "fail": "{line} 的类别为“{category}”，不是成本类型",
+      "suggestion": "请将此行设为人工、材料、机械、分包或其他"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "发票 {invoice} 比 {commitment} 尚未开票的 {remaining} 多出 {excess}",
+      "suggestion": "请批准一项增加承诺额的变更单，或更正发票金额"
+    },
+    "commitment_currency": {
+      "fail": "发票 {invoice} 的币种为 {invoice_currency}，而 {commitment} 的币种为 {commitment_currency}",
+      "suggestion": "请按其采购订单或分包合同的币种录入发票"
+    },
+    "commitment_retention": {
+      "fail": "发票 {invoice} 扣留 {retention}，少于 {commitment} 约定的保留金 {expected}（{percent}%）",
+      "suggestion": "请扣留约定的保留金，或注明不适用的原因"
+    },
+    "duplicate_number": {
+      "fail": "该供应商的发票号 {invoice} 已录入",
+      "fail_other_project": "该供应商的发票号 {invoice} 已在其他项目中录入",
+      "suggestion": "请打开先前的发票；如为同一单据，请作废本张"
+    },
+    "possible_duplicate": {
+      "fail": "发票 {invoice} 与发票 {other} 的供应商、金额（{amount}）和日期（{on}）相同",
+      "suggestion": "请确认同一张发票未以其他编号重复录入"
+    },
+    "payment_date_before_invoice": {
+      "fail": "付款计划日期 {scheduled} 早于发票日期 {invoice_date}",
+      "suggestion": "请将付款安排在发票日期当天或之后"
+    },
+    "unallocated_change_order": {
+      "fail": "在分配之前不计入 {commitment} 的变更单：{count}",
+      "suggestion": "请分配此变更单：输入所涉及每个订单或分包的份额"
+    },
+    "po_line_within_balance": {
+      "fail": "发票 {invoice} 的行 {line} 超出其剩余余额 {balance} 共 {excess}",
+      "suggestion": "批准一张覆盖超出部分的变更单，或更正该行金额"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "发票 {invoice} 应于 {scheduled} 付款，但尚未交给会计",
+      "suggestion": "将其纳入一次记账导出，或调整计划付款日期"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "变更单 {code} 的分配合计为 {allocated}，而不是其金额 {amount}",
+      "suggestion": "调整分配，使其合计等于变更单金额"
+    },
+    "missing": {
+      "fail": "变更单 {code} 涉及多个承诺（{count}），尚未分配",
+      "suggestion": "请分配此变更单：输入每个订单或分包的金额"
+    }
+  }
+}

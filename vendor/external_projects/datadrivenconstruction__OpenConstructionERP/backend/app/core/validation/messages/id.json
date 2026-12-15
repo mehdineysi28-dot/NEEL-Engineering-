@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Dana yang sudah dikomitmenkan belum dialokasikan ke baris biaya mana pun.",
+      "suggestion": "Hubungkan baris kontrak atau pesanan ke baris biaya agar dana tampil di tempat yang benar."
+    },
+    "certified_over_committed": {
+      "fail": "Pekerjaan yang disertifikasi melebihi nilai penunjukan ditambah perubahan yang disetujui.",
+      "suggestion": "Setujui perubahan yang mencakup pekerjaan tambahan, atau periksa klaimnya."
+    },
+    "forecast_over_plan": {
+      "fail": "Prakiraan berada di atas jumlah yang direncanakan.",
+      "suggestion": "Periksa sumber prakiraan; catat prakiraan manual beserta alasannya jika Anda memperkirakan ada penghematan."
+    },
+    "forecast_over_target": {
+      "fail": "Prakiraan melebihi biaya target item pada baris biaya ini.",
+      "suggestion": "Bandingkan pesanan dan subkontrak dengan harga target; catat prakiraan manual beserta alasannya jika target tidak lagi berlaku."
+    },
+    "partly_awarded": {
+      "fail": "Hanya sebagian dari jumlah rencana yang ditunjuk; prakiraan mungkin belum memuat pekerjaan yang masih akan ditenderkan.",
+      "suggestion": "Jika pada baris ini masih ada pekerjaan yang akan ditenderkan, masukkan prakiraan manual."
+    },
+    "pending_changes": {
+      "fail": "Perintah perubahan menunggu keputusan.",
+      "suggestion": "Putuskan perintah perubahan yang tertunda; prakiraan belum memasukkannya."
+    },
+    "snapshot_stale": {
+      "fail": "Sudah lebih dari sebulan tidak ada prakiraan yang disimpan.",
+      "suggestion": "Simpan snapshot prakiraan agar riwayat biaya tetap terbaca."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Kode akun {code} muncul lebih dari sekali dalam struktur biaya.",
+      "suggestion": "Pertahankan satu akun per kode dan pindahkan baris biayanya ke akun tersebut."
+    },
+    "mixed_standard": {
+      "fail": "Struktur biaya mencampur daftar kode: {standards}.",
+      "suggestion": "Susun struktur dari satu daftar kode; petakan kode lainnya ke daftar tersebut."
+    },
+    "account_parent_cycle": {
+      "fail": "Akun {code} menjadi leluhur bagi dirinya sendiri melalui {count} akun.",
+      "suggestion": "Beri salah satu akun ini induk di luar siklus."
+    },
+    "account_too_deep": {
+      "fail": "Akun {code} berada di tingkat {level}, lebih dalam daripada {max} tingkat pada daftar kodenya.",
+      "suggestion": "Pasang akun ke induk dalam batas kedalaman daftar kode."
+    },
+    "no_account": {
+      "fail": "{count} baris biaya senilai {amount} tidak berada di akun mana pun (pertama: {code}).",
+      "suggestion": "Beri item-item ini kode dari daftar kode struktur, atau tetapkan baris biaya ke sebuah akun."
+    },
+    "invalid_account": {
+      "fail": "{count} baris biaya senilai {amount} berada di akun yang sudah ditutup atau yang tidak menerima posting (pertama: {code}).",
+      "suggestion": "Pindahkan baris biaya ke akun terbuka yang menerima posting."
+    },
+    "own_amount_on_parent": {
+      "fail": "Akun {code} memiliki sub-akun dan juga jumlahnya sendiri sebesar {amount}.",
+      "suggestion": "Pindahkan jumlah sendiri ke sub-akun, atau pertahankan sebagai dana cadangan yang disengaja."
+    },
+    "rollup_mismatch": {
+      "fail": "Total struktur {reported} berbeda dari jumlah bagiannya {expected} sebesar {difference}.",
+      "suggestion": "Muat ulang struktur; jika selisih tetap ada, periksa akun yang tidak memiliki induk."
+    },
+    "allocation_incomplete": {
+      "fail": "Porsi item {ordinal} berjumlah {total}{unit}, bukan {expected}{unit}.",
+      "suggestion": "Sesuaikan porsi agar seluruh item teralokasi, tidak lebih dan tidak kurang."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Item {ordinal} dibagi sebagian berdasarkan persen dan sebagian berdasarkan kuantitas.",
+      "suggestion": "Bagi item dengan satu cara saja."
+    },
+    "vector_not_inherited": {
+      "fail": "Baris kontrak {code} berada pada baris biaya yang tidak dialokasikan untuk item BOQ-nya.",
+      "suggestion": "Kembalikan baris ke baris biaya milik item, atau catat pengecualian beserta alasannya."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Cadangan risiko \"{markup}\" dihitung dari dasar yang sudah memuat baris laba \"{profit}\", sehingga margin dibebankan pada dana yang disisihkan untuk risiko",
+      "suggestion": "Terapkan baris ini pada biaya langsung, kecuali metode standar pasar memang menempatkan risiko setelah biaya umum dan laba"
+    },
+    "order_is_declared": {
+      "fail": "Urutan {order} digunakan oleh lebih dari satu baris tambahan: {markups}",
+      "suggestion": "Berikan urutan tersendiri pada setiap baris tambahan agar dasar pengenaan tiap tambahan tidak ditentukan secara kebetulan"
+    },
+    "percentage_within_band": {
+      "fail": "\"{markup}\" sebesar {percentage}% sebagai baris {category}, di luar rentang wajar 0 hingga {ceiling}%",
+      "suggestion": "Periksa tanda desimal. Baris tetap dihargai persis sesuai nilai yang dimasukkan"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "\"{markup}\" diterapkan pada \"{apply_to}\", tetapi tidak ada baris sebelumnya, sehingga hanya dihitung dari biaya langsung",
+      "suggestion": "Pindahkan ke setelah baris yang harus menjadi dasarnya, atau terapkan pada biaya langsung"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" menawarkan {percentage}% terhadap daftar harga satuan, di luar rentang wajar plus atau minus {band}%",
+      "duplicate": "\"{markup}\" adalah premi atau diskon tender kedua untuk lingkup yang sama dengan \"{other}\", sehingga keduanya bertumpuk",
+      "suggestion": "Pertahankan satu premi atau diskon per BoQ atau bagian, dan periksa tanda serta tanda desimal. Item tetap dihargai persis seperti yang dimasukkan"
+    }
+  },
+  "common": {
+    "ok": "Baik"
+  },
+  "export": {
+    "generated": "Dibuat",
+    "content_digest": "Ringkasan isi"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Pekerja {worker} tercatat bekerja {hours} jam pada hari ini, melebihi batas {max} jam",
+      "suggestion": "Alokasikan jam ke hari atau pekerja yang benar sebelum mengirimkan"
+    },
+    "line_complete": {
+      "fail": "Baris {line} belum lengkap: {reason}",
+      "labour_xor_plant": "harus memilih tepat satu: tenaga kerja atau alat; tidak boleh memilih keduanya atau tidak memilih apa pun",
+      "hours_positive": "jam harus lebih besar dari nol",
+      "cost_code_required": "kode biaya wajib diisi",
+      "suggestion": "Lengkapi baris sebelum mengirim lembar waktu"
+    },
+    "cost_code_resolves": {
+      "fail": "Kode '{code}' pada baris {line} tidak cocok dengan item daftar kuantitas atau WBS mana pun dalam proyek ini",
+      "suggestion": "Pilih kode biaya atau WBS yang ada dalam daftar kuantitas proyek"
+    },
+    "daywork_needs_variation": {
+      "fail": "Baris pekerjaan harian {line} tidak terhubung ke perubahan yang masih terbuka",
+      "suggestion": "Hubungkan pekerjaan harian dengan perubahan yang menjadi dasar instruksinya"
+    },
+    "plant_needs_equipment": {
+      "fail": "Baris alat {line} tidak menyebutkan peralatan",
+      "suggestion": "Lampirkan mesin agar biaya jam alat dapat dihitung"
+    },
+    "approved_immutable": {
+      "fail": "Lembar waktu ini berstatus {status} dan tidak dapat diedit",
+      "suggestion": "Buat lembar waktu pembalik untuk memperbaiki jam yang sudah disetujui"
+    },
+    "offline_clock_plausible": {
+      "fail": "Jam perangkat yang mencatat hari ini lebih cepat {minutes} menit daripada jam server",
+      "suggestion": "Atur jam perangkat agar waktu pencatatan dapat dibaca dalam urutan yang benar"
+    },
+    "offline_sync_delay": {
+      "fail": "Pekerjaan dilakukan pada {date}, tetapi baru diterima kantor {days} hari kemudian",
+      "suggestion": "Periksa jam terhadap catatan hari tersebut sebelum menyetujui; periode penilaian pembayaran mungkin sudah ditutup"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Baris {line} mencatat pekerjaan dari {start} sampai {end} pada {date}, yang masuk dalam larangan kerja di luar ruangan saat tengah hari dari {ban_from} sampai {ban_to}",
+      "suggestion": "Jika pekerjaan ini dilakukan di luar ruangan di bawah sinar matahari langsung, pindahkan ke luar jam larangan; pekerjaan di dalam ruangan dan sektor yang dikecualikan tidak terpengaruh"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} melakukan clock-in pada {time} sejauh {distance} m di luar pagar lokasi dan belum ada supervisor yang menyetujuinya",
+      "suggestion": "Minta supervisor untuk menyetujui atau menolak clock dengan alasan"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} memiliki shift yang tumpang tindih, dimulai pada {first} dan {second}",
+      "suggestion": "Perbaiki waktu clock-in atau clock-out agar shift tidak tumpang tindih"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} melakukan clock-in pada {time} dan tidak pernah melakukan clock-out",
+      "suggestion": "Catat waktu clock-out atau masukkan shift ke timesheet secara manual"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} usulan perhitungan kuantitas masih menunggu tinjauan dan belum diberi harga di sini",
+      "suggestion": "Selesaikan antrean tinjauan agar kuantitas yang dikonfirmasi sesuai dengan gambar"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Item {ordinal} tidak boleh memiliki kuantitas nol atau kosong",
+      "suggestion": "Tetapkan kuantitas lebih besar dari 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Item {ordinal} seharusnya memiliki harga satuan",
+      "suggestion": "Tetapkan harga dari basis data biaya"
+    },
+    "position_has_description": {
+      "fail": "Item {ordinal} tidak boleh memiliki uraian kosong"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Nomor urut '{ordinal}' ditemukan berulang pada {count} item"
+    },
+    "unit_rate_in_range": {
+      "fail": "Item {ordinal}: harga {rate} adalah >{threshold} (5 kali median)",
+      "suggestion": "Periksa harga satuan ini; nilainya tidak lazim tinggi"
+    },
+    "negative_values": {
+      "fail": "Item {ordinal} memiliki nilai negatif: {details}",
+      "suggestion": "Perbaiki nilai negatif; gunakan angka positif"
+    },
+    "unrealistic_rate": {
+      "fail": "Item {ordinal}: {details}",
+      "suggestion": "Periksa nilai ini; tampaknya terlalu tinggi dan tidak realistis",
+      "not_assessed_no_currency": "{count} item tidak dinilai: daftar kuantitas tidak menyebutkan mata uang, sehingga ambang nilai uang dalam {reference} tidak dapat dikonversi ke mata uangnya",
+      "not_assessed_no_currency_suggestion": "Tetapkan mata uang proyek atau catat mata uang pada item",
+      "not_assessed_no_rate": "{count} item dalam {currency} tidak dinilai: kurs dari {reference} ke {currency} belum tercatat, sehingga ambang nilai uang tidak dapat disesuaikan untuk daftar kuantitas ini",
+      "not_assessed_no_rate_suggestion": "Tambahkan kurs {reference} untuk {currency} ke register kurs valuta asing atau kurs proyek"
+    },
+    "total_mismatch": {
+      "fail": "Item {ordinal}: hasil hitung {computed} != tersimpan {stored} (selisih={diff})",
+      "suggestion": "Hitung ulang total = kuantitas × harga satuan"
+    },
+    "resource_split_mismatch": {
+      "fail": "Item {ordinal}: subtotal sumber daya {subtotal} berbeda dari harga satuan {rate} sebesar {diff}",
+      "suggestion": "Tinjau kuantitas dan harga sumber daya; jumlah per satuannya harus sesuai dengan harga satuan item"
+    },
+    "empty_unit": {
+      "fail": "Item {ordinal} memiliki satuan kosong atau tidak diisi",
+      "suggestion": "Tetapkan satuan ukur (m, m2, m3, kg, buah, lumpsum, dan sebagainya)"
+    },
+    "section_without_items": {
+      "fail": "Bagian {ordinal} ({title}) tidak memiliki item turunan",
+      "suggestion": "Tambahkan item di bawah bagian ini atau hapus bagian yang kosong"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Item {ordinal}: harga satuan {rate}/{unit} melebihi ambang acuan {threshold}/{unit} dan mungkin tidak realistis",
+      "suggestion": "Periksa harga ini; harga lazim untuk {unit} seharusnya di bawah {threshold}. Periksa kesalahan satuan atau desimal.",
+      "not_assessed_no_currency": "{count} item tidak dinilai: daftar kuantitas tidak menyebutkan mata uang, sehingga ambang acuan dalam {reference} tidak dapat dikonversi ke mata uangnya",
+      "not_assessed_no_currency_suggestion": "Tetapkan mata uang proyek atau catat mata uang pada item",
+      "not_assessed_no_rate": "{count} item dalam {currency} tidak dinilai: kurs dari {reference} ke {currency} belum tercatat, sehingga ambang acuan tidak dapat disesuaikan untuk daftar kuantitas ini",
+      "not_assessed_no_rate_suggestion": "Tambahkan kurs {reference} untuk {currency} ke register kurs valuta asing atau kurs proyek"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} dari {total_count} item ({percent}) menggunakan lumpsum, melebihi ambang {threshold}",
+      "suggestion": "Uraikan item lumpsum menjadi kuantitas terukur (m, m2, m3, kg, buah) agar estimasi lebih akurat"
+    },
+    "cost_concentration": {
+      "fail": "Item {ordinal} menyumbang {share} dari total biaya daftar kuantitas ({value} dari {grand_total}), melebihi ambang {threshold}",
+      "suggestion": "Pecah item ini menjadi item lebih kecil atau periksa biayanya; satu item seharusnya tidak mendominasi estimasi"
+    },
+    "currency_consistency": {
+      "fail": "Ditemukan mata uang campuran: {currencies}",
+      "suggestion": "Gunakan satu mata uang di seluruh daftar kuantitas"
+    },
+    "measurement_consistency": {
+      "fail": "Daftar kuantitas mencampur satuan metrik dan imperial; gunakan satu sistem secara konsisten",
+      "suggestion": "Konversikan semua kuantitas ke satuan metrik atau imperial"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Dampak biaya revisi sebesar {amount} belum dicatat sebagai perubahan",
+      "suggestion": "Buat draf permintaan perubahan dari perbandingan revisi ini untuk melacak perubahan biaya"
+    },
+    "base_date_readable": {
+      "fail": "Tanggal dasar '{base_date}' bukan tanggal yang valid, sehingga daftar kuantitas dikenai tarif pajak hari ini, bukan tarif pada tanggalnya",
+      "suggestion": "Nyatakan dasar harga sebagai hari, bulan, triwulan, atau tahun ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Tanggal pajak '{tax_date}' bukan tanggal yang valid, sehingga daftar kuantitas dikenai tarif pajak hari ini, bukan tarif pada tanggalnya",
+      "suggestion": "Nyatakan tanggal pajak sebagai hari, bulan, triwulan, atau tahun ({shapes}), atau kosongkan untuk memakai tanggal dasar daftar kuantitas"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Impor dari {format}: pos {ordinal}, {field} tidak tiba utuh (berkas: {original}, daftar kuantitas: {written})",
+      "fail_export": "Ekspor ke {format}: pos {ordinal}, {field} tidak keluar utuh (daftar kuantitas: {original}, berkas: {written})",
+      "suggestion": "Buka laporan pertukaran berkas ini, perbaiki barisnya atau sumbernya, lalu ulangi pertukaran"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Item {ordinal} belum memiliki DIN 276 KG",
+      "suggestion": "Tetapkan kelompok biaya DIN 276 tiga digit (misalnya 330 untuk dinding)"
+    },
+    "valid_cost_group": {
+      "fail": "Kode DIN 276 '{code}' tidak valid pada item {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Item {ordinal}: KG {child} tidak berada di bawah KG induk {parent} (awalan yang diharapkan '{prefix}')",
+      "suggestion": "Pindahkan item ke induk yang benar atau sesuaikan kode KG dengan hierarki induk ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "Kelompok KG {group} - {group_name} tidak ada dalam daftar kuantitas",
+      "suggestion": "Tambahkan item untuk KG {group} ({group_name}) agar cakupan lengkap"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Nomor urut '{ordinal}' tidak sesuai dengan GAEB OZ-Maske file ini",
+      "suggestion": "Gunakan OZ-Maske file, misalnya 001.001.0010 atau 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Item {ordinal}: item tingkat akhir tidak memiliki bagian induk; hierarki GAEB LV memerlukan induk Leistungsgruppe",
+      "suggestion": "Tetapkan item ini ke bagian induk (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Item {ordinal}: Einheitspreis {rate} negatif (satuan='{unit}'); harga negatif tidak dapat ditransfer dalam GAEB",
+      "zero": "Item {ordinal}: Einheitspreis adalah 0.00 (satuan='{unit}'); pastikan ini harga nol yang ditawarkan, bukan harga yang belum diisi",
+      "suggestion": "Berikan Einheitspreis positif, atau tandai item sebagai Bedarfsposition (lingkup opsional) atau lumpsum (satuan='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Bagian tingkat atas '{ordinal}' tidak memiliki kode GAEB Leistungsbereich (diharapkan kode bidang pekerjaan tiga digit, misalnya '012')",
+      "suggestion": "Tambahkan kode bidang pekerjaan tiga digit (Leistungsbereich) ke bagian, misalnya '012' untuk pekerjaan tanah, '013' untuk pasangan dinding"
+    },
+    "quantity_decimals": {
+      "fail": "Item {ordinal}: kuantitas {quantity} memiliki {decimals} angka desimal; konvensi GAEB X83 membatasi hingga 3",
+      "suggestion": "Bulatkan kuantitas hingga paling banyak 3 angka desimal sesuai GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Item {ordinal} adalah item cadangan tanpa total: jumlah {total} ditampilkan tetapi tidak dihitung dalam total mana pun",
+      "suggestion": "Berikan terpisah jika pemberi kerja memanggilnya; menurut GAEB item ini di luar nilai penawaran"
+    },
+    "ordinal_changed": {
+      "fail": "Item {ordinal}: OZ berubah dari file sumber ({source}); pemberi kerja mencocokkan penawaran berdasarkan OZ",
+      "suggestion": "Pulihkan OZ asli agar penawaran dan rujukan pemberi kerja cocok"
+    },
+    "unit_exportable": {
+      "fail": "Item {ordinal}: satuan '{unit}' tidak muat di kolom GAEB QU 4 karakter dan akan terpotong saat ekspor",
+      "suggestion": "Gunakan kode satuan GAEB maksimal 4 karakter (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Item {ordinal}: teks pendek berisi {length} karakter; ekspor GAEB memotongnya menjadi 70",
+      "suggestion": "Persingkat teks pendek menjadi 70 karakter dan simpan detail di teks panjang"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Item {ordinal} belum memiliki kode elemen NRM",
+      "suggestion": "Tetapkan kode elemen NRM 1/2 (misalnya 2.6.1 untuk dinding luar)"
+    },
+    "valid_element": {
+      "fail": "Kode NRM '{code}' tidak valid pada item {ordinal}"
+    },
+    "completeness": {
+      "fail": "Kelompok NRM {group} - {group_name} tidak ada dalam daftar kuantitas",
+      "suggestion": "Tambahkan item untuk kelompok NRM {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Rencana biaya tidak menyatakan tanggal dasar berlakunya harga",
+      "suggestion": "Catat tanggal dasar pada daftar kuantitas. Tanpanya, tidak dapat ditentukan apakah harga sudah usang atau berapa inflasi yang masih perlu ditambahkan"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Rencana biaya tidak menyebutkan tahap desain yang menjadi dasar penyusunannya",
+      "suggestion": "Catat tahapnya. Akurasi yang dapat diharapkan dari rencana biaya ditentukan oleh tahap penyusunannya; menyembunyikan tahap menimbulkan harapan yang keliru"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Rencana biaya tidak memuat biaya pendahuluan kontraktor utama, baik sebagai kelompok {group} maupun baris tambahan",
+      "overheads_and_profit": "Rencana biaya tidak memuat biaya umum dan laba kontraktor utama, baik sebagai kelompok {group} maupun baris tambahan",
+      "suggestion": "Tambahkan sebagai elemen kelompok NRM atau baris tambahan pada pekerjaan terukur. Keduanya benar; menghilangkannya membuat biaya pekerjaan tidak mencerminkan biaya sebenarnya"
+    },
+    "risk_allowance_present": {
+      "fail": "Rencana biaya tidak memuat cadangan risiko",
+      "suggestion": "Tambahkan cadangan risiko sebagai kelompok NRM 13 atau baris biaya tak terduga. Rencana tanpa cadangan risiko menyajikan satu angka estimasi seolah pasti"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Item {ordinal} belum memiliki kode MasterFormat",
+      "suggestion": "Tetapkan kode MasterFormat (misalnya 03 30 00 untuk pekerjaan beton cor di tempat)"
+    },
+    "valid_division": {
+      "fail": "Kode MasterFormat '{code}' tidak valid pada item {ordinal}",
+      "suggestion": "Gunakan format MasterFormat enam digit: XX XX XX (misalnya 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Divisi {division} - {division_name} tidak ada dalam daftar kuantitas",
+      "suggestion": "Tambahkan item untuk Divisi {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki kode SINAPI",
+      "suggestion": "Tetapkan kode komposisi SINAPI (misalnya 87878 untuk beton C30)"
+    },
+    "valid_code": {
+      "fail": "Kode SINAPI '{code}' tidak valid pada item {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Item {ordinal} belum memiliki bagian NBR 12721",
+      "suggestion": "Tandai item dengan bagian NBR 12721 (S1 = pekerjaan pendahuluan, S2 = struktur bawah, ..., S11 = pekerjaan pelengkap)"
+    },
+    "valid_section": {
+      "fail": "Bagian NBR 12721 '{code}' pada item {ordinal} bukan salah satu dari S1..S11",
+      "suggestion": "Gunakan kode S1 sampai S11 (misalnya S3 untuk struktur atas)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki kode ГЭСН/ФЕР",
+      "suggestion": "Tetapkan kode ГЭСН (misalnya 06-01-001-01 untuk beton)"
+    },
+    "valid_code": {
+      "fail": "Kode ГЭСН '{code}' tidak sesuai dengan format XX-XX-XXX-XX",
+      "suggestion": "Gunakan format NN-NN-NNN-NN (misalnya 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Item {ordinal} mengacu pada norma {code} tetapi tidak memiliki rincian sumber daya",
+      "suggestion": "Impor kuantitas tenaga kerja, alat, dan material dari norma, atau nyatakan alasan baris ini menyimpang darinya"
+    },
+    "labour_hours_present": {
+      "fail": "Item {ordinal} ({code}) memiliki rincian sumber daya tanpa jam tenaga kerja",
+      "suggestion": "Tambahkan jam-orang yang dibutuhkan norma; biaya umum dan estimasi laba dinormakan berdasarkan biaya upah dan tidak dapat dihitung tanpanya"
+    },
+    "price_level_declared": {
+      "fail": "Estimasi tidak menyebutkan tingkat harga yang digunakan dalam angkanya",
+      "suggestion": "Nyatakan tingkat harga (tanggal) dan indeks konversi yang diterapkan agar peninjau dapat memperoleh total yang sama"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Item {ordinal} belum ditetapkan ke Lot technique mana pun",
+      "suggestion": "Tetapkan Lot technique (misalnya Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Hanya {priced}/{total} item ({percent}) yang memiliki harga, di bawah ambang 80%",
+      "suggestion": "Lengkapi harga semua item sebelum pengajuan DPGF"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Nomor urut '{ordinal}' tidak sesuai dengan format ÖNORM XX.XX.XXXXA",
+      "suggestion": "Gunakan format ÖNORM B 2063 (misalnya 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Item {ordinal}: uraian terlalu singkat ({length} karakter, minimum 20)",
+      "suggestion": "Tambahkan detail pada uraian item sesuai ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki kode GB/T 50500",
+      "suggestion": "Tetapkan kode GB/T 50500 sembilan digit (misalnya 010101001)"
+    },
+    "valid_code": {
+      "fail": "Kode GB/T 50500 '{code}' tidak valid; diharapkan 9 atau 12 digit atau kode tambahan seperti 01B001"
+    },
+    "code_unique": {
+      "fail": "Kode item '{code}' dipakai lebih dari sekali dalam subproyek yang sama"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki kode CPWD/DSR",
+      "suggestion": "Tetapkan referensi item CPWD DSR (misalnya 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Satuan '{unit}' pada item {ordinal} tidak sesuai standar IS 1200",
+      "suggestion": "Gunakan satuan standar IS 1200: m, m2, m3, kg, nos, rm, dan sebagainya"
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Item {ordinal} tidak memiliki kode item Hungaria",
+      "invalid": "Kode '{code}' pada item {ordinal} tidak cocok dengan kedua sistem urutan item",
+      "suggestion": "Pekerjaan gedung menggunakan MA-CC-SS-II (bab 01 sampai 17), sedangkan pekerjaan infrastruktur menggunakan nomor item enam atau tujuh digit dari kamus kode proyek"
+    },
+    "chapter_recognised": {
+      "fail": "Bab {chapter} pada item {ordinal} bukan salah satu dari tujuh belas bab dalam urutan item"
+    },
+    "material_fee_split": {
+      "fail": "Item {ordinal}: material {material} ditambah biaya pekerjaan {fee} tidak sama dengan harga {rate}",
+      "suggestion": "Perbaiki harga satuan material dan biaya pekerjaan, atau harga total, agar rinciannya sesuai"
+    },
+    "item_number_unique": {
+      "fail": "Nomor item {number} digunakan pada {count} item, padahal harus mengidentifikasi satu item",
+      "suggestion": "Berikan nomor item proyek tersendiri pada setiap item sebelum daftar kuantitas dikirim ke klien"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Kode '{code}' pada item {ordinal} tidak menunjukkan daftar harga asalnya",
+      "suggestion": "Kode voce resmi diawali wilayah dan tahun edisi daftar harganya, misalnya TOS25_01.A03.001.001 (Toscana 2025). Salin kode persis seperti tercetak pada daftar regional, impor baris dari daftar, atau beri nomor harga baru NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Item {ordinal} tidak mencantumkan prezzario voce",
+      "suggestion": "Pilih baris dari daftar harga regional yang diimpor atau tandai sebagai nuovo prezzo (NP) yang didukung analisis harga"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Daftar kuantitas tidak memuat baris terpisah untuk biaya keselamatan yang tidak terkena diskon tender",
+      "suggestion": "Tambahkan oneri della sicurezza sebagai bagian atau baris tambahan tersendiri, dengan harga dari bab keselamatan pada daftar harga atau rencana keselamatan"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Item {ordinal} ({code}) tidak menyatakan porsi tenaga kerjanya",
+      "suggestion": "Ambil incidenza della manodopera dari daftar harga atau tambahkan sumber daya tenaga kerja agar biaya tenaga kerja dapat dinyatakan terpisah dalam tender"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Harga daftar regional sudah mencakup biaya umum (13–17%) dan laba (10%). Menerapkannya kembali menaikkan total sekitar {percent}%.",
+      "suggestion": "Hapus tambahan biaya umum dan laba dari daftar kuantitas ini, atau pertahankan hanya pada baris yang dihargai berdasarkan analisis sendiri (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Item {ordinal} tidak menyebutkan bab deviz general",
+      "suggestion": "Tempatkan baris pada bab dan subbab HG 907/2016 yang sesuai, misalnya 4.1 untuk pekerjaan konstruksi dan instalasi atau 5.1 untuk organisasi lokasi kerja"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Kode deviz '{code}' pada item {ordinal} bukan bab atau subbab deviz general",
+      "suggestion": "Gunakan kode dari bab 1 sampai 6 deviz general HG 907/2016, seperti 1.2, 2, 3.5, 4.1, 5.1, atau 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Item {ordinal} tidak mencantumkan artikel daftar harga terpadu (ΝΕΤ)",
+      "suggestion": "Sebutkan artikel ΝΕΤ yang menjadi dasar harga baris, misalnya ΟΙΚ 32.01.06, atau ΝΑΟΙΚ untuk artikel baru"
+    },
+    "net_article_valid": {
+      "invalid": "Artikel '{code}' pada item {ordinal} tidak berbentuk artikel ΝΕΤ",
+      "chapter": "Artikel '{code}' pada item {ordinal} diawali bab {chapter}, yang tidak ada dalam daftar harga pekerjaan gedung",
+      "suggestion": "Tuliskan awalan daftar dan nomor artikel, misalnya ΟΙΚ 38.20.02, ΟΔΟ Α-2, atau ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Item {ordinal} tidak menyebutkan bab estimasi ringkasan",
+      "suggestion": "Tempatkan baris pada babnya dalam зведений кошторисний розрахунок, 1 sampai 12; pekerjaan gedung objek utama berada pada bab 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Bab {chapter} pada item {ordinal} bukan salah satu dari dua belas bab estimasi ringkasan",
+      "suggestion": "Gunakan nomor bab 1 sampai 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki nomor poz birim fiyat",
+      "suggestion": "Tetapkan nomor poz Bayındırlık (misalnya 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Poz '{code}' bukan nomor buku harga satuan saat ini (XX.XXX.XXXX) maupun nomor lama (XX.XXX/X)",
+      "suggestion": "Gunakan nomor dalam buku, misalnya 15.140.1002, atau 04.013/1 pada kontrak lama; beri nomor item hasil analisis sendiri sebagai ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' pada posisi {ordinal} diawali {chapter}, yang bukan bab dari daftar harga satuan mana pun yang dikenal pemeriksaan ini",
+      "suggestion": "Buku Kementerian menomori pekerjaan bangunan 15, instalasi mekanikal 25 dan instalasi elektrikal 35, harga sumber daya di bawah 10 dan analisis alat di bawah 19. Periksa nomor terhadap daftar asalnya, atau beri nomor ÖZEL-1 pada item Anda sendiri"
+    },
+    "unit_recognised": {
+      "fail": "Satuan '{unit}' pada posisi {ordinal} bukan satuan yang dipakai daftar harga satuan untuk mengukur",
+      "suggestion": "Gunakan satuan yang diberikan daftar untuk item tersebut, misalnya m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' diukur dalam {count} satuan berbeda pada RAB ini ({units})",
+      "suggestion": "Nomor poz didefinisikan dalam satu satuan. Samakan baris ke satuan daftar, atau beri pekerjaan yang berbeda nomornya sendiri"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' dihargai dengan {count} harga satuan berbeda pada RAB ini ({rates})",
+      "suggestion": "Satu nomor poz memiliki satu harga satuan dalam RAB. Gunakan satu harga, atau beri nomor terpisah pada item yang berbeda sebagai item sendiri"
+    },
+    "own_item_analysed": {
+      "fail": "Item sendiri '{code}' pada posisi {ordinal} tidak memiliki analisis harga",
+      "suggestion": "Item yang tidak ada dalam daftar dihargai dengan analisisnya sendiri. Tambahkan sumber daya tenaga kerja, bahan dan alat di bawah baris, atau tulis analisis pada catatan"
+    },
+    "profit_overhead_once": {
+      "fail": "Keuntungan dan biaya umum kontraktor diterapkan pada {count} baris, total {total} persen, melebihi satu kali {limit} persen",
+      "suggestion": "Angka 25 persen ditambahkan sekali. Pertahankan satu baris, dan hapus seluruhnya bila harganya adalah harga satuan terbit yang sudah memuatnya"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "BoQ ini dihargai dengan harga satuan yang dipublikasikan, yang sudah mencakup laba kontraktor dan biaya umum, namun tetap ditambahkan lagi ({percent} persen)",
+      "suggestion": "Hapus baris laba dan biaya umum dari BoQ ini, atau nonaktifkan pengaturan „Harga adalah harga satuan yang dipublikasikan“ jika tarif Anda tidak termasuk keduanya"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Poz '{code}' pada item {ordinal} diukur dalam '{unit}', tetapi buku harga satuan yang terpasang mendefinisikannya dalam '{book_unit}'",
+      "suggestion": "Satu nomor poz didefinisikan dalam satu satuan. Ukur baris dalam satuan buku, atau beri nomor tersendiri pada pekerjaan yang berbeda sebagai item Anda sendiri (ÖZEL-1)",
+      "not_installed": "Basis harga satuan nasional ({region}) belum terpasang, sehingga satuan dan harga {count} nomor poz tidak dicocokkan dengan buku terbitan. Muat dari halaman impor basis data biaya",
+      "unavailable": "Basis harga satuan nasional ({region}) tidak dapat dibaca, sehingga satuan dan harga {count} nomor poz tidak dicocokkan dengan buku terbitan"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' pada item {ordinal}: harga {rate} lebih rendah {percent} persen dari harga terbitan {published} di buku harga satuan yang terpasang",
+      "above": "Poz '{code}' pada item {ordinal}: harga {rate} lebih tinggi {percent} persen dari harga terbitan {published} di buku harga satuan yang terpasang",
+      "fail": "Selisih itu melebihi batas {limit} persen yang ditetapkan untuk pemeriksaan ini",
+      "suggestion": "Perbandingan memakai basis harga satuan yang terpasang di sini, yang tidak mencatat tahun bukunya. Harga terbitan bab bangunan, mekanikal, dan elektrikal sudah memuat {markup} persen keuntungan kontraktor dan biaya umum. Harga di bawah harga terbitan lazim setelah diskon tender; pastikan selisihnya disengaja",
+      "repriced": "Basis harga satuan nasional ({region}) dialihkan ke pasar atau mata uang lain, sehingga harga tidak dibandingkan dengan harga terbitan. Kembalikan basis ke pasar asalnya untuk menjalankan pemeriksaan ini",
+      "currency_differs": "Harga pada {count} baris dalam {currency} sedangkan buku harga satuan dalam {book_currency}, sehingga tidak dibandingkan dengan harga terbitan",
+      "currency_unknown": "Mata uang {count} baris tidak tercatat, sehingga harganya tidak dibandingkan dengan harga terbitan dalam {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Baris pajak '{line}' mengenakan KDV sebesar {rate} persen, yang bukan tarif yang ditetapkan hukum Turki; KDV adalah 20, 10 atau 1 persen",
+      "fail_superseded": "Baris pajak '{line}' mengenakan KDV sebesar {rate} persen, tarif yang telah diganti pada 10 Juli 2023; KDV kini 20, 10 atau 1 persen",
+      "suggestion": "Atur baris KDV ke 20 persen, atau ke 10 atau 1 persen bila pasokan memenuhi syarat, atau ke 0 untuk pasokan yang dibebaskan"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki kode 積算",
+      "suggestion": "Tetapkan kode item 積算基準"
+    },
+    "metric_units": {
+      "fail": "Satuan '{unit}' pada item {ordinal} tidak standar",
+      "suggestion": "Gunakan satuan metrik standar: m, m2, m3, kg, t, 式, dan sebagainya"
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Item {ordinal} belum memiliki kode konsep FIEBDC-3",
+      "suggestion": "Tetapkan kode FIEBDC-3 (misalnya E04CM040 atau 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Kode FIEBDC-3 '{code}' tidak valid pada item {ordinal}",
+      "suggestion": "Gunakan format alfanumerik FIEBDC-3 (misalnya E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Item {ordinal} memiliki APU yang belum lengkap; komponen biaya yang hilang: {missing}",
+      "suggestion": "Tambahkan komponen biaya langsung (costo directo: tenaga kerja, material, mesin) yang belum ada ke analisis harga satuan"
+    },
+    "iva_rate_valid": {
+      "fail": "Item {ordinal} memiliki tarif IVA {rate} yang tidak valid; IVA Meksiko adalah 16, 8 (wilayah perbatasan), atau 0 persen",
+      "suggestion": "Tetapkan tarif IVA ke 16 persen (standar), 8 persen (wilayah perbatasan), atau 0 persen"
+    },
+    "subcontract_retencion": {
+      "fail": "Item subkontrak {ordinal} tidak mencatat apakah pemotongan IVA/ISR berlaku",
+      "suggestion": "Catat pemotongan IVA dan ISR untuk baris subkontrak, atau tandai bahwa tidak ada yang berlaku"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Data penerbit CFDI belum lengkap untuk ekspor tender; yang hilang: {missing}",
+      "invalid_rfc": "RFC '{rfc}' bukan RFC CFDI yang valid (12 karakter untuk perusahaan, 13 untuk individu)",
+      "suggestion": "Tetapkan RFC penerbit, regimen fiscal, dan uso CFDI dalam profil proyek untuk penagihan CFDI 4.0"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Simpul yang mengubah data tanpa gerbang persetujuan: {nodes}",
+      "suggestion": "Tambahkan gerbang Validasi atau Persetujuan Manusia pada setiap jalur dari simpul pemicu/AI ke setiap simpul penulisan sebelum menerbitkan."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Pengembangan memerlukan rekening escrow aktif untuk regulator '{regulator}'",
+      "suggestion": "Buka rekening escrow di bank berlisensi regulator melalui Kepatuhan → Rekening escrow"
+    },
+    "escrow_iban_valid": {
+      "fail": "Rekening escrow {account}: IBAN '{iban}' gagal dalam pemeriksaan struktur ISO 13616",
+      "suggestion": "Perbaiki IBAN: kode negara, panjang, dan checksum harus sesuai ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Rekening escrow {account}: saldo buku besar {ledger} berbeda {drift} dari jumlah transaksi {transactions}",
+      "suggestion": "Rekonsiliasi rekening escrow; selidiki penerimaan yang belum dicatat atau debit yang hilang"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Kontrak {contract}: jumlah porsi kepemilikan adalah {total}% (harus tepat 100%)",
+      "suggestion": "Sesuaikan persentase para pihak agar berjumlah 100.00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Kontrak {contract}: total angsuran {instalments} berbeda dari nilai kontrak {contract_value} (selisih {drift})",
+      "suggestion": "Seimbangkan ulang jadwal pembayaran agar jumlah angsuran sama dengan total kontrak"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Reservasi {reservation}: waktu kedaluwarsa {expires} bukan di masa depan",
+      "suggestion": "Perpanjang reservasi atau ubah status menjadi kedaluwarsa/dibatalkan"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Perjanjian komisi {agreement}: {issue}",
+      "suggestion": "Gunakan persentase antara 0.1% dan 15%, jumlah tetap, atau jenjang tarif yang tidak kosong"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Matriks harga {matrix}: pengali {multiplier} pada aturan '{factor}' berada di luar [-0.50, 2.00]",
+      "suggestion": "Batasi penyesuaian antara -50% dan +200% untuk menghindari harga kavling yang tidak realistis"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Rekening escrow {account}: dana yang dicairkan {released} melebihi batas {cap} (progres tersertifikasi {progress}% dari dana yang terkumpul)",
+      "suggestion": "Tahan pencairan berikutnya hingga sertifikat progres berikutnya, atau catat sertifikat yang menaikkan progres"
+    },
+    "broker_licence_default_label": "lisensi broker",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Broker {broker} tidak memiliki {label} yang berlaku pada {date} untuk {deal}",
+      "suggestion": "Catat lisensi yang mencakup tanggal transaksi, atau alihkan transaksi ke broker berlisensi"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{label} broker {broker} berakhir pada {date}, dalam {days} hari",
+      "suggestion": "Perpanjang lisensi sebelum berakhir dan perbarui catatan lisensi"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Item {ordinal} '{description}' ({amount}) sudah diberi harga di RAB, tetapi tidak ada aktivitas yang memuatnya, sehingga biayanya tidak ada di jadwal",
+      "suggestion": "Isi volume pada item atau hubungkan ke sebuah aktivitas, lalu buat ulang jadwal."
+    },
+    "cost_reconciliation": {
+      "fail": "Jadwal memuat {planned} dari {bill} RAB: {difference} pekerjaan yang sudah diberi harga tidak ada di aktivitas mana pun",
+      "suggestion": "Periksa item yang dicantumkan pemeriksaan cakupan, lalu buat ulang jadwal."
+    },
+    "duration_vs_norm": {
+      "fail": "Aktivitas '{activity}' berlangsung {duration} hari kerja, sedangkan koefisien tenaga kerja dan alat memberi {norm}",
+      "suggestion": "Periksa volume, regu, dan jam koefisien item, atau durasi yang diubah manual."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Aktivitas '{activity}' tidak memiliki hubungan {ends} (ujung terbuka / aktivitas terputus)",
+      "both": "pendahulu atau penerus",
+      "predecessor": "pendahulu",
+      "successor": "penerus",
+      "suggestion": "Hubungkan aktivitas ke jaringan dengan hubungan pendahulu dan penerus, atau tetapkan sebagai tonggak awal/akhir"
+    },
+    "negative_lag": {
+      "fail": "Hubungan {predecessor} -> {successor} menggunakan jeda negatif ({lag} hari), yaitu lead yang mendistorsi jalur kritis",
+      "suggestion": "Ganti lead dengan aktivitas eksplisit atau hubungan SS/FF agar urutan tetap dapat dipertanggungjawabkan"
+    },
+    "excessive_lag": {
+      "fail": "Hubungan {predecessor} -> {successor} memiliki jeda {lag} hari, melebihi ambang {threshold} hari",
+      "suggestion": "Modelkan waktu tunggu sebagai aktivitas tersendiri (pengadaan, perawatan beton, persetujuan) agar dapat memiliki status dan diperhitungkan dalam pemerataan sumber daya"
+    },
+    "hard_constraints": {
+      "fail": "Aktivitas '{activity}' memiliki batas tanggal kaku ({constraint}) yang mengesampingkan logika jaringan",
+      "suggestion": "Gunakan batas lunak (mulai tidak lebih awal dari) atau tentukan tanggal melalui logika agar aktivitas dapat bergeser saat pendahulunya terlambat"
+    },
+    "negative_float": {
+      "fail": "Aktivitas '{activity}' memiliki kelonggaran total negatif ({float} hari), sehingga jadwal tidak dapat dicapai dengan hubungan yang ada",
+      "suggestion": "Atur ulang urutan pekerjaan, longgarkan batas kaku, atau tambahkan rencana pemulihan terdokumentasi agar kelonggaran kembali nol atau lebih"
+    },
+    "high_float": {
+      "fail": "Aktivitas '{activity}' memiliki kelonggaran total sangat tinggi ({float} hari), melebihi ambang {threshold} hari",
+      "suggestion": "Periksa hubungan penerus yang hilang; kelonggaran tinggi biasanya berarti aktivitas hanya terhubung lemah ke jaringan"
+    },
+    "missing_duration": {
+      "fail": "Aktivitas '{activity}' memiliki durasi tidak valid ({duration} hari) untuk tugas yang bukan tonggak",
+      "suggestion": "Tetapkan durasi hari kerja positif, atau tandai baris sebagai tonggak jika memang merupakan peristiwa berdurasi nol"
+    },
+    "duration_on_project_week": {
+      "fail": "Aktivitas '{activity}' tersimpan sebagai {stored} hari kerja, dengan hitungan Senin–Jumat dari {start} hingga {end}; menurut minggu kerja proyek {calendar}, tanggal tersebut berisi {expected}",
+      "suggestion": "Simpan ulang tanggal aktivitas agar durasi dihitung menurut minggu kerja proyek, atau masukkan durasinya secara sengaja"
+    },
+    "dates_match_source": {
+      "fail": "{activity} selesai dengan selisih {days} hari dari tanggal selesai di berkas impor ({source}).",
+      "suggestion": "Bandingkan tanggal hasil hitung ulang dengan berkas sumber, lalu terima atau pulihkan tanggal sumber."
+    },
+    "constraint_date_missing": {
+      "fail": "Aktivitas '{activity}' memiliki kendala {constraint} tetapi tanpa tanggal kendala, sehingga kendala diabaikan.",
+      "suggestion": "Masukkan tanggal kendala atau hapus kendalanya."
+    },
+    "constraint_conflict": {
+      "fail": "Aktivitas '{activity}' dibatasi oleh {constraint} pada {date}, tetapi pendahulunya hanya mengizinkannya {days} hari lebih lambat.",
+      "suggestion": "Geser tanggal kendala, persingkat rantai pendahulu, atau terima float negatif."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} dihitung untuk kuantitas {planned}, RAB sekarang berisi {current}.",
+      "suggestion": "Simpan item lagi untuk menghitung ulang durasi, atau ketik durasi untuk menguncinya."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Lembar {sheet} tercantum pada indeks gambar tetapi tidak ada dalam kumpulan yang diunggah",
+      "suggestion": "Unggah lembar yang hilang atau konfirmasikan bahwa lembar tersebut ditarik dari penerbitan"
+    },
+    "extra": {
+      "fail": "Lembar {sheet} ada dalam kumpulan yang diunggah tetapi tidak tercantum pada indeks gambar",
+      "suggestion": "Tambahkan ke indeks atau register penerbitan, atau hapus lembar yang tidak semestinya ada"
+    },
+    "revision_mismatch": {
+      "fail": "Lembar {sheet} berada pada revisi {actual_rev}, tetapi indeks mengharapkan {expected_rev}",
+      "suggestion": "Terbitkan revisi yang diharapkan atau perbarui indeks ke revisi terkini"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Pesanan pembelian ini tidak memiliki baris, sehingga nilai komitmennya tidak diperhitungkan",
+      "suggestion": "Tambahkan item pesanan sebelum menyetujui pesanan pembelian"
+    },
+    "po_line_amount": {
+      "fail": "Total baris {line} adalah {actual}, tetapi kuantitas dikali harga satuan adalah {expected}",
+      "suggestion": "Perbaiki kuantitas, harga satuan, atau jumlah baris agar ketiganya sesuai"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Subtotal adalah {actual}, tetapi jumlah seluruh baris adalah {expected}",
+      "suggestion": "Hitung ulang subtotal dari baris yang ada"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Total adalah {actual}, tetapi subtotal ditambah pajak adalah {expected}",
+      "suggestion": "Hitung ulang total agar sesuai dengan subtotal ditambah pajak"
+    },
+    "po_no_negative_line": {
+      "fail": "Baris {line} memiliki kuantitas yang tidak positif atau harga satuan negatif",
+      "suggestion": "Buat nota kredit untuk pembalikan, bukan baris negatif"
+    },
+    "po_currency_set": {
+      "fail": "Pesanan pembelian ini tidak memiliki mata uang, sehingga nilainya tidak dapat diagregasi atau dibayar",
+      "suggestion": "Tetapkan mata uang, biasanya yang digunakan proyek"
+    },
+    "po_vendor_assigned": {
+      "fail": "Pesanan pembelian ini tidak menyebutkan pemasok",
+      "suggestion": "Pilih pemasok sebelum menyetujui komitmen"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Persentase retensi {percent}% berada di luar rentang wajar 0 hingga {max}%",
+      "suggestion": "Masukkan retensi sebagai persentase, misalnya 5 untuk lima persen"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Pengiriman ditetapkan pada {delivery}, sebelum tanggal penerbitan {issue}",
+      "suggestion": "Pindahkan tanggal pengiriman ke tanggal penerbitan atau setelahnya"
+    },
+    "po_line_cost_coded": {
+      "fail": "Baris {line} tidak memiliki WBS, kategori biaya, atau baris biaya, sehingga tidak muncul dalam rincian biaya",
+      "suggestion": "Tetapkan kode biaya agar komitmen dilaporkan terhadap anggaran"
+    },
+    "invoice_within_order": {
+      "fail": "Faktur {invoice} melebihi sisa terbuka {remaining} pada pesanan {po} sebesar {excess}",
+      "suggestion": "Periksa faktur terhadap pesanan; jika tambahan telah disepakati, catat sebagai perubahan pesanan sebelum menyetujui"
+    },
+    "invoice_quantity_received": {
+      "fail": "Baris {line} akan difakturkan dengan total kuantitas {invoiced}, tetapi yang diterima baru {received}",
+      "suggestion": "Tunggu surat jalan atau konfirmasikan penerimaan barang sebelum menyetujui kuantitas ini"
+    },
+    "invoice_value_received": {
+      "fail": "Pada pesanan {po}, total faktur akan menjadi {invoiced}, tetapi nilai barang yang diterima hanya {received} berdasarkan harga pesanan",
+      "suggestion": "Tunggu surat jalan atau konfirmasikan penerimaan barang sebelum menyetujui jumlah ini"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Baris {line} meminta {quantity}, tetapi baris permintaan material harus memiliki kuantitas di atas nol",
+      "suggestion": "Masukkan kuantitas yang dibutuhkan, atau hapus barisnya"
+    },
+    "requisition_source_unit": {
+      "fail": "Baris {line} memakai satuan {unit}, tetapi salah satu sumber BOQ-nya memakai {source_unit}",
+      "suggestion": "Gunakan satuan sumber daya BOQ, atau pisahkan baris agar setiap satuan berdiri sendiri"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Tanggal dibutuhkan {date} sudah lewat (hari ini {today})",
+      "suggestion": "Tetapkan tanggal material benar-benar dibutuhkan di lokasi proyek"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Pemasok {vendor} tidak ada di daftar pemasok",
+      "suggestion": "Pilih pemasok dari daftar pemasok"
+    },
+    "requisition_vendor_active": {
+      "fail": "Pemasok {vendor} tidak aktif di daftar pemasok, sehingga tidak ada yang bisa dipesan darinya",
+      "suggestion": "Pilih pemasok yang aktif, atau aktifkan kembali pemasok ini di daftar pemasok terlebih dahulu"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Permintaan material {req} tidak menyebut pemasok, padahal pesanan pembelian membutuhkannya",
+      "suggestion": "Pilih pemasok dari daftar pemasok sebelum mengonversi"
+    },
+    "requisition_single_currency": {
+      "fail": "Permintaan material {req} memiliki baris berharga dalam {currencies}, tetapi satu pesanan pembelian hanya memuat satu mata uang",
+      "suggestion": "Beri harga semua baris dalam satu mata uang, atau pisahkan baris ke permintaan material yang berbeda"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Baris {line} tidak terhubung ke baris biaya, sehingga pesanannya tidak akan tampil sebagai komitmen terhadap anggaran",
+      "suggestion": "Buat baris dari BOQ, atau hubungkan ke baris biaya sebelum memesan"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Baris {line} diberi harga dalam {currency}, tetapi ambang nilai persetujuan ditetapkan dalam {band_currency}, sehingga nilainya tidak dapat menentukan penyetuju",
+      "suggestion": "Beri harga baris dalam mata uang ambang nilai, atau pindahkan ke permintaan terpisah"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Baris {line} tidak memiliki harga, sehingga dihitung nol dalam nilai yang menentukan siapa yang menyetujui permintaan ini",
+      "suggestion": "Masukkan biaya satuan untuk baris sebelum mengirim"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Baris {line} menyarankan pemasok {vendor}, yang tidak ada di daftar pemasok",
+      "suggestion": "Pilih pemasok yang disarankan dari daftar pemasok, atau hapus sarannya"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Baris {line} menyarankan {vendor}, pemasok yang tidak aktif di daftar pemasok",
+      "suggestion": "Sarankan pemasok yang aktif, atau serahkan pilihan kepada bagian pembelian"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "Sumber BOQ pada baris {line} menyarankan {count} pemasok yang berbeda",
+      "suggestion": "Pilih satu pemasok untuk baris ini, atau pecah baris agar setiap pemasok punya barisnya sendiri"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Baris {line} menyarankan {vendor}, tetapi permintaan pembelian akan dipesan dari pemasok lain",
+      "suggestion": "Pastikan pemasok yang dipilih bisa memasok baris ini, atau pesan secara terpisah"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Baris {line} dibutuhkan pada {date}, tanggal yang sudah lewat (hari ini {today})",
+      "suggestion": "Isi tanggal material benar-benar dibutuhkan di lokasi proyek"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Baris {line} direncanakan untuk aktivitas yang dimulai {anchor}, tetapi aktivitas kini dimulai {start}",
+      "suggestion": "Cocokkan tanggal dibutuhkan baris dengan jadwal terkini dan ubah jika perlu"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Pembuat permintaan {req} juga merupakan penyetuju nomor {step} yang ditunjuk",
+      "suggestion": "Tunjuk penyetuju lain untuk langkah itu, agar keputusan diambil orang selain pemohon"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Baris {line} memiliki {ordered} {unit} pada pesanan, melebihi {requested} {unit} yang diminta",
+      "suggestion": "Periksa apakah kelebihan kuantitas disengaja, atau kurangi baris pesanan"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Pesanan {order} memuat baris {line} dalam {unit}, yang tidak dapat dikonversi ke satuan baris {line_unit}",
+      "suggestion": "Perbaiki satuan pada baris pesanan agar kuantitasnya terhitung sebagai dipesan"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Baris {line} meminta {quantity} {unit}, tetapi sumber BOQ-nya berjumlah {sources} {unit}",
+      "suggestion": "Atur kuantitas sama dengan jumlah sumbernya, atau hapus sumber yang tidak dicakup baris ini"
+    },
+    "requisition_over_allocated": {
+      "fail": "Baris {line} mengklaim {excess} {unit} lebih dari yang dibutuhkan BOQ ({demand} {unit} seluruhnya, {covered} {unit} di antaranya sudah ditahan permintaan lain)",
+      "suggestion": "Kurangi kuantitasnya, atau tulis alasan di baris jika kelebihan itu disengaja"
+    },
+    "receipt_certificate_present": {
+      "fail": "Baris {line} dipesan dengan {required}, tetapi pengiriman membawa {delivered}",
+      "suggestion": "Lampirkan sertifikat yang diminta pesanan, atau tolak baris ini sampai pemasok mengirimkannya"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Sertifikat {certificate} pada baris {line} untuk batch {certificate_batch}, tetapi yang diterima batch {batch}",
+      "suggestion": "Periksa nomor batch atau heat pada material, lalu minta sertifikat batch yang diterima kepada pemasok"
+    },
+    "receipt_route_approved": {
+      "fail": "Bukti penerimaan barang {receipt} untuk pesanan {po} masih dalam alur persetujuan dan belum disetujui",
+      "suggestion": "Tunggu alur persetujuan bukti penerimaan barang selesai sebelum mencairkan pembayaran"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Inspeksi masuk untuk bukti penerimaan barang {receipt} pada pesanan {po} belum lulus",
+      "suggestion": "Selesaikan inspeksi, atau catat alasan material boleh dibayar sebelum inspeksi selesai"
+    },
+    "po_line_budget_line": {
+      "fail": "Baris {line} belum dibebankan ke baris anggaran (kode biaya dan jenis biaya)",
+      "suggestion": "Pilih baris anggaran yang diikat oleh baris ini"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Baris {line} dibebankan ke baris anggaran berkategori \"{category}\", yang bukan jenis biaya",
+      "suggestion": "Bebankan baris ke baris anggaran jenis upah, material, peralatan, subkontrak, atau lainnya"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Perjanjian ini tidak memiliki paket pekerjaan, sehingga tidak ada dasar lingkup untuk klaim pembayaran",
+      "suggestion": "Uraikan lingkup kontrak menjadi paket pekerjaan sebelum mengaktifkan perjanjian"
+    },
+    "package_scope_described": {
+      "fail": "Paket pekerjaan {package} memiliki nama tetapi tidak memiliki uraian pekerjaan yang dicakup",
+      "suggestion": "Tuliskan isi paket agar ada dasar untuk pembahasan perubahan di kemudian hari"
+    },
+    "agreement_value_positive": {
+      "fail": "Nilai kontrak adalah {value}, sehingga retensi dan daftar nilai pekerjaan tidak memiliki dasar perhitungan",
+      "suggestion": "Masukkan nilai kontrak yang disepakati sebelum mengaktifkan perjanjian"
+    },
+    "packages_within_value": {
+      "fail": "Nilai paket pekerjaan adalah {planned}, tetapi kontrak bernilai {total}",
+      "suggestion": "Hargai ulang paket atau naikkan nilai kontrak agar perjanjian mencakup lingkupnya sendiri"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Perjanjian berakhir pada {end}, sebelum dimulai pada {start}",
+      "suggestion": "Perbaiki tanggal mulai atau akhir agar periode kontrak berjalan maju"
+    },
+    "agreement_currency_set": {
+      "fail": "Perjanjian ini tidak memiliki mata uang, sehingga pembayarannya tidak dapat diagregasi atau dibayarkan",
+      "suggestion": "Tetapkan mata uang, biasanya yang digunakan proyek"
+    },
+    "retention_within_bounds": {
+      "fail": "Persentase retensi {percent}% berada di luar rentang wajar 0 hingga {max}%",
+      "suggestion": "Masukkan retensi sebagai persentase setiap pembayaran, bukan sebagai jumlah uang"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Asuransi subkontraktor berakhir pada {expiry}, sebelum pekerjaan dimulai pada {reference}",
+      "suggestion": "Minta sertifikat yang masih berlaku sebelum mengizinkan subkontraktor masuk ke lokasi"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Subkontrak {agreement} dan kontrak {contract} tampaknya merupakan subkontrak yang sama, sehingga keuangan mungkin menghitungnya dua kali",
+      "suggestion": "Hubungkan jika keduanya merupakan subkontrak yang sama, atau tandai sebagai berbeda"
+    },
+    "contact_linked": {
+      "fail": "Kontak person {contact} belum terhubung dengan direktori kontak, sehingga orang yang sama bisa tercatat dua kali",
+      "suggestion": "Tambahkan alamat email pada kontak person agar dapat dicocokkan dengan direktori"
+    },
+    "change_owner_linked": {
+      "fail": "Perubahan subkontrak {code} bersifat back-to-back tetapi tidak menyebut variasi atau perintah perubahan dari pemilik",
+      "suggestion": "Hubungkan perubahan pemilik yang diteruskan, atau hapus penanda back-to-back"
+    },
+    "change_amount_set": {
+      "fail": "Perubahan subkontrak {code} tidak memiliki nilai",
+      "suggestion": "Masukkan harga perubahan yang disepakati, negatif untuk pekerjaan yang dikurangi"
+    },
+    "change_within_owner_value": {
+      "fail": "Perubahan subkontrak untuk {code} berjumlah {sub_total}, lebih besar dari nilai perubahan pemilik {owner_value}",
+      "suggestion": "Periksa harga subkontraktor atau tagih selisihnya dari pemilik sebelum menyetujui"
+    },
+    "change_owner_approved": {
+      "fail": "Perubahan subkontrak {code} bersifat back-to-back, tetapi perubahan pemilik belum disetujui (status: {status})",
+      "suggestion": "Tunggu persetujuan pemilik atas perubahan sebelum menyetujui perubahan subkontrak"
+    },
+    "change_time_within_owner": {
+      "fail": "Dampak waktu subkontrak untuk {code} berjumlah {sub_days} hari, lebih dari {owner_days} hari yang diberikan pemilik",
+      "suggestion": "Periksa klaim waktu subkontraktor atau minta perpanjangan yang sepadan dari pemilik"
+    },
+    "pay_app_over_complete": {
+      "fail": "Baris {line} mencapai {percent}% dari nilai terjadwalnya setelah periode ini ({completed} dari {scheduled})",
+      "suggestion": "Turunkan jumlah periode ini atau catat alasan penagihan di atas nilai terjadwal"
+    },
+    "pay_app_line_negative": {
+      "fail": "Baris {line} akan berjumlah {completed} sampai saat ini, yaitu di bawah nol"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Permohonan pembayaran berjumlah {billed}, melebihi nilai perjanjian ditambah variasi yang disetujui sebesar {limit}"
+    },
+    "pay_app_correct": {
+      "suggestion": "Perbaiki jumlah pada permohonan pembayaran ini atau naikkan nilai perjanjian lewat variasi yang disetujui"
+    },
+    "required_documents": {
+      "fail": "Dokumen wajib: {document} ({state})",
+      "suggestion": "Lampirkan dokumen yang sudah ditandatangani dan berlaku pada perjanjian subkontrak",
+      "states": {
+        "missing": "tidak ada",
+        "unsigned": "belum ditandatangani",
+        "expired": "kedaluwarsa"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Syarat dan ketentuan",
+      "safety_agreement": "Perjanjian keselamatan",
+      "safety_plan": "Rencana keselamatan",
+      "insurance": "Asuransi",
+      "method_statement": "Metode kerja",
+      "other": "Dokumen lain"
+    },
+    "levies_reconcile": {
+      "fail": "Nilai pekerjaan dikurangi pungutan dan retensi menjadi {expected}, tetapi jumlah yang dibayar {payable}",
+      "suggestion": "Hitung ulang rincian dari ketentuan subkontrak alih-alih mengubah jumlah secara manual."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Diskon pembayaran {discount}, tetapi tarif yang disepakati atas jumlah yang dibayar menghasilkan {expected}",
+      "suggestion": "Hitung ulang diskon dari tarif yang disepakati dan jumlah yang dibayar."
+    },
+    "agreement_budget_line": {
+      "fail": "Perjanjian belum dibebankan ke baris anggaran dengan jenis biaya yang dikenal",
+      "suggestion": "Pilih baris anggaran yang diikat oleh subkontrak ini"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Dokumen pengajuan ini tidak menyebutkan peninjau, sehingga tidak masuk ke tanggung jawab siapa pun",
+      "suggestion": "Tetapkan peninjau yang harus merespons sebelum mengirim"
+    },
+    "required_date_present": {
+      "fail": "Dokumen pengajuan ini tidak memiliki tanggal dibutuhkan, sehingga tidak pernah dapat dilaporkan terlambat",
+      "suggestion": "Tetapkan tanggal tinjauan dibutuhkan berdasarkan pekerjaan yang dapat dimulai setelah dokumen ini disetujui"
+    },
+    "required_date_after_submitted": {
+      "fail": "Tinjauan jatuh tempo pada {required}, sebelum dokumen diajukan pada {submitted}",
+      "suggestion": "Pindahkan tanggal dibutuhkan ke hari kerja setelah pengajuan"
+    },
+    "review_window_sufficient": {
+      "fail": "Peninjau memiliki {days} hari, kurang dari {minimum} hari yang biasanya diperlukan untuk tinjauan",
+      "suggestion": "Sediakan masa tinjauan yang lazim atau sepakati terlebih dahulu masa yang lebih singkat dengan peninjau"
+    },
+    "spec_section_present": {
+      "fail": "Dokumen pengajuan ini tidak menyebutkan bagian spesifikasi, sehingga register tidak dapat mengelompokkannya",
+      "suggestion": "Masukkan bagian spesifikasi yang dijawab oleh dokumen ini"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Orang yang sama ({person}) menjadi peninjau sekaligus pemberi persetujuan, sehingga tidak ada pemeriksaan kedua yang independen",
+      "suggestion": "Tetapkan pemberi persetujuan yang berbeda dari peninjau"
+    },
+    "linked_scope_present": {
+      "fail": "Dokumen pengajuan ini tidak terhubung ke item lingkup mana pun, sehingga tidak pernah diagregasi ke paket",
+      "suggestion": "Hubungkan item daftar kuantitas yang dicakup dokumen ini"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Permintaan ini tidak memiliki lingkup kerja maupun uraian, sehingga pemasok tidak memiliki dasar untuk memberi harga",
+      "suggestion": "Jelaskan lingkup sebelum menerbitkan agar penawaran yang diterima dapat dibandingkan"
+    },
+    "deadline_present": {
+      "fail": "Permintaan ini tidak menyebutkan batas waktu pengajuan, sehingga penawaran tidak pernah ditutup",
+      "suggestion": "Tetapkan tanggal dan waktu terakhir penawaran harus diterima"
+    },
+    "deadline_parseable": {
+      "fail": "Batas waktu pengajuan {value} bukan tanggal yang dapat dibaca sistem, sehingga semua penawaran akan ditolak",
+      "suggestion": "Masukkan batas waktu sebagai tanggal, misalnya 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Batas waktu pengajuan {deadline} sudah lewat pada hari ini {today}, sehingga permintaan tiba dalam keadaan tertutup",
+      "suggestion": "Pindahkan batas waktu ke tanggal mendatang sebelum menerbitkan"
+    },
+    "has_recipients": {
+      "fail": "Permintaan ini tidak ditujukan kepada pemasok mana pun, sehingga penerbitan tidak memberi tahu siapa pun",
+      "suggestion": "Tambahkan pemasok yang akan menerima permintaan ini"
+    },
+    "currency_set": {
+      "fail": "Permintaan ini tidak menyebutkan mata uang, sehingga penawaran tidak dapat diperingkat satu sama lain",
+      "suggestion": "Tetapkan mata uang yang harus digunakan dalam harga penawaran"
+    },
+    "bid_currency_matches": {
+      "fail": "Penawaran {bid} dihargai dalam {bid_currency}, tetapi permintaan menggunakan {rfq_currency}",
+      "suggestion": "Minta penawar mengajukan ulang dalam mata uang permintaan atau catat konversi yang disepakati"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Penawaran {bid} memiliki jumlah {value}, yang bukan angka yang dapat diperingkat",
+      "suggestion": "Perbaiki jumlah penawaran sebelum penetapan pemenang"
+    },
+    "bids_still_valid": {
+      "fail": "Penawaran {bid} berakhir pada {expired} dan hari ini {today}, sehingga harganya tidak lagi mengikat",
+      "suggestion": "Minta penawar mengonfirmasi harga sebelum penetapan pemenang"
+    },
+    "award_has_competition": {
+      "fail": "Penetapan ini didasarkan pada {count} penawaran, kurang dari {minimum} yang diperlukan untuk perbandingan kompetitif",
+      "suggestion": "Catat alasan pembenaran penunjukan satu sumber atau undang lebih banyak penawar"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Sumber daya tidak ditemukan",
+    "project_not_found": "Proyek tidak ditemukan",
+    "vendor_not_found": "Pemasok tidak ditemukan",
+    "template_not_found": "Templat tidak ditemukan",
+    "position_not_found": "Item tidak ditemukan",
+    "boq_not_found": "Daftar kuantitas tidak ditemukan",
+    "session_not_found": "Sesi tidak ditemukan",
+    "document_not_found": "Dokumen tidak ditemukan",
+    "documents_batch_delete_referenced": "Catatan di tempat lain masih merujuk pada dokumen dalam kelompok ini. Tinjau hubungan yang akan terputus oleh penghapusan dan konfirmasikan dengan acknowledge_references.",
+    "invitation_not_found": "Undangan tidak ditemukan",
+    "agreement_not_found": "Perjanjian tidak ditemukan",
+    "rejection_not_found": "Penolakan tidak ditemukan",
+    "claim_not_found": "Klaim pembayaran progres tidak ditemukan",
+    "gaeb_x89_final_account_unsupported": "Perhitungan akhir atau perhitungan akhir sebagian belum dapat diekspor sebagai GAEB X89. Perhitungan tersebut harus menagihkan pekerjaan kumulatif dikurangi pembayaran sebelumnya, sedangkan dari klaim hanya dibuat faktur progres untuk satu periode. Ekspor klaim sebagai faktur progres.",
+    "xpwe_native_file_refused": "Ini adalah file proyek asli milik program estimasi, yang hanya dapat dibuka oleh program tersebut. Ekspor estimasi sebagai XPWE dari program estimasi Anda, lalu unggah file .xpwe.",
+    "xpwe_unreadable": "File ini tidak dapat dibaca sebagai XPWE. File mungkin rusak atau berjenis lain. Ekspor ulang estimasi sebagai XPWE dan unggah file .xpwe.",
+    "plot_not_found": "Kavling tidak ditemukan",
+    "survey_not_found": "Survei drone tidak ditemukan",
+    "diary_video_not_found": "Video harian tidak ditemukan",
+    "diary_photo_not_found": "Foto harian tidak ditemukan",
+    "bidder_not_found": "Penawar tidak ditemukan",
+    "webhook_not_found": "Webhook tidak ditemukan",
+    "submission_not_found": "Pengajuan tidak ditemukan",
+    "measurement_not_found": "Pengukuran lapangan tidak ditemukan",
+    "salescontract_not_found": "Kontrak penjualan tidak ditemukan",
+    "prompt_not_found": "Templat prompt tidak ditemukan",
+    "prequalification_not_found": "Prakualifikasi tidak ditemukan",
+    "purchase_requisition_not_found": "Permintaan pembelian tidak ditemukan",
+    "purchase_order_not_found": "Pesanan pembelian tidak ditemukan",
+    "group_not_found": "Kelompok tidak ditemukan",
+    "final_account_not_found": "Perhitungan akhir tidak ditemukan",
+    "estimate_job_not_found": "Tugas estimasi tidak ditemukan",
+    "escrow_not_found": "Transaksi escrow tidak ditemukan",
+    "commission_accrual_not_found": "Akrual komisi tidak ditemukan",
+    "baseline_not_found": "Baseline tidak ditemukan",
+    "fx_rate_set_locked": "Kurs ECB untuk {date} terkunci, sehingga penyegaran ini tidak menimpanya. Buka kunci set kurs tersebut terlebih dahulu jika harus menerima publikasi baru.",
+    "boq_locked": "Daftar kuantitas terkunci dan tidak dapat diubah. Buat revisi untuk melakukan perubahan.",
+    "boq_link_owner_locked": "Kode '{code}' ditetapkan oleh baris dalam daftar kuantitas terkunci '{bill}', dan menautkannya akan mengubah daftar tersebut. Buka kunci daftar itu terlebih dahulu atau masukkan baris dengan kode baru.",
+    "boq_budget_nothing_budgetable": "Tidak ditemukan item yang dapat dianggarkan dalam daftar kuantitas.",
+    "boq_fix_position_id_required": "position_id diperlukan untuk perbaikan ini",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' harus berupa daftar yang tidak kosong",
+    "boq_budget_requires_lock": "Daftar kuantitas harus dikunci sebelum membuat anggaran. Kunci estimasi terlebih dahulu.",
+    "boq_not_locked": "Daftar kuantitas tidak terkunci.",
+    "boq_fix_unit_required": "Parameter 'unit' yang tidak kosong diperlukan",
+    "project_access_denied": "Anda tidak memiliki akses ke proyek ini",
+    "boq_costmodel_budget_failed": "Gagal membuat baris anggaran model biaya. Modul model biaya mungkin tidak tersedia.",
+    "boq_unlock_role": "Hanya admin atau manajer yang dapat membuka kunci daftar kuantitas.",
+    "boq_bulk_all_failed": "Semua {count} item gagal validasi. Kesalahan pertama: {error}",
+    "boq_position_not_in_boq": "Item {position_id} tidak ditemukan dalam daftar kuantitas {boq_id}",
+    "boq_already_locked": "Daftar kuantitas sudah terkunci.",
+    "boq_budget_failed": "Gagal membuat baris anggaran. Modul keuangan mungkin tidak tersedia.",
+    "boq_bulk_items_required": "Daftar 'items' wajib ada dan tidak boleh kosong",
+    "boq_classification_unavailable": "Layanan klasifikasi tidak tersedia",
+    "boq_budget_no_positions": "Daftar kuantitas tidak memiliki item: tidak ada yang dianggarkan.",
+    "boq_fix_unit_rate_required": "Parameter 'unit_rate' yang tidak negatif diperlukan",
+    "levy_code_taken": "Pungutan dengan kode ini sudah ada di katalog.",
+    "role_required": "Tindakan ini memerlukan peran {role} atau lebih tinggi"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Baris {line} dalam daftar kuantitas perubahan ini tidak memiliki sumber, baik baris daftar nilai pekerjaan maupun item estimasi",
+      "suggestion": "Sebutkan baris kontrak yang terpengaruh atau item estimasi asal lingkup agar jumlahnya dapat dipertanggungjawabkan"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Estimasi utama pada permintaan ini adalah {estimate}, tetapi total daftar kuantitas yang dihargai adalah {priced}",
+      "suggestion": "Terapkan total yang sudah dihargai pada permintaan atau perbaiki daftar kuantitas agar hanya ada satu angka"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Baris {line} ditandai sebagai lingkup yang dihapus, tetapi memiliki kuantitas positif {quantity}; pengurangan dari kontrak harus berupa kuantitas negatif",
+      "added_negative": "Baris {line} ditandai sebagai lingkup tambahan, tetapi memiliki kuantitas negatif {quantity}; lingkup yang dikurangi dari kontrak adalah penghapusan, bukan penambahan",
+      "removed_needs_contract_line": "Baris {line} ditandai sebagai lingkup yang dihapus, tetapi tidak merujuk ke baris daftar nilai pekerjaan, sehingga tidak ada item kontrak yang dapat dihapus",
+      "modified_needs_contract_line": "Baris {line} ditandai sebagai lingkup yang diubah, tetapi tidak merujuk ke baris daftar nilai pekerjaan, sehingga tidak ada item kontrak yang dapat diubah",
+      "suggestion": "Perbaiki jenis perubahan atau kuantitas pada jejak sumber baris, atau sebutkan baris kontrak yang terpengaruh"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Kasus ini belum memiliki langkah, sehingga pembaca tidak memiliki alur untuk diikuti.",
+      "suggestion": "Tambahkan setidaknya satu langkah yang menyebutkan layar yang dibuka dan tindakan di sana."
+    },
+    "step_titled": {
+      "fail": "{count} langkah belum memiliki judul atau layar yang harus dibuka.",
+      "suggestion": "Berikan judul singkat untuk setiap langkah dan pilih layar yang dibukanya."
+    },
+    "step_purpose": {
+      "fail": "{count} dari {total} langkah tidak menjelaskan manfaatnya, sehingga kasus terbaca sebagai daftar klik, bukan penjelasan.",
+      "suggestion": "Tambahkan satu baris per langkah tentang tujuannya; itulah bagian yang dibutuhkan pengguna baru."
+    },
+    "distinct_screens": {
+      "fail": "{count} langkah membuka layar yang sama dengan langkah sebelumnya, sehingga pembaca tidak melihat perubahan dan tidak dapat membedakannya.",
+      "suggestion": "Gabungkan menjadi satu langkah atau arahkan langkah kedua ke layar tempat pekerjaan benar-benar berlanjut."
+    },
+    "duration_plausible": {
+      "fail": "Kasus ini mengalokasikan {minutes} menit untuk {steps} langkah. Pembaca yang tidak dapat mengikutinya akan kehilangan kepercayaan pada sisa estimasi.",
+      "suggestion": "Naikkan estimasi menjadi setidaknya {minimum} menit atau kurangi beberapa langkah."
+    },
+    "described": {
+      "fail": "Kasus ini tidak memiliki ringkasan, sehingga daftar hanya menampilkan judul.",
+      "suggestion": "Tambahkan satu kalimat tentang hasil yang akan dicapai pembaca pada akhir proses."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Estimasi tidak menyebutkan bentuk kontrak yang menjadi dasar harganya",
+      "suggestion": "Catat bentuk kontraknya. Biaya pendahuluan, risiko, dan syarat pembayaran dihargai berbeda menurut bentuk kontrak, sehingga angkanya kurang bermakna tanpa informasi ini"
+    },
+    "payment_regime_declared": {
+      "fail": "Mekanisme pembayaran belum lengkap: {missing} belum dicatat",
+      "suggestion": "Catat kedua tanggal. Kontrak konstruksi yang tidak menetapkan keduanya bukan berarti bebas darinya; Scheme for Construction Contracts menetapkan keduanya, sehingga para pihak memperoleh syarat pembayaran dari peraturan, bukan dari dokumen yang ditandatangani"
+    },
+    "retention_declared": {
+      "fail": "Estimasi tidak menyatakan retensi yang berlaku",
+      "suggestion": "Catat persentase retensi dan pelepasannya, atau nyatakan bahwa retensi tidak berlaku. Retensi adalah uang yang sudah diperoleh kontraktor tetapi belum dapat dicairkan; estimasi yang tidak membahasnya juga tidak membahas modal kerja"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Pemegang kewajiban CDM 2015 belum dicatat: {missing} belum ada",
+      "suggestion": "Catat penunjukannya. Jika lebih dari satu kontraktor bekerja pada proyek, klien harus menunjuk perancang utama dan kontraktor utama secara tertulis; jika tidak, klien menanggung kewajiban tersebut sendiri"
+    },
+    "hrb_regime_declared": {
+      "fail": "Status bangunan berisiko lebih tinggi belum diputuskan: {reason}",
+      "unanswered": "estimasi tidak menyatakan apakah ini bangunan berisiko lebih tinggi",
+      "disagrees": "estimasi menyatakan risiko lebih tinggi sebagai {declared}, tetapi dimensinya sendiri menghasilkan {derived}",
+      "suggestion": "Bangunan berisiko lebih tinggi jika tingginya setidaknya 18 m atau memiliki setidaknya 7 lantai DAN memuat setidaknya dua unit hunian. Kedua bagian syarat harus terpenuhi: bangunan tinggi tanpa hunian bukan berisiko lebih tinggi, dan memperlakukannya demikian menimbulkan proses persetujuan bertahap yang tidak diperlukan"
+    },
+    "vat_treatment_declared": {
+      "fail": "Estimasi tidak menyatakan perlakuan PPN",
+      "suggestion": "Catat perlakuannya: tarif standar, tarif rendah atau nol jika pekerjaan memenuhi syarat, atau mekanisme reverse charge domestik jika penyerahan termasuk cakupannya. Reverse charge memindahkan kewajiban PPN kepada pelanggan dan mengubah jumlah yang boleh ditagihkan kontraktor"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Proyek tidak menyebutkan negara, sehingga dasar harga, tarif pajak, atau kalender kerja tidak dapat ditentukan",
+      "suggestion": "Tetapkan negara proyek dalam pengaturan. Negara menentukan paket regional, pajak, dan kalender yang menjadi acuan setiap angka"
+    },
+    "currency_set": {
+      "fail": "Proyek tidak menyatakan mata uang, sehingga daftar kuantitas, tambahan biaya, dan kontraknya tidak dapat dijumlahkan",
+      "suggestion": "Pilih mata uang proyek dalam pengaturan. Setiap daftar kuantitas dan kontrak dihargai dalam mata uang itu, dan setiap total dibaca dalam mata uang itu"
+    },
+    "currency_matches_bill": {
+      "fail": "Proyek dihargai dalam {project_currency}, tetapi baris daftar kuantitas ini dalam {bill_currencies}",
+      "suggestion": "Konversikan baris ke mata uang proyek dengan kurs yang dinyatakan, atau catat kurs pada proyek, agar total daftar kuantitas menjadi satu angka"
+    },
+    "priced_bill_present": {
+      "fail": "Proyek tidak memiliki daftar kuantitas dengan item, sehingga tidak ada dasar untuk estimasi",
+      "suggestion": "Buat daftar kuantitas dan tambahkan item, atau impor dari model CAD, lembar kerja, atau file pertukaran"
+    },
+    "bill_base_date_set": {
+      "fail": "Daftar kuantitas \"{bill}\" tidak menyatakan tanggal dasar berlakunya harga",
+      "suggestion": "Catat tanggal dasar pada daftar kuantitas. Tanpanya, harga tidak dapat diindeks, dikenai pajak sesuai tanggalnya, atau dibandingkan dengan estimasi lain"
+    },
+    "classification_standard_set": {
+      "fail": "Proyek tidak memiliki standar klasifikasi, sehingga kode itemnya tidak dapat diperiksa",
+      "suggestion": "Pilih standar klasifikasi yang digunakan proyek. Ini juga menentukan kumpulan aturan negara yang dijalankan validasi"
+    },
+    "planned_dates_set": {
+      "both_missing": "Proyek tidak memiliki tanggal mulai rencana maupun tanggal selesai rencana",
+      "start_missing": "Proyek memiliki tanggal selesai rencana tetapi tidak memiliki tanggal mulai rencana",
+      "end_missing": "Proyek memiliki tanggal mulai rencana tetapi tidak memiliki tanggal selesai rencana",
+      "unreadable": "Tanggal rencana \"{value}\" tidak dapat dibaca sebagai tanggal",
+      "suggestion": "Masukkan tanggal mulai dan selesai rencana proyek sebagai tanggal. Biaya terkait waktu, eskalasi, dan jadwal dihitung di antara keduanya"
+    },
+    "planned_dates_ordered": {
+      "fail": "Proyek direncanakan mulai pada {start} dan selesai pada {end}, yang lebih awal dari tanggal mulai",
+      "suggestion": "Tukar atau perbaiki tanggal rencana agar awal berada sebelum akhir"
+    },
+    "client_recorded": {
+      "fail": "Proyek tidak mencatat klien dan tidak ada kontrak yang menyebutkan pemberi kerja",
+      "suggestion": "Catat klien pada proyek atau tambahkan pemberi kerja sebagai pihak kontrak agar estimasi memiliki penerima yang jelas"
+    },
+    "procurement_started": {
+      "fail": "Proyek berada pada tahap {phase}, tetapi belum memiliki kontrak atau paket tender",
+      "suggestion": "Buat paket tender dari daftar kuantitas, catat kontrak, atau kembalikan tahap ke tahap estimasi yang sebenarnya"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Item {ordinal}: baris sumber daya tidak dapat menghargai item, sehingga harga satuan tidak dihitung ulang darinya",
+      "fallback_allowance": "Item {ordinal}: baris sumber daya merupakan rincian alokasi perkiraan yang memuat kuantitas item, sehingga harga satuan tidak dihitung ulang darinya",
+      "assumed_norm": "Item {ordinal}: baris sumber daya memuat norma yang tidak pernah dinyatakan katalog, sehingga harga satuan tidak dihitung ulang darinya",
+      "norm_collapsed": "Item {ordinal}: baris sumber daya kehilangan norma katalog dan memuat kuantitas item sebagai gantinya, sehingga harga satuan tidak dihitung ulang darinya",
+      "whole_position_quantities": "Item {ordinal}: baris sumber daya memuat kuantitas seluruh item, bukan norma per satuan, sehingga harga satuan tidak dihitung ulang darinya",
+      "suggestion": "Tinjau analisisnya; hitung ulang item dari katalog melalui tinjauan norma sumber daya atau perbaiki baris secara manual"
+    },
+    "aligned_rate_kept": {
+      "fail": "Item {ordinal}: harga sumber daya telah diselaraskan dengan daftar harga, tetapi harga satuan dipertahankan karena baris sumber daya tidak dapat menurunkannya kembali",
+      "suggestion": "Periksa baris sumber daya item dan tetapkan harga satuan secara manual, atau perbaiki analisa lalu hitung ulang harga."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Item {ordinal} tidak mengacu pada tabel katalog KNR",
+      "suggestion": "Sebutkan tabel katalog asal norma dalam podstawa, misalnya KNR 2-02 0201-01, atau tulis kalkulacja indywidualna untuk baris yang dihargai dengan perhitungan sendiri"
+    },
+    "knr_reference_recognised": {
+      "fail": "Referensi '{code}' pada item {ordinal} tidak menyebutkan keluarga katalog KNR",
+      "suggestion": "Awali referensi dengan keluarga katalognya, seperti KNR, KNNR, KNR-W, atau KSNR, atau tandai baris sebagai kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Kondisi properti harus menyebutkan setiap properti beserta nilai yang dibutuhkannya.",
+    "unknown_operator": "Kondisi pada \"{prop}\" memakai perbandingan yang tidak dikenal versi ini. Pilih salah satu dari daftar.",
+    "value_not_allowed": "Kondisi pada \"{prop}\" memeriksa apakah properti kosong dan tidak menerima nilai.",
+    "value_required": "Kondisi pada \"{prop}\" membutuhkan nilai.",
+    "value_too_long": "Nilai kondisi pada \"{prop}\" terlalu panjang, maksimal 500 karakter.",
+    "value_not_number": "Kondisi pada \"{prop}\" membandingkan angka, dan \"{value}\" bukan angka. Tulis angka, jika perlu dengan satuan seperti mm, m, m2, m3 atau kg.",
+    "group_not_found": "Grup tersimpan atau Smart View tempat aturan ini mengambil elemennya tidak ada di proyek ini. Pilih yang lain atau kosongkan."
+  },
+  "bim_versions": {
+    "parent_not_found": "Model yang seharusnya menjadi induk versi baru dari unggahan ini tidak ada di proyek ini. Pilih model lain, atau unggah sebagai model terpisah.",
+    "parent_not_ready": "Impor \"{name}\" belum selesai, sehingga belum dapat menerima versi baru. Tunggu sampai siap, atau unggah file ini sebagai model terpisah.",
+    "parent_superseded": "\"{name}\" sudah memiliki versi yang lebih baru, {version}. Unggah file ini sebagai versi baru dari yang terbaru."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Kontrak {code} bernilai {amount} tetapi tidak punya baris jadwal, jadi uangnya tidak ada di baris biaya mana pun.",
+      "suggestion": "Beri kontrak satu akun di pengendalian biaya, atau tambahkan baris jadwalnya."
+    },
+    "contract_sum_differs": {
+      "fail": "Kontrak {code} bernilai {total}, tetapi baris jadwalnya berjumlah {lines} (selisih {difference}).",
+      "suggestion": "Perbaiki nilai kontrak atau baris jadwal agar sama."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Perubahan {code} disetujui tanpa jumlah yang disepakati.",
+      "suggestion": "Catat jumlah yang disepakati dengan kontraktor sebelum perubahan disetujui."
+    },
+    "change_without_approval_date": {
+      "fail": "Perubahan {code} disetujui tanpa tanggal persetujuan.",
+      "suggestion": "Catat kapan perubahan itu disetujui."
+    },
+    "billed_before_approval": {
+      "fail": "{amount} ditagihkan pada kontrak {contract} untuk perubahan {code}, yang berstatus {status} dan belum disetujui.",
+      "suggestion": "Setujui perubahan lebih dulu, atau tarik penagihan dari tagihan termin."
+    },
+    "contract_over_target": {
+      "fail": "Kontrak {code} mengikat {committed}, {difference} di atas {target} dari BQ tempat kontrak ini ditenderkan (lebih dari {tolerance} %).",
+      "suggestion": "Cocokkan penunjukan dan perubahannya dengan BQ, lalu catat mengapa pekerjaan lebih mahal."
+    },
+    "account_over_plan": {
+      "fail": "Akun {code} memuat komitmen {committed}, {difference} di atas rencananya sebesar {planned} (lebih dari {tolerance} %).",
+      "suggestion": "Periksa komitmen di akun ini, atau perbarui rencana beserta alasannya."
+    },
+    "quantity_overrun": {
+      "fail": "Baris {code} kontrak {contract} terukur {measured} {unit} dari {contracted} {unit} di kontrak, lebih {over} % (batas {tolerance} %).",
+      "suggestion": "Periksa pengukuran, atau sepakati kuantitas tambahan sebagai perubahan."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Kontrak {code} terukur {measured}, {difference} di atas nilainya beserta perubahan yang disetujui sebesar {committed}.",
+      "suggestion": "Setujui perubahan yang menutup pekerjaan tambahan, atau periksa pengukuran."
+    },
+    "invoice_without_contract": {
+      "fail": "Faktur pemasok {number} sebesar {amount} tidak termasuk kontrak atau pesanan mana pun.",
+      "suggestion": "Kaitkan barisnya ke kontrak, atau catat sebagai biaya langsung di satu akun."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Faktur {number} pada kontrak {contract} mencatat {net} sampai saat ini, lebih kecil dari {previous} pada faktur sebelumnya {previous_number}, padahal kontrak ditagih secara kumulatif.",
+      "suggestion": "Jika faktur hanya menagih pekerjaan baru, kontrak ditagih secara inkremental; jika faktur mengurangi total, catat sebagai nota kredit."
+    },
+    "invoice_after_final": {
+      "fail": "Faktur {number} pada kontrak {contract} terbit setelah faktur final {final}.",
+      "suggestion": "Catat pekerjaan berikutnya sebagai pekerjaan harian atau nota kredit, atau tandai faktur yang benar sebagai faktur final."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Faktur {number} pada kontrak {contract} dibuat dari klaim dan menagih satu periode, tetapi kontrak ditagih secara kumulatif.",
+      "suggestion": "Gunakan satu cara penagihan per kontrak: ubah kontrak ke penagihan inkremental, atau catat faktur kumulatif kontraktor sebagai gantinya."
+    },
+    "release_differs": {
+      "fail": "Pencairan yang dikonfirmasi untuk faktur {number} pada kontrak {contract} sebesar {stored}, tetapi ketentuan kontrak hari ini menghasilkan {computed}.",
+      "suggestion": "Periksa apa yang berubah sejak pencairan (ketentuan, jumlah faktur, potongan), lalu buka kembali pencairan dan konfirmasi ulang."
+    },
+    "rounding_out_of_range": {
+      "fail": "Faktur {number} dibulatkan sebesar {rounding}, di luar langkah pembulatan yang disepakati yaitu {step}.",
+      "suggestion": "Pembulatan hanya mengurangi pencairan kurang dari satu langkah; aktifkan pembulatan di ketentuan pembayaran atau buka kembali pencairan."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Faktur final {number} pada kontrak {contract} menahan retensi {amount}, tetapi tidak ada retensi garansi yang disepakati.",
+      "suggestion": "Sepakati retensi garansi di ketentuan pembayaran, atau buka kembali pencairan agar seluruh retensi dibayar bersama faktur final."
+    },
+    "posting_exceeds_held": {
+      "fail": "Retensi yang dikembalikan pada kontrak {contract} lebih besar dari yang ditahan: kelebihan {amount}.",
+      "suggestion": "Batalkan pencatatan retensi yang terlalu besar dan catat jumlah yang benar-benar ditahan."
+    },
+    "posting_before_event": {
+      "fail": "Retensi {amount} pada kontrak {contract} dikembalikan pada {posted}, sebelum peristiwa pencairannya jatuh tempo pada {due}.",
+      "suggestion": "Periksa tanggal peristiwa pencairan, atau catat pencairan setelah peristiwa itu terjadi."
+    },
+    "posting_without_event_date": {
+      "fail": "Retensi {amount} pada kontrak {contract} dikembalikan, tetapi tanggal peristiwa pencairannya tidak dicatat.",
+      "suggestion": "Catat tanggal peristiwa pencairan tercapai, agar pembayaran dapat dicocokkan dengannya."
+    },
+    "retention_still_held": {
+      "fail": "Kontrak {contract} sudah selesai dan masih menahan retensi {amount}.",
+      "suggestion": "Cairkan retensi pada peristiwanya di register retensi, atau tetap tahan selama masa garansi."
+    },
+    "discount_not_agreed": {
+      "fail": "Pencairan faktur {number} pada kontrak {contract} mengambil diskon pembayaran dini sebesar {amount}, padahal kontrak tidak mengizinkannya.",
+      "suggestion": "Aktifkan diskon pembayaran dini di ketentuan pembayaran, atau buka kembali pencairan tanpa diskon."
+    },
+    "discount_after_deadline": {
+      "fail": "Diskon {amount} ditahan pada faktur {number}, tetapi pembayaran pada {paid_on} terjadi setelah batas diskon {until}.",
+      "suggestion": "Bayar juga jumlah diskonnya, atau catat alasan kontraktor menerima diskon yang terlambat."
+    },
+    "invoiced_over_measured": {
+      "fail": "Kontrak {contract} ditagih sebesar {invoiced}, {difference} di atas {measured} yang terukur (volume kali harga satuan).",
+      "suggestion": "Periksa pengukuran sebelum mencairkan dana lagi, atau tahan selisihnya pada pencairan berikutnya."
+    },
+    "invoiced_over_contract": {
+      "fail": "Kontrak {contract} ditagih sebesar {invoiced}, {difference} di atas nilainya yaitu {value}, dan belum ada yang terukur.",
+      "suggestion": "Catat pengukuran atau perubahan pekerjaan yang mencakup kelebihan dana sebelum mencairkan lebih banyak."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Faktur {number} berstatus reverse charge tetapi memuat PPN {vat}.",
+      "suggestion": "Faktur reverse charge tidak memuat PPN; perbaiki jumlah PPN atau kategori PPN pada barisnya."
+    },
+    "line_without_vat_rate": {
+      "fail": "Faktur {number} memuat PPN, tetapi {count} barisnya tidak mencantumkan tarif PPN.",
+      "suggestion": "Isi tarif PPN pada setiap baris agar potongan dan ekspor memakai pajak yang benar."
+    },
+    "duplicate_number": {
+      "fail": "Nomor faktur {number} dari kontraktor yang sama dimasukkan {count} kali.",
+      "suggestion": "Batalkan salinannya, atau perbaiki nomor faktur jika faktur-faktur itu berbeda."
+    },
+    "possible_duplicate": {
+      "fail": "Faktur {number} memiliki kontraktor, jumlah ({amount}) dan tanggal ({on}) yang sama dengan faktur {other}.",
+      "suggestion": "Pastikan ini bukan faktur yang sama yang dimasukkan dua kali dengan nomor lain."
+    },
+    "certificate_missing": {
+      "fail": "Faktur {number} pada kontrak {contract}: penerima pembayaran tidak memiliki {certificate} yang berlaku pada {on}, yang disyaratkan {reference} sebelum pembayaran dicairkan.",
+      "suggestion": "Catat sertifikat pada data subkontraktor penerima pembayaran, atau tahan pembayaran sampai sertifikat ditunjukkan."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Faktur {number} memuat pekerjaan konstruksi atau barang lain di bawah split payment dan melebihi {threshold}, tetapi tidak mencantumkan keterangan «{annotation}».",
+      "suggestion": "Minta pemasok menerbitkan faktur yang diperbaiki dengan keterangan itu, dan tetap bayar dengan split payment: kewajiban membayar dengan cara itu tidak bergantung pada keterangan."
+    },
+    "split_payment_not_used": {
+      "fail": "Faktur {number} termasuk split payment, tetapi pembayarannya dicatat dengan metode lain. Pembeli menanggung tambahan {sanction}, 30 persen dari PPN-nya.",
+      "suggestion": "Bayar faktur seperti itu dari rekening PPN dengan split payment, dan catat metode pada pembayaran sebagai split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Faktur {number} melebihi {threshold}, dan belum dicatat apakah memuat barang atau jasa dari lampiran split payment.",
+      "suggestion": "Catat pada faktur apakah memuat barang atau jasa dari lampiran (annex_15), atau kodenya (pkwiu_codes), agar metode pembayaran dapat diperiksa."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Faktur {number} mengenakan PPN {rate} persen pada seluruh harga, tetapi hunian itu memiliki luas bersih {area_m2} m2 dan tarif rendah berlaku hingga {limit_m2} m2 ({reference}).",
+      "suggestion": "Kenakan tarif rendah pada {reduced_share_percent} persen dari harga dan tarif standar pada sisanya."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Faktur {number} mengenakan tarif hunian rendah {rate} persen, tetapi proyek tidak mencatat hunian mana yang dimaksud maupun luas bersihnya ({reference}).",
+      "suggestion": "Catat jenis hunian dan luas bersih pada proyek (vat_housing) agar tarif dan batas luasnya dapat diperiksa."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Faktur {number} mengenakan tarif hunian rendah {rate} persen pada {object}, yang tidak memenuhi syarat ({reference}).",
+      "suggestion": "Kenakan tarif standar, atau perbaiki hunian yang tercatat pada proyek."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Faktur {number} menerapkan reverse charge pada {count} baris, tetapi reverse charge domestik untuk jasa konstruksi sudah berakhir di negara ini.",
+      "suggestion": "Kecuali pemasok berdomisili di luar negeri, minta faktur dengan PPN; faktur seperti itu dibayar dengan split payment."
+    },
+    "payment_term_over_cap": {
+      "fail": "Kontrak {contract} menyepakati jangka waktu pembayaran {days} hari, lebih lama dari {cap} hari yang diizinkan undang-undang keterlambatan pembayaran antarpelaku usaha.",
+      "suggestion": "Persingkat jangka waktu menjadi {cap} hari, atau catat mengapa jangka waktu yang lebih lama disepakati secara tegas dan tidak sangat merugikan subkontraktor."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: forecast sebesar {forecast} lebih rendah dari {owed} yang sudah terikat kontrak atau diminta dalam perubahan tertunda (selisih {difference}), dan tidak ada yang menjelaskannya.",
+      "suggestion": "Lampirkan dokumen di balik angka yang lebih rendah (nota kredit, penyelesaian, notulen), atau tulis pada baris mengapa metodenya memberi hasil lebih kecil."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: forecast berubah dari {previous} menjadi {current} ({delta}) sejak snapshot beku terakhir, melewati ambang batas proyek, dan belum ada komentar maupun bukti pendukung.",
+      "suggestion": "Tulis alasan angka berubah dan tautkan dokumen atau notulen yang mendasarinya sebelum snapshot dibekukan."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} diforecast dengan {method}, bukan {project_method} milik proyek, dan tidak ada komentar yang menjelaskan alasannya.",
+      "suggestion": "Tambahkan komentar singkat pada metode baris, atau kembalikan baris ke metode proyek."
+    },
+    "method": {
+      "best_available": "sumber terbaik yang tersedia",
+      "maximum": "nilai maksimum",
+      "evm_cpi": "kinerja biaya (CPI)",
+      "manual": "jumlah manual"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "surat keterangan bebas tunggakan jaminan sosial",
+    "construction_tax_exemption": "surat keterangan bebas pajak konstruksi",
+    "employers_liability_clearance": "surat keterangan bebas tanggung jawab pemberi kerja",
+    "insurance": "sertifikat asuransi",
+    "license": "izin kontraktor"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Ekspor dengan harga jual berbeda {gap} dari total editor, melebihi toleransi {tolerance}",
+      "suggestion": "Periksa pembulatan di pratinjau ekspor, atau naikkan toleransi untuk RAB ini"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Item {ordinal} belum memiliki kode klasifikasi, sehingga tidak dapat dikelompokkan ke dalam kelas pekerjaan yang sesuai",
+      "suggestion": "Tetapkan kode klasifikasi untuk item (MasterFormat adalah default untuk Pakistan) agar volume dijumlahkan per kelas pekerjaan"
+    },
+    "sales_tax_line_present": {
+      "fail": "Tagihan tidak memuat baris pajak penjualan",
+      "suggestion": "Tambahkan pajak penjualan sebagai baris tersendiri setelah subtotal: pajak provinsi atas jasa untuk kontrak konstruksi, atau pajak penjualan federal atas barang untuk pasokan"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Baris pajak penjualan mengenakan {percent} persen, yang bukan tarif yang berlaku untuk konstruksi di Pakistan",
+      "suggestion": "Periksa tarif menurut provinsi dan pembayar, misalnya 16 persen di Punjab atau 15 persen di Sindh, tarif terpotong untuk pekerjaan sipil pemerintah, atau pajak penjualan federal 18 persen atas barang"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Daftar harga tidak ditemukan",
+    "catalog_item_not_found": "Item katalog tidak ditemukan",
+    "entry_not_found": "Harga vendor yang dipilih tidak ada",
+    "entry_other_vendor": "Harga yang dipilih milik daftar harga vendor lain",
+    "price_list_expired": "Daftar harga \"{name}\" kedaluwarsa pada {valid_to}. Impor daftar terbaru atau masukkan harga yang disepakati secara manual.",
+    "import_unreadable": "File tidak dapat dibaca sebagai daftar harga ({reason})",
+    "import_needs_price_column": "Pilih kolom yang berisi harga",
+    "duplicate_vendor_sku": "Kode barang vendor berikut muncul lebih dari sekali di file: {skus}",
+    "valid_to_before_valid_from": "Tanggal berakhir lebih awal dari tanggal mulai",
+    "category_not_found": "Kategori item tidak ditemukan",
+    "net_above_gross": "Harga neto {net} lebih tinggi dari harga daftar {gross}",
+    "discount_not_found": "Perjanjian diskon tidak ditemukan",
+    "discount_basis": "Isi persentase diskon atau harga neto tetap (harga neto tetap memerlukan item)",
+    "attachment_not_found": "Lampiran tidak ditemukan",
+    "price_missing": "Tidak ada harga berlaku untuk baris \"{line}\": masukkan harga satuan atau impor daftar harga vendor"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Pos {ordinal}: {count} pengukuran volume memberi kuantitas tetapi tidak mencatat revisi gambar",
+      "suggestion": "Atur revisi gambar di Berkas Proyek, lalu ukur ulang atau pindahkan pengukuran agar lembar dan revisi tercatat"
+    },
+    "superseded_revision": {
+      "fail": "Pos {ordinal}: kuantitas diambil dari gambar {drawing} rev. {revision}, tetapi rev. {current} kini berlaku",
+      "suggestion": "Bandingkan kedua revisi dan perbarui kuantitas, atau ajukan perintah perubahan untuk selisihnya"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Pos {ordinal}: gambar {drawing} dimasukkan tanpa revisi",
+      "suggestion": "Tambahkan revisi gambar yang menjadi dasar harga kuantitas"
+    },
+    "carried_unconfirmed": {
+      "fail": "Item {ordinal}: {count} pengukuran dibawa dari revisi gambar sebelumnya dan belum dikonfirmasi",
+      "suggestion": "Periksa setiap pengukuran yang dibawa pada revisi baru lalu konfirmasi, atau ukur ulang"
+    },
+    "low_confidence_pending": {
+      "fail": "Item {ordinal}: {count} pengukuran yang dibawa ditempatkan pada revisi baru dengan tingkat keyakinan rendah dan menunggu peninjauan",
+      "suggestion": "Buka peninjauan pembawaan, periksa setiap pengukuran berkeyakinan rendah pada lembar baru, lalu konfirmasi atau ukur ulang"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Catatan ini berumur {days} hari, melewati batas {limit} hari untuk sinkronisasi dari perangkat",
+      "suggestion": "Masukkan ulang di aplikasi saat online agar memakai tanggal hari ini"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Kolom '{field}' diubah di perangkat dan di server dan belum ada resolusi",
+      "suggestion": "Pilih nilai Anda, nilai server, atau nilai manual untuk kolom ini, lalu kirim ulang penggabungan"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Baris {row}: tidak ada aktivitas jadwal ini dengan ID {ref}.",
+      "duplicate": "Baris {row}: aktivitas {ref} muncul lebih dari sekali di lembar.",
+      "suggestion": "Ekspor lembar baru dan jangan menambah, menyalin, atau mengubah urutan baris."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Baris {row}: % selesai bukan angka.",
+      "actual_start_not_a_date": "Baris {row}: mulai aktual bukan tanggal.",
+      "actual_finish_not_a_date": "Baris {row}: selesai aktual bukan tanggal.",
+      "remaining_not_a_whole_number": "Baris {row}: sisa durasi bukan bilangan bulat hari.",
+      "percent_out_of_range": "Baris {row}: % selesai adalah {value}, harus antara 0 dan 100.",
+      "remaining_negative": "Baris {row}: sisa durasi adalah {value}, tidak boleh negatif.",
+      "suggestion": "Masukkan % selesai dari 0 sampai 100, tanggal sebagai tanggal, dan sisa durasi dalam hari kerja bulat."
+    },
+    "date_logic": {
+      "finish_before_start": "Baris {row}: selesai aktual {finish} sebelum mulai aktual {start}.",
+      "finish_without_start": "Baris {row}: selesai aktual {finish} diisi tanpa mulai aktual.",
+      "after_status_date": "Baris {row}: tanggal aktual {value} setelah tanggal status {status_date}.",
+      "finish_needs_complete": "Baris {row}: selesai aktual diisi tetapi aktivitas baru {percent}% selesai.",
+      "suggestion": "Tanggal aktual harus berurutan, tidak melewati tanggal status, dan selesai aktual berarti 100% selesai."
+    },
+    "unchanged_since_export": {
+      "fail": "Baris {row}: {activity} diubah di aplikasi setelah lembar diekspor.",
+      "suggestion": "Periksa nilai saat ini sebelum menerapkan baris ini, atau ekspor lembar baru."
+    },
+    "plausibility": {
+      "progress_decreased": "Baris {row}: progres turun dari {old}% ke {new}%.",
+      "complete_without_finish": "Baris {row}: 100% selesai tanpa selesai aktual; tanggal status akan dipakai sebagai tanggal selesai.",
+      "started_without_start": "Baris {row}: progres diisi tanpa mulai aktual.",
+      "suggestion": "Periksa baris ini bersama tim lapangan sebelum menerapkannya."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Cabang ini sudah terbuka selama {days} hari dan estimasi utama berubah pada {changes} item sejak cabang dibuat",
+      "suggestion": "Bawa perubahan estimasi utama ke cabang, gabungkan cabang, atau arsipkan"
+    },
+    "unresolved_conflicts": {
+      "fail": "Item {ordinal} \"{description}\" diubah di cabang ini dan juga di estimasi utama",
+      "suggestion": "Buka dialog penggabungan dan putuskan versi item mana yang dipertahankan"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Posisi kas turun menjadi minus {amount} pada {period}, di bawah ambang pendanaan {threshold}.",
+      "suggestion": "Siapkan pendanaan sebelum {period}, majukan penerimaan, atau tunda pembayaran."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} jatuh tempo pada {due} dan masih terbuka ({days} hari terlambat).",
+      "suggestion": "Tagih pembayaran ke klien, atau ubah tanggal yang diharapkan dalam prakiraan."
+    },
+    "forecast_missing": {
+      "fail": "{project} aktif tetapi belum memiliki kontrak, faktur, pesanan, subkontrak, atau rencana untuk memprakirakan arus kas.",
+      "suggestion": "Masukkan kontrak klien beserta jadwal pembayarannya, atau arus kas rencana di model biaya."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Anggaran tidak memuat baris IGV",
+      "suggestion": "Tambahkan IGV sebagai baris tersendiri setelah subtotal, dengan tarif 18 persen (16 persen IGV ditambah 2 persen pajak promosi kota)"
+    },
+    "igv_rate_18": {
+      "fail": "Baris IGV mengenakan {percent} persen, bukan 18 persen sesuai ketentuan",
+      "suggestion": "Atur baris IGV menjadi 18 persen, atau pastikan dalam kontrak bahwa pekerjaan dibebaskan atau dikenakan pajak secara berbeda"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Anggaran tidak mencantumkan baris tersendiri untuk: {missing}",
+      "suggestion": "Tambahkan gastos generales dan utilidad sebagai baris terpisah di antara biaya langsung dan IGV, seperti yang dicantumkan dalam tender publik"
+    },
+    "partida_numbering": {
+      "fail": "Posisi {ordinal} tidak dinomori sebagai partida (dua digit per tingkat, misalnya 03.02 atau 03.02.01)",
+      "suggestion": "Beri nomor setiap baris berbiaya sesuai bab dan item, seperti partida dalam presupuesto Peru, misalnya 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: lingkup yang ditambal (plug) sebesar {plug_total} dari total yang disetarakan {leveled_total} ({share}%, ambang {threshold}%)",
+      "suggestion": "Minta penawar menghargai item yang hilang sebelum mengandalkan total yang disetarakan"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} item hilang atau dikecualikan tidak punya nilai tambal (plug)",
+      "suggestion": "Tetapkan plug dari harga satuan estimasi, penawaran lain, atau nilai manual untuk setiap celah"
+    },
+    "award_leveled": {
+      "fail": "Paket {package} akan diberikan tanpa penyetaraan penawaran (bid leveling) yang dihitung",
+      "suggestion": "Hitung penyetaraan agar lingkup yang hilang sudah dihargai sebelum penunjukan"
+    },
+    "linked_tender_awarded": {
+      "fail": "Paket {package} terhubung ke tender kontrak utama {tender} dan belum dimenangkan, sehingga tender itu belum memiliki kontrak",
+      "suggestion": "Tetapkan pemenang paket (membuat kontrak) atau putuskan tautan tender agar menyusun kontraknya sendiri"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Penawaran kalah {bid} tidak memiliki harga pemenang",
+      "suggestion": "Isi harga pemenang untuk mengukur selisih"
+    },
+    "won_matches_price": {
+      "fail": "Penawaran menang {bid}: harga pemenang {winning} berbeda dari harga kami {ours}",
+      "suggestion": "Pada penawaran menang, harga pemenang adalah harga kami; perbaiki salah satunya"
+    },
+    "second_above_winner": {
+      "fail": "Penawaran {bid}: harga kedua {second} di bawah harga pemenang {winning}",
+      "suggestion": "Harga kedua tidak boleh lebih rendah dari harga pemenang; periksa keduanya"
+    },
+    "competitors_recorded": {
+      "fail": "Penawaran yang telah diputuskan {bid} tidak memiliki jumlah pesaing",
+      "suggestion": "Isi berapa peserta lain yang ikut"
+    },
+    "lost_reason_recorded": {
+      "fail": "Penawaran kalah {bid} tidak memiliki alasan",
+      "suggestion": "Pilih alasan utama agar penawaran berikutnya dapat belajar darinya"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Bobot berjumlah {total}, bukan 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Kriteria {criterion} belum dinilai."
+    },
+    "override_has_reason": {
+      "fail": "Keputusan berbeda dari rekomendasi; berikan alasan."
+    },
+    "low_rating_has_note": {
+      "fail": "Kriteria {criterion} bernilai 1 tanpa catatan."
+    },
+    "criteria": {
+      "capacity": "Kapasitas",
+      "client": "Klien",
+      "competition": "Persaingan",
+      "margin": "Margin laba",
+      "risk": "Risiko"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Halaman {page} tidak memiliki nomor lembar yang terbaca",
+      "suggestion": "Masukkan nomor lembar dari kotak judul; tanpanya lembar tidak dapat ditumpuk di atas revisi sebelumnya"
+    },
+    "number_unique_in_set": {
+      "fail": "Lembar {sheet} revisi {revision} muncul di halaman {first_page} dan {page} pada unggahan yang sama",
+      "suggestion": "Periksa kotak judul kedua halaman dan perbaiki nomor atau revisi salah satunya"
+    },
+    "revision_not_lower": {
+      "fail": "Lembar {sheet} berada di revisi {revision} tetapi lembar saat ini sudah di {current_revision}",
+      "suggestion": "Konfirmasi hasil baca hanya jika ini memang terbitan yang lebih baru; jika tidak, perbaiki revisi atau buang lembar"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Lembar {sheet} dibaca dengan tingkat keyakinan {confidence} dan belum dikonfirmasi",
+      "suggestion": "Bandingkan kolom dengan kotak judul lalu konfirmasi atau perbaiki"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Baris {row}: sel ID Item diawali karakter rumus dan tidak diimpor",
+      "suggestion": "Biarkan kolom ID Item seperti saat diekspor, atau kosongkan sel untuk menambah item baru"
+    },
+    "unknown_id": {
+      "fail": "Baris {row}: ID Item bukan milik daftar ini, sehingga baris diperlakukan sebagai item baru",
+      "suggestion": "Ekspor ulang daftar sebelum mengedit, atau kosongkan sel ID Item jika baris ini memang baru"
+    },
+    "duplicate_id": {
+      "fail": "Baris {row}: ID Item dipakai baris sebelumnya, sehingga baris ini diperlakukan sebagai item baru",
+      "suggestion": "Kosongkan ID Item pada baris salinan, atau hapus salinannya"
+    },
+    "stale_row": {
+      "fail": "Baris {row}: item {ordinal} diubah di aplikasi setelah lembar ini diekspor",
+      "suggestion": "Pertahankan nilai aplikasi, atau pilih nilai Excel untuk baris ini agar menimpanya"
+    },
+    "locked_boq": {
+      "fail": "Daftar ini terkunci, sehingga perubahan dari Excel tidak dapat diterapkan",
+      "suggestion": "Buka kunci daftar terlebih dahulu, atau simpan lembar untuk nanti"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Jalankan ulang analisis risiko biaya dan terapkan lagi cadangan, atau pertahankan baris dan catat alasannya",
+      "fail": "Baris cadangan \"{markup}\" diterapkan pada P{percentile} tanggal {applied_at}, tetapi sumbernya ({source}) telah berubah sejak itu"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Jalankan ulang analisis risiko biaya dan terapkan lagi cadangan, atau pertahankan baris dan catat alasannya",
+      "fail": "Cadangan risiko \"{markup}\" bernilai {amount}, kurang dari estimasi P50 saat ini sebesar {p50}"
+    },
+    "source": {
+      "positions": "total baris daftar kuantitas",
+      "register": "daftar risiko"
+    },
+    "contingency_double_count": {
+      "suggestion": "Nonaktifkan salah satu dari dua baris, atau catat mengapa keduanya diperlukan",
+      "fail": "Baris cadangan \"{markup}\" aktif di samping cadangan risiko \"{risk_markup}\"; ketidakpastian yang sama mungkin dicadangkan dua kali"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Item {ref} memiliki {hours} jam tercatat antara {date_from} dan {date_to} tetapi tanpa kemajuan terukur",
+      "suggestion": "Catat pengukuran atau kemajuan untuk item, atau pindahkan jam ke item yang benar-benar dikerjakan"
+    },
+    "factor_implausible": {
+      "fail": "Faktor produktivitas {factor} item {ref} berada di luar rentang wajar {low} sampai {high}",
+      "suggestion": "Periksa jam yang tercatat, kuantitas terpasang, dan satuan norma estimasi"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Aktivitas {activity} ({project}) memuat tenaga kerja tetapi tidak menyebut keahlian, sehingga kebutuhannya tidak dapat dicocokkan dengan siapa pun",
+      "suggestion": "Tetapkan keahlian pada sumber daya tenaga kerja aktivitas"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Jawaban tersimpan tidak mengutip dokumen proyek mana pun, sehingga tidak ada yang mendukungnya.",
+      "suggestion": "Tanyakan lagi sampai jawaban mengutip dokumen, atau tandai teks sebagai catatan Anda sendiri."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Draf agen '{title}' telah menunggu tinjauan selama {days} hari (batas {limit}).",
+      "suggestion": "Terima atau tolak draf, atau matikan agen jika drafnya tidak digunakan."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Masukkan hari ketika lokasi diterbangi.",
+      "fail": "Tanggal pengambilan {captured_on} berada di masa depan."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Pilih aktivitas dari jadwal proyek ini.",
+      "fail": "Aktivitas tidak termasuk dalam proyek ini."
+    },
+    "georeferenced": {
+      "suggestion": "Ekspor ortofoto sebagai GeoTIFF dengan sistem koordinatnya.",
+      "fail": "Ortofoto tidak memiliki sistem koordinat atau batas, sehingga tidak dapat ditempatkan di globe."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Terbang lebih rendah atau ekspor pada resolusi penuh untuk memeriksa kuantitas.",
+      "fail": "Jarak sampel tanah adalah {gsd_cm} cm per piksel, terlalu kasar untuk memeriksa kuantitas."
+    },
+    "observed_pct_range": {
+      "suggestion": "Masukkan persentase antara 0 dan 100.",
+      "fail": "Kemajuan teramati {observed_pct} berada di luar rentang 0 sampai 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Periksa tanggal penerbangan, atau tanggal mulai dan selesai proyek.",
+      "fail": "Tanggal pengambilan {captured_on} lebih dari 30 hari di luar tanggal proyek."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Periksa sistem koordinat ekspor, atau jangkar proyek.",
+      "fail": "Ortofoto berjarak {distance_km} km dari jangkar proyek."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Sisi-sisi pemindahan ini harus berjumlah nol pada dua pos biaya berbeda atau lebih (selisih: {difference}).",
+      "suggestion": "Kurangi jumlah yang sama dari satu pos biaya dan tambahkan ke pos lainnya."
+    },
+    "below_committed": {
+      "fail": "{line} akan tersisa dengan anggaran {budget}, kurang dari {committed} yang sudah terikat kontrak.",
+      "suggestion": "Pindahkan jumlah yang lebih kecil, atau lepaskan dulu komitmen pada pos biaya tersebut."
+    },
+    "approved_immutable": {
+      "fail": "{code} sudah diputuskan dan tidak dapat diubah atau dihapus lagi.",
+      "suggestion": "Buat pemindahan atau perubahan anggaran baru yang mengoreksinya."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Hanya {coverage}% anggaran yang berada pada elemen yang terhubung ke tugas (batas {limit}%); sisanya tidak dapat ditampilkan di samping model.",
+        "suggestion": "Hubungkan lebih banyak elemen ke tugas yang memuat biaya, atau periksa aturan tautan EAC."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Total {label} {stated} tidak sama dengan jumlah barisnya {expected}.",
+      "suggestion": "Hitung ulang total dari barisnya atau perbaiki baris yang salah."
+    },
+    "value_in_range": {
+      "fail": "Nilai {value} untuk {field} berada di luar rentang yang diizinkan {low} sampai {high}.",
+      "suggestion": "Periksa angka dan satuannya; penyebab biasanya titik desimal yang bergeser."
+    },
+    "currency_present": {
+      "fail": "Mata uang tidak dicantumkan.",
+      "suggestion": "Tetapkan mata uang catatan sebelum mengandalkan jumlahnya."
+    },
+    "currency_consistent": {
+      "fail": "Catatan mencampur mata uang ({currencies}).",
+      "suggestion": "Gunakan satu mata uang di seluruh catatan atau konversikan jumlahnya terlebih dahulu."
+    },
+    "reference_present": {
+      "fail": "Referensi wajib {field} tidak ada.",
+      "suggestion": "Kaitkan catatan dengan proyek, kontrak, atau pihaknya."
+    },
+    "status_transition": {
+      "fail": "Status tidak dapat berubah dari {from_status} ke {to_status}.",
+      "suggestion": "Ikuti urutan alur kerja; buka kembali catatan terlebih dahulu jika harus mundur."
+    },
+    "dates_ordered": {
+      "fail": "Tanggal {earlier} dan {later} tidak berurutan atau di luar periode.",
+      "suggestion": "Perbaiki tanggal agar yang lebih awal datang lebih dulu dan setiap entri berada dalam periode."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Status {state} tetapi {field} belum diisi.",
+      "suggestion": "Isi kolom yang kosong atau kembalikan catatan ke status sebelumnya."
+    },
+    "overdue": {
+      "fail": "Masih {status}, padahal tenggatnya {date}.",
+      "suggestion": "Selesaikan atau jadwalkan ulang, atau tutup dengan alasan."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Hasilnya {result}, tetapi {count} butir daftar periksa tidak lulus.",
+      "suggestion": "Perbaiki hasilnya atau tinjau butir yang tidak lulus."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} tercantum lebih dari sekali sehingga dihitung dua kali.",
+      "suggestion": "Pertahankan satu baris dengan volume yang dijumlahkan, atau hapus duplikatnya."
+    },
+    "burden_high": {
+      "fail": "Biaya tambahan persentase berjumlah {percent} % dari upah pokok, di atas kewajaran {limit} %.",
+      "suggestion": "Periksa baris iuran sosial, asuransi, dan cuti apakah ada koma desimal yang bergeser atau biaya yang terhitung dua kali."
+    },
+    "empty_assembly": {
+      "fail": "Analisa harga satuan {code} tidak memiliki komponen atau berharga nol, sehingga item akan dihargai nol.",
+      "suggestion": "Tambahkan komponen berharga sebelum menerapkan analisa ke rencana anggaran biaya."
+    },
+    "unit_mismatch": {
+      "fail": "Satuan {unit} tidak cocok dengan pengukuran ini: jarak dalam satuan panjang, luas dalam satuan luas, jumlah dalam buah.",
+      "suggestion": "Perbaiki satuan atau jenis tanda sebelum volume masuk ke rencana anggaran biaya."
+    },
+    "link_without_measurement": {
+      "fail": "Tanda ini tidak memiliki nilai ukur, sehingga tidak ada volume yang dapat dikaitkan dengan item.",
+      "suggestion": "Ukur elemen dengan tanda jarak, luas, atau hitung, lalu kaitkan."
+    },
+    "scale_unit_not_length": {
+      "fail": "Skala dikalibrasi dalam {unit}, yang bukan satuan panjang.",
+      "suggestion": "Kalibrasi terhadap jarak yang diketahui, misalnya dalam meter."
+    },
+    "measurement_without_scale": {
+      "fail": "Halaman ini belum memiliki skala terkalibrasi, sehingga nilai ukur tidak dapat diandalkan.",
+      "suggestion": "Kalibrasi skala halaman terhadap jarak yang diketahui."
+    },
+    "unallocated_share": {
+      "fail": "{share} % biaya langsung ({count} item) tidak memiliki elemen NRM 1 yang dapat dipakai.",
+      "suggestion": "Petakan item ini ke elemen NRM 1 agar rincian per elemen lengkap."
+    },
+    "gifa_missing": {
+      "fail": "Luas lantai bruto belum dinyatakan, sehingga biaya per m2 tidak dapat ditampilkan.",
+      "suggestion": "Masukkan luas pada proyek atau untuk tampilan ini."
+    },
+    "markup_load": {
+      "fail": "Markup berjumlah {percent} % dari biaya langsung.",
+      "suggestion": "Periksa baris overhead, keuntungan, risiko, dan eskalasi apakah persentase dimasukkan sebagai nominal atau terhitung dua kali."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Tanggal {value} pada kolom {field} tidak ada di kalender.",
+      "suggestion": "Masukkan tanggal kalender yang valid."
+    },
+    "checklist_open": {
+      "fail": "{count} dari {total} butir daftar periksa masih terbuka.",
+      "suggestion": "Centang atau hapus butir yang masih terbuka sebelum menyelesaikan tugas."
+    },
+    "decision_unrecorded": {
+      "fail": "Tugas keputusan sudah selesai, tetapi tidak ada keputusan yang dicatat.",
+      "suggestion": "Tulis keputusan pada hasil agar tim lapangan dapat menindaklanjutinya."
+    },
+    "owner_missing": {
+      "fail": "Belum ada yang ditunjuk sebagai penanggung jawab.",
+      "suggestion": "Tunjuk penanggung jawab atau kontak sebelum pekerjaan dimulai."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Perubahan dengan tingkat risiko {risk_level} tidak dapat disetujui tanpa tindakan mitigasi.",
+      "suggestion": "Catat mitigasi pada baris dampak, lalu setujui perubahan."
+    },
+    "decline_reason_missing": {
+      "fail": "Perubahan ditolak tanpa alasan.",
+      "suggestion": "Catat alasan penolakan agar pengusul dan jejak audit dapat menelusurinya."
+    },
+    "mitigation_missing": {
+      "fail": "Risiko berstatus {status}, tetapi tidak ada strategi atau tindakan mitigasi yang dicatat.",
+      "suggestion": "Jelaskan mitigasi sebelum memindahkan risiko ke status ini."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Biaya respons {response} lebih tinggi daripada dampak penuh {impact}.",
+      "suggestion": "Periksa kedua angka, atau terima risikonya daripada mengeluarkan biaya penanganan lebih besar dari kerugian yang mungkin terjadi."
+    },
+    "closed_unaddressed": {
+      "fail": "Risiko dengan tingkat keparahan {level} ditutup tanpa dimitigasi dan tanpa pernah terjadi.",
+      "suggestion": "Mitigasi dulu, atau catat mengapa risiko ini tidak berlaku lagi."
+    },
+    "progress_regression": {
+      "fail": "Pembacaan {new}% lebih rendah daripada pembacaan sebelumnya {previous}%.",
+      "suggestion": "Jika ini koreksi, catat alasannya; jika bukan, periksa kembali entri."
+    },
+    "completion_unevidenced": {
+      "fail": "100% dilaporkan tanpa foto atau catatan sebagai bukti.",
+      "suggestion": "Lampirkan foto atau tambahkan catatan agar penyelesaian dapat diverifikasi."
+    },
+    "geo_incomplete": {
+      "fail": "Hanya lintang atau hanya bujur yang diisi.",
+      "suggestion": "Isi kedua koordinat atau kosongkan lokasi."
+    },
+    "plan_order": {
+      "fail": "{pct}% yang direncanakan untuk {period} bertentangan dengan {other_pct}% untuk {other}; rencana kumulatif tidak pernah turun.",
+      "suggestion": "Perbaiki persentase rencana agar naik dari satu periode ke periode berikutnya."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Nomor baris {numbers} muncul lebih dari sekali dalam transmital ini."
+    },
+    "item_identifies_document": {
+      "fail": "Baris {numbers} tidak menyebut dokumen, revisi, atau uraian."
+    },
+    "recipient_identified": {
+      "fail": "{count} penerima tidak memiliki organisasi, pengguna, nama, atau alamat e-mail."
+    },
+    "action_needs_deadline": {
+      "fail": "Tindakan diminta dari {count} penerima tetapi batas waktu tanggapan belum ditetapkan."
+    },
+    "suggestion": "Nomori ulang baris, sebutkan setiap dokumen yang dikirim dan setiap penerima, dan tetapkan batas waktu tanggapan sebelum diterbitkan."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Surat tercatat diterima pada {received}, sebelum dikirim pada {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Tanggapan jatuh tempo pada {due}, sebelum tanggal surat {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Pemberitahuan ini tidak merujuk pasal kontrak mana pun sehingga mungkin tidak dianggap sebagai pemberitahuan menurut kontrak."
+    },
+    "suggestion": "Perbaiki tanggal dan sebutkan pasal kontrak yang menjadi dasar pemberitahuan."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Desain kategori {category} memerlukan pemeriksa independen yang ditunjuk sebelum ditandai telah diperiksa."
+    },
+    "checker_is_designer": {
+      "fail": "Pemeriksa {name} juga perancangnya; desain kategori 2 atau 3 memerlukan pemeriksaan independen."
+    },
+    "coordinator_assigned": {
+      "fail": "Koordinator pekerjaan sementara belum ditunjuk, padahal elemen telah disetujui untuk dibebani atau sedang digunakan."
+    },
+    "strike_before_load": {
+      "fail": "Tanggal pembongkaran {strike} lebih awal daripada tanggal pembebanan {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Desain jatuh tempo pada {due}, setelah tanggal pembebanan yang diperlukan {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Izin berakhir pada {end}, sebelum mulai berlaku pada {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Izin ditutup pada {closed}, sebelum diterbitkan pada {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Izin pembebanan yang berlaku memerlukan catatan pemeriksaan desain yang telah diterima."
+    },
+    "inspection_not_passed": {
+      "fail": "Izin pembebanan yang berlaku memerlukan catatan inspeksi yang telah lulus."
+    },
+    "suggestion": "Tunjuk pemeriksa independen dan koordinator, perbaiki tanggal, dan catat pemeriksaan desain serta inspeksi sebelum pembebanan diizinkan."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Temuan ditutup tanpa catatan penyelesaian."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Pengujian tidak dapat ditandai selesai selama uji fungsi masih terbuka atau ada temuan kritis yang belum diselesaikan."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} pemeriksaan pendahuluan pada sistem ini gagal."
+    },
+    "prefunctional_open": {
+      "fail": "{count} pemeriksaan pendahuluan pada sistem ini masih terbuka."
+    },
+    "failed_test_needs_note": {
+      "fail": "Uji yang gagal tidak memiliki catatan hasil yang menjelaskan apa yang teramati."
+    },
+    "suggestion": "Catat penyelesaian atau pengamatan, dan selesaikan pemeriksaan pendahuluan serta uji fungsi sebelum penutupan."
+  },
+  "site": {
+    "future_date": "Tanggal {field} ({value}) berada di masa depan.",
+    "contradiction": "{field} ({value}) bertentangan dengan {other_field} ({other_value}).",
+    "required_when": "{field} harus diisi bila {other_field} bernilai {other_value}.",
+    "limit_exceeded": "{field} ({value}) melebihi batas {limit} yang ditetapkan oleh {limit_field}.",
+    "suggestion": "Periksa catatan dan perbaiki nilai atau tanggal yang salah sebelum menyimpan."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Akhir {end} tidak setelah awal {start}.",
+      "suggestion": "Perbaiki tanggal agar akhir berada setelah awal."
+    },
+    "period_outside_stay": {
+      "fail": "Periode tagihan {start} sampai {end} berada di luar masa menginap {stay_start} sampai {stay_end}.",
+      "suggestion": "Bandingkan periode penagihan dengan tanggal pemesanan."
+    },
+    "currency_missing": {
+      "fail": "Jumlah {amount} dicantumkan tanpa mata uang.",
+      "suggestion": "Setel mata uang pada catatan, tarif kamar, atau proyek."
+    },
+    "capacity_exceeded": {
+      "fail": "Kamar berjumlah {total} tempat tidur, lebih dari kapasitas nominal {capacity}.",
+      "suggestion": "Naikkan kapasitas nominal atau periksa kapasitas kamar."
+    },
+    "camp_room_charged": {
+      "fail": "Kamar {label} di kamp pekerja memiliki tarif {rate}.",
+      "suggestion": "Akomodasi kamp biasanya gratis untuk regu; pastikan tarif ini disengaja."
+    },
+    "nothing_recorded": {
+      "fail": "Statusnya {state} tetapi laporan tidak mencatat pekerjaan, keterlambatan, catatan, atau tenaga kerja.",
+      "suggestion": "Jelaskan hari itu sebelum diajukan, atau biarkan laporan sebagai draf."
+    },
+    "delay_unexplained": {
+      "fail": "{hours} jam keterlambatan dicatat tanpa penyebab.",
+      "suggestion": "Jelaskan penyebab keterlambatan, misalnya cuaca, pengiriman terlambat, atau akses."
+    },
+    "date_in_future": {
+      "fail": "Catatan bertanggal {date}, yang belum terjadi.",
+      "suggestion": "Perbaiki tanggal atau masukkan catatan setelah hari berakhir."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} jam per orang atau alat dalam satu hari, lebih dari 24 jam sehari.",
+      "suggestion": "Periksa apakah total regu dimasukkan sebagai jam per orang, atau ada kesalahan satuan."
+    },
+    "hours_without_crew": {
+      "fail": "{hours} jam kerja dicatat tetapi jumlah tenaga kerja nol.",
+      "suggestion": "Masukkan jumlah orang di lokasi."
+    },
+    "incident_undescribed": {
+      "fail": "Sebuah insiden dicatat tanpa deskripsi.",
+      "suggestion": "Jelaskan apa yang terjadi, siapa yang terlibat, dan apa yang dilakukan."
+    },
+    "delay_undescribed": {
+      "fail": "Keterlambatan {hours} jam dicatat tanpa alasan.",
+      "suggestion": "Tambahkan penyebab keterlambatan."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} jam dicatat dalam rentang hanya {span} jam.",
+      "suggestion": "Perbaiki jam atau waktu mulai dan selesai."
+    },
+    "crew_without_record": {
+      "fail": "Regu {headcount} orang ada di lokasi tetapi tidak ada pekerjaan, inspeksi, atau keterlambatan yang dicatat.",
+      "suggestion": "Tambahkan apa yang dikerjakan regu, atau keterlambatan yang menghentikan pekerjaan."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Baris {code} bukan item aktif dari perjanjian {agreement}; catat sebagai pekerjaan tambahan.",
+      "suggestion": "Hapus baris dari pesanan dan catat pekerjaan sebagai tambahan pada pesanan."
+    },
+    "rate_deviates": {
+      "fail": "Harga baris {code} {rate} berbeda dengan harga perjanjian {expected}.",
+      "suggestion": "Harga pesanan berasal dari perjanjian; hitung ulang harga baris dari daftar harga."
+    },
+    "order_outside_validity": {
+      "fail": "Tanggal pesanan {date} di luar masa berlaku perjanjian {from} sampai {to}.",
+      "suggestion": "Beri tanggal pesanan dalam masa berlaku, atau perpanjang perjanjian dulu."
+    },
+    "rate_period_gap": {
+      "fail": "Tidak ada periode harga yang mencakup {date}.",
+      "suggestion": "Tambahkan periode harga yang mencakup tanggal ini di tab Harga dan eskalasi."
+    },
+    "escalation_unresolved": {
+      "fail": "Indeks {series} tidak punya nilai untuk {period}; harga tidak bisa disesuaikan.",
+      "suggestion": "Isi nilai indeks bulan tersebut di Indeks harga, lalu hitung ulang harga pesanan."
+    },
+    "cap_exceeded": {
+      "fail": "Pesanan ini membuat perjanjian mencapai {total} dari batas {cap}; sisa {headroom}.",
+      "suggestion": "Kurangi pesanan sesuai sisa, atau terbitkan dengan pengecualian beralasan."
+    },
+    "cap_threshold": {
+      "fail": "Pemakaian perjanjian sudah mencapai {pct} % dari batas.",
+      "suggestion": "Beri tahu klien lebih awal agar perjanjian lanjutan bisa disiapkan."
+    },
+    "item_max_qty": {
+      "fail": "Item {code}: {qty} sudah dipesan sampai saat ini, melebihi maksimum yang ditetapkan {max}.",
+      "suggestion": "Sepakati volume tambahan dengan klien sebelum pesanan berikutnya."
+    },
+    "min_at_risk": {
+      "fail": "Tersisa {days} hari dan {pct} % dari minimum yang dijamin sudah dipesan.",
+      "suggestion": "Sampaikan kekurangan ke klien selagi masih ada waktu untuk memesan."
+    },
+    "currency_mismatch": {
+      "fail": "Mata uang pesanan {cur} berbeda dengan mata uang perjanjian {agr}.",
+      "suggestion": "Pesanan dihargai dalam mata uang perjanjian."
+    },
+    "adjustment_unknown": {
+      "fail": "Kondisi {tag} tidak punya penyesuaian dalam perjanjian ini.",
+      "suggestion": "Tambahkan penyesuaian di tab Kondisi, atau hapus kondisi dari pesanan."
+    },
+    "direct_claim": {
+      "fail": "Klaim diajukan pada pesanan, bukan pada perjanjian kerangka.",
+      "suggestion": "Buka pesanan tempat pekerjaan dilakukan, lalu ajukan klaim di sana."
+    },
+    "duplicate_item": {
+      "fail": "Kode item {code} muncul dua kali dalam periode harga {period}.",
+      "suggestion": "Simpan satu baris per kode item sebelum menyimpan daftar harga."
+    },
+    "measured_over_ordered": {
+      "fail": "Volume terukur {m} melebihi volume dipesan {o} pada baris {code}; pertimbangkan tambahan.",
+      "suggestion": "Catat volume tambahan sebagai perubahan pada pesanan."
+    },
+    "term_over_legal_max": {
+      "fail": "Jangka waktu {years} tahun melampaui batas {max} tahun menurut {source} (paket).",
+      "suggestion": "Periksa jangka waktu dengan klien; batas tercantum di paket, tetapi tidak dipaksakan."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Sidik jari tidak cocok: catatan memberi {actual}, segel menyebut {sealed}. Anggap catatan telah diubah."
+    },
+    "arc_total_mismatch": {
+      "fail": "Total tersegel {seal} berbeda dari nilai kontrak {award} sebesar {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} item tidak memiliki rincian sumber daya; harganya tidak dapat ditelusuri kemudian."
+    },
+    "arc_no_markups": {
+      "fail": "Estimasi tidak memiliki markup untuk disegel."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Disegel {days} hari setelah kontrak ditandatangani."
+    },
+    "arc_no_receipt": {
+      "fail": "Pihak lawan belum mengonfirmasi sidik jari."
+    },
+    "arc_open_not_closed": {
+      "fail": "Pembukaan {id} sudah terbuka {days} hari tanpa notulen."
+    },
+    "arc_open_no_reason": {
+      "fail": "Pembukaan memerlukan alasan dan referensi."
+    },
+    "arc_open_one_party": {
+      "fail": "Hanya satu pihak tercantum; catat mengapa pihak lain tidak hadir."
+    },
+    "var_basis_no_seal": {
+      "fail": "Item {code} dihargai berdasarkan dasar asli, tetapi tidak ada estimasi tersegel."
+    },
+    "var_basis_deviation": {
+      "fail": "Item {code}: {field} berubah dari {old} menjadi {new} tanpa catatan."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Sumber daya baru {res} tidak memiliki tanggal harga atau referensi penawaran."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Item {code} menerapkan markup {m} yang tidak ada di segel."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Biaya yang dibawa {c} menyimpang {pct} % dari acuan."
+    },
+    "arc_mutation_refused": {
+      "fail": "Estimasi tersegel tidak dapat diubah atau dihapus. Segel versi baru yang menggantikannya."
+    },
+    "contents_locked": "Isi tetap tersegel sampai pembukaan resmi dimulai.",
+    "market_off": "Estimasi bersegel bukan bagian dari profil pasar proyek ini.",
+    "contract_required": "Diperlukan kontrak klien sebelum estimasi dapat disegel sebagai dasar kontrak."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Revisi {label} masih dapat diedit meskipun {later} sudah dibuat setelahnya; perubahan di sini tidak terbawa",
+      "suggestion": "Kunci {label} atau lanjutkan bekerja di revisi terbaru"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Jadwal ini memiliki lebih dari satu baseline yang disetujui ({baselines}).",
+      "suggestion": "Setujui baseline yang harus berlaku; menyetujui satu akan mencabut persetujuan yang lain."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Tarif {code} tidak memiliki satuan.",
+      "suggestion": "Isi satuan yang menjadi dasar harga, misalnya m2, m3, atau jam."
+    },
+    "duplicate_code": {
+      "fail": "Kode {code} dipakai oleh lebih dari satu tarif dalam proyek ini.",
+      "suggestion": "Pertahankan satu tarif per kode, atau beri varian kode tersendiri."
+    },
+    "currency_differs": {
+      "fail": "Tarif {code} dalam {currency}, tetapi proyek dihitung dalam {project_currency}.",
+      "suggestion": "Konversikan tarif ke mata uang proyek, atau pastikan mata uang asing memang disengaja."
+    },
+    "override_far": {
+      "fail": "Tarif lokal {code} berselisih {percent} % dari tarif sumber {source_rate}.",
+      "suggestion": "Periksa koma desimal yang bergeser, atau catat mengapa proyek ini memerlukan harga lain."
+    },
+    "source_changed": {
+      "fail": "Tarif sumber {code} berubah dari {old} menjadi {new} sejak disalin ke proyek.",
+      "suggestion": "Ambil tarif sumber yang baru, atau pertahankan tarif lokal dengan sengaja."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Tugas {ref} \"{name}\" tidak memiliki tanggal mulai atau selesai.",
+      "finish_before_start": "Tugas {ref} \"{name}\" selesai ({finish}) sebelum dimulai ({start}).",
+      "suggestion": "Perbaiki tanggal di jadwal sumber lalu ekspor ulang. Tanggal tidak pernah ditebak saat impor."
+    },
+    "unique_ids": {
+      "duplicate_uid": "ID tugas {ref} muncul lebih dari sekali; hanya tugas pertama yang disimpan.",
+      "suggestion": "Beri setiap tugas ID unik di jadwal sumber."
+    },
+    "links_resolve": {
+      "dangling_link": "Tugas {ref} \"{name}\": pendahulu {predecessor} tidak ada di file, tautan dilewati.",
+      "duplicate_link": "Tugas {ref} \"{name}\": tautan kedua dari pendahulu {predecessor} dilewati, satu tautan per pasangan dipertahankan.",
+      "self_link": "Tugas {ref} \"{name}\" tertaut ke dirinya sendiri, tautan dilewati.",
+      "unknown_link_type": "Tugas {ref} \"{name}\": jenis tautan {type} tidak dikenal dan dibaca sebagai selesai-ke-mulai.",
+      "suggestion": "Periksa tautan logika di jadwal sumber."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Tugas {ref} \"{name}\": {value}% selesai berada di luar 0-100 dan dibatasi.",
+      "outline_gap": "Tugas {ref} \"{name}\" melewati satu tingkat kerangka ({level}); ditempatkan di bawah tugas ringkasan terdekat di atasnya.",
+      "suggestion": "Periksa % selesai dan indentasi di jadwal sumber."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Kalender {calendar} tidak memiliki hari kerja.",
+      "suggestion": "Tandai hari kerja kalender ini di jadwal sumber."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF tidak memiliki lapisan teks, sehingga tabelnya tidak dapat dibaca.",
+      "suggestion": "Ekspor jadwal sebagai MS Project XML, XER, atau Excel lalu impor file tersebut."
+    },
+    "dates_parsed": {
+      "fail": "Baris {row}: tanggal mulai atau selesai bukan tanggal.",
+      "suggestion": "Periksa kolom tanggal dan urutan hari/bulan, atau perbaiki tanggal di sumber."
+    },
+    "finish_before_start": {
+      "fail": "Baris {row}: tanggal selesai sebelum tanggal mulai.",
+      "suggestion": "Perbaiki tanggal di jadwal sumber."
+    },
+    "duration_mismatch": {
+      "fail": "Baris {row}: durasi tercetak berbeda dari hari kerja antara mulai dan selesai.",
+      "suggestion": "Tanggal tetap dipakai; periksa kolom durasi dan kalender proyek."
+    },
+    "unique_ids": {
+      "fail": "Baris {row}: ID aktivitas dipakai oleh baris lain.",
+      "suggestion": "Beri setiap aktivitas ID unik di jadwal sumber."
+    },
+    "links_resolve": {
+      "fail": "Baris {row}: predecessor bukan aktivitas di tabel.",
+      "suggestion": "Periksa kolom predecessor; tautan yang tidak ditemukan dilewati."
+    }
+  },
+  "commercial_control": {
+    "ok": "Diperiksa, tidak ada masalah",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} dari {total} item berharga tidak punya harga target dan dianggarkan dengan harga jual (misalnya {sample})",
+        "suggestion": "Isi harga biaya target pada item ini agar anggaran adalah biaya yang menjadi patokan proyek"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} tidak punya WBS atau kode biaya: komitmen {committed}, aktual {actual}",
+        "suggestion": "Bebankan baris pesanan, subkontrak, atau faktur ke elemen WBS agar CVR dapat menempatkannya"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} bernilai {total}, tetapi baris sendiri dan turunannya berjumlah {parts}",
+        "suggestion": "Segarkan laporan dari struktur biaya atau periksa baris yang terikat ke elemen WBS di luar proyek"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Item {ordinal} melebihi komitmen: dipesan {committed_qty} dari {budget_qty}, {committed_value} terhadap anggaran {budget_value}",
+        "suggestion": "Periksa pesanan ganda atau catat perubahan atau pengalihan anggaran sebelum menambah komitmen"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Jumlah dari {low} hingga {high} tidak sampai ke pemberi persetujuan mana pun (langkah {step})",
+          "suggestion": "Perluas rentang di sebelahnya atau tambahkan langkah agar setiap jumlah punya pemberi persetujuan"
+        },
+        "overlap": {
+          "fail": "Langkah {step} tumpang tindih dengan rentang lebih rendah dari {low} hingga {high}; kedua pemberi persetujuan menandatangani jumlah itu",
+          "suggestion": "Mulailah tiap rentang di tempat rentang sebelumnya berakhir, kecuali keduanya memang harus menandatangani"
+        },
+        "empty": {
+          "fail": "Langkah {step} memiliki rentang dari {low} sampai {high} yang tidak memuat jumlah apa pun",
+          "suggestion": "Atur minimum di bawah maksimum, atau kosongkan maksimum jika tanpa batas atas"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Baris {line}: kuantitas dinilai {assessed} melebihi yang diajukan {submitted}",
+        "suggestion": "Nilai paling banyak yang diajukan dan catat pekerjaan tambahan sebagai perubahan"
+      },
+      "certified_within_assessed": {
+        "fail": "Baris {line}: kuantitas tersertifikasi {certified} melebihi yang dinilai {assessed}",
+        "suggestion": "Sertifikasi paling banyak yang dinilai, atau nilai ulang barisnya dahulu"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Baris {line}: kumulatif {cumulative} di bawah sebelumnya {prior} tanpa catatan",
+        "suggestion": "Tambahkan catatan yang menjelaskan pengukuran ulang atau koreksi"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Baris {ordinal} tidak mencantumkan kode norma {base}. Estimasi berbasis norma mencantumkan norma di setiap baris.",
+      "suggestion": "Masukkan kode norma pada klasifikasi {classification} baris tersebut."
+    },
+    "code_shape": {
+      "fail": "\"{code}\" pada baris {ordinal} bukan kode {base}. Diharapkan kode seperti {example}."
+    },
+    "legacy_prefix": {
+      "fail": "\"{code}\" pada baris {ordinal} memakai awalan lama {old}. Kode yang berlaku adalah {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Baris norma {code} tidak memiliki jam kerja atau tingkat rata-rata.",
+      "suggestion": "Tambahkan sumber daya tenaga kerja dengan jam per satuan dan tingkat rata-rata norma."
+    },
+    "grade_range": {
+      "fail": "Tingkat {grade} pada baris {ordinal} di luar {min} sampai {max} atau tidak berkelipatan {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} sebesar {percent} %, batasnya {cap} % dari biaya langsung ({source}).",
+      "suggestion": "Turunkan tambahan sampai batas, atau atur pendanaan swasta jika pekerjaan tidak dibayar dengan dana publik."
+    },
+    "investor_exact": {
+      "fail": "Estimasi pemilik dengan {funding}: {markup} harus tepat {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: material {material} pada baris {ordinal} punya {count} dari {required} penawaran harga dan tanpa analisis harga.",
+      "suggestion": "Catat penawaran pemasok untuk material atau lampirkan laporan analisis harga."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} sebesar {percent} %; tarif PPN standar di {country} adalah {rate} %.",
+      "suggestion": "Atur baris pajak ke tarif standar, atau catat di RAB mengapa tarif lain atau pembebasan berlaku."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Set titik {name} tidak memiliki CRS: tetapkan EPSG atau grid lokal sebelum volume atau persil.",
+      "suggestion": "Atur sistem koordinat proyek, lalu tentukan sistem tempat file ini diukur."
+    },
+    "crs_unconfirmed": {
+      "fail": "CRS terdeteksi otomatis (keyakinan {confidence}); konfirmasi sebelum digunakan.",
+      "suggestion": "Buka Atur CRS proyek lalu konfirmasi sistem yang terdeteksi atau pilih yang lain."
+    },
+    "duplicate_point": {
+      "fail": "ID titik {point_id} ganda dengan koordinat berbeda.",
+      "suggestion": "Simpan satu bacaan: hapus set titik yang berisi bacaan salah lalu impor ulang."
+    },
+    "traverse_misclosure": {
+      "fail": "Poligon {name} menutup pada 1:{r}, di bawah minimum profil 1:{min}.",
+      "suggestion": "Periksa sisi-sisi dari kesalahan kasar, ukur ulang sisi terlemah, atau konfirmasi nilai profil."
+    },
+    "level_misclosure": {
+      "fail": "Salah penutup sipat datar {f} mm melebihi k·√km dengan k = {k} mm.",
+      "suggestion": "Ulangi sipat datar atau periksa elevasi titik tetap yang digunakan."
+    },
+    "cogo_parallel": {
+      "fail": "Garis-garisnya sejajar: tidak ada perpotongan.",
+      "suggestion": "Periksa azimut atau pilih dua garis yang berpotongan."
+    },
+    "cogo_two_solutions": {
+      "fail": "Perpotongan jarak-jarak memiliki dua solusi; pilih salah satu.",
+      "suggestion": "Pertahankan titik di sisi garis dasar yang benar."
+    },
+    "angular_misclosure": {
+      "fail": "Salah penutup sudut {a}\" melebihi {k}\" × √{n}.",
+      "suggestion": "Periksa kesalahan besar pada sudut, ukur ulang, atau konfirmasi kelas ketelitian."
+    },
+    "level_arithmetic": {
+      "fail": "Buku sipat datar {name}: pemeriksaan aritmetika gagal, ΣBS − ΣFS = {d} tetapi RL akhir − RL awal = {r}.",
+      "suggestion": "Periksa ulang bacaan dan perhitungan setiap baris."
+    },
+    "geoid_missing": {
+      "fail": "Datum vertikal {v} memerlukan grid geoid {g}, yang belum terpasang; tinggi disimpan sesuai ukuran.",
+      "suggestion": "Minta administrator memasang berkas grid di folder data PROJ, atau pertahankan tinggi hasil ukur."
+    },
+    "legacy_grid": {
+      "fail": "Grid {epsg} adalah sistem lama di {country}; sistem utama adalah {p}.",
+      "suggestion": "Pertahankan jika gambar memakainya; pekerjaan baru biasanya di sistem utama."
+    },
+    "local_grid_points": {
+      "fail": "Grid lokal memerlukan minimal 2 titik sekutu.",
+      "suggestion": "Tambahkan titik yang diketahui di grid proyek dan grid nasional."
+    },
+    "local_grid_residual": {
+      "fail": "Residu {r} mm pada {id} di atas {t} mm.",
+      "suggestion": "Periksa titik ini di kedua daftar, atau gunakan hanya sebagai titik kontrol."
+    },
+    "local_grid_scale": {
+      "fail": "Skala {s} ppm berbeda dari 1 lebih dari {t} ppm; periksa satuan (kaki atau meter).",
+      "suggestion": "Pastikan kedua daftar koordinat memakai satuan yang sama."
+    },
+    "ground_grid": {
+      "fail": "Jarak di lembar stake out adalah jarak grid; selisih lapangan/grid pada {d} m adalah {mm} mm.",
+      "suggestion": "Jarak yang diukur di lapangan adalah jarak lapangan: bagi jarak grid dengan faktor skala gabungan."
+    },
+    "gsi_unit": {
+      "fail": "Kata GSI {wi} memiliki kode satuan tak dikenal {u}.",
+      "suggestion": "Ekspor ulang berkas dalam meter atau kaki."
+    },
+    "foot_definition": {
+      "fail": "Berkas dalam kaki tetapi proyek memakai meter; pilih definisi kaki.",
+      "suggestion": "Pilih kaki internasional (0,3048 m) atau kaki survei AS (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "{n} pengamatan mentah tanpa koordinat tereduksi dilewati.",
+      "suggestion": "Reduksi pengamatan di controller lalu ekspor koordinat."
+    },
+    "export_crs": {
+      "fail": "CRS ekspor {a} berbeda dari CRS proyek {b}; koordinat ditransformasi.",
+      "suggestion": "Pastikan perangkat lunak penerima mengharapkan sistem ekspor."
+    },
+    "control_check": {
+      "fail": "Titik kontrol {id}: pengukuran cek menyimpang {r} mm, melebihi toleransi {t} mm.",
+      "suggestion": "Ukur ulang titik; jika bergeser, jangan melakukan stake out darinya sampai titik itu dipasang kembali."
+    },
+    "lsq_global_test": {
+      "fail": "Uji global perataan gagal: sigma0 {s}, jumlah kuadrat residu berbobot {v} berada di luar [{lo}, {hi}].",
+      "suggestion": "Bandingkan simpangan baku apriori dengan alat yang dipakai, lalu cari kesalahan kasar pada pengamatan yang ditandai."
+    },
+    "lsq_outlier": {
+      "fail": "Pengamatan di {obs} memiliki residu terstandar {w}, di atas nilai kritis 3,29.",
+      "suggestion": "Periksa pencatatan pengamatan atau ukur ulang sebelum menerima perataan."
+    },
+    "code_unknown": {
+      "fail": "Kode {code} tidak ada di pustaka kode ({count} titik).",
+      "suggestion": "Tambahkan kode ke pustaka atau perbaiki kode titik."
+    },
+    "string_short": {
+      "fail": "String {name} hanya memiliki satu titik, sehingga tidak ada garis yang digambar.",
+      "suggestion": "Beri kode titik kedua pada string atau perbaiki nomor string."
+    },
+    "string_short_closed": {
+      "fail": "String {name} tertutup tetapi hanya memiliki {count} titik.",
+      "suggestion": "String tertutup memerlukan minimal tiga titik."
+    },
+    "ring_open": {
+      "fail": "Poligon yang digambar memiliki kurang dari tiga simpul berbeda.",
+      "suggestion": "Tambahkan simpul atau hapus poligon."
+    },
+    "ring_crosses": {
+      "fail": "Poligon yang digambar memotong dirinya sendiri di dekat E {e}, N {n}.",
+      "suggestion": "Geser atau hapus satu simpul agar sisi-sisinya tidak lagi berpotongan."
+    },
+    "code_duplicate": {
+      "fail": "Pustaka kode mencantumkan kode {code} lebih dari sekali.",
+      "suggestion": "Simpan satu entri per kode."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Kedua permukaan hanya bertumpang tindih pada {p} % area: volume tidak bermakna.",
+      "suggestion": "Periksa bahwa kedua permukaan berada di sistem koordinat yang sama dan mencakup lahan yang sama."
+    },
+    "low_coverage": {
+      "fail": "Hanya {c} % area yang memiliki data di kedua permukaan (minimum {min} %).",
+      "suggestion": "Tambahkan titik ukur di tempat permukaan tidak ada, atau persempit batas ke area yang tercakup."
+    },
+    "coarse_scan": {
+      "fail": "Pindaian kasar (LOA10) menjadi dasar volume ini tanpa alasan.",
+      "suggestion": "Gunakan pindaian berakurasi survei atau tulis mengapa pindaian ini cukup."
+    },
+    "bank_volume": {
+      "fail": "Kuantitas adalah volume asli (di dalam tanah); faktor pengembangan tidak diterapkan.",
+      "suggestion": "Kirim galian lepas jika item BOQ diukur sebagai material lepas."
+    },
+    "no_ground_class": {
+      "fail": "Awan titik tidak memiliki titik tanah (kelas 2); semua titik dipakai untuk permukaan {code}.",
+      "suggestion": "Klasifikasikan awan titik di perangkat lunak pemindaian, atau pastikan vegetasi dan alat berat tidak masuk ke permukaan."
+    },
+    "breakline_missed": {
+      "fail": "{n} segmen garis patah permukaan {code} tidak dapat dipertahankan sebagai sisi segitiga.",
+      "suggestion": "Pastikan garis patah tidak saling berpotongan dan tetap di dalam permukaan."
+    },
+    "no_factors": {
+      "fail": "Tidak ada faktor pengembangan dan pemadatan untuk {material}: hanya volume asli yang ditampilkan.",
+      "suggestion": "Masukkan faktor material ini dari laporan tanah."
+    },
+    "pad_ring_open": {
+      "fail": "Batas pad {name} bukan cincin tertutup yang memiliki luas.",
+      "suggestion": "Gambar minimal tiga sudut dan tutup cincinnya."
+    },
+    "pad_self_intersects": {
+      "fail": "Batas pad {name} memotong dirinya sendiri {n} kali.",
+      "suggestion": "Pindahkan sudut agar tidak ada sisi yang bersilangan."
+    },
+    "pad_no_level": {
+      "fail": "Pad {name} belum memiliki elevasi.",
+      "suggestion": "Masukkan elevasi rencana pad dalam meter."
+    },
+    "pad_batter_open": {
+      "fail": "{n} sudut lereng pad {name} tidak mencapai permukaan tanah.",
+      "suggestion": "Perluas permukaan tanah di sekitar pad atau kurangi lerengnya."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Titik stakeout {id} meleset {d} mm, toleransi {t} mm",
+      "suggestion": "Pasang ulang titik dan catat, atau buat draf NCR."
+    },
+    "record_untraceable": {
+      "fail": "Catatan stakeout {id} tidak memiliki alat atau titik kontrol.",
+      "suggestion": "Isi alat dan titik kontrol tempat stasiun didirikan."
+    },
+    "sheet": {
+      "title": "Lembar stakeout",
+      "project": "Proyek",
+      "crs": "Sistem koordinat",
+      "request": "Permintaan",
+      "tolerance": "Toleransi",
+      "element": "Elemen",
+      "generated": "Dibuat",
+      "point": "Titik",
+      "design_e": "E rencana",
+      "design_n": "N rencana",
+      "design_z": "Z rencana",
+      "measured_e": "E terukur",
+      "measured_n": "N terukur",
+      "verdict": "Hasil",
+      "by": "Diukur oleh",
+      "verdict_pass": "Lolos",
+      "verdict_fail": "Gagal",
+      "verdict_open": "Terbuka",
+      "verdict_no_tolerance": "Tanpa profil",
+      "counts": "Lolos: {passed} · Gagal: {failed} · Terbuka: {open}",
+      "findings": "Temuan",
+      "no_profile": "Tanpa profil, tetapkan satu",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Grid / lapangan",
+      "scale_line": "FSG {csf} (k {k}, h {h} m): {grid} m grid = {ground} m lapangan"
+    },
+    "profile_uncovered": {
+      "fail": "Profil memanjang tidak mencakup stasiun {c}.",
+      "suggestion": "Perpanjang profil atau batasi daftar pematokan pada rentangnya."
+    },
+    "spiral_skipped": {
+      "fail": "Parameter spiral tidak ada; elemen {n} dilewati.",
+      "suggestion": "Ekspor ulang alinyemen dengan panjang spiral dan kedua jari-jari."
+    },
+    "stake_unresolved": {
+      "fail": "Patok {id} di luar toleransi dan tidak memiliki NCR maupun deviasi yang diterima.",
+      "suggestion": "Buat draf NCR, atau terima deviasi dengan alasannya."
+    },
+    "radius_below_min": {
+      "fail": "Jari-jari {r} m di {ip} di bawah minimum {rmin} m untuk {v} km/jam.",
+      "suggestion": "Perbesar jari-jari atau turunkan kecepatan rencana, lalu catat alasannya."
+    },
+    "curves_overlap": {
+      "fail": "Lengkung {a} dan {b} bertumpang: butuh {need} m dari tangen sepanjang {have} m.",
+      "suggestion": "Perkecil salah satu jari-jari atau geser titik potong."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Bidang {id}: luas hasil hitung {a} m2 berbeda dari luas sertifikat {l} m2 melebihi toleransi ({t}).",
+      "suggestion": "Periksa titik batas terhadap salinan register, atau catat mengapa kedua luas berbeda."
+    },
+    "ring_invalid": {
+      "fail": "Bidang {id}: batas tidak tertutup atau berpotongan sendiri.",
+      "suggestion": "Perbaiki titik batas agar mengelilingi bidang satu kali tanpa berpotongan."
+    },
+    "zone_not_acquired": {
+      "fail": "Zona kerja tumpang tindih dengan bidang {id} yang belum diperoleh ({area} m2).",
+      "suggestion": "Peroleh bidang atau sepakati akses sebelum pekerjaan dimulai, atau geser zona kerja."
+    },
+    "overlap": {
+      "fail": "Bidang {a} dan {b} tumpang tindih {area} m2.",
+      "suggestion": "Perbaiki batas bersama agar kedua bidang memakai titik yang sama."
+    },
+    "gap": {
+      "fail": "Celah {gap} m antara bidang {a} dan {b}.",
+      "suggestion": "Gunakan titik batas yang sama untuk kedua bidang, atau pastikan jalur itu milik bidang lain."
+    },
+    "id_format": {
+      "fail": "Nomor {id} tidak sesuai format {label} (misalnya {example}).",
+      "suggestion": "Salin nomor persis seperti yang tertulis di register."
+    },
+    "pdf": {
+      "title": "Daftar bidang tanah",
+      "project": "Proyek",
+      "crs": "Sistem koordinat",
+      "method": "Metode",
+      "method_value": "Luas dari koordinat batas (rumus Gauss), dibulatkan ke {decimals} desimal, m2",
+      "printed": "Dicetak oleh",
+      "legal": "Luas sertifikat (m2)",
+      "computed": "Hasil hitung (m2)",
+      "diff": "Selisih (m2)",
+      "status": "Status bidang",
+      "rights": "Hak",
+      "cost": "Biaya",
+      "findings": "Temuan",
+      "total": "Total, {count} bidang",
+      "acquired_of": "Diperoleh {acquired} dari {total}",
+      "findings_title": "Temuan",
+      "no_findings": "Tidak ada temuan.",
+      "disclaimer": "Pemilik dan hak ditampilkan sebagaimana dicatat dalam proyek ini. Daftar ini bukan pendapat hukum maupun salinan register.",
+      "status_needed": "Dibutuhkan",
+      "status_negotiating": "Negosiasi",
+      "status_acquired": "Diperoleh",
+      "status_expropriation": "Pencabutan hak"
+    },
+    "subdivision_area": {
+      "fail": "Luas bagian {a} + {b} berbeda dari bidang induk {p} (selisih {d} m²).",
+      "suggestion": "Periksa garis pemecahan: jumlah bagian harus sama dengan bidang induk."
+    },
+    "corner_rpp": {
+      "fail": "Ketelitian titik batas {id} sebesar {r} m melebihi {limit} m.",
+      "suggestion": "Ukur ulang titik atau periksa kelas ketelitian yang ditetapkan."
+    },
+    "setback": {
+      "fail": "Tapak {f} berjarak {d} m dari batas {b}; sempadan wajib {s} m.",
+      "suggestion": "Periksa posisi tapak terhadap sempadan yang diwajibkan."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Titik {id}: pergeseran {d} mm atau laju {r} mm/day melewati {level}",
+      "suggestion": "Periksa titik dan strukturnya, lalu akui peringatan dengan catatan."
+    },
+    "level": {
+      "ok": "Normal",
+      "alert": "Peringatan",
+      "action": "Tindakan",
+      "alarm": "Batas alarm"
+    },
+    "risk": {
+      "title": "Titik monitoring {id} pada {level}",
+      "description": "Pergeseran {d} mm, laju {r} mm/day terhadap {profile}. Draf dibuka oleh monitoring: tinjau dan tetapkan penanggung jawab."
+    },
+    "report": {
+      "title": "Laporan alarm monitoring",
+      "project": "Proyek",
+      "crs": "Sistem koordinat",
+      "profile": "Profil ambang batas",
+      "generated": "Dibuat",
+      "point": "Titik",
+      "baseline": "Acuan (m)",
+      "latest": "Terbaru (m)",
+      "displacement": "Pergeseran (mm)",
+      "rate": "Laju (mm/day)",
+      "level": "Tingkat",
+      "acknowledged": "Diakui",
+      "counts": "Batas alarm: {alarm} · Tindakan: {action} · Peringatan: {alert} · Normal: {ok}",
+      "findings": "Temuan",
+      "no_profile": "Tidak ada profil, atur satu",
+      "ack_yes": "Ya",
+      "ack_no": "Tidak"
+    },
+    "forecast": {
+      "fail": "Titik {id} diperkirakan mencapai {level} dalam {d} hari.",
+      "suggestion": "Rencanakan pembacaan tambahan dan tinjau tren sebelum ambang tercapai."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Kerapatan diasumsikan, bukan diukur: ton hanya seandal perkiraan itu.",
+      "suggestion": "Timbang sampel atau ambil kerapatan dari surat jalan pemasok."
+    },
+    "variance_high": {
+      "fail": "Survei berbeda {v} % dari stok buku, melampaui toleransi {t} %.",
+      "suggestion": "Periksa kerapatan dan permukaan dasar, lalu usulkan penyesuaian dan konfirmasikan jika selisihnya nyata."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Kepatuhan periode {c} % berada di luar rentang {lo}-{hi} %.",
+      "suggestion": "Periksa rencana dan survei, lalu jelaskan selisihnya di catatan periode sebelum klaim."
+    },
+    "truck_differs": {
+      "fail": "Tonase hitungan truk berbeda {v} % dari tonase survei, melebihi pemeriksaan {t} %.",
+      "suggestion": "Periksa muatan per rit dan densitas, lalu bandingkan kembali kedua permukaan."
+    },
+    "material_unassigned": {
+      "fail": "Poligon material hanya mencakup {p} % unit; sisanya tanpa densitas dan tanpa ton."
+    },
+    "overbreak": {
+      "fail": "Overbreak terowongan {o} % ({n} profil di bawah desain) melebihi batas periksa {t} %."
+    },
+    "profile_outside": {
+      "fail": "Profil pada stasiun {c} m berada di luar stasiun desain terowongan."
+    },
+    "hole_collar": {
+      "fail": "Lubang {id}: kolar berjarak {v} m dari desain, melebihi toleransi {t} m."
+    },
+    "hole_depth": {
+      "fail": "Lubang {id}: kedalaman berbeda {v} m dari desain, melebihi toleransi {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Kontrak ini tunduk pada Cap. 652 (Security of Payment): tanggapan dalam 30 hari, pembayaran dalam 60 hari sejak klaim"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Kontrak swasta hanya tunduk pada Cap. 652 untuk bangunan baru atau pekerjaan yang perlu persetujuan Building Authority: konfirmasi cakupannya"
+    },
+    "sopo_response_late": {
+      "fail": "Tidak ada tanggapan pembayaran sebelum {date}: jumlah klaim disengketakan dan dapat dibawa ke ajudikasi"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Jangka pembayaran {n} hari melebihi 60 hari yang diizinkan Cap. 652"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Jangka tanggapan {n} hari melebihi 30 hari yang diizinkan Cap. 652"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Sengketa pembayaran timbul: sampaikan pemberitahuan ajudikasi sebelum {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Klausul pay-when-paid: Cap. 652 membuat pembayaran bersyarat tidak dapat dilaksanakan"
+    },
+    "levy_missing": {
+      "fail": "Pekerjaan melebihi HK$3,000,000 tetapi RAB tidak memuat pungutan CIC (0,5%) atau pungutan CWR (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "Pekerjaan paling banyak HK$3,000,000: tidak ada pungutan CIC atau CWR"
+    },
+    "tax_nonzero": {
+      "fail": "Baris PPN atau GST dikenakan, padahal Hong Kong tidak memiliki pajak itu: jadikan nol"
+    },
+    "retention_over_limit": {
+      "fail": "Retensi {x} melebihi batas kontrak {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Jumlah prime cost tidak memiliki item laba dan pelayanan"
+    },
+    "index_attribution": {
+      "fail": "Indeks harga ArchSD tidak mencantumkan sumber: sebutkan Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Perusahaan berjarak {distance} km dari lokasi, di luar radius pencarian {radius} km",
+      "suggestion": "Pertahankan perusahaan jika melayani area ini, atau perbesar radius."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Diskon pembayaran {discount} dipakai tetapi tidak disepakati dalam kontrak (VOB/B 16 (5) 2)",
+      "suggestion": "Catat tarif dan hari diskon di subkontrak, atau bayar tanpa diskon."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Retensi {rate}% per pembayaran melebihi {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Turunkan retensi per pembayaran ke batas VOB/B."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Baris {code} tidak punya bagian untuk proyek {project}; biaya tidak dapat dibagi.",
+      "suggestion": "Isi kuantitas proyek, atau 0 jika proyek tidak mengambil baris ini."
+    },
+    "share_sum_mismatch": {
+      "fail": "Bagian baris {code} berjumlah {sum}, kuantitas baris {qty}.",
+      "suggestion": "Perbaiki bagian atau kuantitas hingga sama persis."
+    },
+    "share_cost_line_missing": {
+      "fail": "Bagian {project} pada baris {code} tidak punya baris biaya; tidak akan tampil di laporan biaya.",
+      "suggestion": "Pilih baris biaya proyek untuk bagian ini."
+    },
+    "entity_missing": {
+      "fail": "Proyek {project} tidak punya badan hukum; kontrak tidak dapat menyebut pembeli.",
+      "suggestion": "Kaitkan proyek ke perusahaan grup di pengaturan proyek."
+    },
+    "project_over_budget": {
+      "fail": "{project}: penghargaan {net} melebihi anggaran {budget} sebesar {delta}.",
+      "suggestion": "Periksa anggaran proyek atau setujui kelebihannya sebelum penghargaan."
+    },
+    "award_split_unreconciled": {
+      "fail": "Bagian proyek berjumlah {sum}, penghargaan {total}.",
+      "suggestion": "Hitung ulang pembagian; sen pembulatan masuk ke proyek terbesar."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Proyek {project} bukan bagian dari pembelian gabungan ini.",
+      "suggestion": "Pesan hanya untuk proyek dalam pembelian gabungan."
+    },
+    "calloff_over_share": {
+      "fail": "{project} telah memesan {used} dari {share} {unit} pada baris {code}.",
+      "suggestion": "Naikkan bagian proyek atau setujui dahulu kuantitas tambahan."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} diblokir di direktori subkontraktor dan tidak dapat diberi penghargaan.",
+      "suggestion": "Buka blokir di direktori atau berikan ke perusahaan lain."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Item {ordinal} tidak memiliki teks",
+      "suggestion": "Beri item teks singkat; penerima membaca daftar kuantitas berdasarkan teks ini"
+    },
+    "unit_specified_per_item": {
+      "fail": "Item {ordinal} tidak memiliki satuan",
+      "suggestion": "Isi satuan item (m, m2, m3, bh, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Item {ordinal} tidak memiliki volume",
+      "suggestion": "Isi volume yang harus dihargai oleh para penawar"
+    },
+    "unit_price_present_x84": {
+      "fail": "Item {ordinal} tidak memiliki harga satuan",
+      "suggestion": "Beri harga setiap item sebelum file dikirim"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Item {ordinal}: total {total} bukan volume x harga satuan ({expected})",
+      "suggestion": "Hitung ulang total item"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Nomor item {ordinal} dipakai lebih dari satu kali",
+      "suggestion": "Beri setiap item nomor item tersendiri"
+    },
+    "oz_format_valid": {
+      "fail": "Nomor item '{ordinal}' tidak sesuai dengan format nomor item GAEB",
+      "suggestion": "Gunakan paling banyak lima tingkat, masing-masing hingga 14 huruf atau angka, misalnya 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "Pertukaran data tidak mencantumkan mata uang",
+      "suggestion": "Atur mata uang proyek agar file mencantumkannya"
+    },
+    "xml_schema_valid": {
+      "fail": "File bukan GAEB DA XML 3.3 yang valid ({reason})",
+      "suggestion": "Ekspor ulang file dari program pengirim sebagai GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "File {phase} tidak memiliki struktur yang sesuai dengan fasenya: {problems}",
+      "suggestion": "Periksa apakah file ini untuk fase yang benar dan sudah lengkap"
+    },
+    "bidder_info_present_x84": {
+      "fail": "File tidak mencantumkan nama penawar",
+      "suggestion": "Isi nama perusahaan pada data penawar di dalam file"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % titik pindaian di atas {surface} berada di luar toleransi ±{tol} mm; batasnya {limit} %.",
+      "suggestion": "Buka peta panas, periksa area merah dan biru di lapangan, lalu perbaiki atau ukur ulang sebelum kuantitas digunakan."
+    },
+    "low_coverage": {
+      "fail": "Pindaian mencakup {share} % permukaan desain {surface}; diharapkan minimal {floor} %.",
+      "suggestion": "Pindai area yang belum tercakup, atau baca statistik hanya untuk bagian yang dipindai."
+    },
+    "no_overlap": {
+      "fail": "Tidak ada titik pindaian di atas permukaan desain {surface}.",
+      "suggestion": "Periksa bahwa pindaian dan desain berada dalam sistem koordinat yang sama dan permukaan yang benar dipilih."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Pindaian terhadap desain",
+    "scan": "Pindaian",
+    "design": "Permukaan desain",
+    "tolerance": "Toleransi",
+    "points": "Titik dibandingkan / dibaca",
+    "mean": "Deviasi rata-rata",
+    "rms": "Akar rata-rata kuadrat",
+    "p95": "P95 deviasi absolut",
+    "within": "Dalam toleransi",
+    "high": "Di atas desain",
+    "low": "Di bawah desain",
+    "coverage": "Area desain tercakup",
+    "findings": "Temuan",
+    "map": "Peta deviasi (sel terburuk per blok)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Item '{position}' tidak memiliki harga satuan, sehingga estimasi desain tidak menyertakannya.",
+      "suggestion": "Masukkan harga satuan atau pilih item biaya untuk item ini."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Revisi model {number} sudah {days} hari menunggu penerimaan.",
+      "suggestion": "Terima atau tolak revisi agar estimasi mengikuti model terkini."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Item '{position}' tidak memiliki kuantitas dari model, atau sebagian elemennya tidak memiliki kuantitas terukur.",
+      "suggestion": "Periksa apakah elemen yang dipilih memiliki kuantitas terukur, atau masukkan kuantitas secara manual."
+    },
+    "brief_plausible": {
+      "unknown_type": "Jenis bangunan '{value}' tidak dikenal.",
+      "gfa_invalid": "Luas lantai kotor harus berupa angka positif.",
+      "storeys_invalid": "Jumlah lantai harus bilangan bulat minimal 1.",
+      "storeys_over_type_max": "Jenis bangunan ini direncanakan paling banyak {max} lantai.",
+      "quality_invalid": "Kualitas harus ekonomis, standar, atau tinggi.",
+      "height_over_limit": "Lantai mencapai {height} m, di atas batas tinggi {limit} m.",
+      "clear_height_below_minimum": "Tinggi bersih {clear} m di bawah minimum negara {minimum} m.",
+      "storey_too_small": "Setiap lantai akan {footprint} m2, di bawah minimum {minimum} m2.",
+      "footprint_over_plot": "Tapak {footprint} m2 lebih besar dari kavling {plot} m2.",
+      "fx_invalid": "Kurs harus berupa angka positif.",
+      "source_missing": "Tidak ada sumber yang memberi '{field}' untuk jenis bangunan ini; isikan di brief.",
+      "wwr_invalid": "Rasio jendela harus antara 0 dan 1.",
+      "value_invalid": "'{field}' harus berupa angka positif dalam rentang yang wajar."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {count} elemen bertipe {element_type} tidak tertaut ke item BOQ mana pun.",
+      "suggestion": "Tautkan elemen di penampil BIM, atau beri item satuan yang diukur model (m, m2, m3, kg, buah)."
+    },
+    "position_no_elements": {
+      "fail": "Item {ordinal} terikat ke model {model}, tetapi tidak ada elemen model itu yang tertaut ke item tersebut.",
+      "suggestion": "Tautkan elemen di penampil BIM, atau beri item satuan yang diukur model (m, m2, m3, kg, buah)."
+    },
+    "unit_no_quantity": {
+      "fail": "Item {ordinal} dalam {unit} tidak mendapat kuantitas dari {count} elemen tertautnya: model tidak memiliki nilai dimensi itu untuk elemen tersebut.",
+      "suggestion": "Tautkan elemen di penampil BIM, atau beri item satuan yang diukur model (m, m2, m3, kg, buah)."
+    },
+    "suggestion": "Tautkan elemen di penampil BIM, atau beri item satuan yang diukur model (m, m2, m3, kg, buah)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} tidak punya sumber daya, jadi seluruh anggarannya masuk ke Lainnya",
+      "suggestion": "Tambahkan sumber daya item atau pindahkan jumlahnya ke jenis biaya yang benar"
+    },
+    "resources_unpriced": {
+      "fail": "{line} memiliki sumber daya yang dihargai dalam mata uang tanpa kurs tukar ke mata uang proyek, sehingga tidak ikut dalam pembagian: {resources}",
+      "suggestion": "Tambahkan kurs tukar di pengaturan mata uang proyek, lalu buat ulang anggaran"
+    },
+    "unknown_type": {
+      "fail": "{line} berkategori \"{category}\", yang bukan jenis biaya",
+      "suggestion": "Atur baris menjadi upah, material, peralatan, subkontrak, atau lainnya"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Faktur {invoice} melebihi {remaining} yang masih terbuka pada {commitment} sebesar {excess}",
+      "suggestion": "Setujui perintah perubahan yang menaikkan komitmen, atau perbaiki jumlah faktur"
+    },
+    "commitment_currency": {
+      "fail": "Faktur {invoice} dalam {invoice_currency}, tetapi {commitment} dalam {commitment_currency}",
+      "suggestion": "Masukkan faktur dalam mata uang pesanan atau subkontraknya"
+    },
+    "commitment_retention": {
+      "fail": "Faktur {invoice} menahan {retention}, kurang dari retensi {expected} yang disepakati pada {commitment} ({percent}%)",
+      "suggestion": "Tahan jumlah yang disepakati, atau catat alasan tidak berlaku"
+    },
+    "duplicate_number": {
+      "fail": "Nomor faktur {invoice} dari pemasok ini sudah dimasukkan",
+      "fail_other_project": "Nomor faktur {invoice} dari pemasok ini sudah dimasukkan di proyek lain",
+      "suggestion": "Buka faktur sebelumnya; batalkan yang ini jika dokumennya sama"
+    },
+    "possible_duplicate": {
+      "fail": "Faktur {invoice} memiliki pemasok, jumlah ({amount}) dan tanggal ({on}) yang sama dengan faktur {other}",
+      "suggestion": "Periksa bahwa ini bukan faktur yang sama dimasukkan dua kali dengan nomor lain"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Pembayaran dijadwalkan pada {scheduled}, sebelum tanggal faktur {invoice_date}",
+      "suggestion": "Jadwalkan pembayaran pada atau setelah tanggal faktur"
+    },
+    "unallocated_change_order": {
+      "fail": "Perintah perubahan yang belum dihitung pada {commitment} sampai dialokasikan: {count}",
+      "suggestion": "Alokasikan perintah perubahan ini: masukkan bagian tiap pesanan atau subkontrak yang terkait"
+    },
+    "po_line_within_balance": {
+      "fail": "Baris {line} faktur {invoice} melebihi sisa saldo {balance} sebesar {excess}",
+      "suggestion": "Setujui perintah perubahan yang menutup kelebihan, atau perbaiki jumlah baris"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Faktur {invoice} jatuh tempo dibayar pada {scheduled} dan belum diserahkan ke akuntansi",
+      "suggestion": "Masukkan ke ekspor jurnal, atau geser tanggal pembayaran terjadwal"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Alokasi perintah perubahan {code} berjumlah {allocated}, bukan nilainya {amount}",
+      "suggestion": "Sesuaikan alokasi agar berjumlah nilai perintah perubahan"
+    },
+    "missing": {
+      "fail": "Perintah perubahan {code} menyentuh komitmen sebanyak: {count} dan belum dialokasikan",
+      "suggestion": "Alokasikan perintah perubahan ini: masukkan jumlah untuk tiap pesanan atau subkontrak"
+    }
+  }
+}

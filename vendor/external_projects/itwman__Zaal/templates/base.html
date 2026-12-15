@@ -1,0 +1,76 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="theme-color" content="#0a1526">
+    <title>{% block title %}زال — گفتار به متن و متن به گفتار فارسی{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <!-- همهٔ فایل‌ها لوکال هستند؛ هیچ CDN خارجی استفاده نشده است -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.rtl.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/vazirmatn.css' %}">
+    <link rel="stylesheet" href="{% static 'css/zaal.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-expand-md navbar-zaal sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'transcriber:index' %}">
+            <img src="{% static 'img/logo-192.png' %}" alt="لوگوی زال" class="brand-logo">
+            <span>زال <span class="text-grad">| صدا و متن فارسی</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain"
+                aria-controls="navMain" aria-expanded="false" aria-label="منو">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMain">
+            <ul class="navbar-nav me-auto mt-2 mt-md-0">
+                {% with ns=request.resolver_match.namespace un=request.resolver_match.url_name %}
+                <li class="nav-item">
+                    <a class="nav-link {% if ns == 'transcriber' and un == 'index' %}active{% endif %}"
+                       href="{% url 'transcriber:index' %}">گفتار به متن</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if ns == 'speech' and un == 'index' %}active{% endif %}"
+                       href="{% url 'speech:index' %}">متن به گفتار</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if un == 'history' %}active{% endif %}"
+                       href="{% if ns == 'speech' %}{% url 'speech:history' %}{% else %}{% url 'transcriber:history' %}{% endif %}">تاریخچه</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin:core_modelasset_changelist' %}">مدل‌ها و تنظیمات</a>
+                </li>
+                {% endwith %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer-z text-center">
+    <div class="container">
+        <div class="footer-links mb-2">
+            <span><span class="footer-brand">زال</span> — گفتار به متن و متن به گفتار فارسی؛ پردازش کاملاً لوکال، بدون ارسال داده به سرور خارجی</span>
+        </div>
+        <div class="footer-links mb-2">
+            <a href="https://icsd.ir/zaal" target="_blank" rel="noopener">صفحهٔ زال در icsd.ir</a>
+            <a href="https://github.com/itwman/Zaal" target="_blank" rel="noopener">گیت‌هاب (متن‌باز)</a>
+            <a href="https://icsd.ir" target="_blank" rel="noopener">icsd.ir</a>
+        </div>
+        <div>
+            ساختهٔ <a href="https://icsd.ir" target="_blank" rel="noopener">شرکت توسعهٔ هوشمند فرش ایرانیان</a>
+            — مستقر در پارک علم و فناوری دانشگاه کاشان
+            | تلفن: <span dir="ltr">۰۳۱-۵۵۳۳۶۶۴۵</span> · <span dir="ltr">۰۹۳۷۱۹۸۲۰۰۰</span>
+        </div>
+    </div>
+</footer>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/zaal.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

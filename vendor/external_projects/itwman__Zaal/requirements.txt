@@ -1,0 +1,17 @@
+# هستهٔ زال — Zaal core
+Django>=5.2,<6.0
+python-docx>=1.1.0
+
+# گفتار به متن (Whisper روی CTranslate2)
+faster-whisper>=1.1.0,<2.0
+# PyAV نسخهٔ ۱۶ به بعد با faster-whisper ناسازگار است (خطای metadata_errors)
+av>=12,<16
+
+# متن به گفتار (Piper + واج‌گذاری فارسی زال)
+piper-tts>=1.3.0,<2.0
+onnxruntime>=1.17
+tokenizers>=0.15
+numpy>=1.24
+
+# موتور خیلی سبک Vosk (برای سیستم‌های ضعیف و رم کم)
+vosk>=0.3.45

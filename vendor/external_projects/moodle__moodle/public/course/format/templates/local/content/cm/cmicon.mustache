@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template core_courseformat/local/content/cm/cmicon
+
+    Displays a course module icon.
+
+    When the design system has an icon for the activity (reactprops), the icon is rendered by the
+    core_course/ActivityIcon React component, which replaces the content of the mount point.
+    Keep the size of the server-rendered fallback, including on small screens, in sync with that component.
+
+    The activity type label is only displayed to teachers while editing. Everyone else gets the type name
+    from the visually hidden text of the activity link (see core_courseformat/local/content/cm/title).
+
+    Example context (json):
+    {
+        "icon": "../../../pix/help.svg",
+        "iconclass": "",
+        "purpose": "content",
+        "branded": 0,
+        "modname": "resource",
+        "pluginname": "File",
+        "showlabel": 1,
+        "reactprops": "{\"icon\":\"quiz\",\"alt\":\"\",\"container\":\"default\",\"size\":\"md\",\"mobileSize\":\"sm\"}"
+    }
+}}
+<div class="activity-icon d-flex align-items-center align-self-start">
+    {{#reactprops}}
+        {{#react}}
+        {
+            "component": "@moodle/lms/core_course/ActivityIcon",
+            "props": {{{reactprops}}}
+        }
+        {{> core_courseformat/local/content/cm/cmiconfallback }}
+        {{/react}}
+    {{/reactprops}}
+    {{^reactprops}}
+        {{> core_courseformat/local/content/cm/cmiconfallback }}
+    {{/reactprops}}
+    {{#showlabel}}
+        <span class="activity-type-label" aria-hidden="true">{{{pluginname}}}</span>
+    {{/showlabel}}
+</div>

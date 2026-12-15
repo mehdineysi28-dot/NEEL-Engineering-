@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Số tiền đã cam kết chưa được gán cho dòng chi phí nào.",
+      "suggestion": "Liên kết các dòng hợp đồng hoặc đơn đặt hàng với dòng chi phí để số tiền hiển thị đúng chỗ."
+    },
+    "certified_over_committed": {
+      "fail": "Khối lượng đã xác nhận vượt giá trị giao thầu cộng các thay đổi đã duyệt.",
+      "suggestion": "Hãy duyệt thay đổi bao phủ phần việc phát sinh, hoặc kiểm tra lại đề nghị thanh toán."
+    },
+    "forecast_over_plan": {
+      "fail": "Dự báo cao hơn số tiền kế hoạch.",
+      "suggestion": "Kiểm tra nguồn của dự báo; nếu dự kiến tiết kiệm, hãy nhập dự báo thủ công kèm lý do."
+    },
+    "forecast_over_target": {
+      "fail": "Dự báo vượt chi phí mục tiêu của các hạng mục trên dòng chi phí này.",
+      "suggestion": "So sánh đơn đặt hàng và hợp đồng thầu phụ với đơn giá mục tiêu; nếu mục tiêu không còn phù hợp, hãy nhập dự báo thủ công kèm lý do."
+    },
+    "partly_awarded": {
+      "fail": "Chỉ một phần số tiền kế hoạch đã được giao thầu; dự báo có thể thiếu phần việc còn phải giao.",
+      "suggestion": "Nếu dòng này còn việc phải giao thầu, hãy nhập dự báo thủ công."
+    },
+    "pending_changes": {
+      "fail": "Lệnh thay đổi đang chờ quyết định.",
+      "suggestion": "Hãy quyết định các lệnh thay đổi đang chờ; dự báo chưa bao gồm chúng."
+    },
+    "snapshot_stale": {
+      "fail": "Đã hơn một tháng chưa lưu dự báo nào.",
+      "suggestion": "Hãy lưu một bản chụp dự báo để lịch sử chi phí vẫn dễ đọc."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Mã tài khoản {code} xuất hiện nhiều lần trong cơ cấu chi phí.",
+      "suggestion": "Giữ một tài khoản cho mỗi mã và chuyển các dòng chi phí của nó sang tài khoản đó."
+    },
+    "mixed_standard": {
+      "fail": "Cơ cấu chi phí đang trộn nhiều bảng mã: {standards}.",
+      "suggestion": "Hãy xây dựng cơ cấu từ một bảng mã; ánh xạ các mã khác vào bảng đó."
+    },
+    "account_parent_cycle": {
+      "fail": "Tài khoản {code} là tổ tiên của chính nó qua {count} tài khoản.",
+      "suggestion": "Hãy gán cho một trong các tài khoản này một tài khoản cha nằm ngoài vòng lặp."
+    },
+    "account_too_deep": {
+      "fail": "Tài khoản {code} ở cấp {level}, sâu hơn {max} cấp của bảng mã.",
+      "suggestion": "Gắn tài khoản vào tài khoản cha trong giới hạn độ sâu của bảng mã."
+    },
+    "no_account": {
+      "fail": "{count} dòng chi phí trị giá {amount} không thuộc tài khoản nào (đầu tiên: {code}).",
+      "suggestion": "Hãy gán cho các hạng mục này một mã của bảng mã trong cơ cấu, hoặc gán các dòng chi phí vào một tài khoản."
+    },
+    "invalid_account": {
+      "fail": "{count} dòng chi phí trị giá {amount} nằm trên tài khoản đã đóng hoặc tài khoản không nhận bút toán (đầu tiên: {code}).",
+      "suggestion": "Chuyển các dòng chi phí sang tài khoản đang mở và nhận bút toán."
+    },
+    "own_amount_on_parent": {
+      "fail": "Tài khoản {code} có tài khoản con và còn có số tiền riêng {amount}.",
+      "suggestion": "Chuyển số tiền riêng sang một tài khoản con, hoặc giữ lại như một khoản dự phòng có chủ đích."
+    },
+    "rollup_mismatch": {
+      "fail": "Tổng cơ cấu {reported} chênh lệch {difference} so với tổng các phần {expected}.",
+      "suggestion": "Tải lại cơ cấu; nếu chênh lệch vẫn còn, hãy kiểm tra các tài khoản thiếu tài khoản cha."
+    },
+    "allocation_incomplete": {
+      "fail": "Các phần chia của hạng mục {ordinal} cộng lại là {total}{unit} thay vì {expected}{unit}.",
+      "suggestion": "Điều chỉnh các phần chia để toàn bộ hạng mục được phân bổ, không thừa không thiếu."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Hạng mục {ordinal} được chia một phần theo phần trăm và một phần theo khối lượng.",
+      "suggestion": "Chỉ chia hạng mục theo một cách."
+    },
+    "vector_not_inherited": {
+      "fail": "Dòng hợp đồng {code} nằm ở dòng chi phí mà hạng mục BOQ của nó không được phân bổ vào.",
+      "suggestion": "Đưa dòng về các dòng chi phí của hạng mục, hoặc ghi nhận ngoại lệ kèm lý do."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "Dự phòng \"{markup}\" được tính trên cơ sở đã bao gồm dòng lợi nhuận \"{profit}\", nên phần tiền dành cho rủi ro cũng bị tính thêm lợi nhuận",
+      "suggestion": "Áp dụng dòng này cho chi phí trực tiếp, trừ khi phương pháp tiêu chuẩn của thị trường chủ ý đặt dự phòng rủi ro sau chi phí chung và lợi nhuận"
+    },
+    "order_is_declared": {
+      "fail": "Nhiều dòng phụ phí cùng dùng vị trí {order} trong thứ tự: {markups}",
+      "suggestion": "Gán vị trí riêng cho từng dòng phụ phí để xác định rõ dòng nào được tính cộng dồn trên dòng nào"
+    },
+    "percentage_within_band": {
+      "fail": "\"{markup}\" có tỷ lệ {percentage}% thuộc loại {category}, nằm ngoài khoảng hợp lý từ 0 đến {ceiling}%",
+      "suggestion": "Kiểm tra dấu thập phân. Trong mọi trường hợp, dòng này được tính đúng theo giá trị đã nhập"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "\"{markup}\" áp dụng cho \"{apply_to}\" nhưng không có dòng nào đứng trước, nên chỉ được tính trên chi phí trực tiếp",
+      "suggestion": "Chuyển dòng này xuống sau các dòng cần tính cộng dồn hoặc áp dụng cho chi phí trực tiếp"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" chào {percentage}% so với bảng đơn giá, nằm ngoài khoảng hợp lý ±{band}%",
+      "duplicate": "\"{markup}\" là phụ phí hoặc giảm giá thầu thứ hai trên cùng phạm vi với \"{other}\", nên hai mức này cộng dồn",
+      "suggestion": "Chỉ giữ một phụ phí hoặc giảm giá cho mỗi bảng khối lượng hoặc hạng mục và kiểm tra dấu cũng như dấu thập phân. Dù sao, dòng này vẫn được tính đúng như đã nhập"
+    }
+  },
+  "common": {
+    "ok": "Hợp lệ"
+  },
+  "export": {
+    "generated": "Đã tạo",
+    "content_digest": "Mã băm nội dung"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Người lao động {worker} được ghi nhận {hours} giờ trong ngày này, vượt giới hạn {max} giờ",
+      "suggestion": "Phân bổ giờ cho đúng ngày hoặc đúng người lao động trước khi gửi"
+    },
+    "line_complete": {
+      "fail": "Dòng {line} chưa đầy đủ: {reason}",
+      "labour_xor_plant": "phải ghi nhận đúng một trong hai loại: nhân công hoặc máy thi công; không được chọn cả hai hoặc bỏ trống cả hai",
+      "hours_positive": "số giờ phải lớn hơn không",
+      "cost_code_required": "bắt buộc có mã chi phí",
+      "suggestion": "Hoàn thiện dòng này trước khi gửi bảng chấm công"
+    },
+    "cost_code_resolves": {
+      "fail": "Mã '{code}' tại dòng {line} không khớp với công tác trong bảng khối lượng hoặc WBS nào của dự án này",
+      "suggestion": "Chọn mã chi phí hoặc WBS có trong bảng khối lượng của dự án"
+    },
+    "daywork_needs_variation": {
+      "fail": "Dòng công nhật {line} chưa được liên kết với một thay đổi đang mở",
+      "suggestion": "Liên kết công nhật với thay đổi đã chỉ thị thực hiện công việc đó"
+    },
+    "plant_needs_equipment": {
+      "fail": "Dòng máy thi công {line} chưa chỉ rõ thiết bị",
+      "suggestion": "Gắn máy vào dòng để có thể tính chi phí giờ máy"
+    },
+    "approved_immutable": {
+      "fail": "Bảng chấm công này ở trạng thái {status} và không thể chỉnh sửa",
+      "suggestion": "Ghi một bảng chấm công đảo để điều chỉnh số giờ đã duyệt"
+    },
+    "offline_clock_plausible": {
+      "fail": "Thiết bị ghi nhận ngày này chạy nhanh hơn đồng hồ máy chủ {minutes} phút",
+      "suggestion": "Đặt lại đồng hồ thiết bị để các thời điểm được ghi nhận theo đúng thứ tự"
+    },
+    "offline_sync_delay": {
+      "fail": "Ngày công này được thực hiện vào {date} nhưng {days} ngày sau mới gửi đến văn phòng",
+      "suggestion": "Đối chiếu số giờ với ngày thực tế trước khi duyệt vì kỳ xác định giá trị có thể đã khóa"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Dòng {line} ghi nhận công việc từ {start} đến {end} ngày {date}, nằm trong khung giờ cấm làm việc ngoài trời buổi trưa từ {ban_from} đến {ban_to}",
+      "suggestion": "Nếu công việc này làm ngoài trời dưới nắng trực tiếp, hãy dời ra ngoài giờ cấm; công việc trong nhà và các ngành được miễn trừ không bị ảnh hưởng"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} chấm công lúc {time} tại vị trí cách hàng rào công trường {distance} m và không có giám sát viên nào phê duyệt",
+      "suggestion": "Yêu cầu giám sát viên phê duyệt hoặc từ chối bản chấm công kèm lý do"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} có các ca làm việc chồng chéo, bắt đầu lúc {first} và {second}",
+      "suggestion": "Điều chỉnh giờ vào hoặc giờ ra để các ca làm việc không chồng chéo"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} chấm công vào lúc {time} và chưa bao giờ chấm công ra",
+      "suggestion": "Ghi giờ ra hoặc nhập ca làm việc thủ công vào bảng chấm công"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} đề xuất bóc tách khối lượng vẫn chờ xem xét và chưa được tính giá ở đây",
+      "suggestion": "Xử lý hàng đợi xem xét để khối lượng đã xác nhận khớp với bản vẽ"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Công tác {ordinal} không được có khối lượng bằng không hoặc thiếu khối lượng",
+      "suggestion": "Đặt khối lượng lớn hơn 0"
+    },
+    "position_has_unit_rate": {
+      "fail": "Công tác {ordinal} cần được gán đơn giá",
+      "suggestion": "Gán đơn giá từ cơ sở dữ liệu chi phí"
+    },
+    "position_has_description": {
+      "fail": "Công tác {ordinal} không được để trống mô tả"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Số thứ tự '{ordinal}' bị trùng ở {count} công tác"
+    },
+    "unit_rate_in_range": {
+      "fail": "Công tác {ordinal}: đơn giá {rate} >{threshold} (gấp 5 lần trung vị)",
+      "suggestion": "Kiểm tra đơn giá này vì giá cao bất thường"
+    },
+    "negative_values": {
+      "fail": "Công tác {ordinal} có giá trị âm ở {details}",
+      "suggestion": "Sửa các giá trị âm, sử dụng số dương"
+    },
+    "unrealistic_rate": {
+      "fail": "Công tác {ordinal}: {details}",
+      "suggestion": "Kiểm tra giá trị này vì có vẻ cao không thực tế",
+      "not_assessed_no_currency": "{count} công tác chưa được đánh giá: bảng khối lượng không nêu tiền tệ, nên không thể quy đổi các ngưỡng tiền (được ghi bằng {reference}) sang tiền tệ của bảng",
+      "not_assessed_no_currency_suggestion": "Đặt tiền tệ cho dự án hoặc ghi tiền tệ trên các công tác",
+      "not_assessed_no_rate": "{count} công tác bằng {currency} chưa được đánh giá: chưa có tỷ giá từ {reference} sang {currency}, nên không thể quy đổi các ngưỡng tiền cho bảng khối lượng này",
+      "not_assessed_no_rate_suggestion": "Thêm tỷ giá từ {reference} sang {currency} vào sổ tỷ giá hoặc danh sách tỷ giá của dự án"
+    },
+    "total_mismatch": {
+      "fail": "Công tác {ordinal}: giá trị tính toán {computed} != giá trị đã lưu {stored} (chênh lệch={diff})",
+      "suggestion": "Tính lại thành tiền = khối lượng × đơn giá"
+    },
+    "resource_split_mismatch": {
+      "fail": "Công tác {ordinal}: tổng chi phí nguồn lực {subtotal} chênh lệch {diff} so với đơn giá {rate}",
+      "suggestion": "Kiểm tra lượng và giá nguồn lực; tổng chi phí nguồn lực trên một đơn vị phải khớp với đơn giá công tác"
+    },
+    "empty_unit": {
+      "fail": "Công tác {ordinal} để trống hoặc thiếu đơn vị",
+      "suggestion": "Gán đơn vị đo (m, m2, m3, kg, cái, trọn gói, v.v.)"
+    },
+    "section_without_items": {
+      "fail": "Mục {ordinal} ({title}) không có công tác con",
+      "suggestion": "Thêm công tác vào mục này hoặc xóa mục trống"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Công tác {ordinal}: đơn giá {rate}/{unit} vượt ngưỡng tham chiếu {threshold}/{unit}, có thể không thực tế",
+      "suggestion": "Kiểm tra đơn giá này; đơn giá điển hình cho {unit} phải dưới {threshold}. Kiểm tra lỗi đơn vị hoặc dấu thập phân.",
+      "not_assessed_no_currency": "{count} công tác chưa được đánh giá: bảng khối lượng không nêu tiền tệ, nên không thể quy đổi các ngưỡng tham chiếu (được ghi bằng {reference}) sang tiền tệ của bảng",
+      "not_assessed_no_currency_suggestion": "Đặt tiền tệ cho dự án hoặc ghi tiền tệ trên các công tác",
+      "not_assessed_no_rate": "{count} công tác bằng {currency} chưa được đánh giá: chưa có tỷ giá từ {reference} sang {currency}, nên không thể quy đổi các ngưỡng tham chiếu cho bảng khối lượng này",
+      "not_assessed_no_rate_suggestion": "Thêm tỷ giá từ {reference} sang {currency} vào sổ tỷ giá hoặc danh sách tỷ giá của dự án"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} trong tổng số {total_count} công tác ({percent}) dùng giá trọn gói, vượt ngưỡng {threshold}",
+      "suggestion": "Phân chia công tác trọn gói thành khối lượng đo được (m, m2, m3, kg, cái) để tăng độ chính xác của dự toán"
+    },
+    "cost_concentration": {
+      "fail": "Công tác {ordinal} chiếm {share} tổng chi phí bảng khối lượng ({value} trên {grand_total}), vượt ngưỡng {threshold}",
+      "suggestion": "Chia công tác này thành các phần nhỏ hơn hoặc kiểm tra chi phí; một công tác không nên chi phối dự toán"
+    },
+    "currency_consistency": {
+      "fail": "Phát hiện nhiều loại tiền tệ: {currencies}",
+      "suggestion": "Sử dụng một loại tiền tệ thống nhất trong toàn bộ bảng khối lượng"
+    },
+    "measurement_consistency": {
+      "fail": "Bảng khối lượng trộn đơn vị hệ mét và hệ Anh; hãy thống nhất một hệ đơn vị",
+      "suggestion": "Quy đổi toàn bộ khối lượng sang hệ mét hoặc hệ Anh"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Tác động chi phí {amount} của bản sửa đổi chưa được ghi nhận thành thay đổi",
+      "suggestion": "Tạo dự thảo yêu cầu thay đổi từ kết quả so sánh bản sửa đổi này để theo dõi biến động chi phí"
+    },
+    "base_date_readable": {
+      "fail": "Ngày cơ sở '{base_date}' không phải ngày hợp lệ, nên bảng khối lượng được tính thuế theo mức hôm nay thay vì ngày cơ sở của nó",
+      "suggestion": "Ghi thời điểm cơ sở giá dưới dạng ngày, tháng, quý hoặc năm ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Ngày tính thuế '{tax_date}' không phải ngày hợp lệ, nên bảng khối lượng được tính thuế theo mức hôm nay thay vì ngày tính thuế của nó",
+      "suggestion": "Ghi ngày tính thuế dưới dạng ngày, tháng, quý hoặc năm ({shapes}), hoặc xóa để tính thuế theo ngày cơ sở của bảng khối lượng"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Nhập từ {format}: hạng mục {ordinal}, {field} đến không nguyên vẹn (tệp: {original}, bảng tiên lượng: {written})",
+      "fail_export": "Xuất sang {format}: hạng mục {ordinal}, {field} đi ra không nguyên vẹn (bảng tiên lượng: {original}, tệp: {written})",
+      "suggestion": "Mở báo cáo trao đổi của tệp này, sửa dòng hoặc nguồn rồi lặp lại việc trao đổi"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Công tác {ordinal} thiếu nhóm chi phí DIN 276 KG",
+      "suggestion": "Gán Kostengruppe DIN 276 gồm 3 chữ số (ví dụ 330 cho tường)"
+    },
+    "valid_cost_group": {
+      "fail": "Mã DIN 276 '{code}' tại công tác {ordinal} không hợp lệ"
+    },
+    "hierarchy": {
+      "fail": "Công tác {ordinal}: KG {child} không thuộc KG cha {parent} (tiền tố yêu cầu '{prefix}')",
+      "suggestion": "Chuyển công tác về đúng nhóm cha hoặc sửa mã KG cho khớp phân cấp cha ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "Bảng khối lượng thiếu nhóm KG {group} - {group_name}",
+      "suggestion": "Thêm công tác cho KG {group} ({group_name}) để bảo đảm đầy đủ"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Số thứ tự '{ordinal}' không khớp OZ-Maske GAEB của tệp này",
+      "suggestion": "Sử dụng OZ-Maske của tệp, ví dụ 001.001.0010 hoặc 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Công tác {ordinal}: công tác lá không có mục cha; phân cấp GAEB LV yêu cầu mục cha Leistungsgruppe",
+      "suggestion": "Gán công tác này vào mục cha (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Công tác {ordinal}: Einheitspreis {rate} âm (đơn vị='{unit}'); không thể truyền giá âm qua GAEB",
+      "zero": "Công tác {ordinal}: Einheitspreis bằng 0.00 (đơn vị='{unit}'); xác nhận đây là giá chào bằng không chứ không phải thiếu đơn giá",
+      "suggestion": "Nhập Einheitspreis dương hoặc đánh dấu công tác là Bedarfsposition (phạm vi tùy chọn) hay trọn gói (đơn vị='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Mục cấp cao nhất '{ordinal}' thiếu mã GAEB Leistungsbereich (yêu cầu mã loại công việc gồm 3 chữ số, ví dụ '012')",
+      "suggestion": "Thêm mã loại công việc 3 chữ số (Leistungsbereich) cho mục, ví dụ '012' cho Erdarbeiten, '013' cho Mauerarbeiten"
+    },
+    "quantity_decimals": {
+      "fail": "Công tác {ordinal}: khối lượng {quantity} có {decimals} chữ số thập phân; quy ước GAEB X83 giới hạn ở 3",
+      "suggestion": "Làm tròn khối lượng đến tối đa 3 chữ số thập phân theo GAEB X83"
+    },
+    "provis_without_total": {
+      "fail": "Hạng mục {ordinal} là hạng mục dự phòng không tính tổng: số tiền {total} được hiển thị nhưng không cộng vào tổng nào",
+      "suggestion": "Giao riêng nếu chủ đầu tư gọi đến; theo GAEB nó nằm ngoài giá dự thầu"
+    },
+    "ordinal_changed": {
+      "fail": "Hạng mục {ordinal}: OZ đã thay đổi so với tệp gốc ({source}); chủ đầu tư đối chiếu hồ sơ dự thầu theo OZ",
+      "suggestion": "Khôi phục OZ gốc để hồ sơ dự thầu và tham chiếu của chủ đầu tư khớp nhau"
+    },
+    "unit_exportable": {
+      "fail": "Hạng mục {ordinal}: đơn vị '{unit}' không vừa trường GAEB QU 4 ký tự và sẽ bị cắt khi xuất",
+      "suggestion": "Dùng mã đơn vị GAEB tối đa 4 ký tự (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Hạng mục {ordinal}: văn bản ngắn có {length} ký tự; xuất GAEB sẽ cắt còn 70",
+      "suggestion": "Rút gọn văn bản ngắn còn 70 ký tự và giữ chi tiết trong văn bản dài"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Công tác {ordinal} thiếu mã bộ phận NRM",
+      "suggestion": "Gán mã bộ phận NRM 1/2 (ví dụ 2.6.1 cho tường ngoài)"
+    },
+    "valid_element": {
+      "fail": "Mã NRM '{code}' tại công tác {ordinal} không hợp lệ"
+    },
+    "completeness": {
+      "fail": "Bảng khối lượng thiếu nhóm NRM {group} - {group_name}",
+      "suggestion": "Thêm công tác cho nhóm NRM {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Kế hoạch chi phí chưa nêu ngày cơ sở mà các đơn giá có hiệu lực",
+      "suggestion": "Ghi ngày cơ sở trên bảng khối lượng. Nếu thiếu ngày này, không ai xác định được đơn giá đã lỗi thời hay còn phải cộng thêm mức lạm phát nào"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Kế hoạch chi phí chưa cho biết được lập cho giai đoạn thiết kế nào",
+      "suggestion": "Ghi giai đoạn. Độ chính xác có thể kỳ vọng ở kế hoạch chi phí phụ thuộc vào giai đoạn lập; che giấu giai đoạn sẽ dẫn đến kỳ vọng sai"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Kế hoạch chi phí chưa có chi phí phục vụ thi công chung của nhà thầu chính, cả ở nhóm {group} lẫn dòng phụ phí",
+      "overheads_and_profit": "Kế hoạch chi phí chưa có chi phí chung và lợi nhuận của nhà thầu chính, cả ở nhóm {group} lẫn dòng phụ phí",
+      "suggestion": "Thêm dưới dạng bộ phận thuộc nhóm NRM hoặc dòng phụ phí trên công việc được đo bóc. Cả hai cách đều đúng; bỏ qua sẽ khiến chi phí công trình không phản ánh đủ chi phí"
+    },
+    "risk_allowance_present": {
+      "fail": "Kế hoạch chi phí chưa có dự phòng rủi ro",
+      "suggestion": "Thêm dự phòng rủi ro vào nhóm NRM 13 hoặc dòng dự phòng. Kế hoạch không có dự phòng rủi ro đang trình bày một giá trị duy nhất như thể chắc chắn"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Công tác {ordinal} thiếu mã MasterFormat",
+      "suggestion": "Gán mã MasterFormat (ví dụ 03 30 00 cho công tác bê tông đổ tại chỗ)"
+    },
+    "valid_division": {
+      "fail": "Mã MasterFormat '{code}' tại công tác {ordinal} không hợp lệ",
+      "suggestion": "Sử dụng định dạng MasterFormat 6 chữ số: XX XX XX (ví dụ 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Bảng khối lượng thiếu phân nhóm {division} - {division_name}",
+      "suggestion": "Thêm công tác cho phân nhóm {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu mã SINAPI",
+      "suggestion": "Gán mã tổ hợp công tác SINAPI (ví dụ 87878 cho bê tông C30)"
+    },
+    "valid_code": {
+      "fail": "Mã SINAPI '{code}' tại công tác {ordinal} không hợp lệ"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Công tác {ordinal} thiếu mục NBR 12721",
+      "suggestion": "Gắn công tác với mục NBR 12721 (S1 = preliminares, S2 = infra-estrutura, ..., S11 = serviços complementares)"
+    },
+    "valid_section": {
+      "fail": "Mục NBR 12721 '{code}' tại công tác {ordinal} không thuộc S1..S11",
+      "suggestion": "Sử dụng mã từ S1 đến S11 (ví dụ S3 cho supra-estrutura)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu mã ГЭСН/ФЕР",
+      "suggestion": "Gán mã ГЭСН (ví dụ 06-01-001-01 cho bê tông)"
+    },
+    "valid_code": {
+      "fail": "Mã ГЭСН '{code}' không khớp định dạng XX-XX-XXX-XX",
+      "suggestion": "Sử dụng định dạng NN-NN-NNN-NN (ví dụ 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Công tác {ordinal} viện dẫn định mức {code} nhưng không có phân tích nguồn lực",
+      "suggestion": "Nhập lượng nhân công, máy thi công và vật liệu của định mức hoặc nêu lý do dòng này khác định mức"
+    },
+    "labour_hours_present": {
+      "fail": "Công tác {ordinal} ({code}) có phân tích nguồn lực nhưng thiếu giờ công",
+      "suggestion": "Thêm số giờ công theo định mức; chi phí chung và lợi nhuận dự toán được định mức theo tiền lương nên không thể tính nếu thiếu chúng"
+    },
+    "price_level_declared": {
+      "fail": "Dự toán chưa nêu mặt bằng giá của các số liệu",
+      "suggestion": "Khai báo mặt bằng giá (ngày) và chỉ số chuyển đổi đã áp dụng để người kiểm tra có thể tính ra cùng tổng giá trị"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Công tác {ordinal} chưa được gán vào Lot technique nào",
+      "suggestion": "Gán Lot technique (ví dụ Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Chỉ {priced}/{total} công tác ({percent}) có giá, dưới ngưỡng 80%",
+      "suggestion": "Hoàn thành tính giá cho mọi công tác trước khi nộp DPGF"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Số thứ tự '{ordinal}' không khớp định dạng ÖNORM XX.XX.XXXXA",
+      "suggestion": "Sử dụng định dạng ÖNORM B 2063 (ví dụ 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Công tác {ordinal}: mô tả quá ngắn ({length} ký tự, tối thiểu 20)",
+      "suggestion": "Thêm chi tiết vào mô tả công tác theo ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu mã GB/T 50500",
+      "suggestion": "Gán mã GB/T 50500 gồm 9 chữ số (ví dụ 010101001)"
+    },
+    "valid_code": {
+      "fail": "Mã GB/T 50500 '{code}' không hợp lệ; yêu cầu 9 hoặc 12 chữ số hoặc mã bổ sung như 01B001"
+    },
+    "code_unique": {
+      "fail": "Mã hạng mục '{code}' được dùng nhiều lần trong cùng một hạng mục công trình"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu mã CPWD/DSR",
+      "suggestion": "Gán mã tham chiếu công tác CPWD DSR (ví dụ 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Đơn vị '{unit}' tại công tác {ordinal} không theo tiêu chuẩn IS 1200",
+      "suggestion": "Sử dụng đơn vị tiêu chuẩn IS 1200: m, m2, m3, kg, nos, rm, v.v."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Công tác {ordinal} chưa có mã công tác Hungary",
+      "invalid": "Mã '{code}' tại công tác {ordinal} không khớp với hệ thống đánh số công tác nào trong hai hệ",
+      "suggestion": "Công trình xây dựng dùng MA-CC-SS-II (chương 01 đến 17); công trình hạ tầng dùng mã công tác sáu hoặc bảy chữ số trong từ điển mã của dự án"
+    },
+    "chapter_recognised": {
+      "fail": "Chương {chapter} tại công tác {ordinal} không thuộc mười bảy chương của hệ thống công tác"
+    },
+    "material_fee_split": {
+      "fail": "Công tác {ordinal}: vật liệu {material} cộng chi phí thi công {fee} không bằng đơn giá {rate}",
+      "suggestion": "Sửa đơn giá vật liệu và chi phí thi công hoặc đơn giá tổng để các thành phần khớp nhau"
+    },
+    "item_number_unique": {
+      "fail": "Mã công tác {number} được dùng cho {count} công tác nhưng phải xác định duy nhất một công tác",
+      "suggestion": "Gán mã riêng trong dự án cho từng công tác trước khi gửi bảng khối lượng cho khách hàng"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Mã '{code}' tại công tác {ordinal} không cho biết xuất xứ từ bảng giá nào",
+      "suggestion": "Mã voce chính thức bắt đầu bằng vùng và năm phiên bản của bảng giá, ví dụ TOS25_01.A03.001.001 (Toscana 2025). Sao chép chính xác mã in trong bảng giá vùng, nhập dòng từ bảng giá hoặc đánh số đơn giá mới là NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Công tác {ordinal} chưa viện dẫn voce trong prezzario",
+      "suggestion": "Chọn dòng từ bảng giá vùng đã nhập hoặc đánh dấu là nuovo prezzo (NP) có phân tích đơn giá làm căn cứ"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "Bảng khối lượng chưa có dòng riêng cho chi phí an toàn không thuộc phần giảm giá dự thầu",
+      "suggestion": "Thêm oneri della sicurezza thành mục hoặc dòng phụ phí riêng, tính giá theo chương an toàn của bảng giá hoặc kế hoạch an toàn"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Công tác {ordinal} ({code}) chưa nêu tỷ trọng nhân công",
+      "suggestion": "Lấy incidenza della manodopera từ bảng giá hoặc thêm nguồn lực nhân công để có thể nêu riêng chi phí nhân công trong hồ sơ dự thầu"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Đơn giá trong bảng giá vùng đã bao gồm chi phí chung (13-17%) và lợi nhuận (10%). Áp dụng lần nữa sẽ tăng tổng giá trị khoảng {percent}%.",
+      "suggestion": "Xóa các phụ phí chi phí chung và lợi nhuận khỏi bảng khối lượng này hoặc chỉ giữ chúng ở các dòng tính giá bằng phân tích riêng (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Công tác {ordinal} chưa nêu chương deviz general",
+      "suggestion": "Xếp dòng vào chương và tiểu chương theo HG 907/2016, ví dụ 4.1 cho xây dựng và lắp đặt hoặc 5.1 cho tổ chức công trường"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Mã deviz '{code}' tại công tác {ordinal} không phải chương hay tiểu chương của deviz general",
+      "suggestion": "Sử dụng mã từ chương 1 đến 6 của deviz general theo HG 907/2016, như 1.2, 2, 3.5, 4.1, 5.1 hoặc 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Công tác {ordinal} chưa có mục trong bảng giá thống nhất (ΝΕΤ)",
+      "suggestion": "Nêu mục ΝΕΤ dùng để tính giá dòng này, ví dụ ΟΙΚ 32.01.06, hoặc ΝΑΟΙΚ cho mục mới"
+    },
+    "net_article_valid": {
+      "invalid": "Mục '{code}' tại công tác {ordinal} không có định dạng của mục ΝΕΤ",
+      "chapter": "Mục '{code}' tại công tác {ordinal} bắt đầu bằng chương {chapter}, không có trong bảng giá công trình xây dựng",
+      "suggestion": "Ghi tiền tố bảng giá và số mục, ví dụ ΟΙΚ 38.20.02, ΟΔΟ Α-2 hoặc ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Công tác {ordinal} chưa nêu chương của tổng dự toán",
+      "suggestion": "Xếp dòng vào chương từ 1 đến 12 của зведений кошторисний розрахунок; công tác xây dựng hạng mục chính thuộc chương 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Chương {chapter} tại công tác {ordinal} không thuộc mười hai chương của tổng dự toán",
+      "suggestion": "Sử dụng số chương từ 1 đến 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu số poz birim fiyat",
+      "suggestion": "Gán số poz Bayındırlık (ví dụ 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Poz '{code}' không phải số trong sách đơn giá hiện hành (XX.XXX.XXXX) hoặc sách cũ (XX.XXX/X)",
+      "suggestion": "Sử dụng số trong sách, ví dụ 15.140.1002 hoặc 04.013/1 cho hợp đồng cũ; đánh số công tác tự phân tích là ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' ở dòng {ordinal} bắt đầu bằng {chapter}, không phải chương của bảng đơn giá nào mà phép kiểm tra này biết",
+      "suggestion": "Sách của Bộ đánh số công tác xây dựng là 15, lắp đặt cơ khí là 25 và lắp đặt điện là 35, giá tài nguyên dưới 10 và phân tích máy thi công dưới 19. Hãy đối chiếu số với bảng đơn giá nơi lấy ra, hoặc đánh số hạng mục riêng của bạn là ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Đơn vị '{unit}' ở dòng {ordinal} không phải đơn vị mà các bảng đơn giá dùng để đo",
+      "suggestion": "Dùng đơn vị mà bảng đơn giá nêu cho hạng mục, ví dụ m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' được đo bằng {count} đơn vị khác nhau trong dự toán này ({units})",
+      "suggestion": "Một số poz được định nghĩa trong một đơn vị. Đưa các dòng về đơn vị của bảng đơn giá, hoặc cho công việc khác biệt một số riêng"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' được định giá với {count} đơn giá khác nhau trong dự toán này ({rates})",
+      "suggestion": "Một số poz chỉ có một đơn giá trong dự toán. Dùng một đơn giá, hoặc đánh số riêng hạng mục khác biệt thành hạng mục riêng"
+    },
+    "own_item_analysed": {
+      "fail": "Hạng mục riêng '{code}' ở dòng {ordinal} không có phân tích đơn giá",
+      "suggestion": "Hạng mục không có trong bảng đơn giá được định giá bằng phân tích riêng. Thêm tài nguyên nhân công, vật liệu và máy thi công dưới dòng, hoặc ghi phân tích vào ghi chú"
+    },
+    "profit_overhead_once": {
+      "fail": "Lợi nhuận và chi phí chung của nhà thầu được áp dụng trên {count} dòng, tổng cộng {total} phần trăm, vượt mức {limit} phần trăm duy nhất",
+      "suggestion": "Mức 25 phần trăm chỉ cộng một lần. Giữ lại một dòng, và bỏ hẳn khi đơn giá là đơn giá đã công bố, vốn đã bao gồm khoản này"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Bảng khối lượng được tính theo đơn giá đã công bố, vốn đã bao gồm lợi nhuận nhà thầu và chi phí chung, nhưng vẫn bị cộng thêm lần nữa ({percent} phần trăm)",
+      "suggestion": "Xóa dòng lợi nhuận và chi phí chung khỏi bảng khối lượng này, hoặc tắt cài đặt „Giá là đơn giá đã công bố“ nếu đơn giá của bạn chưa bao gồm các khoản này"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Poz '{code}' ở công tác {ordinal} được đo bằng '{unit}', nhưng sách đơn giá đã cài đặt định nghĩa nó bằng '{book_unit}'",
+      "suggestion": "Một số poz chỉ được định nghĩa bằng một đơn vị. Hãy đo dòng này theo đơn vị của sách, hoặc đánh số công việc khác biệt thành công tác riêng của bạn (ÖZEL-1)",
+      "not_installed": "Cơ sở đơn giá quốc gia ({region}) chưa được cài đặt, nên đơn vị và đơn giá của {count} số poz chưa được đối chiếu với sách đã công bố. Hãy tải nó từ trang nhập cơ sở dữ liệu chi phí",
+      "unavailable": "Không đọc được cơ sở đơn giá quốc gia ({region}), nên đơn vị và đơn giá của {count} số poz chưa được đối chiếu với sách đã công bố"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' ở công tác {ordinal}: đơn giá {rate} thấp hơn {percent} phần trăm so với giá công bố {published} trong sách đơn giá đã cài đặt",
+      "above": "Poz '{code}' ở công tác {ordinal}: đơn giá {rate} cao hơn {percent} phần trăm so với giá công bố {published} trong sách đơn giá đã cài đặt",
+      "fail": "Mức chênh này vượt quá {limit} phần trăm đặt cho lần kiểm tra này",
+      "suggestion": "Việc so sánh dùng cơ sở đơn giá cài đặt tại đây, vốn không ghi năm của sách. Giá công bố của các chương xây dựng, cơ khí và điện đã bao gồm {markup} phần trăm lợi nhuận nhà thầu và chi phí chung. Đơn giá thấp hơn giá công bố là bình thường sau khi giảm giá đấu thầu; hãy kiểm tra xem chênh lệch có chủ ý không",
+      "repriced": "Cơ sở đơn giá quốc gia ({region}) đã được chuyển sang thị trường hoặc tiền tệ khác, nên đơn giá không được so với giá công bố. Hãy đưa cơ sở về thị trường gốc để chạy kiểm tra này",
+      "currency_differs": "Đơn giá của {count} dòng tính bằng {currency} trong khi sách đơn giá tính bằng {book_currency}, nên không được so với giá công bố",
+      "currency_unknown": "Tiền tệ của {count} dòng chưa được ghi, nên đơn giá của chúng không được so với giá công bố bằng {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Dòng thuế '{line}' tính KDV ở mức {rate} phần trăm, đây không phải mức do luật Thổ Nhĩ Kỳ quy định; KDV là 20, 10 hoặc 1 phần trăm",
+      "fail_superseded": "Dòng thuế '{line}' tính KDV ở mức {rate} phần trăm, mức này đã được thay thế vào ngày 10 tháng 7 năm 2023; hiện KDV là 20, 10 hoặc 1 phần trăm",
+      "suggestion": "Đặt dòng KDV ở mức 20 phần trăm, hoặc 10 hay 1 phần trăm nếu hàng hóa, dịch vụ đủ điều kiện, hoặc 0 cho trường hợp được miễn"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu mã 積算",
+      "suggestion": "Gán mã công tác 積算基準"
+    },
+    "metric_units": {
+      "fail": "Đơn vị '{unit}' tại công tác {ordinal} không phải đơn vị tiêu chuẩn",
+      "suggestion": "Sử dụng đơn vị hệ mét tiêu chuẩn: m, m2, m3, kg, t, 式, v.v."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Công tác {ordinal} thiếu mã khái niệm FIEBDC-3",
+      "suggestion": "Gán mã FIEBDC-3 (ví dụ E04CM040 hoặc 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Mã FIEBDC-3 '{code}' tại công tác {ordinal} không hợp lệ",
+      "suggestion": "Sử dụng định dạng chữ và số FIEBDC-3 (ví dụ E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Công tác {ordinal} có phân tích APU chưa đầy đủ; thiếu thành phần chi phí: {missing}",
+      "suggestion": "Thêm các thành phần costo directo còn thiếu (mano de obra, materiales, maquinaria) vào phân tích đơn giá"
+    },
+    "iva_rate_valid": {
+      "fail": "Công tác {ordinal} có thuế suất IVA {rate} không hợp lệ; IVA tại Mexico là 16, 8 (vùng biên giới) hoặc 0 phần trăm",
+      "suggestion": "Đặt thuế suất IVA là 16 phần trăm (tiêu chuẩn), 8 phần trăm (vùng biên giới) hoặc 0 phần trăm"
+    },
+    "subcontract_retencion": {
+      "fail": "Công tác thầu phụ {ordinal} chưa ghi nhận có áp dụng khấu trừ IVA/ISR hay không",
+      "suggestion": "Ghi các khoản khấu trừ IVA và ISR cho dòng thầu phụ hoặc đánh dấu không áp dụng"
+    },
+    "cfdi_rfc_present": {
+      "missing": "Dữ liệu bên phát hành CFDI chưa đầy đủ để xuất hồ sơ dự thầu; còn thiếu: {missing}",
+      "invalid_rfc": "RFC '{rfc}' không phải RFC CFDI hợp lệ (12 ký tự cho công ty, 13 cho cá nhân)",
+      "suggestion": "Đặt RFC, regimen fiscal và uso CFDI của bên phát hành trong hồ sơ dự án để lập hóa đơn CFDI 4.0"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Các nút tạo tác động thay đổi dữ liệu không có cổng kiểm soát: {nodes}",
+      "suggestion": "Thêm cổng Kiểm tra hoặc Phê duyệt của con người trên mọi đường từ nút kích hoạt/AI đến từng nút ghi trước khi công bố."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "Dự án phát triển cần tài khoản ký quỹ đang hoạt động cho cơ quan quản lý '{regulator}'",
+      "suggestion": "Mở tài khoản ký quỹ tại ngân hàng được cơ quan quản lý cấp phép trong Tuân thủ → Tài khoản ký quỹ"
+    },
+    "escrow_iban_valid": {
+      "fail": "Tài khoản ký quỹ {account}: IBAN '{iban}' không đạt kiểm tra cấu trúc ISO 13616",
+      "suggestion": "Sửa IBAN: mã quốc gia, độ dài và số kiểm tra phải khớp ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Tài khoản ký quỹ {account}: số dư sổ cái {ledger} lệch {drift} so với tổng giao dịch {transactions}",
+      "suggestion": "Đối chiếu tài khoản ký quỹ; kiểm tra khoản thu chưa ghi nhận hoặc khoản ghi nợ bị thiếu"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Hợp đồng {contract}: tổng tỷ lệ sở hữu là {total}% (phải đúng 100%)",
+      "suggestion": "Điều chỉnh tỷ lệ các bên để tổng bằng 100.00%"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Hợp đồng {contract}: tổng các đợt thanh toán {instalments} khác giá trị hợp đồng {contract_value} (chênh lệch {drift})",
+      "suggestion": "Cân đối lại lịch thanh toán để tổng các đợt bằng tổng giá trị hợp đồng"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Đặt chỗ {reservation}: thời điểm hết hạn {expires} không nằm trong tương lai",
+      "suggestion": "Gia hạn đặt chỗ hoặc chuyển sang trạng thái hết hạn/đã hủy"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Thỏa thuận hoa hồng {agreement}: {issue}",
+      "suggestion": "Sử dụng tỷ lệ từ 0.1% đến 15%, số tiền cố định hoặc biểu mức bậc thang không rỗng"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Ma trận giá {matrix}: hệ số {multiplier} của quy tắc '{factor}' nằm ngoài [-0.50, 2.00]",
+      "suggestion": "Giới hạn mức điều chỉnh từ -50% đến +200% để tránh giá lô đất không thực tế"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Tài khoản ký quỹ {account}: số đã giải ngân {released} vượt mức trần {cap} (tiến độ được chứng nhận {progress}% số tiền đã thu)",
+      "suggestion": "Tạm dừng các lần giải ngân tiếp theo cho đến chứng nhận tiến độ kế tiếp, hoặc ghi nhận chứng nhận làm tăng tiến độ"
+    },
+    "broker_licence_default_label": "giấy phép môi giới bất động sản",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Môi giới {broker} không có {label} còn hiệu lực vào ngày {date} cho giao dịch {deal}",
+      "suggestion": "Ghi nhận giấy phép bao trùm ngày giao dịch, hoặc chuyển giao dịch cho môi giới có giấy phép"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "{label} của môi giới {broker} hết hạn vào ngày {date}, còn {days} ngày",
+      "suggestion": "Gia hạn giấy phép trước khi hết hạn và cập nhật hồ sơ giấy phép"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Hạng mục {ordinal} '{description}' ({amount}) đã có đơn giá trong bảng tiên lượng, nhưng không có công việc nào chứa nó, nên chi phí của nó không có trong tiến độ",
+      "suggestion": "Nhập khối lượng cho hạng mục hoặc liên kết với một công việc, rồi tạo lại tiến độ."
+    },
+    "cost_reconciliation": {
+      "fail": "Tiến độ chứa {planned} trong {bill} của bảng tiên lượng: {difference} khối lượng công việc đã có đơn giá không nằm trong công việc nào",
+      "suggestion": "Kiểm tra các hạng mục mà bước kiểm tra độ phủ liệt kê, rồi tạo lại tiến độ."
+    },
+    "duration_vs_norm": {
+      "fail": "Công việc '{activity}' kéo dài {duration} ngày làm việc, trong khi định mức nhân công và máy thi công cho {norm}",
+      "suggestion": "Kiểm tra khối lượng, tổ đội và giờ định mức của hạng mục, hoặc thời lượng đã sửa tay."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Công việc '{activity}' thiếu liên kết logic với {ends} (đầu hở / công việc không được liên kết đầy đủ)",
+      "both": "công việc trước hoặc công việc sau",
+      "predecessor": "công việc trước",
+      "successor": "công việc sau",
+      "suggestion": "Liên kết công việc vào mạng bằng cả liên kết trước và sau hoặc đặt loại là mốc bắt đầu/kết thúc"
+    },
+    "negative_lag": {
+      "fail": "Quan hệ {predecessor} -> {successor} dùng độ trễ âm ({lag} ngày), tức thời gian dẫn trước, làm sai lệch đường găng",
+      "suggestion": "Thay thời gian dẫn trước bằng một công việc riêng hoặc quan hệ SS/FF để trình tự có cơ sở rõ ràng"
+    },
+    "excessive_lag": {
+      "fail": "Quan hệ {predecessor} -> {successor} có độ trễ {lag} ngày, vượt ngưỡng {threshold} ngày",
+      "suggestion": "Mô hình hóa thời gian chờ thành công việc riêng (mua sắm, dưỡng hộ, phê duyệt) để có thể theo dõi trạng thái và cân bằng nguồn lực"
+    },
+    "hard_constraints": {
+      "fail": "Công việc '{activity}' có ràng buộc ngày cứng ({constraint}) ghi đè logic mạng",
+      "suggestion": "Dùng ràng buộc mềm (bắt đầu không sớm hơn) hoặc xác định ngày theo logic để công việc có thể dịch chuyển khi công việc trước bị chậm"
+    },
+    "negative_float": {
+      "fail": "Công việc '{activity}' có tổng thời gian dự trữ âm ({float} ngày), nên tiến độ không khả thi với các liên kết hiện tại",
+      "suggestion": "Sắp xếp lại công việc, nới ràng buộc cứng hoặc thêm kế hoạch khôi phục có tài liệu để đưa thời gian dự trữ về không hoặc dương"
+    },
+    "high_float": {
+      "fail": "Công việc '{activity}' có tổng thời gian dự trữ rất lớn ({float} ngày), vượt ngưỡng {threshold} ngày",
+      "suggestion": "Kiểm tra liên kết công việc sau có bị thiếu không; thời gian dự trữ lớn thường cho thấy liên kết vào mạng chưa chặt chẽ"
+    },
+    "missing_duration": {
+      "fail": "Công việc '{activity}' có thời lượng không hợp lệ ({duration} ngày) đối với công việc không phải mốc",
+      "suggestion": "Đặt thời lượng dương theo ngày làm việc hoặc đặt dòng là mốc nếu thực sự là sự kiện không có thời lượng"
+    },
+    "duration_on_project_week": {
+      "fail": "Công việc '{activity}' được lưu là {stored} ngày làm việc, tính theo thứ Hai đến thứ Sáu từ {start} đến {end}; theo tuần làm việc của dự án, {calendar}, khoảng này có {expected} ngày",
+      "suggestion": "Lưu lại ngày của công việc để tính lại thời lượng theo tuần làm việc của dự án hoặc chủ động nhập thời lượng"
+    },
+    "dates_match_source": {
+      "fail": "{activity} kết thúc lệch {days} ngày so với ngày kết thúc trong tệp đã nhập ({source}).",
+      "suggestion": "So sánh các ngày đã tính lại với tệp nguồn, rồi chấp nhận chúng hoặc khôi phục ngày theo nguồn."
+    },
+    "constraint_date_missing": {
+      "fail": "Hoạt động '{activity}' có ràng buộc {constraint} nhưng không có ngày ràng buộc, nên ràng buộc bị bỏ qua.",
+      "suggestion": "Nhập ngày ràng buộc hoặc xóa ràng buộc."
+    },
+    "constraint_conflict": {
+      "fail": "Hoạt động '{activity}' bị {constraint} ràng buộc vào {date}, nhưng các hoạt động đứng trước chỉ cho phép muộn hơn {days} ngày.",
+      "suggestion": "Dời ngày ràng buộc, rút ngắn chuỗi hoạt động đứng trước hoặc chấp nhận độ trễ âm."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} được tính cho khối lượng {planned}, bảng khối lượng hiện là {current}.",
+      "suggestion": "Lưu lại hạng mục để tính lại thời lượng, hoặc nhập thời lượng để cố định nó."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Tờ bản vẽ {sheet} có trong danh mục nhưng không có trong bộ đã tải lên",
+      "suggestion": "Tải lên tờ còn thiếu hoặc xác nhận đã rút tờ đó khỏi lần phát hành"
+    },
+    "extra": {
+      "fail": "Tờ bản vẽ {sheet} có trong bộ đã tải lên nhưng không có trong danh mục",
+      "suggestion": "Thêm vào danh mục hoặc sổ phát hành hoặc xóa tờ không liên quan"
+    },
+    "revision_mismatch": {
+      "fail": "Tờ bản vẽ {sheet} đang ở bản sửa đổi {actual_rev} nhưng danh mục yêu cầu {expected_rev}",
+      "suggestion": "Phát hành bản sửa đổi yêu cầu hoặc cập nhật danh mục theo bản hiện tại"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Đơn đặt hàng này không có dòng hàng nên giá trị cam kết chưa được ghi nhận",
+      "suggestion": "Thêm các mặt hàng đã đặt trước khi duyệt đơn đặt hàng"
+    },
+    "po_line_amount": {
+      "fail": "Dòng {line} có thành tiền {actual} nhưng khối lượng nhân đơn giá bằng {expected}",
+      "suggestion": "Sửa khối lượng, đơn giá hoặc thành tiền để ba giá trị khớp nhau"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Tổng trước thuế là {actual} nhưng tổng các dòng bằng {expected}",
+      "suggestion": "Tính lại tổng trước thuế từ các dòng hiện tại"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Tổng cộng là {actual} nhưng tổng trước thuế cộng thuế bằng {expected}",
+      "suggestion": "Tính lại tổng cộng cho khớp tổng trước thuế cộng thuế"
+    },
+    "po_no_negative_line": {
+      "fail": "Dòng {line} có khối lượng không dương hoặc đơn giá âm",
+      "suggestion": "Lập chứng từ ghi giảm để đảo giao dịch thay vì dùng dòng âm"
+    },
+    "po_currency_set": {
+      "fail": "Đơn đặt hàng này không có tiền tệ nên không thể tổng hợp hoặc thanh toán giá trị",
+      "suggestion": "Đặt tiền tệ, thông thường là tiền tệ của dự án"
+    },
+    "po_vendor_assigned": {
+      "fail": "Đơn đặt hàng này chưa nêu nhà cung cấp",
+      "suggestion": "Chọn nhà cung cấp trước khi phê duyệt cam kết"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Tỷ lệ giữ lại {percent}% nằm ngoài khoảng hợp lý từ 0 đến {max}%",
+      "suggestion": "Nhập tỷ lệ giữ lại dưới dạng phần trăm, ví dụ 5 cho năm phần trăm"
+    },
+    "po_delivery_after_issue": {
+      "fail": "Ngày giao hàng {delivery} trước ngày phát hành {issue}",
+      "suggestion": "Chuyển ngày giao hàng đến ngày phát hành hoặc sau đó"
+    },
+    "po_line_cost_coded": {
+      "fail": "Dòng {line} không có WBS, loại chi phí hoặc dòng chi phí nên sẽ không xuất hiện trong phân tích chi phí",
+      "suggestion": "Gán mã chi phí để cam kết được báo cáo đối chiếu với ngân sách"
+    },
+    "invoice_within_order": {
+      "fail": "Hóa đơn {invoice} vượt số tiền còn lại {remaining} của đơn {po} một khoản {excess}",
+      "suggestion": "Đối chiếu hóa đơn với đơn hàng; nếu phần vượt đã được thỏa thuận, ghi nhận thành thay đổi đơn hàng trước khi duyệt"
+    },
+    "invoice_quantity_received": {
+      "fail": "Dòng {line} sẽ được lập hóa đơn với tổng khối lượng {invoiced} nhưng chỉ mới nhận {received}",
+      "suggestion": "Chờ phiếu giao hàng hoặc xác nhận nhận hàng trước khi duyệt khối lượng này"
+    },
+    "invoice_value_received": {
+      "fail": "Các hóa đơn của đơn {po} sẽ có tổng {invoiced} nhưng hàng đã nhận chỉ có giá trị {received} theo đơn giá đặt hàng",
+      "suggestion": "Chờ phiếu giao hàng hoặc xác nhận nhận hàng trước khi duyệt số tiền này"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Dòng {line} yêu cầu {quantity}, nhưng dòng của phiếu yêu cầu vật tư phải có khối lượng lớn hơn không",
+      "suggestion": "Nhập khối lượng cần dùng hoặc xóa dòng này"
+    },
+    "requisition_source_unit": {
+      "fail": "Dòng {line} tính theo {unit} nhưng một nguồn BOQ của nó tính theo {source_unit}",
+      "suggestion": "Dùng đơn vị của tài nguyên BOQ, hoặc tách dòng để mỗi đơn vị nằm riêng một dòng"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "Ngày cần {date} đã qua (hôm nay là {today})",
+      "suggestion": "Đặt ngày vật tư thực sự cần có tại công trường"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Nhà cung cấp {vendor} không có trong danh bạ nhà cung cấp",
+      "suggestion": "Chọn nhà cung cấp từ danh bạ nhà cung cấp"
+    },
+    "requisition_vendor_active": {
+      "fail": "Nhà cung cấp {vendor} không còn hoạt động trong danh bạ nhà cung cấp nên không thể đặt hàng",
+      "suggestion": "Chọn một nhà cung cấp đang hoạt động, hoặc kích hoạt lại nhà cung cấp này trong danh bạ nhà cung cấp trước"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Phiếu yêu cầu vật tư {req} chưa nêu nhà cung cấp, mà đơn đặt hàng cần có một nhà cung cấp",
+      "suggestion": "Chọn nhà cung cấp từ danh bạ nhà cung cấp trước khi chuyển đổi"
+    },
+    "requisition_single_currency": {
+      "fail": "Phiếu yêu cầu vật tư {req} có các dòng định giá bằng {currencies}, nhưng một đơn đặt hàng chỉ chứa một loại tiền tệ",
+      "suggestion": "Định giá mọi dòng bằng một loại tiền tệ, hoặc tách các dòng sang các phiếu yêu cầu riêng"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Dòng {line} chưa liên kết với dòng chi phí nên đơn đặt hàng của nó sẽ không hiện là khoản cam kết so với ngân sách",
+      "suggestion": "Tạo dòng từ BOQ, hoặc liên kết nó với một dòng chi phí trước khi đặt hàng"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Dòng {line} được định giá bằng {currency}, nhưng các ngưỡng giá trị phê duyệt đặt bằng {band_currency}, nên giá trị của dòng không thể quyết định người phê duyệt",
+      "suggestion": "Định giá dòng bằng đơn vị tiền tệ của các ngưỡng, hoặc chuyển dòng sang một phiếu yêu cầu riêng"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Dòng {line} chưa có giá, nên được tính bằng không trong giá trị quyết định ai phê duyệt phiếu yêu cầu này",
+      "suggestion": "Nhập đơn giá cho dòng trước khi gửi"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Dòng {line} đề xuất nhà cung cấp {vendor}, nhưng nhà cung cấp này không có trong danh bạ nhà cung cấp",
+      "suggestion": "Chọn nhà cung cấp được đề xuất từ danh bạ nhà cung cấp, hoặc xóa đề xuất"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Dòng {line} đề xuất {vendor}, một nhà cung cấp không còn hoạt động trong danh bạ nhà cung cấp",
+      "suggestion": "Đề xuất một nhà cung cấp đang hoạt động, hoặc để bộ phận mua hàng chọn"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "Các nguồn BOQ của dòng {line} đề xuất {count} nhà cung cấp khác nhau",
+      "suggestion": "Chọn một nhà cung cấp cho dòng, hoặc tách dòng để mỗi nhà cung cấp có dòng riêng"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Dòng {line} đề xuất {vendor}, nhưng phiếu yêu cầu vật tư sẽ đặt hàng từ nhà cung cấp khác",
+      "suggestion": "Kiểm tra nhà cung cấp đã chọn có giao được dòng này không, hoặc đặt riêng dòng này"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Dòng {line} cần trước ngày {date}, ngày này đã qua (hôm nay là {today})",
+      "suggestion": "Nhập ngày vật tư thực sự cần có tại công trường"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Dòng {line} được lập kế hoạch cho công việc bắt đầu ngày {anchor}, nhưng công việc nay bắt đầu ngày {start}",
+      "suggestion": "Đối chiếu ngày cần của dòng với tiến độ hiện tại và sửa nếu cần"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "Người lập phiếu yêu cầu vật tư {req} cũng là người duyệt số {step} được chỉ định",
+      "suggestion": "Chỉ định người duyệt khác cho bước đó để người quyết định không phải là người yêu cầu"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Dòng {line} có {ordered} {unit} trong các đơn đặt hàng, nhiều hơn {requested} {unit} đã yêu cầu",
+      "suggestion": "Kiểm tra xem lượng vượt có chủ ý không, hoặc giảm dòng của đơn"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Đơn {order} ghi dòng {line} theo {unit}, không thể quy đổi sang đơn vị của dòng là {line_unit}",
+      "suggestion": "Sửa đơn vị trên dòng của đơn để khối lượng được tính là đã đặt"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Dòng {line} yêu cầu {quantity} {unit}, nhưng các nguồn BOQ của nó cộng lại là {sources} {unit}",
+      "suggestion": "Đặt khối lượng bằng tổng các nguồn của dòng, hoặc bỏ những nguồn mà dòng không bao phủ"
+    },
+    "requisition_over_allocated": {
+      "fail": "Dòng {line} đòi {excess} {unit} nhiều hơn mức BOQ cần ({demand} {unit} tổng cộng, trong đó {covered} {unit} đã được các phiếu yêu cầu khác giữ)",
+      "suggestion": "Giảm khối lượng, hoặc ghi lý do trên dòng nếu phần dư là có chủ đích"
+    },
+    "receipt_certificate_present": {
+      "fail": "Dòng {line} được đặt với {required}, nhưng đợt giao hàng lại có {delivered}",
+      "suggestion": "Đính kèm chứng chỉ mà đơn đặt hàng yêu cầu, hoặc từ chối dòng này cho đến khi nhà cung cấp gửi chứng chỉ"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Chứng chỉ {certificate} của dòng {line} dành cho lô {certificate_batch}, nhưng lô đã giao là {batch}",
+      "suggestion": "Kiểm tra số lô hoặc số mẻ nấu trên vật tư và yêu cầu nhà cung cấp gửi chứng chỉ của lô đã nhận"
+    },
+    "receipt_route_approved": {
+      "fail": "Phiếu nhập kho {receipt} của đơn đặt hàng {po} đang trong quy trình phê duyệt và chưa được duyệt",
+      "suggestion": "Chờ quy trình phê duyệt phiếu nhập kho hoàn tất trước khi duyệt thanh toán"
+    },
+    "receipt_inspection_closed": {
+      "fail": "Kiểm tra đầu vào của phiếu nhập kho {receipt} thuộc đơn đặt hàng {po} chưa đạt",
+      "suggestion": "Hoàn tất kiểm tra, hoặc ghi lại lý do vật tư có thể được thanh toán trước khi kiểm tra"
+    },
+    "po_line_budget_line": {
+      "fail": "Dòng {line} chưa được gán vào dòng ngân sách (mã chi phí và loại chi phí)",
+      "suggestion": "Chọn dòng ngân sách mà dòng này cam kết"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Dòng {line} được gán vào dòng ngân sách có danh mục \"{category}\", không phải loại chi phí",
+      "suggestion": "Gán dòng vào dòng ngân sách loại nhân công, vật liệu, thiết bị, thầu phụ hoặc khác"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Thỏa thuận này không có gói công việc nên đề nghị thanh toán không có phạm vi công việc làm căn cứ",
+      "suggestion": "Chia phạm vi hợp đồng thành các gói công việc trước khi kích hoạt thỏa thuận"
+    },
+    "package_scope_described": {
+      "fail": "Gói công việc {package} có tên nhưng chưa mô tả các công việc thuộc phạm vi",
+      "suggestion": "Ghi rõ nội dung của gói để làm căn cứ khi phát sinh tranh luận về thay đổi sau này"
+    },
+    "agreement_value_positive": {
+      "fail": "Giá trị hợp đồng là {value} nên khoản giữ lại và bảng phân bổ giá trị không có cơ sở để tính",
+      "suggestion": "Nhập giá trị hợp đồng đã thỏa thuận trước khi kích hoạt thỏa thuận"
+    },
+    "packages_within_value": {
+      "fail": "Các gói công việc có giá trị {planned} nhưng hợp đồng là {total}",
+      "suggestion": "Tính lại giá các gói hoặc tăng giá trị hợp đồng để thỏa thuận bao quát đủ phạm vi công việc"
+    },
+    "agreement_dates_ordered": {
+      "fail": "Thỏa thuận kết thúc ngày {end}, trước ngày bắt đầu {start}",
+      "suggestion": "Sửa ngày bắt đầu hoặc kết thúc để thời hạn hợp đồng đi đúng chiều thời gian"
+    },
+    "agreement_currency_set": {
+      "fail": "Thỏa thuận này không có tiền tệ nên các khoản thanh toán không thể được tổng hợp hoặc chi trả",
+      "suggestion": "Đặt tiền tệ, thông thường là tiền tệ của dự án"
+    },
+    "retention_within_bounds": {
+      "fail": "Tỷ lệ giữ lại {percent}% nằm ngoài khoảng hợp lý từ 0 đến {max}%",
+      "suggestion": "Nhập khoản giữ lại theo tỷ lệ phần trăm của mỗi lần thanh toán, không nhập dưới dạng số tiền"
+    },
+    "insurance_valid_at_start": {
+      "fail": "Bảo hiểm của nhà thầu phụ hết hạn ngày {expiry}, trước ngày bắt đầu công việc {reference}",
+      "suggestion": "Thu thập chứng nhận còn hiệu lực trước khi cho nhà thầu phụ vào công trường"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Thỏa thuận thầu phụ {agreement} và hợp đồng {contract} có vẻ là cùng một hợp đồng thầu phụ nên dữ liệu tài chính có thể tính hai lần",
+      "suggestion": "Liên kết chúng nếu cùng một hợp đồng thầu phụ hoặc đánh dấu là khác nhau"
+    },
+    "contact_linked": {
+      "fail": "Người liên hệ {contact} chưa được liên kết với danh bạ liên hệ, nên cùng một người có thể bị ghi trùng hai lần",
+      "suggestion": "Thêm địa chỉ email cho người liên hệ để có thể đối chiếu với danh bạ"
+    },
+    "change_owner_linked": {
+      "fail": "Thay đổi hợp đồng thầu phụ {code} là back-to-back nhưng không nêu biến đổi hay lệnh thay đổi nào của chủ đầu tư",
+      "suggestion": "Liên kết thay đổi của chủ đầu tư được chuyển tiếp, hoặc bỏ cờ back-to-back"
+    },
+    "change_amount_set": {
+      "fail": "Thay đổi hợp đồng thầu phụ {code} chưa có giá trị",
+      "suggestion": "Nhập giá đã thỏa thuận của thay đổi, âm nếu là cắt giảm"
+    },
+    "change_within_owner_value": {
+      "fail": "Các thay đổi thầu phụ của {code} tổng cộng {sub_total}, cao hơn giá trị thay đổi của chủ đầu tư {owner_value}",
+      "suggestion": "Kiểm tra đơn giá thầu phụ hoặc thu hồi chênh lệch từ chủ đầu tư trước khi duyệt"
+    },
+    "change_owner_approved": {
+      "fail": "Thay đổi thầu phụ {code} là back-to-back nhưng thay đổi của chủ đầu tư chưa được phê duyệt (trạng thái: {status})",
+      "suggestion": "Hãy chờ chủ đầu tư phê duyệt thay đổi trước khi phê duyệt thay đổi thầu phụ"
+    },
+    "change_time_within_owner": {
+      "fail": "Tác động thời gian của các thầu phụ cho {code} tổng cộng {sub_days} ngày, nhiều hơn {owner_days} ngày chủ đầu tư đã chấp thuận",
+      "suggestion": "Kiểm tra các yêu cầu về thời gian của thầu phụ hoặc đề nghị chủ đầu tư gia hạn tương ứng"
+    },
+    "pay_app_over_complete": {
+      "fail": "Hạng mục {line} sau kỳ này đạt {percent}% giá trị theo lịch ({completed} trên {scheduled})",
+      "suggestion": "Giảm số tiền của kỳ này hoặc ghi lại lý do thanh toán vượt giá trị theo lịch"
+    },
+    "pay_app_line_negative": {
+      "fail": "Hạng mục {line} sẽ có tổng lũy kế {completed}, tức là nhỏ hơn không"
+    },
+    "pay_app_within_agreement": {
+      "fail": "Các đề nghị thanh toán cộng lại là {billed}, vượt giá trị hợp đồng cộng các thay đổi đã duyệt ({limit})"
+    },
+    "pay_app_correct": {
+      "suggestion": "Sửa số tiền trong đề nghị thanh toán này hoặc tăng giá trị hợp đồng bằng một thay đổi đã duyệt"
+    },
+    "required_documents": {
+      "fail": "Tài liệu bắt buộc: {document} ({state})",
+      "suggestion": "Đính kèm tài liệu, đã ký và còn hiệu lực, vào hợp đồng thầu phụ",
+      "states": {
+        "missing": "thiếu",
+        "unsigned": "chưa ký",
+        "expired": "hết hạn"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Điều khoản và điều kiện",
+      "safety_agreement": "Thỏa thuận an toàn",
+      "safety_plan": "Kế hoạch an toàn",
+      "insurance": "Bảo hiểm",
+      "method_statement": "Biện pháp thi công",
+      "other": "Tài liệu khác"
+    },
+    "levies_reconcile": {
+      "fail": "Giá trị công việc trừ phí và tiền giữ lại là {expected}, nhưng số tiền phải trả là {payable}",
+      "suggestion": "Tính lại bảng kê theo điều khoản hợp đồng thầu phụ thay vì sửa số tiền bằng tay."
+    },
+    "payment_discount_reconciles": {
+      "fail": "Chiết khấu thanh toán là {discount}, nhưng tỷ lệ đã thỏa thuận trên số tiền phải trả cho ra {expected}",
+      "suggestion": "Tính lại chiết khấu theo tỷ lệ đã thỏa thuận và số tiền phải trả."
+    },
+    "agreement_budget_line": {
+      "fail": "Hợp đồng chưa được gán vào dòng ngân sách có loại chi phí đã biết",
+      "suggestion": "Chọn dòng ngân sách mà hợp đồng thầu phụ này cam kết"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Hồ sơ trình duyệt này chưa nêu người xem xét nên không được giao cho ai xử lý",
+      "suggestion": "Chỉ định người xem xét có trách nhiệm phản hồi trước khi gửi"
+    },
+    "required_date_present": {
+      "fail": "Hồ sơ trình duyệt này chưa có ngày yêu cầu nên không bao giờ có thể được báo cáo là chậm",
+      "suggestion": "Đặt ngày cần hoàn tất xem xét theo công việc được phép triển khai sau hồ sơ này"
+    },
+    "required_date_after_submitted": {
+      "fail": "Hạn xem xét là {required}, trước ngày gửi hồ sơ {submitted}",
+      "suggestion": "Chuyển ngày yêu cầu sang ngày làm việc sau khi gửi hồ sơ"
+    },
+    "review_window_sufficient": {
+      "fail": "Người xem xét có {days} ngày, ít hơn {minimum} ngày thường cần để xem xét",
+      "suggestion": "Dành thời gian xem xét thông thường hoặc thỏa thuận trước với người xem xét về thời gian ngắn hơn"
+    },
+    "spec_section_present": {
+      "fail": "Hồ sơ trình duyệt này chưa nêu mục chỉ dẫn kỹ thuật nên không thể phân loại trong sổ theo dõi",
+      "suggestion": "Nhập mục chỉ dẫn kỹ thuật mà hồ sơ này đáp ứng"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Cùng một người ({person}) vừa xem xét vừa phê duyệt nên không có người thứ hai kiểm tra",
+      "suggestion": "Chỉ định người phê duyệt khác người xem xét"
+    },
+    "linked_scope_present": {
+      "fail": "Hồ sơ trình duyệt này không liên kết với công tác nào nên không được tổng hợp vào gói công việc",
+      "suggestion": "Liên kết các công tác trong bảng khối lượng mà hồ sơ này bao quát"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Yêu cầu này không có phạm vi công việc hoặc mô tả nên nhà cung cấp không có nội dung để báo giá",
+      "suggestion": "Mô tả phạm vi trước khi công bố để các báo giá nhận được có thể so sánh"
+    },
+    "deadline_present": {
+      "fail": "Yêu cầu này chưa nêu hạn nộp nên việc nhận báo giá không bao giờ kết thúc",
+      "suggestion": "Đặt ngày và giờ phải nhận được báo giá"
+    },
+    "deadline_parseable": {
+      "fail": "Hạn nộp {value} không phải ngày hệ thống đọc được và mọi báo giá sẽ bị từ chối",
+      "suggestion": "Nhập hạn dưới dạng ngày, ví dụ 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "Hạn nộp {deadline} đã qua vào hôm nay {today} nên yêu cầu được gửi trong trạng thái đã đóng",
+      "suggestion": "Chuyển hạn sang ngày tương lai trước khi công bố"
+    },
+    "has_recipients": {
+      "fail": "Yêu cầu này không gửi cho nhà cung cấp nào nên công bố sẽ không thông báo cho ai",
+      "suggestion": "Thêm các nhà cung cấp nhận yêu cầu này"
+    },
+    "currency_set": {
+      "fail": "Yêu cầu này chưa nêu tiền tệ nên không thể xếp hạng các báo giá với nhau",
+      "suggestion": "Đặt tiền tệ dùng để báo giá"
+    },
+    "bid_currency_matches": {
+      "fail": "Báo giá {bid} dùng {bid_currency} nhưng yêu cầu dùng {rfq_currency}",
+      "suggestion": "Yêu cầu bên dự thầu báo lại bằng tiền tệ của yêu cầu hoặc ghi nhận quy đổi đã thỏa thuận"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Báo giá {bid} có số tiền {value}, không phải số có thể dùng để xếp hạng",
+      "suggestion": "Sửa số tiền báo giá trước khi trao thầu"
+    },
+    "bids_still_valid": {
+      "fail": "Báo giá {bid} hết hạn ngày {expired} và hôm nay là {today}, nên giá không còn ràng buộc",
+      "suggestion": "Yêu cầu bên dự thầu xác nhận giá trước khi trao thầu"
+    },
+    "award_has_competition": {
+      "fail": "Việc trao thầu này dựa trên {count} báo giá, ít hơn {minimum} báo giá cần để so sánh cạnh tranh",
+      "suggestion": "Ghi lý do chỉ định một nguồn là có cơ sở hoặc mời thêm bên dự thầu"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Không tìm thấy nguồn lực",
+    "project_not_found": "Không tìm thấy dự án",
+    "vendor_not_found": "Không tìm thấy nhà cung cấp",
+    "template_not_found": "Không tìm thấy mẫu",
+    "position_not_found": "Không tìm thấy công tác",
+    "boq_not_found": "Không tìm thấy bảng khối lượng",
+    "session_not_found": "Không tìm thấy phiên",
+    "document_not_found": "Không tìm thấy tài liệu",
+    "documents_batch_delete_referenced": "Các bản ghi khác vẫn tham chiếu đến tài liệu trong lô này. Xem lại các liên kết sẽ bị cắt khi xóa và xác nhận bằng acknowledge_references.",
+    "invitation_not_found": "Không tìm thấy lời mời",
+    "agreement_not_found": "Không tìm thấy thỏa thuận",
+    "rejection_not_found": "Không tìm thấy bản ghi từ chối",
+    "claim_not_found": "Không tìm thấy đề nghị thanh toán khối lượng hoàn thành",
+    "gaeb_x89_final_account_unsupported": "Chưa thể xuất quyết toán cuối cùng hoặc quyết toán cuối cùng từng phần sang GAEB X89. Quyết toán phải tính công việc lũy kế trừ các khoản thanh toán trước, trong khi đề nghị thanh toán chỉ tạo hóa đơn tiến độ cho một kỳ. Hãy xuất đề nghị dưới dạng hóa đơn tiến độ.",
+    "xpwe_native_file_refused": "Đây là tệp dự án riêng của phần mềm dự toán, chỉ phần mềm đó mới mở được. Xuất dự toán sang XPWE từ phần mềm của bạn rồi tải lên tệp .xpwe.",
+    "xpwe_unreadable": "Không thể đọc tệp này dưới dạng XPWE. Tệp có thể bị hỏng hoặc thuộc loại khác. Hãy xuất lại dự toán sang XPWE và tải lên tệp .xpwe.",
+    "plot_not_found": "Không tìm thấy lô đất",
+    "survey_not_found": "Không tìm thấy khảo sát bằng thiết bị bay",
+    "diary_video_not_found": "Không tìm thấy video nhật ký",
+    "diary_photo_not_found": "Không tìm thấy ảnh nhật ký",
+    "bidder_not_found": "Không tìm thấy bên dự thầu",
+    "webhook_not_found": "Không tìm thấy webhook",
+    "submission_not_found": "Không tìm thấy hồ sơ đã nộp",
+    "measurement_not_found": "Không tìm thấy phép đo công trường",
+    "salescontract_not_found": "Không tìm thấy hợp đồng bán hàng",
+    "prompt_not_found": "Không tìm thấy mẫu câu lệnh",
+    "prequalification_not_found": "Không tìm thấy hồ sơ sơ tuyển",
+    "purchase_requisition_not_found": "Không tìm thấy đề nghị mua hàng",
+    "purchase_order_not_found": "Không tìm thấy đơn đặt hàng",
+    "group_not_found": "Không tìm thấy nhóm",
+    "final_account_not_found": "Không tìm thấy quyết toán cuối cùng",
+    "estimate_job_not_found": "Không tìm thấy tác vụ lập dự toán",
+    "escrow_not_found": "Không tìm thấy giao dịch ký quỹ",
+    "commission_accrual_not_found": "Không tìm thấy khoản hoa hồng đã ghi nhận",
+    "baseline_not_found": "Không tìm thấy kế hoạch cơ sở",
+    "fx_rate_set_locked": "Tỷ giá ECB ngày {date} đã khóa nên lần làm mới này không ghi đè. Mở khóa bộ tỷ giá đó trước nếu cần nhận dữ liệu công bố mới.",
+    "boq_locked": "Bảng khối lượng đã khóa và không thể sửa. Tạo bản sửa đổi để thay đổi.",
+    "boq_link_owner_locked": "Mã '{code}' được định nghĩa bởi một dòng trong bảng đã khóa '{bill}'; liên kết tới mã này sẽ thay đổi bảng đó. Mở khóa bảng trước hoặc nhập dòng với mã mới.",
+    "boq_budget_nothing_budgetable": "Không tìm thấy hạng mục nào có thể lập ngân sách trong bảng khối lượng.",
+    "boq_fix_position_id_required": "Cần position_id cho bản sửa này",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' phải là danh sách không rỗng",
+    "boq_budget_requires_lock": "Bảng khối lượng phải được khóa trước khi tạo ngân sách. Hãy khóa dự toán trước.",
+    "boq_not_locked": "Bảng khối lượng chưa được khóa.",
+    "boq_fix_unit_required": "Cần tham số 'unit' không rỗng",
+    "project_access_denied": "Bạn không có quyền truy cập dự án này",
+    "boq_costmodel_budget_failed": "Không tạo được các dòng ngân sách của mô hình chi phí. Mô-đun mô hình chi phí có thể không khả dụng.",
+    "boq_unlock_role": "Chỉ quản trị viên hoặc người quản lý mới mở khóa được bảng khối lượng.",
+    "boq_bulk_all_failed": "Cả {count} mục đều không qua kiểm tra hợp lệ. Lỗi đầu tiên: {error}",
+    "boq_position_not_in_boq": "Không tìm thấy hạng mục {position_id} trong bảng khối lượng {boq_id}",
+    "boq_already_locked": "Bảng khối lượng đã được khóa.",
+    "boq_budget_failed": "Không tạo được các dòng ngân sách. Mô-đun tài chính có thể không khả dụng.",
+    "boq_bulk_items_required": "Danh sách 'items' là bắt buộc và không được để trống",
+    "boq_classification_unavailable": "Dịch vụ phân loại không khả dụng",
+    "boq_budget_no_positions": "Bảng khối lượng không có hạng mục: không có gì để lập ngân sách.",
+    "boq_fix_unit_rate_required": "Cần tham số 'unit_rate' không âm",
+    "levy_code_taken": "Danh mục đã có khoản phí với mã này.",
+    "role_required": "Thao tác này cần vai trò {role} trở lên"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Dòng {line} trong bảng khối lượng của thay đổi này không truy được về dòng nào trong bảng phân bổ giá trị hoặc công tác dự toán",
+      "suggestion": "Nêu dòng hợp đồng bị ảnh hưởng hoặc công tác dự toán cung cấp phạm vi công việc để có thể bảo vệ cơ sở của số tiền"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "Dự toán tổng trên yêu cầu này là {estimate} nhưng bảng khối lượng đã tính giá có tổng {priced}",
+      "suggestion": "Áp dụng tổng đã tính giá cho yêu cầu hoặc sửa bảng khối lượng để có một giá trị thống nhất"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Dòng {line} được đánh dấu là công việc bị loại bỏ nhưng có khối lượng dương {quantity}; phần loại bỏ phải được trừ khỏi hợp đồng bằng khối lượng âm",
+      "added_negative": "Dòng {line} được đánh dấu là công việc bổ sung nhưng có khối lượng âm {quantity}; công việc trừ khỏi hợp đồng là loại bỏ, không phải bổ sung",
+      "removed_needs_contract_line": "Dòng {line} được đánh dấu là công việc bị loại bỏ nhưng không liên kết với dòng bảng phân bổ giá trị nào nên không có công tác hợp đồng để loại bỏ",
+      "modified_needs_contract_line": "Dòng {line} được đánh dấu là công việc sửa đổi nhưng không liên kết với dòng bảng phân bổ giá trị nào nên không có công tác hợp đồng để sửa đổi",
+      "suggestion": "Sửa loại thay đổi hoặc khối lượng trong liên kết nguồn của dòng hoặc nêu dòng hợp đồng bị ảnh hưởng"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Tình huống này chưa có bước nào nên người đọc không có gì để làm theo.",
+      "suggestion": "Thêm ít nhất một bước nêu màn hình cần mở và thao tác tại đó."
+    },
+    "step_titled": {
+      "fail": "{count} bước thiếu tiêu đề hoặc màn hình cần mở.",
+      "suggestion": "Đặt tiêu đề ngắn cho từng bước và chọn màn hình sẽ mở."
+    },
+    "step_purpose": {
+      "fail": "{count} trong {total} bước không nêu lý do quan trọng nên tình huống giống danh sách thao tác bấm hơn là lời giải thích.",
+      "suggestion": "Thêm một dòng cho mỗi bước giải thích mục đích; đó là điều người mới cần."
+    },
+    "distinct_screens": {
+      "fail": "{count} bước mở cùng màn hình với bước ngay trước nên người đọc không thấy thay đổi và không phân biệt được các bước.",
+      "suggestion": "Gộp thành một bước hoặc chuyển bước thứ hai đến màn hình mà công việc thực sự tiếp diễn."
+    },
+    "duration_plausible": {
+      "fail": "Tình huống này dự kiến {minutes} phút cho {steps} bước. Người đọc không theo kịp sẽ không còn tin phần ước lượng còn lại.",
+      "suggestion": "Tăng thời gian dự kiến lên ít nhất {minimum} phút hoặc bớt một số bước."
+    },
+    "described": {
+      "fail": "Tình huống này không có tóm tắt nên danh sách chỉ hiển thị tiêu đề.",
+      "suggestion": "Thêm một câu về kết quả người đọc đạt được khi hoàn tất."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "Dự toán chưa nêu mẫu hợp đồng dùng làm cơ sở tính giá",
+      "suggestion": "Ghi mẫu hợp đồng. Chi phí phục vụ thi công chung, rủi ro và điều khoản thanh toán được tính khác nhau theo từng mẫu nên con số ít ý nghĩa nếu thiếu thông tin này"
+    },
+    "payment_regime_declared": {
+      "fail": "Cơ chế thanh toán chưa đầy đủ: chưa ghi {missing}",
+      "suggestion": "Ghi cả hai ngày. Hợp đồng xây dựng không ấn định ngày nào không có nghĩa là được miễn; Scheme for Construction Contracts quy định cả hai và khi đó các bên phải tìm điều khoản thanh toán trong văn bản pháp quy thay vì hợp đồng đã ký"
+    },
+    "retention_declared": {
+      "fail": "Dự toán chưa nêu khoản giữ lại áp dụng",
+      "suggestion": "Ghi tỷ lệ giữ lại và điều kiện giải phóng hoặc ghi rõ không áp dụng. Tiền giữ lại là tiền nhà thầu đã kiếm được nhưng chưa thể nhận; dự toán không đề cập khoản này cũng bỏ qua vốn lưu động"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "Chưa ghi các chủ thể có trách nhiệm theo CDM 2015: thiếu {missing}",
+      "suggestion": "Ghi các quyết định bổ nhiệm. Khi có nhiều hơn một nhà thầu trong dự án, chủ đầu tư phải bổ nhiệm bằng văn bản đơn vị thiết kế chính và nhà thầu chính; nếu không, chính chủ đầu tư chịu những trách nhiệm đó"
+    },
+    "hrb_regime_declared": {
+      "fail": "Chưa xác định vấn đề công trình rủi ro cao: {reason}",
+      "unanswered": "dự toán chưa cho biết đây có phải công trình rủi ro cao hay không",
+      "disagrees": "dự toán khai báo rủi ro cao là {declared} nhưng kích thước của chính công trình cho kết quả {derived}",
+      "suggestion": "Công trình có rủi ro cao khi cao ít nhất 18 m hoặc có ít nhất 7 tầng VÀ có ít nhất hai căn ở. Phải xét cả hai phần: công trình cao không có nhà ở không thuộc rủi ro cao; phân loại như vậy sẽ tạo ra quy trình phê duyệt qua các cửa kiểm soát không cần thiết"
+    },
+    "vat_treatment_declared": {
+      "fail": "Dự toán chưa nêu cách xử lý thuế GTGT",
+      "suggestion": "Ghi cách xử lý: thuế suất tiêu chuẩn, thuế suất giảm hoặc bằng không nếu công việc đủ điều kiện, hoặc cơ chế tự kê khai thuế nội địa bởi bên mua nếu giao dịch thuộc phạm vi. Cơ chế này chuyển nghĩa vụ GTGT sang khách hàng và thay đổi số tiền nhà thầu được lập hóa đơn"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Dự án chưa nêu quốc gia nên không thể xác định cơ sở giá, thuế suất hoặc lịch làm việc",
+      "suggestion": "Đặt quốc gia trong cài đặt dự án. Quốc gia quyết định gói vùng, thuế và lịch dùng để diễn giải từng giá trị"
+    },
+    "currency_set": {
+      "fail": "Dự án chưa nêu tiền tệ nên không thể cộng các bảng khối lượng, phụ phí và hợp đồng",
+      "suggestion": "Chọn tiền tệ trong cài đặt dự án. Mỗi bảng khối lượng và hợp đồng được tính giá, mọi tổng giá trị được đọc theo tiền tệ đó"
+    },
+    "currency_matches_bill": {
+      "fail": "Dự án được tính bằng {project_currency} nhưng các dòng của bảng khối lượng này dùng {bill_currencies}",
+      "suggestion": "Quy đổi các dòng sang tiền tệ dự án theo tỷ giá đã nêu hoặc ghi tỷ giá trên dự án để tổng bảng khối lượng là một con số"
+    },
+    "priced_bill_present": {
+      "fail": "Dự án chưa có bảng khối lượng chứa công tác nên không có cơ sở để lập dự toán",
+      "suggestion": "Tạo bảng khối lượng và thêm công tác hoặc nhập từ mô hình CAD, bảng tính hay tệp trao đổi"
+    },
+    "bill_base_date_set": {
+      "fail": "Bảng khối lượng \"{bill}\" chưa nêu ngày cơ sở mà đơn giá có hiệu lực",
+      "suggestion": "Ghi ngày cơ sở trên bảng khối lượng. Nếu thiếu, không thể điều chỉnh giá theo chỉ số, tính thuế theo ngày của giá hoặc so sánh với dự toán khác"
+    },
+    "classification_standard_set": {
+      "fail": "Dự án không có tiêu chuẩn phân loại nên mã của các công tác không thể được kiểm tra",
+      "suggestion": "Chọn tiêu chuẩn phân loại dùng để mã hóa dự án. Tiêu chuẩn này cũng quyết định bộ quy tắc quốc gia dùng để kiểm tra"
+    },
+    "planned_dates_set": {
+      "both_missing": "Dự án chưa có cả ngày bắt đầu và ngày kết thúc kế hoạch",
+      "start_missing": "Dự án có ngày kết thúc kế hoạch nhưng thiếu ngày bắt đầu",
+      "end_missing": "Dự án có ngày bắt đầu kế hoạch nhưng thiếu ngày kết thúc",
+      "unreadable": "Không thể đọc giá trị kế hoạch \"{value}\" dưới dạng ngày",
+      "suggestion": "Nhập ngày bắt đầu và kết thúc kế hoạch của dự án dưới dạng ngày. Chi phí theo thời gian, trượt giá và tiến độ được tính trong khoảng này"
+    },
+    "planned_dates_ordered": {
+      "fail": "Dự án dự kiến bắt đầu ngày {start} và kết thúc ngày {end}, nhưng ngày kết thúc lại trước ngày bắt đầu",
+      "suggestion": "Đổi chỗ hoặc sửa ngày kế hoạch để ngày bắt đầu trước ngày kết thúc"
+    },
+    "client_recorded": {
+      "fail": "Dự án chưa ghi khách hàng và không hợp đồng nào nêu bên giao thầu",
+      "suggestion": "Ghi khách hàng trên dự án hoặc thêm bên giao thầu vào các bên hợp đồng để dự toán có đối tượng nhận"
+    },
+    "procurement_started": {
+      "fail": "Dự án đang ở giai đoạn {phase} nhưng không có hợp đồng hoặc gói thầu",
+      "suggestion": "Tạo gói thầu từ bảng khối lượng hoặc ghi hợp đồng hoặc chuyển giai đoạn về giai đoạn lập dự toán mà dự án thực sự đang ở"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Công tác {ordinal}: các dòng nguồn lực không đủ để tính giá dòng nên đơn giá không được tính lại từ chúng",
+      "fallback_allowance": "Công tác {ordinal}: các dòng nguồn lực là phân bổ chi phí ước tính chứa khối lượng công tác nên đơn giá không được tính lại từ chúng",
+      "assumed_norm": "Công tác {ordinal}: các dòng nguồn lực mang định mức chưa từng được danh mục nêu nên đơn giá không được tính lại từ chúng",
+      "norm_collapsed": "Công tác {ordinal}: các dòng nguồn lực mất định mức danh mục và thay bằng khối lượng công tác nên đơn giá không được tính lại từ chúng",
+      "whole_position_quantities": "Công tác {ordinal}: các dòng nguồn lực chứa lượng cho toàn bộ công tác thay vì định mức trên một đơn vị nên đơn giá không được tính lại từ chúng",
+      "suggestion": "Kiểm tra phân tích đơn giá; tính lại công tác từ mục danh mục qua bước xem xét định mức nguồn lực hoặc sửa các dòng thủ công"
+    },
+    "aligned_rate_kept": {
+      "fail": "Hạng mục {ordinal}: giá tài nguyên đã được đồng bộ với bảng giá, nhưng đơn giá được giữ nguyên vì các dòng tài nguyên không thể tính lại nó",
+      "suggestion": "Kiểm tra các dòng tài nguyên của hạng mục và nhập đơn giá thủ công, hoặc sửa phân tích rồi tính lại đơn giá."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Công tác {ordinal} chưa viện dẫn bảng danh mục KNR",
+      "suggestion": "Nêu bảng danh mục cung cấp định mức trong podstawa, ví dụ KNR 2-02 0201-01 hoặc ghi kalkulacja indywidualna cho dòng tính giá bằng tính toán riêng"
+    },
+    "knr_reference_recognised": {
+      "fail": "Tham chiếu '{code}' tại công tác {ordinal} chưa nêu họ danh mục KNR",
+      "suggestion": "Bắt đầu tham chiếu bằng họ danh mục như KNR, KNNR, KNR-W hoặc KSNR hoặc đánh dấu dòng là kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Điều kiện thuộc tính phải nêu từng thuộc tính cùng giá trị mà nó cần.",
+    "unknown_operator": "Điều kiện cho \"{prop}\" dùng một phép so sánh mà phiên bản này không biết. Hãy chọn một phép trong danh sách.",
+    "value_not_allowed": "Điều kiện cho \"{prop}\" kiểm tra thuộc tính có trống hay không và không nhận giá trị.",
+    "value_required": "Điều kiện cho \"{prop}\" cần một giá trị.",
+    "value_too_long": "Giá trị của điều kiện cho \"{prop}\" quá dài, tối đa 500 ký tự.",
+    "value_not_number": "Điều kiện cho \"{prop}\" so sánh các số, còn \"{value}\" không phải là số. Hãy nhập một số, kèm đơn vị như mm, m, m2, m3 hoặc kg nếu cần.",
+    "group_not_found": "Nhóm đã lưu hoặc Smart View mà quy tắc này lấy phần tử không có trong dự án này. Hãy chọn cái khác hoặc xóa trường này."
+  },
+  "bim_versions": {
+    "parent_not_found": "Mô hình mà bản tải lên này lẽ ra là phiên bản mới của nó không có trong dự án này. Hãy chọn mô hình khác, hoặc tải lên như một mô hình riêng.",
+    "parent_not_ready": "\"{name}\" chưa nhập xong nên chưa thể nhận phiên bản mới. Hãy đợi đến khi sẵn sàng, hoặc tải tệp này lên như một mô hình riêng.",
+    "parent_superseded": "\"{name}\" đã có phiên bản mới hơn là {version}. Thay vào đó, hãy tải tệp này lên làm phiên bản mới của bản mới nhất."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Hợp đồng {code} trị giá {amount} nhưng không có dòng tiến độ nào, nên tiền của nó không nằm ở dòng chi phí nào.",
+      "suggestion": "Hãy gán cho hợp đồng một tài khoản trong kiểm soát chi phí, hoặc thêm các dòng tiến độ của nó."
+    },
+    "contract_sum_differs": {
+      "fail": "Hợp đồng {code} trị giá {total}, nhưng các dòng của nó cộng lại là {lines} (chênh {difference}).",
+      "suggestion": "Hãy sửa giá trị hợp đồng hoặc các dòng để hai bên khớp nhau."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Phát sinh {code} đã được duyệt nhưng chưa có số tiền thỏa thuận.",
+      "suggestion": "Hãy ghi số tiền đã thỏa thuận với nhà thầu trước khi duyệt phát sinh."
+    },
+    "change_without_approval_date": {
+      "fail": "Phát sinh {code} đã được duyệt nhưng chưa có ngày duyệt.",
+      "suggestion": "Hãy ghi lại thời điểm phát sinh được duyệt."
+    },
+    "billed_before_approval": {
+      "fail": "Đã xuất hóa đơn {amount} trên hợp đồng {contract} cho phát sinh {code}, nhưng phát sinh này đang ở trạng thái {status} và chưa được duyệt.",
+      "suggestion": "Hãy duyệt phát sinh trước, hoặc gỡ khoản thanh toán này khỏi hồ sơ thanh toán."
+    },
+    "contract_over_target": {
+      "fail": "Hợp đồng {code} cam kết {committed}, cao hơn {difference} so với {target} của bảng khối lượng dùng để giao thầu (vượt {tolerance} %).",
+      "suggestion": "Hãy đối chiếu việc giao thầu và các phát sinh với bảng khối lượng, và ghi lại vì sao công việc tốn hơn."
+    },
+    "account_over_plan": {
+      "fail": "Tài khoản {code} có cam kết {committed}, cao hơn kế hoạch {planned} là {difference} (vượt {tolerance} %).",
+      "suggestion": "Hãy kiểm tra các cam kết trên tài khoản này, hoặc cập nhật kế hoạch kèm lý do."
+    },
+    "quantity_overrun": {
+      "fail": "Dòng {code} của hợp đồng {contract} đo được {measured} {unit} so với {contracted} {unit} trong hợp đồng, vượt {over} % (cho phép {tolerance} %).",
+      "suggestion": "Hãy kiểm tra số đo, hoặc thỏa thuận phần khối lượng thêm như một phát sinh."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Hợp đồng {code} đo được {measured}, cao hơn giá trị kèm phát sinh đã duyệt là {committed} một khoản {difference}.",
+      "suggestion": "Hãy duyệt phát sinh bao phủ phần việc thêm, hoặc kiểm tra số đo."
+    },
+    "invoice_without_contract": {
+      "fail": "Hóa đơn nhà cung cấp {number} trị giá {amount} không thuộc hợp đồng hay đơn hàng nào.",
+      "suggestion": "Hãy liên kết các dòng của nó với một hợp đồng, hoặc ghi nhận là chi phí trực tiếp trên một tài khoản."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Hóa đơn {number} của hợp đồng {contract} ghi lũy kế {net}, thấp hơn {previous} của hóa đơn trước {previous_number}, trong khi hợp đồng thanh toán theo lũy kế.",
+      "suggestion": "Nếu hóa đơn chỉ thanh toán phần việc mới thì hợp đồng thanh toán theo phần tăng thêm; nếu hóa đơn làm giảm tổng thì hãy nhập thành giấy báo có."
+    },
+    "invoice_after_final": {
+      "fail": "Hóa đơn {number} của hợp đồng {contract} nằm sau hóa đơn quyết toán {final}.",
+      "suggestion": "Hãy nhập phần việc phát sinh sau đó thành công việc theo ngày công hoặc giấy báo có, hoặc đánh dấu đúng hóa đơn là hóa đơn quyết toán."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Hóa đơn {number} của hợp đồng {contract} được lập từ yêu cầu bồi thường và chỉ thanh toán một kỳ, nhưng hợp đồng thanh toán theo lũy kế.",
+      "suggestion": "Mỗi hợp đồng chỉ dùng một cách xuất hóa đơn: chuyển hợp đồng sang thanh toán theo phần tăng thêm, hoặc nhập các hóa đơn lũy kế của nhà thầu."
+    },
+    "release_differs": {
+      "fail": "Số tiền đã xác nhận cho phép thanh toán của hóa đơn {number} thuộc hợp đồng {contract} là {stored}, nhưng theo điều khoản hợp đồng hôm nay ra {computed}.",
+      "suggestion": "Kiểm tra điều gì đã thay đổi kể từ lúc duyệt thanh toán (điều khoản, số tiền hóa đơn, khoản khấu trừ), rồi mở lại và xác nhận lại."
+    },
+    "rounding_out_of_range": {
+      "fail": "Hóa đơn {number} được làm tròn {rounding}, vượt ngoài bước làm tròn đã thỏa thuận là {step}.",
+      "suggestion": "Làm tròn chỉ cắt số tiền duyệt thanh toán ít hơn một bước; hãy bật làm tròn trong điều kiện thanh toán hoặc mở lại phần duyệt thanh toán."
+    },
+    "final_retention_without_warranty": {
+      "fail": "Hóa đơn quyết toán {number} của hợp đồng {contract} giữ lại {amount} tiền giữ lại, nhưng chưa thỏa thuận tiền giữ lại bảo hành.",
+      "suggestion": "Thỏa thuận tiền giữ lại bảo hành trong điều kiện thanh toán, hoặc mở lại phần duyệt thanh toán để trả toàn bộ tiền giữ lại cùng hóa đơn quyết toán."
+    },
+    "posting_exceeds_held": {
+      "fail": "Hợp đồng {contract} đã hoàn trả tiền giữ lại nhiều hơn số đang giữ: dư {amount}.",
+      "suggestion": "Hủy bút toán hoàn trả tiền giữ lại bị quá cao và hạch toán đúng số tiền thực sự đang giữ."
+    },
+    "posting_before_event": {
+      "fail": "Tiền giữ lại {amount} của hợp đồng {contract} đã được hoàn trả vào {posted}, trước khi sự kiện giải phóng đến hạn vào {due}.",
+      "suggestion": "Kiểm tra ngày của sự kiện giải phóng, hoặc hạch toán giải phóng sau khi sự kiện đã diễn ra."
+    },
+    "posting_without_event_date": {
+      "fail": "Tiền giữ lại {amount} của hợp đồng {contract} đã được hoàn trả, nhưng chưa ghi ngày của sự kiện giải phóng.",
+      "suggestion": "Ghi ngày sự kiện giải phóng đạt được, để có thể đối chiếu khoản thanh toán với ngày đó."
+    },
+    "retention_still_held": {
+      "fail": "Hợp đồng {contract} đã hoàn thành nhưng vẫn đang giữ lại {amount} tiền giữ lại.",
+      "suggestion": "Giải phóng tiền giữ lại theo sự kiện của nó trong sổ tiền giữ lại, hoặc tiếp tục giữ trong thời hạn bảo hành."
+    },
+    "discount_not_agreed": {
+      "fail": "Phần duyệt thanh toán của hóa đơn {number} thuộc hợp đồng {contract} áp dụng chiết khấu thanh toán sớm {amount}, nhưng hợp đồng không cho phép.",
+      "suggestion": "Bật chiết khấu thanh toán sớm trong điều kiện thanh toán, hoặc mở lại phần duyệt thanh toán mà không có chiết khấu."
+    },
+    "discount_after_deadline": {
+      "fail": "Đã giữ lại khoản chiết khấu {amount} trên hóa đơn {number}, nhưng lần thanh toán ngày {paid_on} đến sau ngày hết hạn chiết khấu {until}.",
+      "suggestion": "Trả thêm cả khoản chiết khấu, hoặc ghi lại lý do nhà thầu chấp nhận chiết khấu trễ."
+    },
+    "invoiced_over_measured": {
+      "fail": "Hợp đồng {contract} đã xuất hóa đơn {invoiced}, cao hơn {difference} so với khối lượng đã nghiệm thu {measured} (số lượng nhân đơn giá).",
+      "suggestion": "Kiểm tra lại số liệu đo bóc trước khi duyệt thêm tiền, hoặc giữ lại phần chênh ở lần duyệt thanh toán kế tiếp."
+    },
+    "invoiced_over_contract": {
+      "fail": "Hợp đồng {contract} đã xuất hóa đơn {invoiced}, cao hơn giá trị hợp đồng {value} là {difference}, và chưa có khối lượng nào được đo bóc.",
+      "suggestion": "Ghi nhận đo bóc hoặc phát sinh hợp đồng bao phủ khoản tiền vượt trước khi duyệt thêm."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Hóa đơn {number} áp dụng cơ chế khai thuế ngược (reverse charge) nhưng lại có {vat} VAT.",
+      "suggestion": "Hóa đơn khai thuế ngược không có VAT; hãy sửa số tiền VAT hoặc nhóm VAT của các dòng."
+    },
+    "line_without_vat_rate": {
+      "fail": "Hóa đơn {number} có VAT, nhưng {count} dòng không ghi thuế suất VAT.",
+      "suggestion": "Nhập thuế suất VAT cho mọi dòng để các khoản khấu trừ và xuất dữ liệu lấy đúng thuế."
+    },
+    "duplicate_number": {
+      "fail": "Số hóa đơn {number} của cùng một nhà thầu được nhập {count} lần.",
+      "suggestion": "Hủy bản sao, hoặc sửa số hóa đơn nếu đó là các hóa đơn khác nhau."
+    },
+    "possible_duplicate": {
+      "fail": "Hóa đơn {number} có cùng nhà thầu, số tiền ({amount}) và ngày ({on}) với hóa đơn {other}.",
+      "suggestion": "Kiểm tra xem có phải cùng một hóa đơn bị nhập hai lần dưới số khác hay không."
+    },
+    "certificate_missing": {
+      "fail": "Hóa đơn {number} theo hợp đồng {contract}: bên nhận thanh toán không có {certificate} còn hiệu lực vào ngày {on}, mà {reference} yêu cầu trước khi giải ngân khoản thanh toán.",
+      "suggestion": "Ghi nhận giấy này vào hồ sơ nhà thầu phụ của bên nhận, hoặc giữ lại khoản thanh toán cho đến khi giấy được xuất trình."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Hóa đơn {number} có công tác xây dựng hoặc hàng hóa khác thuộc split payment và vượt {threshold}, nhưng không có ghi chú «{annotation}».",
+      "suggestion": "Yêu cầu nhà cung cấp xuất hóa đơn đã sửa có ghi chú và trong mọi trường hợp vẫn thanh toán bằng split payment: nghĩa vụ thanh toán theo cách này không phụ thuộc vào ghi chú."
+    },
+    "split_payment_not_used": {
+      "fail": "Hóa đơn {number} thuộc diện split payment, nhưng khoản thanh toán của nó được ghi bằng phương thức khác. Bên mua phải chịu thêm {sanction}, bằng 30 phần trăm VAT của hóa đơn.",
+      "suggestion": "Hãy thanh toán các hóa đơn như vậy từ tài khoản VAT bằng split payment và ghi phương thức trên khoản thanh toán là split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Hóa đơn {number} vượt {threshold}, và chưa ghi nhận liệu có hàng hóa hay dịch vụ thuộc phụ lục split payment hay không.",
+      "suggestion": "Hãy ghi trên hóa đơn liệu có hàng hóa hay dịch vụ thuộc phụ lục (annex_15) hoặc mã của chúng (pkwiu_codes) để có thể kiểm tra phương thức thanh toán."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Hóa đơn {number} tính VAT {rate} phần trăm trên toàn bộ giá, nhưng căn hộ có diện tích sử dụng {area_m2} m2 và thuế suất ưu đãi chỉ áp dụng đến {limit_m2} m2 ({reference}).",
+      "suggestion": "Hãy tính thuế suất ưu đãi trên {reduced_share_percent} phần trăm giá và thuế suất thông thường trên phần còn lại."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Hóa đơn {number} tính thuế suất nhà ở ưu đãi {rate} phần trăm, nhưng dự án không ghi nhận căn nhà nào và diện tích sử dụng của nó ({reference}).",
+      "suggestion": "Hãy ghi loại nhà ở và diện tích sử dụng trên dự án (vat_housing) để có thể kiểm tra thuế suất và giới hạn diện tích."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Hóa đơn {number} tính thuế suất nhà ở ưu đãi {rate} phần trăm cho {object}, không đủ điều kiện áp dụng ({reference}).",
+      "suggestion": "Hãy tính thuế suất thông thường, hoặc sửa căn nhà đã ghi trên dự án."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Hóa đơn {number} áp dụng reverse charge cho {count} dòng, nhưng reverse charge trong nước đối với dịch vụ xây dựng đã chấm dứt ở quốc gia này.",
+      "suggestion": "Trừ khi nhà cung cấp đặt trụ sở ở nước ngoài, hãy yêu cầu hóa đơn có VAT; các hóa đơn này được thanh toán bằng split payment."
+    },
+    "payment_term_over_cap": {
+      "fail": "Hợp đồng {contract} thỏa thuận thời hạn thanh toán {days} ngày, dài hơn {cap} ngày mà luật chậm thanh toán cho phép giữa các doanh nghiệp.",
+      "suggestion": "Hãy rút ngắn thời hạn còn {cap} ngày, hoặc ghi lại lý do thời hạn dài hơn được thỏa thuận rõ ràng và không bất công nghiêm trọng đối với nhà thầu phụ."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: dự báo {forecast} thấp hơn {owed} đã cam kết hoặc được yêu cầu trong các thay đổi chờ duyệt (thấp hơn {difference}), và không có gì giải thích điều này.",
+      "suggestion": "Đính kèm tài liệu đứng sau con số thấp hơn (giấy báo có, biên bản thanh lý, biên bản họp), hoặc ghi vào dòng lý do phương pháp của nó cho kết quả thấp hơn."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: dự báo đã đổi từ {previous} sang {current} ({delta}) kể từ bản chốt đã khóa gần nhất, vượt ngưỡng của dự án, và chưa có ghi chú cũng như tài liệu chứng minh.",
+      "suggestion": "Ghi rõ vì sao con số thay đổi và liên kết tài liệu hoặc biên bản làm căn cứ trước khi khóa bản chốt."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} được dự báo theo {method} thay vì {project_method} của dự án, và không có ghi chú nào giải thích lý do.",
+      "suggestion": "Thêm một ghi chú ngắn vào phương pháp của dòng, hoặc đặt dòng về phương pháp của dự án."
+    },
+    "method": {
+      "best_available": "nguồn tốt nhất hiện có",
+      "maximum": "giá trị lớn nhất",
+      "evm_cpi": "hiệu suất chi phí (CPI)",
+      "manual": "số tiền nhập tay"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "giấy xác nhận hoàn thành nghĩa vụ bảo hiểm xã hội",
+    "construction_tax_exemption": "giấy chứng nhận miễn thuế xây dựng",
+    "employers_liability_clearance": "giấy xác nhận hoàn thành trách nhiệm của người sử dụng lao động",
+    "insurance": "giấy chứng nhận bảo hiểm",
+    "license": "giấy phép nhà thầu"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "Bản xuất theo đơn giá bán chênh lệch {gap} so với tổng trong trình soạn thảo, vượt dung sai {tolerance}",
+      "suggestion": "Kiểm tra việc làm tròn trong bản xem trước xuất, hoặc tăng dung sai cho dự toán này"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Công tác {ordinal} thiếu mã phân loại nên không thể gom nhóm vào loại công việc mà nó thuộc về",
+      "suggestion": "Gán mã phân loại cho công tác (MasterFormat là mặc định cho Pakistan) để khối lượng được tổng hợp theo loại công việc"
+    },
+    "sales_tax_line_present": {
+      "fail": "Hóa đơn không có dòng thuế bán hàng",
+      "suggestion": "Thêm thuế bán hàng thành một dòng riêng sau tổng phụ: thuế cấp tỉnh đối với dịch vụ cho hợp đồng xây dựng, hoặc thuế bán hàng liên bang đối với hàng hóa cho việc cung cấp"
+    },
+    "sales_tax_rate_known": {
+      "fail": "Dòng thuế bán hàng đang thu {percent} phần trăm, không phải mức thuế áp dụng cho xây dựng tại Pakistan",
+      "suggestion": "Kiểm tra mức thuế theo tỉnh và bên thanh toán, ví dụ 16 phần trăm ở Punjab hoặc 15 phần trăm ở Sindh, mức thuế giảm cho công trình xây dựng công của chính phủ, hoặc 18 phần trăm thuế bán hàng liên bang đối với hàng hóa"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Không tìm thấy bảng giá",
+    "catalog_item_not_found": "Không tìm thấy mục trong danh mục",
+    "entry_not_found": "Giá nhà cung cấp đã chọn không tồn tại",
+    "entry_other_vendor": "Giá đã chọn thuộc bảng giá của nhà cung cấp khác",
+    "price_list_expired": "Bảng giá \"{name}\" đã hết hạn vào {valid_to}. Hãy nhập bảng giá hiện hành hoặc tự nhập giá đã thỏa thuận.",
+    "import_unreadable": "Không thể đọc tệp này như một bảng giá ({reason})",
+    "import_needs_price_column": "Chọn cột chứa giá",
+    "duplicate_vendor_sku": "Các mã hàng của nhà cung cấp sau xuất hiện nhiều lần trong tệp: {skus}",
+    "valid_to_before_valid_from": "Ngày kết thúc trước ngày bắt đầu",
+    "category_not_found": "Không tìm thấy nhóm hàng",
+    "net_above_gross": "Giá net {net} cao hơn giá niêm yết {gross}",
+    "discount_not_found": "Không tìm thấy thỏa thuận chiết khấu",
+    "discount_basis": "Nhập tỷ lệ chiết khấu hoặc giá net cố định (giá net cố định cần có mặt hàng)",
+    "attachment_not_found": "Không tìm thấy tệp đính kèm",
+    "price_missing": "Không có giá hiện hành cho dòng \"{line}\": nhập đơn giá hoặc nhập bảng giá của nhà cung cấp"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Hạng mục {ordinal}: {count} lần đo khối lượng cho ra khối lượng nhưng chưa ghi bản sửa đổi của bản vẽ",
+      "suggestion": "Đặt bản sửa đổi của bản vẽ trong Tệp dự án, sau đó đo lại hoặc di chuyển phép đo để ghi lại tờ và bản sửa đổi"
+    },
+    "superseded_revision": {
+      "fail": "Hạng mục {ordinal}: khối lượng lấy từ bản vẽ {drawing} rev. {revision}, nhưng hiện bản rev. {current} đang có hiệu lực",
+      "suggestion": "So sánh hai bản sửa đổi rồi cập nhật khối lượng, hoặc lập lệnh thay đổi cho phần chênh lệch"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Hạng mục {ordinal}: bản vẽ {drawing} được nhập mà không có bản sửa đổi",
+      "suggestion": "Bổ sung bản sửa đổi của bản vẽ mà khối lượng đã được định giá theo"
+    },
+    "carried_unconfirmed": {
+      "fail": "Hạng mục {ordinal}: {count} phép đo được chuyển từ phiên bản bản vẽ trước và chưa được xác nhận",
+      "suggestion": "Kiểm tra từng phép đo được chuyển trên phiên bản mới rồi xác nhận, hoặc đo lại"
+    },
+    "low_confidence_pending": {
+      "fail": "Hạng mục {ordinal}: {count} số đo được chuyển sang đã được đặt trên bản sửa đổi mới với độ tin cậy thấp và đang chờ xem xét",
+      "suggestion": "Mở phần xem xét chuyển số đo, kiểm tra từng số đo có độ tin cậy thấp trên bản vẽ mới, sau đó xác nhận hoặc đo lại"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Bản ghi này đã {days} ngày tuổi, vượt giới hạn {limit} ngày để đồng bộ từ thiết bị",
+      "suggestion": "Hãy nhập lại trong ứng dụng khi có mạng để mang ngày hôm nay"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Trường '{field}' đã bị thay đổi cả trên thiết bị lẫn trên máy chủ và chưa có cách giải quyết",
+      "suggestion": "Chọn giá trị của bạn, giá trị của máy chủ hoặc giá trị nhập tay cho trường này, rồi gửi lại bản hợp nhất"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Dòng {row}: không có công việc nào của tiến độ này có ID {ref}.",
+      "duplicate": "Dòng {row}: công việc {ref} xuất hiện nhiều lần trong bảng.",
+      "suggestion": "Hãy xuất bảng mới và không thêm, sao chép hoặc sắp xếp lại các dòng."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Dòng {row}: % hoàn thành không phải là số.",
+      "actual_start_not_a_date": "Dòng {row}: ngày bắt đầu thực tế không phải là ngày.",
+      "actual_finish_not_a_date": "Dòng {row}: ngày kết thúc thực tế không phải là ngày.",
+      "remaining_not_a_whole_number": "Dòng {row}: thời lượng còn lại không phải là số ngày nguyên.",
+      "percent_out_of_range": "Dòng {row}: % hoàn thành là {value}, phải nằm trong khoảng từ 0 đến 100.",
+      "remaining_negative": "Dòng {row}: thời lượng còn lại là {value}, không thể âm.",
+      "suggestion": "Nhập % hoàn thành từ 0 đến 100, ngày ở dạng ngày và thời lượng còn lại theo số ngày làm việc nguyên."
+    },
+    "date_logic": {
+      "finish_before_start": "Dòng {row}: ngày kết thúc thực tế {finish} trước ngày bắt đầu thực tế {start}.",
+      "finish_without_start": "Dòng {row}: đã nhập ngày kết thúc thực tế {finish} nhưng không có ngày bắt đầu thực tế.",
+      "after_status_date": "Dòng {row}: ngày thực tế {value} sau ngày trạng thái {status_date}.",
+      "finish_needs_complete": "Dòng {row}: đã nhập ngày kết thúc thực tế nhưng công việc mới hoàn thành {percent}%.",
+      "suggestion": "Các ngày thực tế phải đúng thứ tự, không muộn hơn ngày trạng thái, và có ngày kết thúc thực tế nghĩa là hoàn thành 100%."
+    },
+    "unchanged_since_export": {
+      "fail": "Dòng {row}: {activity} đã bị thay đổi trong ứng dụng sau khi bảng được xuất.",
+      "suggestion": "Hãy kiểm tra các giá trị hiện tại trước khi áp dụng dòng này, hoặc xuất bảng mới."
+    },
+    "plausibility": {
+      "progress_decreased": "Dòng {row}: tiến độ giảm từ {old}% xuống {new}%.",
+      "complete_without_finish": "Dòng {row}: hoàn thành 100% nhưng không có ngày kết thúc thực tế; ngày trạng thái sẽ được dùng làm ngày kết thúc.",
+      "started_without_start": "Dòng {row}: đã nhập tiến độ nhưng không có ngày bắt đầu thực tế.",
+      "suggestion": "Hãy kiểm tra dòng này với công trường trước khi áp dụng."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Nhánh này đã mở {days} ngày và dự toán chính đã thay đổi {changes} hạng mục kể từ khi nhánh được tạo",
+      "suggestion": "Mang thay đổi của dự toán chính vào nhánh, hợp nhất nhánh, hoặc lưu trữ nó"
+    },
+    "unresolved_conflicts": {
+      "fail": "Hạng mục {ordinal} \"{description}\" bị thay đổi ở cả nhánh này và dự toán chính",
+      "suggestion": "Mở hộp thoại hợp nhất và quyết định giữ phiên bản nào của hạng mục"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "Số dư tiền mặt sẽ xuống âm {amount} trong {period}, thấp hơn ngưỡng tài trợ {threshold}.",
+      "suggestion": "Bố trí nguồn vốn trước {period}, thu tiền sớm hơn hoặc lùi thời hạn thanh toán."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} đến hạn ngày {due} nhưng vẫn chưa thu được ({days} ngày quá hạn).",
+      "suggestion": "Đôn đốc khách hàng thanh toán hoặc điều chỉnh ngày dự kiến trong dự báo."
+    },
+    "forecast_missing": {
+      "fail": "{project} đang hoạt động nhưng chưa có hợp đồng, hóa đơn, đơn đặt hàng, hợp đồng phụ hay kế hoạch nào để dự báo dòng tiền.",
+      "suggestion": "Nhập hợp đồng với khách hàng cùng lịch thanh toán, hoặc dòng tiền kế hoạch trong mô hình chi phí."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "Dự toán không có dòng IGV",
+      "suggestion": "Thêm IGV thành một dòng riêng sau tổng phụ, với thuế suất 18 phần trăm (IGV 16 phần trăm cộng thuế khuyến mãi đô thị 2 phần trăm)"
+    },
+    "igv_rate_18": {
+      "fail": "Dòng IGV đang tính {percent} phần trăm, không phải mức 18 phần trăm theo luật định",
+      "suggestion": "Đặt dòng IGV ở mức 18 phần trăm, hoặc xác nhận trong hợp đồng rằng công việc được miễn hoặc chịu thuế khác"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "Dự toán không có riêng các dòng sau: {missing}",
+      "suggestion": "Thêm gastos generales và utilidad thành các dòng riêng giữa chi phí trực tiếp và IGV, như cách một gói thầu công khai quy định"
+    },
+    "partida_numbering": {
+      "fail": "Hạng mục {ordinal} chưa được đánh số như partida (hai chữ số cho mỗi cấp, ví dụ 03.02 hoặc 03.02.01)",
+      "suggestion": "Đánh số từng dòng đã có đơn giá theo chương và mục, như một presupuesto của Peru liệt kê các partida, ví dụ 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: phạm vi bù thêm (plug) là {plug_total} trên tổng đã cân bằng {leveled_total} ({share}%, ngưỡng {threshold}%)",
+      "suggestion": "Yêu cầu nhà thầu báo giá các dòng còn thiếu trước khi dựa vào tổng đã cân bằng"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} dòng thiếu hoặc bị loại trừ chưa có giá trị bù (plug)",
+      "suggestion": "Đặt plug từ đơn giá dự toán, các hồ sơ thầu khác hoặc giá trị nhập tay cho từng chỗ thiếu"
+    },
+    "award_leveled": {
+      "fail": "Gói {package} đang được trao thầu mà chưa tính cân bằng hồ sơ thầu (bid leveling)",
+      "suggestion": "Tính cân bằng để phạm vi còn thiếu được định giá trước khi trao thầu"
+    },
+    "linked_tender_awarded": {
+      "fail": "Gói {package} được liên kết với gói thầu hợp đồng chính {tender} và chưa được trao, nên gói thầu đó chưa có hợp đồng",
+      "suggestion": "Hãy trao gói (việc này tạo hợp đồng) hoặc bỏ liên kết gói thầu để nó tự soạn hợp đồng"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Hồ sơ thầu thua {bid} chưa có giá trúng thầu",
+      "suggestion": "Nhập giá trúng thầu để đo chênh lệch"
+    },
+    "won_matches_price": {
+      "fail": "Hồ sơ thầu thắng {bid}: giá trúng thầu {winning} khác giá của chúng ta {ours}",
+      "suggestion": "Ở hồ sơ thầu thắng, giá trúng thầu là giá của chúng ta; hãy sửa một trong hai"
+    },
+    "second_above_winner": {
+      "fail": "Hồ sơ thầu {bid}: giá thứ hai {second} thấp hơn giá trúng thầu {winning}",
+      "suggestion": "Giá thứ hai không thể thấp hơn giá của người thắng; hãy kiểm tra cả hai"
+    },
+    "competitors_recorded": {
+      "fail": "Hồ sơ thầu đã có kết quả {bid} chưa có số đối thủ",
+      "suggestion": "Nhập số nhà thầu khác đã tham gia"
+    },
+    "lost_reason_recorded": {
+      "fail": "Hồ sơ thầu thua {bid} chưa có lý do",
+      "suggestion": "Chọn lý do chính để hồ sơ thầu sau rút kinh nghiệm"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "Tổng trọng số là {total}, không phải 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Tiêu chí {criterion} chưa được chấm điểm."
+    },
+    "override_has_reason": {
+      "fail": "Quyết định khác với khuyến nghị; hãy nêu lý do."
+    },
+    "low_rating_has_note": {
+      "fail": "Tiêu chí {criterion} được chấm 1 điểm nhưng không có ghi chú."
+    },
+    "criteria": {
+      "capacity": "Năng lực",
+      "client": "Khách hàng",
+      "competition": "Cạnh tranh",
+      "margin": "Biên lợi nhuận",
+      "risk": "Rủi ro"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Trang {page} không có số bản vẽ đọc được",
+      "suggestion": "Nhập số bản vẽ từ khung tên; không có nó thì không thể xếp bản vẽ lên các phiên bản trước"
+    },
+    "number_unique_in_set": {
+      "fail": "Bản vẽ {sheet} phiên bản {revision} xuất hiện ở trang {first_page} và {page} của cùng một lần tải lên",
+      "suggestion": "Kiểm tra khung tên của cả hai trang và sửa số hoặc phiên bản của một trong hai"
+    },
+    "revision_not_lower": {
+      "fail": "Bản vẽ {sheet} ở phiên bản {revision} nhưng bản vẽ hiện tại đã ở {current_revision}",
+      "suggestion": "Chỉ xác nhận kết quả đọc nếu đây thực sự là lần phát hành sau; nếu không hãy sửa phiên bản hoặc bỏ bản vẽ"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Bản vẽ {sheet} được đọc với độ tin cậy {confidence} và chưa được xác nhận",
+      "suggestion": "So sánh các trường với khung tên rồi xác nhận hoặc sửa"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Dòng {row}: ô ID hạng mục bắt đầu bằng ký tự công thức và không được nhập vào",
+      "suggestion": "Giữ nguyên cột ID hạng mục như khi xuất, hoặc xóa ô để thêm hạng mục mới"
+    },
+    "unknown_id": {
+      "fail": "Dòng {row}: ID hạng mục không thuộc bảng này nên dòng được xử lý như hạng mục mới",
+      "suggestion": "Xuất lại bảng trước khi chỉnh sửa, hoặc xóa ô ID hạng mục nếu dòng này là mới"
+    },
+    "duplicate_id": {
+      "fail": "Dòng {row}: ID hạng mục đã được dòng trước dùng nên dòng này được xử lý như hạng mục mới",
+      "suggestion": "Xóa ID hạng mục của các dòng sao chép hoặc xóa các bản sao"
+    },
+    "stale_row": {
+      "fail": "Dòng {row}: hạng mục {ordinal} đã bị thay đổi trong ứng dụng sau khi bảng này được xuất",
+      "suggestion": "Giữ giá trị trong ứng dụng, hoặc chọn giá trị Excel cho dòng này để ghi đè"
+    },
+    "locked_boq": {
+      "fail": "Bảng khối lượng này đã bị khóa nên không thể áp dụng thay đổi từ Excel",
+      "suggestion": "Mở khóa bảng trước, hoặc lưu bảng để dùng sau"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Chạy lại phân tích rủi ro chi phí và áp dụng lại dự phòng, hoặc giữ dòng và ghi chú lý do",
+      "fail": "Dòng dự phòng \"{markup}\" được áp dụng ở P{percentile} vào {applied_at}, nhưng nguồn của nó ({source}) đã thay đổi kể từ đó"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Chạy lại phân tích rủi ro chi phí và áp dụng lại dự phòng, hoặc giữ dòng và ghi chú lý do",
+      "fail": "Dự phòng rủi ro \"{markup}\" là {amount}, thấp hơn ước tính P50 hiện tại là {p50}"
+    },
+    "source": {
+      "positions": "tổng các dòng bảng khối lượng",
+      "register": "sổ đăng ký rủi ro"
+    },
+    "contingency_double_count": {
+      "suggestion": "Tắt một trong hai dòng, hoặc ghi chú vì sao cần cả hai",
+      "fail": "Dòng dự phòng \"{markup}\" đang bật cạnh dự phòng rủi ro \"{risk_markup}\"; cùng một sự bất định có thể bị dự trữ hai lần"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Hạng mục {ref} có {hours} giờ được ghi từ {date_from} đến {date_to} nhưng không có tiến độ đo được",
+      "suggestion": "Ghi một phép đo hoặc tiến độ cho hạng mục, hoặc chuyển số giờ sang hạng mục thực sự đã làm việc"
+    },
+    "factor_implausible": {
+      "fail": "Hệ số năng suất {factor} của hạng mục {ref} nằm ngoài khoảng hợp lý {low} đến {high}",
+      "suggestion": "Kiểm tra số giờ đã ghi, khối lượng đã lắp và đơn vị của định mức dự toán"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Hoạt động {activity} ({project}) nạp nhân công nhưng không nêu ngành nghề nên nhu cầu của nó không thể gán cho ai",
+      "suggestion": "Đặt ngành nghề trên tài nguyên nhân công của hoạt động"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Câu trả lời đã lưu không trích dẫn tài liệu dự án nào nên không có gì chứng minh nó.",
+      "suggestion": "Hỏi lại cho đến khi câu trả lời trích dẫn một tài liệu, hoặc đánh dấu văn bản là ghi chú của riêng bạn."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Bản nháp của tác nhân '{title}' đã chờ duyệt {days} ngày (giới hạn {limit}).",
+      "suggestion": "Chấp nhận hoặc từ chối bản nháp, hoặc tắt tác nhân nếu các bản nháp của nó không được dùng."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Nhập ngày đã bay khảo sát công trường.",
+      "fail": "Ngày chụp {captured_on} nằm trong tương lai."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Chọn một hoạt động từ tiến độ của dự án này.",
+      "fail": "Hoạt động không thuộc dự án này."
+    },
+    "georeferenced": {
+      "suggestion": "Xuất ảnh trực giao dưới dạng GeoTIFF cùng hệ tọa độ của nó.",
+      "fail": "Ảnh trực giao không có hệ tọa độ hoặc ranh giới nên không thể đặt lên quả địa cầu."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Bay thấp hơn hoặc xuất ở độ phân giải đầy đủ để kiểm tra khối lượng.",
+      "fail": "Khoảng lấy mẫu mặt đất là {gsd_cm} cm mỗi pixel, quá thô để kiểm tra khối lượng."
+    },
+    "observed_pct_range": {
+      "suggestion": "Nhập phần trăm từ 0 đến 100.",
+      "fail": "Tiến độ quan sát được {observed_pct} nằm ngoài khoảng 0 đến 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Kiểm tra ngày bay hoặc ngày bắt đầu và kết thúc của dự án.",
+      "fail": "Ngày chụp {captured_on} nằm ngoài ngày của dự án hơn 30 ngày."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Kiểm tra hệ tọa độ của bản xuất hoặc điểm neo của dự án.",
+      "fail": "Ảnh trực giao cách điểm neo của dự án {distance_km} km."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "Các phần của lần điều chuyển này phải có tổng bằng không trên hai dòng chi phí khác nhau trở lên (chênh lệch: {difference}).",
+      "suggestion": "Trừ cùng một số tiền ở một dòng chi phí và cộng vào dòng khác."
+    },
+    "below_committed": {
+      "fail": "{line} sẽ còn ngân sách {budget}, thấp hơn {committed} đã cam kết trên dòng này.",
+      "suggestion": "Hãy điều chuyển số tiền nhỏ hơn, hoặc giải phóng các cam kết trên dòng chi phí trước."
+    },
+    "approved_immutable": {
+      "fail": "{code} đã có quyết định và không thể sửa hay xóa nữa.",
+      "suggestion": "Hãy nhập một lần điều chuyển hoặc điều chỉnh ngân sách mới để sửa lại."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Chỉ {coverage}% ngân sách nằm trên các phần tử được liên kết với công việc (giới hạn {limit}%); phần còn lại không thể hiển thị cạnh mô hình.",
+        "suggestion": "Liên kết thêm phần tử với các công việc đã gán chi phí, hoặc kiểm tra quy tắc liên kết EAC."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Tổng {label} {stated} không khớp với tổng các dòng của nó {expected}.",
+      "suggestion": "Tính lại tổng từ các dòng hoặc sửa dòng sai."
+    },
+    "value_in_range": {
+      "fail": "Giá trị {value} của {field} nằm ngoài khoảng cho phép từ {low} đến {high}.",
+      "suggestion": "Kiểm tra con số và đơn vị; nguyên nhân thường là dấu thập phân đặt sai chỗ."
+    },
+    "currency_present": {
+      "fail": "Chưa ghi đơn vị tiền tệ.",
+      "suggestion": "Hãy đặt đơn vị tiền tệ của bản ghi trước khi dựa vào các số tiền."
+    },
+    "currency_consistent": {
+      "fail": "Bản ghi trộn lẫn các đơn vị tiền tệ ({currencies}).",
+      "suggestion": "Dùng một đơn vị tiền tệ xuyên suốt hoặc quy đổi các số tiền trước."
+    },
+    "reference_present": {
+      "fail": "Thiếu tham chiếu bắt buộc {field}.",
+      "suggestion": "Liên kết bản ghi với dự án, hợp đồng hoặc bên liên quan của nó."
+    },
+    "status_transition": {
+      "fail": "Trạng thái không thể chuyển từ {from_status} sang {to_status}.",
+      "suggestion": "Làm theo thứ tự quy trình; nếu cần quay lại, hãy mở lại bản ghi trước."
+    },
+    "dates_ordered": {
+      "fail": "Các ngày {earlier} và {later} sai thứ tự hoặc nằm ngoài giai đoạn.",
+      "suggestion": "Sửa các ngày để ngày sớm hơn đứng trước và mỗi mục nằm trong giai đoạn."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Trạng thái là {state} nhưng thiếu {field}.",
+      "suggestion": "Điền trường còn thiếu hoặc đưa bản ghi về trạng thái trước đó."
+    },
+    "overdue": {
+      "fail": "Vẫn là {status} dù hạn là {date}.",
+      "suggestion": "Hoàn thành hoặc lên lịch lại, hoặc đóng kèm lý do."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Kết quả là {result} nhưng {count} mục trong danh sách kiểm tra không đạt.",
+      "suggestion": "Sửa kết quả hoặc xem lại các mục không đạt."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} được liệt kê nhiều lần nên bị tính hai lần.",
+      "suggestion": "Giữ một dòng và cộng gộp khối lượng, hoặc xóa dòng trùng."
+    },
+    "burden_high": {
+      "fail": "Các khoản phụ phí theo tỷ lệ cộng lại bằng {percent} % lương cơ bản, cao hơn mức thông thường {limit} %.",
+      "suggestion": "Kiểm tra các dòng bảo hiểm xã hội, bảo hiểm và nghỉ phép xem có đặt sai dấu thập phân hoặc tính trùng không."
+    },
+    "empty_assembly": {
+      "fail": "Đơn giá tổng hợp {code} không có thành phần hoặc có giá bằng không, nên hạng mục sẽ được tính giá bằng không.",
+      "suggestion": "Hãy thêm các thành phần đã có giá trước khi áp đơn giá tổng hợp vào dự toán."
+    },
+    "unit_mismatch": {
+      "fail": "Đơn vị {unit} không phù hợp với phép đo này: khoảng cách dùng đơn vị chiều dài, diện tích dùng đơn vị diện tích, số đếm dùng cái.",
+      "suggestion": "Hãy sửa đơn vị hoặc loại ghi chú trước khi khối lượng được đưa vào dự toán."
+    },
+    "link_without_measurement": {
+      "fail": "Ghi chú này chưa có giá trị đo nên không có khối lượng để liên kết với hạng mục.",
+      "suggestion": "Hãy đo cấu kiện bằng ghi chú khoảng cách, diện tích hoặc đếm rồi mới liên kết."
+    },
+    "scale_unit_not_length": {
+      "fail": "Tỷ lệ bản vẽ được hiệu chuẩn theo {unit}, không phải đơn vị chiều dài.",
+      "suggestion": "Hãy hiệu chuẩn theo một khoảng cách đã biết, ví dụ tính bằng mét."
+    },
+    "measurement_without_scale": {
+      "fail": "Trang này chưa có tỷ lệ được hiệu chuẩn nên giá trị đo không đáng tin cậy.",
+      "suggestion": "Hãy hiệu chuẩn tỷ lệ của trang theo một khoảng cách đã biết."
+    },
+    "unallocated_share": {
+      "fail": "{share} % chi phí trực tiếp ({count} hạng mục) chưa có cấu kiện NRM 1 dùng được.",
+      "suggestion": "Hãy gán các hạng mục này vào một cấu kiện NRM 1 để bảng phân tích theo cấu kiện đầy đủ."
+    },
+    "gifa_missing": {
+      "fail": "Chưa nêu tổng diện tích sàn nên không thể hiển thị chi phí trên mỗi m2.",
+      "suggestion": "Hãy nhập diện tích trong dự án hoặc cho lần xem này."
+    },
+    "markup_load": {
+      "fail": "Các khoản phụ thu cộng lại bằng {percent} % chi phí trực tiếp.",
+      "suggestion": "Hãy kiểm tra các dòng chi phí chung, lợi nhuận, rủi ro và trượt giá xem có nhập tỷ lệ thành số tiền hoặc tính trùng không."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "Ngày {value} trong trường {field} không tồn tại trên lịch.",
+      "suggestion": "Hãy nhập một ngày hợp lệ trên lịch."
+    },
+    "checklist_open": {
+      "fail": "Còn {count} trên {total} mục của danh sách kiểm tra chưa đóng.",
+      "suggestion": "Hãy đánh dấu hoặc xóa các mục đang mở trước khi hoàn thành công việc."
+    },
+    "decision_unrecorded": {
+      "fail": "Công việc ra quyết định đã hoàn thành nhưng chưa ghi nhận quyết định nào.",
+      "suggestion": "Hãy ghi quyết định vào kết quả để đội công trường có thể thực hiện theo."
+    },
+    "owner_missing": {
+      "fail": "Chưa chỉ định người chịu trách nhiệm.",
+      "suggestion": "Hãy chỉ định người chịu trách nhiệm hoặc đầu mối trước khi bắt đầu thi công."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Thay đổi có mức rủi ro {risk_level} không thể được chấp thuận nếu thiếu biện pháp giảm thiểu.",
+      "suggestion": "Hãy ghi biện pháp giảm thiểu vào một dòng tác động rồi chấp thuận thay đổi."
+    },
+    "decline_reason_missing": {
+      "fail": "Thay đổi bị từ chối mà không có lý do.",
+      "suggestion": "Hãy ghi lý do từ chối để người đề xuất và nhật ký kiểm toán có thể theo dõi."
+    },
+    "mitigation_missing": {
+      "fail": "Rủi ro đang ở trạng thái {status} nhưng chưa ghi nhận chiến lược hoặc hành động giảm thiểu.",
+      "suggestion": "Hãy mô tả biện pháp giảm thiểu trước khi chuyển rủi ro sang trạng thái này."
+    },
+    "response_exceeds_exposure": {
+      "fail": "Chi phí ứng phó {response} cao hơn toàn bộ tác động {impact}.",
+      "suggestion": "Hãy kiểm tra cả hai số tiền, hoặc chấp nhận rủi ro thay vì chi cho xử lý nhiều hơn mức nó có thể gây tốn kém."
+    },
+    "closed_unaddressed": {
+      "fail": "Một rủi ro mức nghiêm trọng {level} đã bị đóng mà chưa được giảm thiểu cũng chưa xảy ra.",
+      "suggestion": "Hãy giảm thiểu trước, hoặc ghi chú vì sao nó không còn áp dụng."
+    },
+    "progress_regression": {
+      "fail": "Số đọc {new}% thấp hơn số đọc trước đó {previous}%.",
+      "suggestion": "Nếu là hiệu chỉnh, hãy ghi lý do; nếu không, hãy kiểm tra lại mục nhập."
+    },
+    "completion_unevidenced": {
+      "fail": "Báo cáo 100% mà không có ảnh hoặc ghi chú làm bằng chứng.",
+      "suggestion": "Hãy đính kèm ảnh hoặc thêm ghi chú để có thể xác minh việc hoàn thành."
+    },
+    "geo_incomplete": {
+      "fail": "Chỉ có vĩ độ hoặc chỉ có kinh độ được cung cấp.",
+      "suggestion": "Hãy nhập cả hai tọa độ hoặc để trống vị trí."
+    },
+    "plan_order": {
+      "fail": "{pct}% kế hoạch cho {period} mâu thuẫn với {other_pct}% kế hoạch cho {other}; kế hoạch lũy kế không bao giờ giảm.",
+      "suggestion": "Hãy sửa các tỷ lệ phần trăm kế hoạch để chúng tăng dần từ kỳ này sang kỳ khác."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "Số dòng {numbers} xuất hiện nhiều lần trong phiếu chuyển giao tài liệu này."
+    },
+    "item_identifies_document": {
+      "fail": "Dòng {numbers} không nêu tài liệu, phiên bản sửa đổi hay mô tả."
+    },
+    "recipient_identified": {
+      "fail": "{count} người nhận không có tổ chức, người dùng, tên hoặc địa chỉ email."
+    },
+    "action_needs_deadline": {
+      "fail": "Đã yêu cầu {count} người nhận thực hiện hành động nhưng chưa đặt hạn phản hồi."
+    },
+    "suggestion": "Đánh số lại các dòng, nêu rõ từng tài liệu gửi đi và từng người nhận, và đặt hạn phản hồi trước khi phát hành."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "Công văn được ghi nhận nhận ngày {received}, trước ngày gửi {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "Hạn phản hồi {due} sớm hơn ngày của công văn {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Thông báo này không viện dẫn điều khoản hợp đồng nào nên có thể không được coi là thông báo theo hợp đồng."
+    },
+    "suggestion": "Sửa lại các ngày và nêu điều khoản hợp đồng làm căn cứ của thông báo."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Thiết kế loại {category} cần có người kiểm tra độc lập được chỉ định trước khi đánh dấu là đã kiểm tra."
+    },
+    "checker_is_designer": {
+      "fail": "Người kiểm tra {name} cũng là người thiết kế; thiết kế loại 2 hoặc 3 cần kiểm tra độc lập."
+    },
+    "coordinator_assigned": {
+      "fail": "Chưa chỉ định điều phối viên công trình tạm, trong khi hạng mục đã được duyệt chịu tải hoặc đang sử dụng."
+    },
+    "strike_before_load": {
+      "fail": "Ngày tháo dỡ {strike} sớm hơn ngày chịu tải {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Thiết kế đến hạn ngày {due}, muộn hơn ngày chịu tải yêu cầu {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "Giấy phép hết hạn ngày {end}, trước ngày bắt đầu {start}."
+    },
+    "closed_before_issued": {
+      "fail": "Giấy phép được đóng ngày {closed}, trước ngày cấp {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Giấy phép chịu tải đang hiệu lực cần có hồ sơ kiểm tra thiết kế đã được chấp nhận."
+    },
+    "inspection_not_passed": {
+      "fail": "Giấy phép chịu tải đang hiệu lực cần có hồ sơ kiểm tra nghiệm thu đạt."
+    },
+    "suggestion": "Chỉ định người kiểm tra độc lập và điều phối viên, sửa các ngày, và ghi nhận kiểm tra thiết kế cùng nghiệm thu trước khi cho phép chịu tải."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "Tồn tại được đóng mà không có giải pháp khắc phục được ghi nhận."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Không thể đánh dấu hoàn tất thử nghiệm khi còn thử nghiệm chức năng đang mở hoặc tồn tại nghiêm trọng chưa xử lý."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} hạng mục kiểm tra sơ bộ của hệ thống này không đạt."
+    },
+    "prefunctional_open": {
+      "fail": "{count} hạng mục kiểm tra sơ bộ của hệ thống này vẫn đang mở."
+    },
+    "failed_test_needs_note": {
+      "fail": "Thử nghiệm không đạt chưa có ghi chú mô tả điều đã quan sát."
+    },
+    "suggestion": "Ghi nhận giải pháp hoặc quan sát, và hoàn tất kiểm tra sơ bộ cùng thử nghiệm chức năng trước khi đóng."
+  },
+  "site": {
+    "future_date": "Ngày {field} ({value}) nằm trong tương lai.",
+    "contradiction": "{field} ({value}) mâu thuẫn với {other_field} ({other_value}).",
+    "required_when": "Phải nhập {field} khi {other_field} là {other_value}.",
+    "limit_exceeded": "{field} ({value}) vượt quá giới hạn {limit} do {limit_field} quy định.",
+    "suggestion": "Kiểm tra bản ghi và sửa giá trị hoặc ngày sai trước khi lưu."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Ngày kết thúc {end} không sau ngày bắt đầu {start}.",
+      "suggestion": "Sửa ngày để kết thúc sau bắt đầu."
+    },
+    "period_outside_stay": {
+      "fail": "Kỳ tính phí {start} đến {end} nằm ngoài thời gian lưu trú {stay_start} đến {stay_end}.",
+      "suggestion": "Đối chiếu kỳ tính phí với ngày đặt phòng."
+    },
+    "currency_missing": {
+      "fail": "Số tiền {amount} được ghi mà không có đơn vị tiền tệ.",
+      "suggestion": "Đặt tiền tệ trên bản ghi, giá phòng hoặc dự án."
+    },
+    "capacity_exceeded": {
+      "fail": "Các phòng cộng lại có {total} giường, nhiều hơn sức chứa danh định {capacity}.",
+      "suggestion": "Tăng sức chứa danh định hoặc kiểm tra sức chứa các phòng."
+    },
+    "camp_room_charged": {
+      "fail": "Phòng {label} trong khu lán trại công nhân có giá {rate}.",
+      "suggestion": "Chỗ ở tại lán trại thường miễn phí cho tổ đội; hãy xác nhận giá này là có chủ ý."
+    },
+    "nothing_recorded": {
+      "fail": "Trạng thái là {state} nhưng báo cáo không ghi công việc, chậm trễ, ghi chú hay nhân lực.",
+      "suggestion": "Mô tả ngày làm việc trước khi gửi, hoặc giữ báo cáo ở dạng nháp."
+    },
+    "delay_unexplained": {
+      "fail": "{hours} giờ chậm trễ được ghi mà không nêu nguyên nhân.",
+      "suggestion": "Mô tả nguyên nhân chậm trễ, ví dụ thời tiết, giao hàng muộn, mặt bằng."
+    },
+    "date_in_future": {
+      "fail": "Bản ghi mang ngày {date}, chưa tới.",
+      "suggestion": "Sửa ngày hoặc nhập bản ghi sau khi hết ngày."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} giờ cho mỗi người hoặc máy trong một ngày, nhiều hơn 24 giờ của một ngày.",
+      "suggestion": "Kiểm tra xem tổng của tổ có bị nhập thành giờ mỗi người không, hoặc sai đơn vị."
+    },
+    "hours_without_crew": {
+      "fail": "Có {hours} giờ công được ghi nhưng quân số bằng không.",
+      "suggestion": "Nhập số người có mặt tại công trường."
+    },
+    "incident_undescribed": {
+      "fail": "Một sự cố được ghi mà không có mô tả.",
+      "suggestion": "Mô tả điều đã xảy ra, ai liên quan và đã xử lý thế nào."
+    },
+    "delay_undescribed": {
+      "fail": "Chậm trễ {hours} giờ được ghi mà không có lý do.",
+      "suggestion": "Thêm nguyên nhân chậm trễ."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} giờ được ghi trong khoảng chỉ {span} giờ.",
+      "suggestion": "Sửa số giờ hoặc giờ bắt đầu và kết thúc."
+    },
+    "crew_without_record": {
+      "fail": "Tổ đội {headcount} người có mặt nhưng không ghi công việc, kiểm tra hay chậm trễ.",
+      "suggestion": "Thêm việc tổ đã làm, hoặc chậm trễ đã dừng công việc."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Dòng {code} không phải hạng mục đang hiệu lực của thỏa thuận {agreement}; hãy ghi nhận như phát sinh.",
+      "suggestion": "Xóa dòng khỏi đơn hàng và ghi công việc vào đơn hàng như phát sinh."
+    },
+    "rate_deviates": {
+      "fail": "Đơn giá {rate} của dòng {code} khác đơn giá trong thỏa thuận {expected}.",
+      "suggestion": "Đơn giá đơn hàng lấy từ thỏa thuận khung; hãy tính lại đơn giá dòng theo bảng giá."
+    },
+    "order_outside_validity": {
+      "fail": "Ngày đơn hàng {date} nằm ngoài thời hạn thỏa thuận từ {from} đến {to}.",
+      "suggestion": "Ghi ngày đơn hàng trong thời hạn, hoặc gia hạn thỏa thuận trước."
+    },
+    "rate_period_gap": {
+      "fail": "Không có kỳ đơn giá nào bao phủ {date}.",
+      "suggestion": "Thêm kỳ đơn giá bao phủ ngày này ở thẻ Đơn giá và điều chỉnh giá."
+    },
+    "escalation_unresolved": {
+      "fail": "Chỉ số {series} chưa có giá trị cho {period}; không thể điều chỉnh đơn giá.",
+      "suggestion": "Nhập giá trị chỉ số của tháng đó trong Chỉ số giá, rồi tính lại đơn hàng."
+    },
+    "cap_exceeded": {
+      "fail": "Đơn hàng này đưa thỏa thuận lên {total} trên mức trần {cap}; còn lại {headroom}.",
+      "suggestion": "Giảm đơn hàng xuống phần còn lại, hoặc phát hành kèm ngoại lệ có lý do."
+    },
+    "cap_threshold": {
+      "fail": "Việc sử dụng thỏa thuận đã đạt {pct} % mức trần.",
+      "suggestion": "Thông báo sớm cho chủ đầu tư để chuẩn bị thỏa thuận kế tiếp."
+    },
+    "item_max_qty": {
+      "fail": "Hạng mục {code}: đã đặt {qty} đến nay, vượt mức tối đa {max}.",
+      "suggestion": "Thống nhất khối lượng phát sinh với chủ đầu tư trước đơn hàng tiếp theo."
+    },
+    "min_at_risk": {
+      "fail": "Còn {days} ngày và {pct} % khối lượng tối thiểu cam kết đã được đặt.",
+      "suggestion": "Trao đổi với chủ đầu tư về phần thiếu khi vẫn còn thời gian đặt hàng."
+    },
+    "currency_mismatch": {
+      "fail": "Tiền tệ đơn hàng {cur} khác tiền tệ thỏa thuận {agr}.",
+      "suggestion": "Đơn hàng được định giá bằng tiền tệ của thỏa thuận."
+    },
+    "adjustment_unknown": {
+      "fail": "Điều kiện {tag} không có điều chỉnh trong thỏa thuận này.",
+      "suggestion": "Thêm điều chỉnh ở thẻ Điều kiện, hoặc xóa điều kiện khỏi đơn hàng."
+    },
+    "direct_claim": {
+      "fail": "Yêu cầu thanh toán được lập trên đơn hàng, không lập trên thỏa thuận khung.",
+      "suggestion": "Mở đơn hàng đã thực hiện công việc và lập yêu cầu thanh toán tại đó."
+    },
+    "duplicate_item": {
+      "fail": "Mã hạng mục {code} xuất hiện hai lần trong kỳ đơn giá {period}.",
+      "suggestion": "Trước khi lưu bảng giá, giữ một dòng cho mỗi mã hạng mục."
+    },
+    "measured_over_ordered": {
+      "fail": "Khối lượng đo {m} vượt khối lượng đã đặt {o} ở dòng {code}; cân nhắc phát sinh.",
+      "suggestion": "Ghi khối lượng thêm như một thay đổi của đơn hàng."
+    },
+    "term_over_legal_max": {
+      "fail": "Thời hạn {years} năm vượt giới hạn {max} năm theo {source} (gói).",
+      "suggestion": "Kiểm tra thời hạn với chủ đầu tư; giới hạn do gói đưa ra nhưng không bắt buộc."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Dấu vân tay không khớp: bản ghi cho {actual}, niêm phong ghi {sealed}. Coi bản ghi là đã bị sửa."
+    },
+    "arc_total_mismatch": {
+      "fail": "Tổng niêm phong {seal} khác giá trúng thầu {award} một khoản {diff}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} hạng mục không có phân tích nguồn lực; đơn giá của chúng sau này không thể truy vết."
+    },
+    "arc_no_markups": {
+      "fail": "Dự toán không có khoản phụ phí nào để niêm phong."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Niêm phong {days} ngày sau khi ký hợp đồng."
+    },
+    "arc_no_receipt": {
+      "fail": "Bên kia chưa xác nhận dấu vân tay."
+    },
+    "arc_open_not_closed": {
+      "fail": "Lần mở {id} đã mở {days} ngày mà không có biên bản."
+    },
+    "arc_open_no_reason": {
+      "fail": "Việc mở cần có lý do và tham chiếu."
+    },
+    "arc_open_one_party": {
+      "fail": "Chỉ có một bên; hãy ghi lý do bên kia vắng mặt."
+    },
+    "var_basis_no_seal": {
+      "fail": "Hạng mục {code} được định giá theo cơ sở gốc, nhưng không có dự toán niêm phong."
+    },
+    "var_basis_deviation": {
+      "fail": "Hạng mục {code}: {field} đổi từ {old} thành {new} mà không có ghi chú."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Nguồn lực mới {res} không có ngày giá hoặc tham chiếu báo giá."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Hạng mục {code} áp dụng phụ phí {m} không có trong niêm phong."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Chi phí chuyển sang {c} lệch {pct} % so với mức tham chiếu."
+    },
+    "arc_mutation_refused": {
+      "fail": "Dự toán đã niêm phong không thể sửa hoặc xóa. Hãy niêm phong phiên bản mới thay thế."
+    },
+    "contents_locked": "Nội dung vẫn được niêm phong cho đến khi bắt đầu mở chính thức.",
+    "market_off": "Dự toán niêm phong không thuộc hồ sơ thị trường của dự án này.",
+    "contract_required": "Cần có hợp đồng với khách hàng trước khi niêm phong dự toán làm cơ sở hợp đồng."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Bản sửa đổi {label} vẫn có thể chỉnh sửa dù {later} đã được tạo sau đó; thay đổi ở đây không được chuyển sang",
+      "suggestion": "Khóa {label} hoặc tiếp tục làm việc trong bản sửa đổi mới nhất"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Tiến độ này có nhiều hơn một đường cơ sở đã duyệt ({baselines}).",
+      "suggestion": "Hãy duyệt đường cơ sở cần áp dụng; duyệt một đường sẽ rút lại phê duyệt của các đường khác."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Đơn giá {code} không có đơn vị tính.",
+      "suggestion": "Nhập đơn vị mà giá áp dụng, ví dụ m2, m3 hoặc giờ."
+    },
+    "duplicate_code": {
+      "fail": "Mã {code} được dùng cho nhiều hơn một đơn giá trong dự án này.",
+      "suggestion": "Giữ một đơn giá cho mỗi mã, hoặc đặt mã riêng cho phương án."
+    },
+    "currency_differs": {
+      "fail": "Đơn giá {code} tính bằng {currency}, nhưng dự án được lập giá bằng {project_currency}.",
+      "suggestion": "Quy đổi đơn giá sang tiền tệ của dự án, hoặc xác nhận việc dùng ngoại tệ là có chủ ý."
+    },
+    "override_far": {
+      "fail": "Đơn giá cục bộ của {code} lệch {percent} % so với đơn giá nguồn {source_rate}.",
+      "suggestion": "Kiểm tra dấu thập phân bị lệch, hoặc ghi lý do dự án cần một mức giá khác."
+    },
+    "source_changed": {
+      "fail": "Đơn giá nguồn của {code} đã đổi từ {old} thành {new} kể từ khi dự án sao chép.",
+      "suggestion": "Áp dụng đơn giá nguồn mới, hoặc chủ động giữ đơn giá cục bộ."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Công việc {ref} \"{name}\" không có ngày bắt đầu hoặc kết thúc.",
+      "finish_before_start": "Công việc {ref} \"{name}\" kết thúc ({finish}) trước khi bắt đầu ({start}).",
+      "suggestion": "Sửa ngày trong tiến độ nguồn và xuất lại. Ngày không bao giờ được đoán khi nhập."
+    },
+    "unique_ids": {
+      "duplicate_uid": "Mã công việc {ref} xuất hiện nhiều lần; chỉ giữ công việc đầu tiên.",
+      "suggestion": "Gán cho mỗi công việc một mã duy nhất trong tiến độ nguồn."
+    },
+    "links_resolve": {
+      "dangling_link": "Công việc {ref} \"{name}\": công việc trước {predecessor} không có trong tệp, liên kết bị bỏ qua.",
+      "duplicate_link": "Công việc {ref} \"{name}\": bỏ qua liên kết thứ hai từ công việc trước {predecessor}, mỗi cặp chỉ giữ một liên kết.",
+      "self_link": "Công việc {ref} \"{name}\" liên kết với chính nó, liên kết bị bỏ qua.",
+      "unknown_link_type": "Công việc {ref} \"{name}\": loại liên kết {type} không xác định và được đọc là kết thúc-bắt đầu.",
+      "suggestion": "Kiểm tra các liên kết logic trong tiến độ nguồn."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Công việc {ref} \"{name}\": {value}% hoàn thành nằm ngoài 0-100 và được giới hạn.",
+      "outline_gap": "Công việc {ref} \"{name}\" bỏ qua một cấp phân cấp ({level}); được đặt dưới công việc tổng hợp gần nhất phía trên.",
+      "suggestion": "Kiểm tra % hoàn thành và thụt lề trong tiến độ nguồn."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Lịch {calendar} không có ngày làm việc nào.",
+      "suggestion": "Đánh dấu các ngày làm việc của lịch này trong tiến độ nguồn."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDF không có lớp văn bản nên không thể đọc bảng.",
+      "suggestion": "Hãy xuất tiến độ dưới dạng MS Project XML, XER hoặc Excel và nhập tệp đó."
+    },
+    "dates_parsed": {
+      "fail": "Dòng {row}: ngày bắt đầu hoặc kết thúc không phải là ngày.",
+      "suggestion": "Kiểm tra các cột ngày và thứ tự ngày/tháng, hoặc sửa ngày trong nguồn."
+    },
+    "finish_before_start": {
+      "fail": "Dòng {row}: ngày kết thúc trước ngày bắt đầu.",
+      "suggestion": "Sửa các ngày trong tiến độ gốc."
+    },
+    "duration_mismatch": {
+      "fail": "Dòng {row}: thời lượng in ra khác số ngày làm việc giữa bắt đầu và kết thúc.",
+      "suggestion": "Các ngày được giữ nguyên; kiểm tra cột thời lượng và lịch dự án."
+    },
+    "unique_ids": {
+      "fail": "Dòng {row}: mã công việc đã được dòng khác sử dụng.",
+      "suggestion": "Đặt mã duy nhất cho mỗi công việc trong tiến độ gốc."
+    },
+    "links_resolve": {
+      "fail": "Dòng {row}: một công việc trước không thuộc bảng.",
+      "suggestion": "Kiểm tra cột công việc trước; các liên kết không xác định sẽ bị bỏ qua."
+    }
+  },
+  "commercial_control": {
+    "ok": "Đã kiểm tra, không có vấn đề",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} trong {total} hạng mục đã định giá chưa có đơn giá mục tiêu và đang lập ngân sách theo giá bán (ví dụ {sample})",
+        "suggestion": "Nhập đơn giá chi phí mục tiêu cho các hạng mục này để ngân sách là chi phí công trường phải tuân theo"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} không có WBS hay mã chi phí: cam kết {committed}, thực tế {actual}",
+        "suggestion": "Gán dòng đơn hàng, hợp đồng thầu phụ hoặc hóa đơn vào một phần tử WBS để CVR có thể xếp nó"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} là {total} nhưng các dòng riêng và phần tử con cộng lại là {parts}",
+        "suggestion": "Làm mới báo cáo từ cấu trúc chi phí hoặc kiểm tra các dòng gắn với phần tử WBS ngoài dự án"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Hạng mục {ordinal} cam kết vượt: đã đặt {committed_qty} trên {budget_qty}, {committed_value} so với ngân sách {budget_value}",
+        "suggestion": "Kiểm tra đặt hàng trùng, hoặc ghi nhận thay đổi hay điều chuyển ngân sách trước khi cam kết thêm"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Các khoản từ {low} đến dưới {high} không đến người phê duyệt nào (bước {step})",
+          "suggestion": "Mở rộng khoảng liền kề hoặc thêm một bước để mỗi khoản đều có người phê duyệt"
+        },
+        "overlap": {
+          "fail": "Bước {step} chồng lấn khoảng thấp hơn từ {low} đến dưới {high}; cả hai người phê duyệt đều ký các khoản đó",
+          "suggestion": "Để mỗi khoản bắt đầu nơi khoản trước kết thúc, trừ khi cả hai cần ký"
+        },
+        "empty": {
+          "fail": "Bước {step} có khoảng từ {low} đến {high} không chứa khoản tiền nào",
+          "suggestion": "Đặt mức tối thiểu dưới mức tối đa, hoặc để trống mức tối đa nếu không có trần"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Dòng {line}: khối lượng thẩm định {assessed} vượt khối lượng đề nghị {submitted}",
+        "suggestion": "Thẩm định tối đa phần đã đề nghị và ghi công việc thêm thành thay đổi"
+      },
+      "certified_within_assessed": {
+        "fail": "Dòng {line}: khối lượng xác nhận {certified} vượt khối lượng thẩm định {assessed}",
+        "suggestion": "Xác nhận tối đa phần đã thẩm định, hoặc thẩm định lại dòng trước"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Dòng {line}: lũy kế {cumulative} thấp hơn kỳ trước {prior} mà không có ghi chú",
+        "suggestion": "Thêm ghi chú giải thích việc đo lại hoặc điều chỉnh"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Dòng {ordinal} không ghi mã định mức {base}. Dự toán theo định mức ghi định mức ở mọi dòng.",
+      "suggestion": "Nhập mã định mức vào phân loại {classification} của dòng."
+    },
+    "code_shape": {
+      "fail": "\"{code}\" ở dòng {ordinal} không phải mã {base}. Mã cần có dạng như {example}."
+    },
+    "legacy_prefix": {
+      "fail": "\"{code}\" ở dòng {ordinal} dùng tiền tố đã bãi bỏ {old}. Mã hiện hành là {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Dòng định mức {code} không có giờ công hoặc bậc thợ bình quân.",
+      "suggestion": "Thêm nguồn lực nhân công với giờ công trên một đơn vị và bậc thợ bình quân của định mức."
+    },
+    "grade_range": {
+      "fail": "Bậc {grade} ở dòng {ordinal} nằm ngoài {min} đến {max} hoặc không theo bước {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} là {percent} %, mức trần là {cap} % chi phí trực tiếp ({source}).",
+      "suggestion": "Giảm tỷ lệ về mức trần, hoặc đặt nguồn vốn là tư nhân nếu công việc không dùng vốn công."
+    },
+    "investor_exact": {
+      "fail": "Dự toán chủ đầu tư bằng {funding}: {markup} phải đúng {cap} % ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: vật liệu {material} ở dòng {ordinal} có {count} trên {required} báo giá và không có phân tích giá.",
+      "suggestion": "Ghi nhận báo giá của nhà cung cấp cho vật liệu hoặc đính kèm báo cáo phân tích giá."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} là {percent} %; thuế suất VAT tiêu chuẩn tại {country} là {rate} %.",
+      "suggestion": "Đặt dòng thuế về thuế suất tiêu chuẩn, hoặc ghi trong dự toán lý do áp dụng thuế suất khác hay miễn thuế."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Tập điểm {name} chưa có hệ tọa độ: khai báo EPSG hoặc lưới cục bộ trước khi tính khối lượng hoặc thửa đất.",
+      "suggestion": "Đặt hệ tọa độ của dự án, rồi cho biết tệp này được đo trong hệ nào."
+    },
+    "crs_unconfirmed": {
+      "fail": "Hệ tọa độ được phát hiện tự động (độ tin cậy {confidence}); hãy xác nhận trước khi dùng.",
+      "suggestion": "Mở Đặt hệ tọa độ dự án và xác nhận hệ đã phát hiện hoặc chọn hệ khác."
+    },
+    "duplicate_point": {
+      "fail": "Mã điểm {point_id} bị trùng với tọa độ khác nhau.",
+      "suggestion": "Giữ một lần đo: xóa tập điểm chứa giá trị sai và nhập lại."
+    },
+    "traverse_misclosure": {
+      "fail": "Đường chuyền {name} khép ở 1:{r}, dưới mức tối thiểu của hồ sơ 1:{min}.",
+      "suggestion": "Kiểm tra các cạnh tìm sai số thô, đo lại cạnh yếu nhất hoặc xác nhận giá trị hồ sơ."
+    },
+    "level_misclosure": {
+      "fail": "Sai số khép thủy chuẩn {f} mm vượt k·√km với k = {k} mm.",
+      "suggestion": "Đo lại thủy chuẩn hoặc kiểm tra cao độ các mốc đã dùng."
+    },
+    "cogo_parallel": {
+      "fail": "Hai đường thẳng song song: không có giao điểm.",
+      "suggestion": "Kiểm tra các góc phương vị hoặc chọn hai đường cắt nhau."
+    },
+    "cogo_two_solutions": {
+      "fail": "Giao hội cạnh có hai nghiệm; hãy chọn một.",
+      "suggestion": "Giữ điểm ở đúng phía của đường đáy."
+    },
+    "angular_misclosure": {
+      "fail": "Sai số khép góc {a}\" vượt quá {k}\" × √{n}.",
+      "suggestion": "Kiểm tra sai số thô của các góc, đo lại hoặc xác nhận cấp chính xác."
+    },
+    "level_arithmetic": {
+      "fail": "Sổ thủy chuẩn {name}: kiểm tra số học không khớp, ΣSau − ΣTrước = {d} nhưng cao độ cuối − đầu = {r}.",
+      "suggestion": "Kiểm tra lại số đọc và phép tính của từng dòng."
+    },
+    "geoid_missing": {
+      "fail": "Hệ độ cao {v} cần lưới geoid {g}, chưa được cài đặt; độ cao được giữ như đã đo.",
+      "suggestion": "Nhờ quản trị viên cài tệp lưới vào thư mục dữ liệu PROJ, hoặc giữ độ cao đã đo."
+    },
+    "legacy_grid": {
+      "fail": "Lưới {epsg} là hệ cũ ở {country}; hệ chính là {p}.",
+      "suggestion": "Giữ lại nếu bản vẽ dùng nó; công việc mới thường dùng hệ chính."
+    },
+    "local_grid_points": {
+      "fail": "Lưới cục bộ cần ít nhất 2 điểm chung.",
+      "suggestion": "Thêm các điểm đã biết trong cả lưới công trường và lưới quốc gia."
+    },
+    "local_grid_residual": {
+      "fail": "Số dư {r} mm tại {id} vượt {t} mm.",
+      "suggestion": "Kiểm tra điểm trong cả hai danh sách, hoặc chỉ dùng làm điểm kiểm tra."
+    },
+    "local_grid_scale": {
+      "fail": "Tỷ lệ {s} ppm lệch khỏi 1 hơn {t} ppm; kiểm tra đơn vị (feet hay mét).",
+      "suggestion": "Bảo đảm hai danh sách tọa độ dùng cùng đơn vị."
+    },
+    "ground_grid": {
+      "fail": "Khoảng cách trên phiếu bố trí là khoảng cách lưới; chênh lệch mặt đất/lưới trên {d} m là {mm} mm.",
+      "suggestion": "Khoảng cách đo tại công trường là mặt đất: chia khoảng cách lưới cho hệ số tỷ lệ tổng hợp."
+    },
+    "gsi_unit": {
+      "fail": "Từ GSI {wi} có mã đơn vị không xác định {u}.",
+      "suggestion": "Xuất lại tệp theo mét hoặc feet."
+    },
+    "foot_definition": {
+      "fail": "Tệp dùng feet nhưng dự án dùng mét; hãy chọn định nghĩa foot.",
+      "suggestion": "Chọn foot quốc tế (0,3048 m) hoặc foot trắc địa Hoa Kỳ (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "Đã bỏ qua {n} quan trắc thô không có tọa độ đã tính.",
+      "suggestion": "Xử lý quan trắc trên sổ đo điện tử và xuất tọa độ."
+    },
+    "export_crs": {
+      "fail": "Hệ tọa độ xuất {a} khác hệ của dự án {b}; tọa độ đã được chuyển đổi.",
+      "suggestion": "Bảo đảm phần mềm nhận mong đợi hệ tọa độ xuất."
+    },
+    "control_check": {
+      "fail": "Điểm khống chế {id}: lần đo kiểm tra lệch {r} mm, vượt dung sai {t} mm.",
+      "suggestion": "Đo lại điểm; nếu điểm đã dịch chuyển, không bố trí từ điểm đó cho đến khi được khôi phục."
+    },
+    "lsq_global_test": {
+      "fail": "Kiểm định tổng thể của bình sai không đạt: sigma0 {s}, tổng bình phương có trọng số của số hiệu chỉnh {v} nằm ngoài [{lo}, {hi}].",
+      "suggestion": "Đối chiếu độ lệch chuẩn tiên nghiệm với máy đã dùng, sau đó tìm sai số thô trong trị đo được đánh dấu."
+    },
+    "lsq_outlier": {
+      "fail": "Trị đo tại {obs} có số hiệu chỉnh chuẩn hóa {w}, vượt giá trị tới hạn 3,29.",
+      "suggestion": "Kiểm tra việc ghi sổ trị đo hoặc đo lại trước khi chấp nhận bình sai."
+    },
+    "code_unknown": {
+      "fail": "Mã {code} không có trong thư viện mã ({count} điểm).",
+      "suggestion": "Thêm mã vào thư viện hoặc sửa mã của các điểm."
+    },
+    "string_short": {
+      "fail": "Chuỗi {name} chỉ có một điểm nên không vẽ đường.",
+      "suggestion": "Mã hóa điểm thứ hai của chuỗi hoặc sửa số chuỗi."
+    },
+    "string_short_closed": {
+      "fail": "Chuỗi {name} khép kín nhưng chỉ có {count} điểm.",
+      "suggestion": "Chuỗi khép kín cần ít nhất ba điểm."
+    },
+    "ring_open": {
+      "fail": "Một đa giác đã vẽ có ít hơn ba đỉnh khác nhau.",
+      "suggestion": "Thêm đỉnh hoặc xóa đa giác."
+    },
+    "ring_crosses": {
+      "fail": "Một đa giác đã vẽ tự cắt chính nó gần E {e}, N {n}.",
+      "suggestion": "Di chuyển hoặc xóa một đỉnh để các cạnh không còn cắt nhau."
+    },
+    "code_duplicate": {
+      "fail": "Thư viện mã liệt kê mã {code} nhiều hơn một lần.",
+      "suggestion": "Giữ một mục cho mỗi mã."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "Hai bề mặt chỉ chồng lên nhau trên {p} % diện tích: khối lượng không có ý nghĩa.",
+      "suggestion": "Kiểm tra hai bề mặt cùng một hệ tọa độ và phủ cùng một khu đất."
+    },
+    "low_coverage": {
+      "fail": "Chỉ {c} % diện tích có dữ liệu ở cả hai bề mặt (tối thiểu {min} %).",
+      "suggestion": "Thêm điểm đo nơi thiếu bề mặt hoặc thu hẹp ranh giới về vùng được phủ."
+    },
+    "coarse_scan": {
+      "fail": "Một bản quét thô (LOA10) tạo ra khối lượng này mà không nêu lý do.",
+      "suggestion": "Dùng bản quét đạt độ chính xác trắc địa hoặc ghi lý do bản quét này đủ dùng."
+    },
+    "bank_volume": {
+      "fail": "Khối lượng là thể tích nguyên thổ (trong đất); hệ số nở rời chưa được áp dụng.",
+      "suggestion": "Gửi khối lượng đào nở rời nếu hạng mục dự toán được đo theo vật liệu rời."
+    },
+    "no_ground_class": {
+      "fail": "Đám mây điểm không có điểm mặt đất (lớp 2); đã dùng tất cả các điểm cho bề mặt {code}.",
+      "suggestion": "Hãy phân loại đám mây điểm trong phần mềm quét, hoặc kiểm tra cây cối và máy móc không nằm trong bề mặt."
+    },
+    "breakline_missed": {
+      "fail": "{n} đoạn đường gãy của bề mặt {code} không giữ được làm cạnh tam giác.",
+      "suggestion": "Kiểm tra các đường gãy không cắt nhau và nằm trong bề mặt."
+    },
+    "no_factors": {
+      "fail": "Chưa có hệ số nở rời và đầm chặt cho {material}: chỉ hiển thị khối lượng nguyên thổ.",
+      "suggestion": "Nhập hệ số của vật liệu này từ báo cáo địa chất."
+    },
+    "pad_ring_open": {
+      "fail": "Đường bao của nền {name} không phải là vòng khép kín có diện tích.",
+      "suggestion": "Vẽ ít nhất ba góc và khép vòng."
+    },
+    "pad_self_intersects": {
+      "fail": "Đường bao của nền {name} tự cắt {n} lần.",
+      "suggestion": "Di chuyển các góc để không có cạnh nào cắt nhau."
+    },
+    "pad_no_level": {
+      "fail": "Nền {name} chưa có cao độ.",
+      "suggestion": "Nhập cao độ thiết kế của nền theo mét."
+    },
+    "pad_batter_open": {
+      "fail": "{n} góc mái dốc của nền {name} không chạm mặt đất.",
+      "suggestion": "Mở rộng bề mặt đất quanh nền hoặc giảm mái dốc."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Điểm cắm mốc {id} lệch {d} mm, dung sai {t} mm",
+      "suggestion": "Cắm lại điểm và ghi nhận, hoặc tạo bản nháp NCR."
+    },
+    "record_untraceable": {
+      "fail": "Bản ghi cắm mốc {id} không có máy đo hoặc điểm khống chế.",
+      "suggestion": "Nhập máy đo và các điểm khống chế nơi đặt trạm máy."
+    },
+    "sheet": {
+      "title": "Phiếu cắm mốc",
+      "project": "Dự án",
+      "crs": "Hệ tọa độ",
+      "request": "Yêu cầu",
+      "tolerance": "Dung sai",
+      "element": "Cấu kiện",
+      "generated": "Ngày tạo",
+      "point": "Điểm",
+      "design_e": "E thiết kế",
+      "design_n": "N thiết kế",
+      "design_z": "Z thiết kế",
+      "measured_e": "E đo",
+      "measured_n": "N đo",
+      "verdict": "Kết quả",
+      "by": "Người đo",
+      "verdict_pass": "Đạt",
+      "verdict_fail": "Không đạt",
+      "verdict_open": "Mở",
+      "verdict_no_tolerance": "Không có hồ sơ",
+      "counts": "Đạt: {passed} · Không đạt: {failed} · Mở: {open}",
+      "findings": "Phát hiện",
+      "no_profile": "Chưa có hồ sơ dung sai, hãy đặt một",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Lưới / mặt đất",
+      "scale_line": "Hệ số tỷ lệ tổng hợp {csf} (k {k}, h {h} m): {grid} m lưới = {ground} m mặt đất"
+    },
+    "profile_uncovered": {
+      "fail": "Trắc dọc không bao gồm lý trình {c}.",
+      "suggestion": "Kéo dài trắc dọc hoặc giới hạn danh sách cắm mốc trong phạm vi của nó."
+    },
+    "spiral_skipped": {
+      "fail": "Thiếu tham số đường cong clothoid; bỏ qua phần tử {n}.",
+      "suggestion": "Xuất lại tuyến với chiều dài clothoid và cả hai bán kính."
+    },
+    "stake_unresolved": {
+      "fail": "Cọc {id} vượt dung sai và không có NCR cũng như sai lệch được chấp nhận.",
+      "suggestion": "Tạo bản nháp NCR hoặc chấp nhận sai lệch kèm lý do."
+    },
+    "radius_below_min": {
+      "fail": "Bán kính {r} m tại {ip} nhỏ hơn mức tối thiểu {rmin} m cho {v} km/h.",
+      "suggestion": "Tăng bán kính hoặc giảm tốc độ thiết kế và ghi lại lý do."
+    },
+    "curves_overlap": {
+      "fail": "Đường cong {a} và {b} chồng lên nhau: cần {need} m của đoạn thẳng dài {have} m.",
+      "suggestion": "Giảm một bán kính hoặc dời một đỉnh."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Thửa {id}: diện tích tính toán {a} m2 chênh với diện tích pháp lý {l} m2 quá dung sai ({t}).",
+      "suggestion": "Đối chiếu các điểm ranh giới với trích lục sổ đăng ký, hoặc ghi lại lý do hai diện tích khác nhau."
+    },
+    "ring_invalid": {
+      "fail": "Thửa {id}: ranh giới chưa khép kín hoặc tự cắt.",
+      "suggestion": "Sửa các điểm ranh giới để chúng đi quanh thửa một lần mà không cắt nhau."
+    },
+    "zone_not_acquired": {
+      "fail": "Vùng thi công chồng lên thửa {id} chưa thu hồi ({area} m2).",
+      "suggestion": "Thu hồi thửa hoặc thỏa thuận lối vào trước khi thi công, hoặc dời vùng thi công."
+    },
+    "overlap": {
+      "fail": "Thửa {a} và {b} chồng lấn {area} m2.",
+      "suggestion": "Sửa ranh giới chung để cả hai thửa dùng cùng các điểm."
+    },
+    "gap": {
+      "fail": "Khe hở {gap} m giữa thửa {a} và {b}.",
+      "suggestion": "Cho cả hai thửa dùng cùng điểm ranh giới, hoặc xác nhận dải đất thuộc thửa khác."
+    },
+    "id_format": {
+      "fail": "Số thửa {id} không đúng định dạng {label} (ví dụ {example}).",
+      "suggestion": "Chép số thửa đúng như sổ đăng ký ghi."
+    },
+    "pdf": {
+      "title": "Danh sách thửa đất",
+      "project": "Dự án",
+      "crs": "Hệ tọa độ",
+      "method": "Phương pháp",
+      "method_value": "Diện tích từ tọa độ ranh giới (công thức Gauss), làm tròn {decimals} chữ số thập phân, m2",
+      "printed": "Người in",
+      "legal": "Diện tích pháp lý (m2)",
+      "computed": "Tính toán (m2)",
+      "diff": "Chênh lệch (m2)",
+      "status": "Trạng thái",
+      "rights": "Quyền",
+      "cost": "Chi phí",
+      "findings": "Phát hiện",
+      "total": "Tổng, {count} thửa",
+      "acquired_of": "Đã thu hồi {acquired} / {total}",
+      "findings_title": "Phát hiện",
+      "no_findings": "Không có phát hiện.",
+      "disclaimer": "Chủ sở hữu và quyền được hiển thị như đã ghi trong dự án này. Danh sách này không phải ý kiến pháp lý hay trích lục sổ đăng ký.",
+      "status_needed": "Cần",
+      "status_negotiating": "Đang thương lượng",
+      "status_acquired": "Đã thu hồi",
+      "status_expropriation": "Trưng thu"
+    },
+    "subdivision_area": {
+      "fail": "Diện tích các phần {a} + {b} khác thửa gốc {p} (chênh {d} m²).",
+      "suggestion": "Kiểm tra đường chia: tổng các phần phải bằng thửa gốc."
+    },
+    "corner_rpp": {
+      "fail": "Độ chính xác của mốc {id} là {r} m, vượt quá {limit} m.",
+      "suggestion": "Đo lại mốc hoặc kiểm tra cấp chính xác đã gán."
+    },
+    "setback": {
+      "fail": "Mặt bằng {f} cách ranh {b} {d} m; khoảng lùi yêu cầu {s} m.",
+      "suggestion": "Kiểm tra vị trí mặt bằng so với khoảng lùi yêu cầu."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Điểm {id}: dịch chuyển {d} mm hoặc tốc độ {r} mm/day vượt ngưỡng {level}",
+      "suggestion": "Kiểm tra điểm đo và kết cấu, sau đó xác nhận cảnh báo kèm ghi chú."
+    },
+    "level": {
+      "ok": "Bình thường",
+      "alert": "Cảnh báo",
+      "action": "Hành động",
+      "alarm": "Báo động"
+    },
+    "risk": {
+      "title": "Điểm quan trắc {id} ở mức {level}",
+      "description": "Dịch chuyển {d} mm, tốc độ {r} mm/day so với {profile}. Bản nháp do quan trắc mở: hãy xem xét và chỉ định người phụ trách."
+    },
+    "report": {
+      "title": "Báo cáo cảnh báo quan trắc",
+      "project": "Dự án",
+      "crs": "Hệ tọa độ",
+      "profile": "Hồ sơ ngưỡng",
+      "generated": "Thời điểm tạo",
+      "point": "Điểm",
+      "baseline": "Giá trị ban đầu (m)",
+      "latest": "Giá trị mới nhất (m)",
+      "displacement": "Dịch chuyển (mm)",
+      "rate": "Tốc độ (mm/day)",
+      "level": "Mức",
+      "acknowledged": "Đã xác nhận",
+      "counts": "Báo động: {alarm} · Hành động: {action} · Cảnh báo: {alert} · Bình thường: {ok}",
+      "findings": "Phát hiện",
+      "no_profile": "Chưa có hồ sơ, hãy thiết lập",
+      "ack_yes": "Có",
+      "ack_no": "Không"
+    },
+    "forecast": {
+      "fail": "Dự báo điểm {id} sẽ đạt mức {level} sau {d} ngày.",
+      "suggestion": "Lên kế hoạch đo bổ sung và xem xét xu hướng trước khi đạt ngưỡng."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "Khối lượng riêng là giả định, không phải đo được: số tấn chỉ đáng tin bằng ước lượng đó.",
+      "suggestion": "Cân một mẫu hoặc lấy khối lượng riêng từ phiếu giao hàng của nhà cung cấp."
+    },
+    "variance_high": {
+      "fail": "Lần đo lệch {v} % so với tồn kho sổ sách, vượt dung sai {t} %.",
+      "suggestion": "Kiểm tra khối lượng riêng và mặt nền, rồi đề xuất điều chỉnh và xác nhận nếu chênh lệch là thật."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "Mức thực hiện của kỳ {c} % nằm ngoài dải {lo}-{hi} %.",
+      "suggestion": "Kiểm tra kế hoạch và số liệu đo, rồi giải thích chênh lệch trong ghi chú kỳ trước khi thanh toán."
+    },
+    "truck_differs": {
+      "fail": "Số tấn theo đếm xe chênh {v} % so với số tấn đo, vượt ngưỡng kiểm tra {t} %.",
+      "suggestion": "Kiểm tra tải trọng mỗi chuyến và khối lượng riêng, rồi so sánh lại hai bề mặt."
+    },
+    "material_unassigned": {
+      "fail": "Đa giác vật liệu chỉ phủ {p} % khối; phần còn lại không có tỷ trọng và không có tấn."
+    },
+    "overbreak": {
+      "fail": "Đào lẹm đường lò {o} % ({n} mặt cắt nhỏ hơn thiết kế) vượt ngưỡng kiểm tra {t} %."
+    },
+    "profile_outside": {
+      "fail": "Mặt cắt tại lý trình {c} m nằm ngoài lý trình thiết kế của đường lò."
+    },
+    "hole_collar": {
+      "fail": "Lỗ khoan {id}: miệng lỗ lệch {v} m so với thiết kế, vượt dung sai {t} m."
+    },
+    "hole_depth": {
+      "fail": "Lỗ khoan {id}: chiều sâu chênh {v} m so với thiết kế, vượt dung sai {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Hợp đồng này thuộc Cap. 652 (Security of Payment): phản hồi trong 30 ngày, thanh toán trong 60 ngày kể từ yêu cầu"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Hợp đồng tư nhân chỉ thuộc Cap. 652 khi là công trình mới hoặc công việc cần Building Authority phê duyệt: xác nhận phạm vi"
+    },
+    "sopo_response_late": {
+      "fail": "Chưa tống đạt phản hồi thanh toán trước {date}: số tiền yêu cầu bị tranh chấp và có thể đưa ra phân xử"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "Thời hạn thanh toán {n} ngày vượt quá 60 ngày Cap. 652 cho phép"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "Thời hạn phản hồi {n} ngày vượt quá 30 ngày Cap. 652 cho phép"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Đã phát sinh tranh chấp thanh toán: tống đạt thông báo phân xử trước {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Điều khoản pay-when-paid: Cap. 652 khiến thanh toán có điều kiện không có hiệu lực thi hành"
+    },
+    "levy_missing": {
+      "fail": "Công việc vượt HK$3,000,000 nhưng dự toán thiếu phí CIC (0,5%) hoặc phí CWR (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "Công việc không quá HK$3,000,000: không phải nộp phí CIC hoặc CWR"
+    },
+    "tax_nonzero": {
+      "fail": "Có dòng VAT hoặc GST, nhưng Hồng Kông không có thuế này: đặt bằng không"
+    },
+    "retention_over_limit": {
+      "fail": "Tiền giữ lại {x} vượt giới hạn hợp đồng {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Khoản prime cost thiếu hạng mục lợi nhuận và phục vụ"
+    },
+    "index_attribution": {
+      "fail": "Chỉ số giá ArchSD thiếu ghi nguồn: ghi Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Công ty cách công trường {distance} km, ngoài bán kính tìm kiếm {radius} km",
+      "suggestion": "Giữ công ty nếu họ phục vụ khu vực này, hoặc mở rộng bán kính."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Đã áp dụng chiết khấu thanh toán {discount} nhưng hợp đồng không thỏa thuận (VOB/B 16 (5) 2)",
+      "suggestion": "Ghi tỷ lệ và số ngày chiết khấu vào hợp đồng thầu phụ, hoặc thanh toán không chiết khấu."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Tiền giữ lại {rate}% mỗi lần thanh toán vượt {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Giảm tiền giữ lại mỗi lần thanh toán xuống mức tối đa của VOB/B."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Dòng {code} không có phần cho dự án {project}; không thể chia chi phí.",
+      "suggestion": "Nhập khối lượng của dự án, hoặc 0 nếu dự án không lấy dòng này."
+    },
+    "share_sum_mismatch": {
+      "fail": "Tổng phần của dòng {code} là {sum}, khối lượng dòng là {qty}.",
+      "suggestion": "Sửa các phần hoặc khối lượng cho khớp chính xác."
+    },
+    "share_cost_line_missing": {
+      "fail": "Phần của {project} ở dòng {code} chưa có dòng chi phí; sẽ không hiện trong báo cáo chi phí.",
+      "suggestion": "Chọn dòng chi phí của dự án cho phần này."
+    },
+    "entity_missing": {
+      "fail": "Dự án {project} chưa có pháp nhân; hợp đồng không thể ghi bên mua.",
+      "suggestion": "Gán dự án cho một công ty trong tập đoàn ở phần cài đặt dự án."
+    },
+    "project_over_budget": {
+      "fail": "{project}: giá trúng thầu {net} vượt ngân sách {budget} {delta}.",
+      "suggestion": "Kiểm tra ngân sách dự án hoặc duyệt phần vượt trước khi trao thầu."
+    },
+    "award_split_unreconciled": {
+      "fail": "Tổng phần các dự án là {sum}, giá trúng thầu là {total}.",
+      "suggestion": "Tính lại phân bổ; phần làm tròn dồn cho dự án lớn nhất."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Dự án {project} không thuộc gói mua chung này.",
+      "suggestion": "Chỉ đặt hàng cho các dự án thuộc gói mua chung."
+    },
+    "calloff_over_share": {
+      "fail": "{project} đã đặt {used} trên {share} {unit} ở dòng {code}.",
+      "suggestion": "Tăng phần của dự án hoặc duyệt trước khối lượng bổ sung."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} bị chặn trong danh bạ nhà thầu phụ, không thể trao thầu.",
+      "suggestion": "Gỡ chặn trong danh bạ hoặc trao cho công ty khác."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Hạng mục {ordinal} chưa có nội dung",
+      "suggestion": "Nhập tên ngắn cho hạng mục; bên nhận sẽ đối chiếu bảng khối lượng theo tên này"
+    },
+    "unit_specified_per_item": {
+      "fail": "Hạng mục {ordinal} chưa có đơn vị",
+      "suggestion": "Nhập đơn vị của hạng mục (m, m2, m3, cái, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Hạng mục {ordinal} chưa có khối lượng",
+      "suggestion": "Nhập khối lượng mà nhà thầu cần báo giá"
+    },
+    "unit_price_present_x84": {
+      "fail": "Hạng mục {ordinal} chưa có đơn giá",
+      "suggestion": "Báo giá đầy đủ cho mọi hạng mục trước khi gửi file"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Hạng mục {ordinal}: thành tiền {total} không bằng khối lượng x đơn giá ({expected})",
+      "suggestion": "Tính lại thành tiền của hạng mục"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Số thứ tự hạng mục {ordinal} được dùng nhiều hơn một lần",
+      "suggestion": "Gán cho mỗi hạng mục một số thứ tự riêng"
+    },
+    "oz_format_valid": {
+      "fail": "Số thứ tự '{ordinal}' không đúng định dạng mã hạng mục GAEB",
+      "suggestion": "Dùng tối đa năm cấp, mỗi cấp tối đa 14 ký tự chữ hoặc số, ví dụ 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "File trao đổi không ghi đơn vị tiền tệ",
+      "suggestion": "Thiết lập tiền tệ của dự án để file có ghi nhận"
+    },
+    "xml_schema_valid": {
+      "fail": "File không phải GAEB DA XML 3.3 hợp lệ ({reason})",
+      "suggestion": "Xuất lại file từ phần mềm gửi dưới dạng GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "File {phase} không đúng cấu trúc của giai đoạn: {problems}",
+      "suggestion": "Kiểm tra file đúng giai đoạn và đã đầy đủ"
+    },
+    "bidder_info_present_x84": {
+      "fail": "File không ghi tên nhà thầu",
+      "suggestion": "Nhập tên công ty trong thông tin nhà thầu của file"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % điểm quét trên {surface} nằm ngoài dung sai ±{tol} mm; giới hạn là {limit} %.",
+      "suggestion": "Mở bản đồ nhiệt, kiểm tra các vùng đỏ và xanh tại công trường, rồi sửa hoặc đo lại trước khi dùng khối lượng."
+    },
+    "low_coverage": {
+      "fail": "Bản quét phủ {share} % bề mặt thiết kế {surface}; cần ít nhất {floor} %.",
+      "suggestion": "Quét các vùng còn thiếu, hoặc đọc thống kê như chỉ áp dụng cho phần đã quét."
+    },
+    "no_overlap": {
+      "fail": "Không có điểm quét nào nằm trên bề mặt thiết kế {surface}.",
+      "suggestion": "Kiểm tra bản quét và thiết kế cùng hệ tọa độ và đã chọn đúng bề mặt."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Bản quét so với thiết kế",
+    "scan": "Bản quét",
+    "design": "Bề mặt thiết kế",
+    "tolerance": "Dung sai",
+    "points": "Điểm đã so sánh / đã đọc",
+    "mean": "Độ lệch trung bình",
+    "rms": "Căn quân phương",
+    "p95": "P95 của độ lệch tuyệt đối",
+    "within": "Trong dung sai",
+    "high": "Cao hơn thiết kế",
+    "low": "Thấp hơn thiết kế",
+    "coverage": "Diện tích thiết kế được phủ",
+    "findings": "Phát hiện",
+    "map": "Bản đồ độ lệch (ô xấu nhất mỗi khối)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "Hạng mục '{position}' chưa có đơn giá nên dự toán thiết kế không tính đến.",
+      "suggestion": "Nhập đơn giá hoặc chọn một mục chi phí cho hạng mục này."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Phiên bản mô hình {number} đã chờ nghiệm thu {days} ngày.",
+      "suggestion": "Chấp nhận hoặc từ chối phiên bản để dự toán theo mô hình hiện tại."
+    },
+    "estimate_quantity_missing": {
+      "fail": "Hạng mục '{position}' không có khối lượng từ mô hình, hoặc một số cấu kiện của nó không có khối lượng đo.",
+      "suggestion": "Kiểm tra các cấu kiện đã chọn có khối lượng đo, hoặc nhập khối lượng thủ công."
+    },
+    "brief_plausible": {
+      "unknown_type": "Loại công trình '{value}' không xác định.",
+      "gfa_invalid": "Tổng diện tích sàn phải là số dương.",
+      "storeys_invalid": "Số tầng phải là số nguyên ít nhất là 1.",
+      "storeys_over_type_max": "Loại công trình này được thiết kế tối đa {max} tầng.",
+      "quality_invalid": "Chất lượng phải là tiết kiệm, tiêu chuẩn hoặc cao.",
+      "height_over_limit": "Các tầng đạt {height} m, vượt giới hạn chiều cao {limit} m.",
+      "clear_height_below_minimum": "Chiều cao thông thủy {clear} m thấp hơn mức tối thiểu của quốc gia {minimum} m.",
+      "storey_too_small": "Mỗi tầng sẽ là {footprint} m2, dưới mức tối thiểu {minimum} m2.",
+      "footprint_over_plot": "Diện tích xây dựng {footprint} m2 lớn hơn lô đất {plot} m2.",
+      "fx_invalid": "Tỷ giá phải là số dương.",
+      "source_missing": "Không có nguồn nào cho '{field}' với loại công trình này; hãy nhập vào nhiệm vụ.",
+      "wwr_invalid": "Tỷ lệ cửa sổ phải nằm trong khoảng 0 đến 1.",
+      "value_invalid": "'{field}' phải là số dương trong khoảng hợp lý."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Mô hình {model}: {count} cấu kiện loại {element_type} chưa liên kết với hạng mục dự toán nào.",
+      "suggestion": "Liên kết cấu kiện trong trình xem BIM, hoặc đặt cho hạng mục đơn vị mà mô hình đo được (m, m2, m3, kg, cái)."
+    },
+    "position_no_elements": {
+      "fail": "Hạng mục {ordinal} gắn với mô hình {model}, nhưng không có cấu kiện nào của mô hình đó liên kết với nó.",
+      "suggestion": "Liên kết cấu kiện trong trình xem BIM, hoặc đặt cho hạng mục đơn vị mà mô hình đo được (m, m2, m3, kg, cái)."
+    },
+    "unit_no_quantity": {
+      "fail": "Hạng mục {ordinal} đơn vị {unit} không nhận được khối lượng từ {count} cấu kiện liên kết: mô hình không có giá trị theo chiều đó cho chúng.",
+      "suggestion": "Liên kết cấu kiện trong trình xem BIM, hoặc đặt cho hạng mục đơn vị mà mô hình đo được (m, m2, m3, kg, cái)."
+    },
+    "suggestion": "Liên kết cấu kiện trong trình xem BIM, hoặc đặt cho hạng mục đơn vị mà mô hình đo được (m, m2, m3, kg, cái)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} không có tài nguyên nên toàn bộ ngân sách được đưa vào Khác",
+      "suggestion": "Thêm tài nguyên của hạng mục hoặc chuyển số tiền sang đúng loại chi phí"
+    },
+    "resources_unpriced": {
+      "fail": "{line} có tài nguyên được định giá bằng một loại tiền không có tỷ giá sang tiền tệ của dự án, nên chúng không được tính vào phân bổ: {resources}",
+      "suggestion": "Thêm tỷ giá trong phần cài đặt tiền tệ của dự án, sau đó tạo lại ngân sách"
+    },
+    "unknown_type": {
+      "fail": "{line} có danh mục \"{category}\", không phải loại chi phí",
+      "suggestion": "Đặt dòng thành nhân công, vật liệu, thiết bị, thầu phụ hoặc khác"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Hóa đơn {invoice} vượt {excess} so với {remaining} còn lại trên {commitment}",
+      "suggestion": "Phê duyệt một lệnh thay đổi để tăng cam kết, hoặc sửa số tiền hóa đơn"
+    },
+    "commitment_currency": {
+      "fail": "Hóa đơn {invoice} bằng {invoice_currency}, nhưng {commitment} bằng {commitment_currency}",
+      "suggestion": "Nhập hóa đơn bằng đơn vị tiền tệ của đơn hàng hoặc hợp đồng thầu phụ"
+    },
+    "commitment_retention": {
+      "fail": "Hóa đơn {invoice} giữ lại {retention}, ít hơn khoản giữ lại {expected} đã thỏa thuận trên {commitment} ({percent}%)",
+      "suggestion": "Giữ lại khoản đã thỏa thuận, hoặc ghi chú lý do không áp dụng"
+    },
+    "duplicate_number": {
+      "fail": "Số hóa đơn {invoice} của nhà cung cấp này đã được nhập",
+      "fail_other_project": "Số hóa đơn {invoice} của nhà cung cấp này đã được nhập trong dự án khác",
+      "suggestion": "Mở hóa đơn trước đó; hủy hóa đơn này nếu là cùng một chứng từ"
+    },
+    "possible_duplicate": {
+      "fail": "Hóa đơn {invoice} có cùng nhà cung cấp, số tiền ({amount}) và ngày ({on}) với hóa đơn {other}",
+      "suggestion": "Kiểm tra rằng không phải cùng một hóa đơn được nhập hai lần với số khác"
+    },
+    "payment_date_before_invoice": {
+      "fail": "Thanh toán được lên lịch vào {scheduled}, trước ngày hóa đơn {invoice_date}",
+      "suggestion": "Lên lịch thanh toán vào hoặc sau ngày hóa đơn"
+    },
+    "unallocated_change_order": {
+      "fail": "Lệnh thay đổi chưa được tính vào {commitment} cho đến khi phân bổ: {count}",
+      "suggestion": "Phân bổ lệnh thay đổi này: nhập phần của từng đơn hàng hoặc thầu phụ liên quan"
+    },
+    "po_line_within_balance": {
+      "fail": "Dòng {line} của hóa đơn {invoice} vượt số dư còn lại {balance} là {excess}",
+      "suggestion": "Duyệt một lệnh thay đổi bù phần vượt, hoặc sửa số tiền của dòng"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Hóa đơn {invoice} đến hạn thanh toán ngày {scheduled} và chưa được chuyển cho kế toán",
+      "suggestion": "Đưa nó vào một lần xuất bút toán, hoặc dời ngày thanh toán dự kiến"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "Phân bổ của lệnh thay đổi {code} cộng lại là {allocated}, không phải số tiền {amount}",
+      "suggestion": "Điều chỉnh phân bổ để cộng lại bằng số tiền của lệnh thay đổi"
+    },
+    "missing": {
+      "fail": "Lệnh thay đổi {code} liên quan đến số cam kết: {count} và chưa được phân bổ",
+      "suggestion": "Phân bổ lệnh thay đổi này: nhập số tiền cho từng đơn hàng hoặc thầu phụ"
+    }
+  }
+}

@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Icon } from '@/components/icons';
+import { appLog, LogEntry, LogLevel } from '@/services/debug/appLog';
+import { useAppStore } from '@/state/appStore';
+import { createSnapshotStore, DashboardIconButton, DashboardPanel, formatClockTime } from './DashboardPanel';
+
+const ALL_LEVELS: LogLevel[] = ['log', 'info', 'warn', 'error', 'event'];
+
+const LEVEL_COLOR: Record<LogLevel, string> = {
+  log:   'var(--scaffold-gray)',
+  info:  '#60a5fa',
+  warn:  'var(--warm-gold)',
+  error: '#f87171',
+  event: '#22d3ee',
+};
+
+const logStore = createSnapshotStore<LogEntry[]>(appLog.snapshot(), listener => appLog.subscribe(listener));
+
+export function DebugTerminal() {
+  const { t } = useTranslation('common');
+  const setUI = useAppStore(s => s.setUI);
+  const entries = useSyncExternalStore(logStore.subscribe, logStore.getSnapshot);
+
+  const [enabledLevels, setEnabledLevels] = useState<Set<LogLevel>>(() => new Set(ALL_LEVELS));
+  const [paused, setPaused] = useState(false);
+  const [stickyBottom, setStickyBottom] = useState(true);
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastSeenIdRef = useRef<number>(0);
+  const frozenRef = useRef<LogEntry[] | null>(null);
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
+
+  useEffect(() => {
+    if (paused) frozenRef.current = entriesRef.current;
+    else frozenRef.current = null;
+  }, [paused]);
+
+  const visibleEntries = useMemo(() => {
+    const source = paused && frozenRef.current ? frozenRef.current : entries;
+    return source.filter(e => enabledLevels.has(e.level));
+  }, [entries, paused, enabledLevels]);
+
+  useEffect(() => {
+    if (!stickyBottom || paused) return;
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    if (visibleEntries.length > 0) {
+      lastSeenIdRef.current = visibleEntries[visibleEntries.length - 1].id;
+    }
+  }, [visibleEntries, stickyBottom, paused]);
+
+  const onScroll = useCallback(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setStickyBottom(distanceFromBottom < 40);
+  }, []);
+
+  const toggleLevel = (lvl: LogLevel) => {
+    setEnabledLevels(prev => {
+      const next = new Set(prev);
+      if (next.has(lvl)) next.delete(lvl); else next.add(lvl);
+      return next;
+    });
+  };
+
+  const newCount = useMemo(() => {
+    if (stickyBottom) return 0;
+    return visibleEntries.filter(e => e.id > lastSeenIdRef.current).length;
+  }, [visibleEntries, stickyBottom]);
+
+  const jumpToBottom = () => {
+    const el = listRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    setStickyBottom(true);
+  };
+
+  return (
+    <DashboardPanel
+      height={200}
+      toolbar={<>
+        {ALL_LEVELS.map(lvl => {
+          const on = enabledLevels.has(lvl);
+          return (
+            <button
+              key={lvl}
+              onClick={() => toggleLevel(lvl)}
+              title={t('debugTerminal.toggleLevel', { level: lvl })}
+              className="!text-small"
+              style={{
+                padding: '1px 6px',
+                borderRadius: 'var(--radius-sm)',
+                border: `1px solid ${on ? LEVEL_COLOR[lvl] : 'var(--dashboard-border)'}`,
+                color: on ? LEVEL_COLOR[lvl] : 'var(--dashboard-text-dim)',
+                background: on ? 'var(--dashboard-surface-hover)' : 'transparent',
+                cursor: 'pointer',
+                textTransform: 'uppercase',
+                letterSpacing: 0.4,
+              }}
+            >
+              {lvl}
+            </button>
+          );
+        })}
+        <div className="flex-1" />
+        <DashboardIconButton
+          onClick={() => setPaused(p => !p)}
+          title={paused ? t('debugTerminal.resume') : t('debugTerminal.pause')}
+        >
+          {paused ? <Icon id="log.resume-view" size={12} /> : <Icon id="log.pause-view" size={12} />}
+        </DashboardIconButton>
+        <DashboardIconButton onClick={() => appLog.clear()} title={t('debugTerminal.clear')}>
+          <Icon id="activity.clear" size={12} />
+        </DashboardIconButton>
+        <DashboardIconButton onClick={() => setUI({ debugTerminalOpen: false })} title={t('close')}>
+          <Icon id="ui.close" size={12} />
+        </DashboardIconButton>
+      </>}
+    >
+      <div
+        ref={listRef}
+        onScroll={onScroll}
+        style={{ flex: 1, overflowY: 'auto', padding: '2px 6px', position: 'relative' }}
+      >
+        {newCount > 0 && (
+          <button
+            onClick={jumpToBottom}
+            className="!text-small"
+            style={{
+              position: 'sticky',
+              top: 4,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              background: 'var(--dashboard-surface-hover)',
+              color: 'var(--dashboard-text)',
+              border: '1px solid var(--dashboard-border)',
+              borderRadius: 'var(--radius-full)',
+              padding: '1px 8px',
+              cursor: 'pointer',
+              zIndex: 1,
+            }}
+          >
+            {t('debugTerminal.newEntries', { count: newCount })}
+          </button>
+        )}
+        {visibleEntries.map(e => (
+          <div key={e.id} style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', lineHeight: 1.4 }}>
+            <span style={{ color: 'var(--dashboard-text-dim)' }}>{formatClockTime(e.ts)}</span>{' '}
+            <span style={{ color: LEVEL_COLOR[e.level] }}>
+              [{e.level}{e.channel ? `/${e.channel}` : ''}]
+            </span>{' '}
+            <span>{e.text}</span>
+          </div>
+        ))}
+      </div>
+    </DashboardPanel>
+  );
+}

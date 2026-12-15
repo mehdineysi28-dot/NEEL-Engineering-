@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load zaal_tags %}
+{% block title %}{{ obj.original_name }} — زال{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        <nav aria-label="breadcrumb" class="mt-2">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'transcriber:index' %}">خانه</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'transcriber:history' %}">تاریخچه</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ obj.original_name|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <!-- ================= کارت مشخصات ================= -->
+        <div class="card-z mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h1 class="h5 fw-bold mb-0 text-truncate" style="max-width:70%">🎧 {{ obj.original_name }}</h1>
+                    <span class="badge-status-{{ obj.status }}">{{ obj.get_status_display }}</span>
+                </div>
+                <div class="text-dim small mt-2">{{ obj.created_at|jdate_full }}</div>
+                <hr style="border-color: var(--z-border); opacity:1">
+                <div class="row">
+                    <div class="col-6 col-md-3 stat-tile">
+                        <div class="stat-label">مدت فایل</div>
+                        <div class="stat-value">{{ obj.duration_display|fa_num }}</div>
+                    </div>
+                    <div class="col-6 col-md-3 stat-tile">
+                        <div class="stat-label">تعداد کلمات</div>
+                        <div class="stat-value">{{ obj.word_count|fa_num }}</div>
+                    </div>
+                    <div class="col-6 col-md-3 stat-tile">
+                        <div class="stat-label">زمان پردازش</div>
+                        <div class="stat-value">{% if obj.processing_time %}{{ obj.processing_time|floatformat:0|fa_num }} ثانیه{% else %}—{% endif %}</div>
+                    </div>
+                    <div class="col-6 col-md-3 stat-tile">
+                        <div class="stat-label">موتور</div>
+                        <div class="stat-value">{{ obj.engine }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if obj.status == "failed" %}
+            <div class="alert alert-z-danger">
+                <strong>پردازش با خطا مواجه شد:</strong><br>{{ obj.error_message }}
+            </div>
+        {% elif obj.status != "done" %}
+            <div class="alert alert-z-warning">
+                این فایل هنوز در حال پردازش است. چند لحظه دیگر صفحه را نوسازی کنید.
+            </div>
+        {% else %}
+
+        <!-- ================= اقدامات ================= -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <button class="btn btn-z-primary btn-sm" onclick="zaalCopyText(this)">📋 کپی متن</button>
+            <a class="btn btn-z-ghost btn-sm" href="{% url 'transcriber:download_txt' obj.pk %}">دانلود TXT</a>
+            <a class="btn btn-z-ghost btn-sm" href="{% url 'transcriber:download_docx' obj.pk %}">دانلود Word</a>
+            {% if obj.segments_json %}
+            <a class="btn btn-z-ghost btn-sm" href="{% url 'transcriber:download_srt' obj.pk %}">زیرنویس SRT</a>
+            {% endif %}
+        </div>
+
+        <!-- ================= متن ================= -->
+        <div class="transcript-box mb-4" id="transcript-text" dir="rtl">{{ obj.text }}</div>
+
+        <!-- ================= قطعات زمان‌بندی‌شده ================= -->
+        {% if obj.segments_json %}
+        <details class="segments mb-4">
+            <summary>قطعات زمان‌بندی‌شده ({{ obj.segments_json|length|fa_num }} قطعه)</summary>
+            <div class="card-z mt-3">
+                <div class="table-responsive">
+                    <table class="table table-z align-middle">
+                        <thead><tr><th style="width:90px">شروع</th><th style="width:90px">پایان</th><th>متن</th></tr></thead>
+                        <tbody>
+                        {% for seg in obj.segments_json %}
+                            <tr>
+                                <td><span class="seg-time">{{ seg.start|fa_num }}</span></td>
+                                <td><span class="seg-time">{{ seg.end|fa_num }}</span></td>
+                                <td>{{ seg.text }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </details>
+        {% endif %}
+        {% endif %}
+
+        <form method="post" action="{% url 'transcriber:delete' obj.pk %}"
+              onsubmit="return confirm('این تبدیل و فایل صوتی آن حذف شود؟');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-z-danger btn-sm">🗑 حذف این تبدیل</button>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

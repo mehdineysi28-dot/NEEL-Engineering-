@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "Vastgelegde bedragen zijn aan geen enkele kostenregel toegewezen.",
+      "suggestion": "Koppel de contract- of orderregels aan kostenregels, zodat het geld op de juiste plek verschijnt."
+    },
+    "certified_over_committed": {
+      "fail": "Het gecertificeerde werk overschrijdt de gunning plus goedgekeurde wijzigingen.",
+      "suggestion": "Keur de wijziging goed die het meerwerk dekt, of controleer de termijnstaat."
+    },
+    "forecast_over_plan": {
+      "fail": "De prognose ligt boven het geplande bedrag.",
+      "suggestion": "Controleer de bron van de prognose; leg een handmatige prognose met reden vast als u besparingen verwacht."
+    },
+    "forecast_over_target": {
+      "fail": "De prognose ligt boven de doelkosten van de posten op deze kostenregel.",
+      "suggestion": "Vergelijk de bestellingen en onderaannemingen met de doelprijzen; leg een handmatige prognose met reden vast als het doel niet meer haalbaar is."
+    },
+    "partly_awarded": {
+      "fail": "Slechts een deel van het geplande bedrag is gegund; de prognose mist mogelijk nog te gunnen werk.",
+      "suggestion": "Als op deze regel nog werk te gunnen is, voer dan een handmatige prognose in."
+    },
+    "pending_changes": {
+      "fail": "Wijzigingsopdrachten wachten op een besluit.",
+      "suggestion": "Beslis over de openstaande wijzigingsopdrachten; de prognose bevat ze nog niet."
+    },
+    "snapshot_stale": {
+      "fail": "Er is al meer dan een maand geen prognose opgeslagen.",
+      "suggestion": "Sla een prognosemomentopname op, zodat de kostenhistorie leesbaar blijft."
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "Rekeningcode {code} komt meer dan eens voor in de kostenstructuur.",
+      "suggestion": "Houd één rekening per code aan en verplaats de kostenregels daarheen."
+    },
+    "mixed_standard": {
+      "fail": "De kostenstructuur combineert codelijsten: {standards}.",
+      "suggestion": "Bouw de structuur op uit één codelijst; koppel de andere codes eraan."
+    },
+    "account_parent_cycle": {
+      "fail": "Rekening {code} is via {count} rekeningen zijn eigen voorouder.",
+      "suggestion": "Geef een van deze rekeningen een bovenliggende rekening buiten de lus."
+    },
+    "account_too_deep": {
+      "fail": "Rekening {code} staat op niveau {level}, dieper dan de {max} niveaus van de codelijst.",
+      "suggestion": "Hang de rekening onder een bovenliggende rekening binnen de diepte van de codelijst."
+    },
+    "no_account": {
+      "fail": "{count} kostenregels ter waarde van {amount} staan op geen enkele rekening (eerste: {code}).",
+      "suggestion": "Geef deze posten een code uit de codelijst van de structuur, of wijs de kostenregels aan een rekening toe."
+    },
+    "invalid_account": {
+      "fail": "{count} kostenregels ter waarde van {amount} staan op een gesloten rekening of een rekening waarop niet geboekt kan worden (eerste: {code}).",
+      "suggestion": "Verplaats de kostenregels naar een open rekening waarop geboekt kan worden."
+    },
+    "own_amount_on_parent": {
+      "fail": "Rekening {code} heeft subrekeningen en daarnaast een eigen bedrag van {amount}.",
+      "suggestion": "Verplaats het eigen bedrag naar een subrekening, of houd het aan als bewuste stelpost."
+    },
+    "rollup_mismatch": {
+      "fail": "Het structuurtotaal {reported} wijkt {difference} af van de som van de delen {expected}.",
+      "suggestion": "Laad de structuur opnieuw; blijft het verschil, controleer dan rekeningen zonder bovenliggende rekening."
+    },
+    "allocation_incomplete": {
+      "fail": "De aandelen van post {ordinal} tellen op tot {total}{unit} in plaats van {expected}{unit}.",
+      "suggestion": "Pas de aandelen aan zodat de hele post is verdeeld, niet meer en niet minder."
+    },
+    "allocation_mixed_modes": {
+      "fail": "Post {ordinal} is deels naar percentage en deels naar hoeveelheid verdeeld.",
+      "suggestion": "Verdeel de post op één manier."
+    },
+    "vector_not_inherited": {
+      "fail": "Contractregel {code} staat op een kostenregel waaraan de bijbehorende bestekpost niet is toegewezen.",
+      "suggestion": "Zet de regel terug op de kostenregels van de post, of leg de afwijking met reden vast."
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "De risicopost \"{markup}\" wordt berekend over een grondslag waarin de winstpost \"{profit}\" al is opgenomen; daardoor wordt ook marge berekend over het voor risico gereserveerde bedrag",
+      "suggestion": "Bereken deze post over de directe kosten, tenzij de gebruikelijke marktmethode risico bewust na algemene kosten en winst plaatst"
+    },
+    "order_is_declared": {
+      "fail": "Volgnummer {order} wordt door meerdere opslagregels gebruikt: {markups}",
+      "suggestion": "Geef elke opslagregel een eigen volgnummer, zodat vaststaat welke opslagen in elkaars grondslag worden opgenomen"
+    },
+    "percentage_within_band": {
+      "fail": "\"{markup}\" bedraagt {percentage}% als post van categorie {category}, buiten de aannemelijke bandbreedte van 0 tot {ceiling}%",
+      "suggestion": "Controleer het decimaalteken. De post wordt hoe dan ook exact volgens de ingevoerde waarde berekend"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "\"{markup}\" wordt toegepast op \"{apply_to}\", maar er gaan geen posten aan vooraf; de berekening gebruikt daarom alleen de directe kosten",
+      "suggestion": "Plaats deze post na de posten die in de grondslag moeten worden opgenomen, of bereken hem over de directe kosten"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" biedt {percentage}% ten opzichte van de eenheidsprijzen, buiten de aannemelijke marge van plus of min {band}%",
+      "duplicate": "\"{markup}\" is een tweede aanbiedingstoeslag of korting op dezelfde werkomvang als \"{other}\", dus de twee tellen samen op",
+      "suggestion": "Houd per staat of hoofdstuk één toeslag of korting aan en controleer het teken en de decimale komma of punt. De regel wordt in beide gevallen precies geprijsd zoals ingevoerd"
+    }
+  },
+  "common": {
+    "ok": "OK"
+  },
+  "export": {
+    "generated": "Gegenereerd",
+    "content_digest": "Inhoudshash"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "Voor medewerker {worker} is op deze dag {hours} uur geboekt, boven de limiet van {max} uur",
+      "suggestion": "Verdeel de uren vóór indiening over de juiste dag of medewerker"
+    },
+    "line_complete": {
+      "fail": "Regel {line} is onvolledig: {reason}",
+      "labour_xor_plant": "boek óf arbeid óf materieel, niet beide en ook niet geen van beide",
+      "hours_positive": "het aantal uren moet groter zijn dan nul",
+      "cost_code_required": "een kostencode is verplicht",
+      "suggestion": "Vul de regel aan voordat u de urenstaat indient"
+    },
+    "cost_code_resolves": {
+      "fail": "Code '{code}' op regel {line} komt niet overeen met een hoeveelhedenstaatpost of WBS-element in dit project",
+      "suggestion": "Kies een kostencode of WBS-element dat in de hoeveelhedenstaat van het project bestaat"
+    },
+    "daywork_needs_variation": {
+      "fail": "Regiewerkregel {line} is niet gekoppeld aan een open wijziging",
+      "suggestion": "Koppel het regiewerk aan de wijziging op grond waarvan het is opgedragen"
+    },
+    "plant_needs_equipment": {
+      "fail": "Materieelregel {line} vermeldt geen materieelstuk",
+      "suggestion": "Koppel de machine zodat de materieeluren kunnen worden gewaardeerd"
+    },
+    "approved_immutable": {
+      "fail": "Deze urenstaat heeft de status {status} en kan niet worden gewijzigd",
+      "suggestion": "Boek een tegenboeking op een urenstaat om goedgekeurde uren te corrigeren"
+    },
+    "offline_clock_plausible": {
+      "fail": "De klok van het apparaat dat deze dag registreerde, liep {minutes} minuten voor op de serverklok",
+      "suggestion": "Stel de apparaatklok juist in zodat geregistreerde tijden in de juiste volgorde staan"
+    },
+    "offline_sync_delay": {
+      "fail": "Het werk is uitgevoerd op {date}, maar de registratie bereikte het kantoor pas {days} dagen later",
+      "suggestion": "Controleer vóór goedkeuring de uren tegen de werkelijke werkdag; de waarderingsperiode kan al zijn afgesloten"
+    },
+    "outdoor_heat_ban": {
+      "fail": "Regel {line} registreert werk van {start} tot {end} op {date}, binnen het middagverbod op buitenwerk van {ban_from} tot {ban_to}",
+      "suggestion": "Als dit werk buiten in de volle zon was, verplaats het dan buiten de verboden uren; binnenwerk en vrijgestelde sectoren worden niet geraakt"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} heeft om {time} ingeklokt op {distance} m buiten het hek van de bouwplaats, en geen supervisor heeft dit goedgekeurd",
+      "suggestion": "Vraag een supervisor de klok met reden goed te keuren of af te wijzen"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} heeft overlappende diensten die beginnen om {first} en {second}",
+      "suggestion": "Corrigeer de in- of uitkloktijden zodat de diensten niet overlappen"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} heeft om {time} ingeklokt en nooit uitgeklokt",
+      "suggestion": "Registreer de uitkloktijd of boek de dienst handmatig op de urenstaat"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "Er wachten nog {count} voorstellen voor hoeveelhedenbepaling op beoordeling; ze zijn hier niet geprijsd",
+      "suggestion": "Werk de beoordelingswachtrij af zodat de bevestigde hoeveelheden overeenkomen met de tekening"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "Post {ordinal} mag geen hoeveelheid nul of ontbrekende hoeveelheid hebben",
+      "suggestion": "Voer een hoeveelheid groter dan 0 in"
+    },
+    "position_has_unit_rate": {
+      "fail": "Aan post {ordinal} moet een eenheidsprijs zijn toegewezen",
+      "suggestion": "Wijs een prijs uit de kostendatabase toe"
+    },
+    "position_has_description": {
+      "fail": "De omschrijving van post {ordinal} mag niet leeg zijn"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "Volgnummer '{ordinal}' komt dubbel voor in {count} posten"
+    },
+    "unit_rate_in_range": {
+      "fail": "Post {ordinal}: prijs {rate} is groter dan {threshold} (5 maal de mediaan)",
+      "suggestion": "Controleer deze eenheidsprijs; hij is ongebruikelijk hoog"
+    },
+    "negative_values": {
+      "fail": "Post {ordinal} heeft negatieve waarden voor {details}",
+      "suggestion": "Corrigeer de negatieve waarden en gebruik positieve getallen"
+    },
+    "unrealistic_rate": {
+      "fail": "Post {ordinal}: {details}",
+      "suggestion": "Controleer deze waarde; ze lijkt onrealistisch hoog",
+      "not_assessed_no_currency": "{count} post(en) niet beoordeeld: de hoeveelhedenstaat vermeldt geen valuta, waardoor de geldgrenzen in {reference} niet konden worden omgerekend",
+      "not_assessed_no_currency_suggestion": "Stel de projectvaluta in of leg een valuta vast op de posten",
+      "not_assessed_no_rate": "{count} post(en) in {currency} niet beoordeeld: er is geen koers van {reference} naar {currency} vastgelegd, waardoor de geldgrenzen niet naar deze hoeveelhedenstaat konden worden omgerekend",
+      "not_assessed_no_rate_suggestion": "Voeg een koers van {reference} naar {currency} toe aan het wisselkoersregister of aan de projectwisselkoersen"
+    },
+    "total_mismatch": {
+      "fail": "Post {ordinal}: berekend {computed} is niet gelijk aan opgeslagen {stored} (verschil={diff})",
+      "suggestion": "Bereken opnieuw: totaal = hoeveelheid × eenheidsprijs"
+    },
+    "resource_split_mismatch": {
+      "fail": "Post {ordinal}: het subtotaal van de middelen {subtotal} wijkt {diff} af van de eenheidsprijs {rate}",
+      "suggestion": "Controleer de hoeveelheden en prijzen van de middelen; hun som per eenheid moet overeenkomen met de eenheidsprijs van de post"
+    },
+    "empty_unit": {
+      "fail": "Post {ordinal} heeft een lege of ontbrekende eenheid",
+      "suggestion": "Wijs een maateenheid toe (m, m2, m3, kg, pcs, lsum enz.)"
+    },
+    "section_without_items": {
+      "fail": "Onderdeel {ordinal} ({title}) bevat geen onderliggende posten",
+      "suggestion": "Voeg posten toe aan dit onderdeel of verwijder het lege onderdeel"
+    },
+    "rate_vs_benchmark": {
+      "fail": "Post {ordinal}: eenheidsprijs {rate}/{unit} overschrijdt de referentiegrens van {threshold}/{unit} en is mogelijk onrealistisch",
+      "suggestion": "Controleer deze prijs; gebruikelijke prijzen per {unit} moeten lager zijn dan {threshold}. Controleer op fouten in eenheden of decimalen.",
+      "not_assessed_no_currency": "{count} post(en) niet beoordeeld: de hoeveelhedenstaat vermeldt geen valuta, waardoor de referentiegrenzen in {reference} niet konden worden omgerekend",
+      "not_assessed_no_currency_suggestion": "Stel de projectvaluta in of leg een valuta vast op de posten",
+      "not_assessed_no_rate": "{count} post(en) in {currency} niet beoordeeld: er is geen koers van {reference} naar {currency} vastgelegd, waardoor de referentiegrenzen niet naar deze hoeveelhedenstaat konden worden omgerekend",
+      "not_assessed_no_rate_suggestion": "Voeg een koers van {reference} naar {currency} toe aan het wisselkoersregister of aan de projectwisselkoersen"
+    },
+    "lump_sum_ratio": {
+      "fail": "{lsum_count} van {total_count} posten ({percent}) gebruiken een forfaitair bedrag; dit overschrijdt de grens van {threshold}",
+      "suggestion": "Splits forfaitaire posten uit in gemeten hoeveelheden (m, m2, m3, kg, pcs) voor een nauwkeurigere raming"
+    },
+    "cost_concentration": {
+      "fail": "Post {ordinal} vertegenwoordigt {share} van de totale kosten van de hoeveelhedenstaat ({value} van {grand_total}); dit overschrijdt de grens van {threshold}",
+      "suggestion": "Splits deze post in kleinere posten of controleer de kosten; één post mag de raming niet overheersen"
+    },
+    "currency_consistency": {
+      "fail": "Er zijn meerdere valuta's aangetroffen: {currencies}",
+      "suggestion": "Gebruik één valuta in de hele hoeveelhedenstaat"
+    },
+    "measurement_consistency": {
+      "fail": "De hoeveelhedenstaat combineert metrische en imperiale eenheden; gebruik consequent één stelsel",
+      "suggestion": "Reken alle hoeveelheden om naar metrische of naar imperiale eenheden"
+    },
+    "revision_cost_impact_review": {
+      "fail": "Het kosteneffect van de revisie, {amount}, is nog niet vastgelegd als wijziging",
+      "suggestion": "Maak vanuit deze revisievergelijking een conceptwijzigingsverzoek om de kostenverandering te volgen"
+    },
+    "base_date_readable": {
+      "fail": "Basisdatum '{base_date}' is geen geldige datum; daarom gebruikt de hoeveelhedenstaat het belastingtarief van vandaag in plaats van dat van de basisdatum",
+      "suggestion": "Geef het prijspeil op als dag, maand, kwartaal of jaar ({shapes})"
+    },
+    "tax_date_readable": {
+      "fail": "Belastingdatum '{tax_date}' is geen geldige datum; daarom gebruikt de hoeveelhedenstaat het belastingtarief van vandaag in plaats van dat van de belastingdatum",
+      "suggestion": "Geef de belastingdatum op als dag, maand, kwartaal of jaar ({shapes}), of maak het veld leeg om de basisdatum van de hoeveelhedenstaat te gebruiken"
+    },
+    "exchange_fidelity": {
+      "fail_import": "Import uit {format}: post {ordinal}, {field} is niet intact aangekomen (bestand: {original}, bestek: {written})",
+      "fail_export": "Export naar {format}: post {ordinal}, {field} is niet intact vertrokken (bestek: {original}, bestand: {written})",
+      "suggestion": "Open het uitwisselingsrapport van dit bestand, corrigeer de regel of de bron en herhaal de uitwisseling"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "Post {ordinal} mist een DIN 276-kostengroep (KG)",
+      "suggestion": "Wijs een driecijferige DIN 276 Kostengruppe toe (bijvoorbeeld 330 voor wanden)"
+    },
+    "valid_cost_group": {
+      "fail": "Ongeldige DIN 276-code '{code}' in post {ordinal}"
+    },
+    "hierarchy": {
+      "fail": "Post {ordinal}: KG {child} valt niet onder bovenliggende KG {parent} (verwacht voorvoegsel '{prefix}')",
+      "suggestion": "Verplaats de post naar de juiste bovenliggende groep of pas de KG-code aan de hiërarchie aan ({prefix}xx)"
+    },
+    "completeness": {
+      "fail": "KG-groep {group} - {group_name} ontbreekt in de hoeveelhedenstaat",
+      "suggestion": "Voeg posten voor KG {group} ({group_name}) toe voor een volledige dekking"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "Volgnummer '{ordinal}' komt niet overeen met de GAEB OZ-Maske van dit bestand",
+      "suggestion": "Gebruik de OZ-Maske van het bestand, bijvoorbeeld 001.001.0010 of 01.02.0030"
+    },
+    "lv_structure": {
+      "fail": "Post {ordinal}: de eindpost heeft geen bovenliggend onderdeel; de GAEB LV-hiërarchie vereist een bovenliggende Leistungsgruppe",
+      "suggestion": "Wijs deze post toe aan een bovenliggend onderdeel (Leistungsgruppe / Titel)"
+    },
+    "einheitspreis_sanity": {
+      "negative": "Post {ordinal}: Einheitspreis {rate} is negatief (eenheid='{unit}'); negatieve prijzen kunnen niet via GAEB worden overgedragen",
+      "zero": "Post {ordinal}: Einheitspreis is 0,00 (eenheid='{unit}'); bevestig dat dit een bewust aangeboden nulprijs is en geen ontbrekende prijs",
+      "suggestion": "Voer een positieve Einheitspreis in, of markeer de post als Bedarfsposition (optionele werkzaamheden) of forfaitaire post (unit='lsum')"
+    },
+    "trade_section_code": {
+      "fail": "Hoofdonderdeel '{ordinal}' heeft geen GAEB Leistungsbereich-code (verwacht wordt een driecijferige vakcode, bijvoorbeeld '012')",
+      "suggestion": "Voeg een driecijferige vakcode (Leistungsbereich) toe, bijvoorbeeld '012' voor grondwerk en '013' voor metselwerk"
+    },
+    "quantity_decimals": {
+      "fail": "Post {ordinal}: hoeveelheid {quantity} heeft {decimals} decimalen; GAEB X83 hanteert maximaal 3",
+      "suggestion": "Rond de hoeveelheid volgens GAEB X83 af op maximaal 3 decimalen"
+    },
+    "provis_without_total": {
+      "fail": "Post {ordinal} is een stelpost zonder totaal: het bedrag {total} wordt getoond maar telt in geen enkel totaal mee",
+      "suggestion": "Gun deze apart als de opdrachtgever hem afroept; volgens GAEB blijft hij buiten de inschrijfsom"
+    },
+    "ordinal_changed": {
+      "fail": "Post {ordinal}: OZ gewijzigd ten opzichte van het bronbestand ({source}); de opdrachtgever koppelt de inschrijving op OZ",
+      "suggestion": "Herstel de oorspronkelijke OZ zodat inschrijving en verwijzingen van de opdrachtgever kloppen"
+    },
+    "unit_exportable": {
+      "fail": "Post {ordinal}: eenheid '{unit}' past niet in het GAEB-veld QU van 4 tekens en wordt bij export afgekapt",
+      "suggestion": "Gebruik een GAEB-eenheidscode van maximaal 4 tekens (m, m2, m3, St, h, psch, kg, t)"
+    },
+    "short_text_length": {
+      "fail": "Post {ordinal}: korte tekst heeft {length} tekens; GAEB-export kort deze in tot 70",
+      "suggestion": "Kort de korte tekst in tot 70 tekens en houd de details in de lange tekst"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "Post {ordinal} mist een NRM-elementcode",
+      "suggestion": "Wijs een NRM 1/2-elementcode toe (bijvoorbeeld 2.6.1 voor buitenwanden)"
+    },
+    "valid_element": {
+      "fail": "Ongeldige NRM-code '{code}' in post {ordinal}"
+    },
+    "completeness": {
+      "fail": "NRM-groep {group} - {group_name} ontbreekt in de hoeveelhedenstaat",
+      "suggestion": "Voeg posten toe voor NRM-groep {group} ({group_name})"
+    },
+    "base_date_declared": {
+      "fail": "Het kostenplan vermeldt niet op welke basisdatum de prijzen gelden",
+      "suggestion": "Leg de basisdatum vast op de hoeveelhedenstaat. Zonder die datum is niet vast te stellen of een prijs verouderd is en welke inflatie nog moet worden toegevoegd"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "Het kostenplan vermeldt niet voor welke ontwerpfase het is opgesteld",
+      "suggestion": "Leg de fase vast. De te verwachten nauwkeurigheid hangt af van de fase waarin het plan is opgesteld; een ontbrekende fase wekt verkeerde verwachtingen"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "Het kostenplan bevat geen bouwplaatskosten van de hoofdaannemer, noch als groep {group}, noch als opslagregel",
+      "overheads_and_profit": "Het kostenplan bevat geen algemene kosten en winst van de hoofdaannemer, noch als groep {group}, noch als opslagregel",
+      "suggestion": "Voeg deze toe als NRM-groepselement of als opslag op het gemeten werk. Beide zijn juist; zonder deze kosten zijn de bouwkosten onvolledig"
+    },
+    "risk_allowance_present": {
+      "fail": "Het kostenplan bevat geen risicoreservering",
+      "suggestion": "Voeg een risicoreservering toe als NRM-groep 13 of als risicopost. Een kostenplan zonder risicoreservering presenteert een enkele raming alsof die zeker is"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "Post {ordinal} mist een MasterFormat-code",
+      "suggestion": "Wijs een MasterFormat-code toe (bijvoorbeeld 03 30 00 voor in het werk gestort beton)"
+    },
+    "valid_division": {
+      "fail": "Ongeldige MasterFormat-code '{code}' in post {ordinal}",
+      "suggestion": "Gebruik het zescijferige MasterFormat-formaat: XX XX XX (bijvoorbeeld 03 30 00)"
+    },
+    "completeness": {
+      "fail": "Afdeling {division} - {division_name} ontbreekt in de hoeveelhedenstaat",
+      "suggestion": "Voeg posten toe voor afdeling {division} ({division_name})"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een SINAPI-code",
+      "suggestion": "Wijs een SINAPI-samenstellingscode toe (bijvoorbeeld 87878 voor beton C30)"
+    },
+    "valid_code": {
+      "fail": "Ongeldige SINAPI-code '{code}' in post {ordinal}"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "Post {ordinal} mist een NBR 12721-onderdeel",
+      "suggestion": "Ken een NBR 12721-onderdeel toe aan de post (S1 = preliminares, S2 = infra-estrutura, ..., S11 = serviços complementares)"
+    },
+    "valid_section": {
+      "fail": "NBR 12721-onderdeel '{code}' in post {ordinal} valt niet binnen S1..S11",
+      "suggestion": "Gebruik codes S1 tot en met S11 (bijvoorbeeld S3 voor supra-estrutura)"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een ГЭСН/ФЕР-code",
+      "suggestion": "Wijs een ГЭСН-code toe (bijvoorbeeld 06-01-001-01 voor beton)"
+    },
+    "valid_code": {
+      "fail": "ГЭСН-code '{code}' voldoet niet aan het formaat XX-XX-XXX-XX",
+      "suggestion": "Gebruik het formaat NN-NN-NNN-NN (bijvoorbeeld 06-01-001-01)"
+    },
+    "resource_breakdown": {
+      "fail": "Post {ordinal} verwijst naar norm {code}, maar bevat geen uitsplitsing van middelen",
+      "suggestion": "Importeer de hoeveelheden arbeid, materieel en materiaal uit de norm, of verklaar waarom deze regel daarvan afwijkt"
+    },
+    "labour_hours_present": {
+      "fail": "Post {ordinal} ({code}) bevat een middelenopbouw zonder arbeidsuren",
+      "suggestion": "Voeg de arbeidsuren volgens de norm toe; algemene kosten en geraamde winst worden op de loonsom gebaseerd en zijn zonder die uren niet te berekenen"
+    },
+    "price_level_declared": {
+      "fail": "De raming vermeldt niet op welk prijspeil de bedragen zijn gebaseerd",
+      "suggestion": "Vermeld het prijspeil (een datum) en de toegepaste omrekenindex, zodat een beoordelaar hetzelfde totaal kan reproduceren"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "Post {ordinal} is aan geen Lot technique toegewezen",
+      "suggestion": "Wijs een Lot technique toe (bijvoorbeeld Lot 01 Gros Œuvre)"
+    },
+    "pricing_complete": {
+      "fail": "Slechts {priced}/{total} posten ({percent}) zijn geprijsd; dit ligt onder de grens van 80%",
+      "suggestion": "Prijs alle posten voordat u de DPGF indient"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "Volgnummer '{ordinal}' voldoet niet aan het ÖNORM-formaat XX.XX.XXXXA",
+      "suggestion": "Gebruik het ÖNORM B 2063-formaat (bijvoorbeeld 01.02.01A)"
+    },
+    "description_length": {
+      "fail": "Post {ordinal}: de omschrijving is te kort ({length} tekens, minimaal 20)",
+      "suggestion": "Vul de omschrijving aan volgens ÖNORM B 2063"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een GB/T 50500-code",
+      "suggestion": "Wijs een negencijferige GB/T 50500-code toe (bijvoorbeeld 010101001)"
+    },
+    "valid_code": {
+      "fail": "Ongeldige GB/T 50500-code '{code}'; verwacht worden 9 of 12 cijfers of een aanvullende code zoals 01B001"
+    },
+    "code_unique": {
+      "fail": "Postcode '{code}' wordt meer dan eens gebruikt in hetzelfde deelproject"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een CPWD/DSR-code",
+      "suggestion": "Wijs een CPWD DSR-postreferentie toe (bijvoorbeeld 4.1.1)"
+    },
+    "measurement_units": {
+      "fail": "Eenheid '{unit}' in post {ordinal} voldoet niet aan IS 1200",
+      "suggestion": "Gebruik standaardeenheden volgens IS 1200: m, m2, m3, kg, nos, rm enz."
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "Post {ordinal} bevat geen Hongaarse artikelcode",
+      "invalid": "Artikelcode '{code}' in post {ordinal} komt met geen van beide coderingsstelsels overeen",
+      "suggestion": "Bouwwerken gebruiken MA-CC-SS-II (hoofdstuk 01 tot en met 17); infrastructuurwerken gebruiken het zes- of zevencijferige postnummer uit het projectcoderegister"
+    },
+    "chapter_recognised": {
+      "fail": "Hoofdstuk {chapter} in post {ordinal} behoort niet tot de zeventien hoofdstukken van het coderingsstelsel"
+    },
+    "material_fee_split": {
+      "fail": "Post {ordinal}: materiaal {material} plus vergoeding {fee} is niet gelijk aan de prijs {rate}",
+      "suggestion": "Corrigeer de eenheidsprijzen voor materiaal en vergoeding, of de prijs, zodat de uitsplitsing aansluit"
+    },
+    "item_number_unique": {
+      "fail": "Postnummer {number} wordt gebruikt voor {count} posten, maar moet één post identificeren",
+      "suggestion": "Geef elke post een eigen projectpostnummer voordat de hoeveelhedenstaat naar de opdrachtgever gaat"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "Code '{code}' in post {ordinal} maakt niet duidelijk uit welke prijslijst de post komt",
+      "suggestion": "Een officiële voce-code begint met de regio en het uitgavejaar van de prijslijst, bijvoorbeeld TOS25_01.A03.001.001 (Toscana 2025). Neem de code exact over, importeer de regel uit de regionale lijst of nummer een nieuwe prijs als NP.01"
+    },
+    "voce_reference_present": {
+      "fail": "Post {ordinal} verwijst niet naar een prezzario voce",
+      "suggestion": "Kies de regel uit een geïmporteerde regionale prijslijst, of markeer hem als nuovo prezzo (NP) met een onderbouwde prijsanalyse"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "De hoeveelhedenstaat bevat geen afzonderlijke regel voor veiligheidskosten waarop de inschrijvingskorting niet van toepassing is",
+      "suggestion": "Voeg de oneri della sicurezza toe als eigen onderdeel of opslagregel, geprijsd vanuit het veiligheidshoofdstuk van de prijslijst of het veiligheidsplan"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "Post {ordinal} ({code}) vermeldt het aandeel arbeidskosten niet",
+      "suggestion": "Neem de incidenza della manodopera over uit de prijslijst of voeg een arbeidscomponent toe, zodat de arbeidskosten afzonderlijk in de inschrijving kunnen worden vermeld"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "Regionale prijslijstprijzen bevatten al algemene kosten (13–17%) en winst (10%). Nogmaals toepassen verhoogt het totaal met ongeveer {percent}%.",
+      "suggestion": "Verwijder de opslagen voor algemene kosten en winst uit deze hoeveelhedenstaat, of behoud ze uitsluitend voor posten met een eigen prijsanalyse (NP)."
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "Post {ordinal} vermeldt geen hoofdstuk van de deviz general",
+      "suggestion": "Deel de regel in onder het hoofdstuk en subhoofdstuk van HG 907/2016, bijvoorbeeld 4.1 voor bouw- en installatiewerk of 5.1 voor bouwplaatsinrichting"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "Deviz-code '{code}' in post {ordinal} is geen hoofdstuk of subhoofdstuk van de deviz general",
+      "suggestion": "Gebruik een code uit hoofdstukken 1 tot en met 6 van de HG 907/2016 deviz general, zoals 1.2, 2, 3.5, 4.1, 5.1 of 6.2"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "Post {ordinal} bevat geen artikel uit de uniforme prijslijst (ΝΕΤ)",
+      "suggestion": "Vermeld het ΝΕΤ-artikel waarop de prijs is gebaseerd, bijvoorbeeld ΟΙΚ 32.01.06, of ΝΑΟΙΚ voor een nieuw artikel"
+    },
+    "net_article_valid": {
+      "invalid": "Artikel '{code}' in post {ordinal} heeft niet het formaat van een ΝΕΤ-artikel",
+      "chapter": "Artikel '{code}' in post {ordinal} begint met hoofdstuk {chapter}, dat niet in de prijslijst voor bouwwerken voorkomt",
+      "suggestion": "Noteer het lijstvoorvoegsel en artikelnummer, bijvoorbeeld ΟΙΚ 38.20.02, ΟΔΟ Α-2 of ΑΤΗΕ 8151.1"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "Post {ordinal} vermeldt geen hoofdstuk van de totaalraming",
+      "suggestion": "Deel de regel in onder hoofdstuk 1 tot en met 12 van de зведений кошторисний розрахунок; bouwwerk aan het hoofdobject hoort in hoofdstuk 2"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "Hoofdstuk {chapter} in post {ordinal} behoort niet tot de twaalf hoofdstukken van de totaalraming",
+      "suggestion": "Gebruik een hoofdstuknummer van 1 tot en met 12"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een birim fiyat poz-nummer",
+      "suggestion": "Wijs een Bayındırlık poz-nummer toe (bijvoorbeeld 04.013/1)"
+    },
+    "valid_poz": {
+      "fail": "Poz '{code}' is noch een huidig nummer uit het eenheidsprijzenboek (XX.XXX.XXXX), noch een ouder nummer (XX.XXX/X)",
+      "suggestion": "Gebruik het nummer uit het prijzenboek, bijvoorbeeld 15.140.1002, of 04.013/1 bij een ouder contract; nummer eigen geanalyseerde posten als ÖZEL-1"
+    },
+    "chapter_recognised": {
+      "fail": "Poz '{code}' op positie {ordinal} begint met {chapter}, dat geen hoofdstuk is van een eenheidsprijslijst die deze controle kent",
+      "suggestion": "Het boek van het Ministerie nummert bouwkundig werk 15, werktuigbouwkundige installaties 25 en elektrotechnische installaties 35, middelenprijzen onder 10 en materieelanalyses onder 19. Controleer het nummer aan de lijst waaruit het komt, of nummer uw eigen post ÖZEL-1"
+    },
+    "unit_recognised": {
+      "fail": "Eenheid '{unit}' op positie {ordinal} is geen eenheid waarin de eenheidsprijslijsten meten",
+      "suggestion": "Gebruik de eenheid die de lijst voor de post geeft, bijvoorbeeld m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "Poz '{code}' wordt in deze begroting in {count} verschillende eenheden gemeten ({units})",
+      "suggestion": "Een poz-nummer is in één eenheid gedefinieerd. Breng de regels naar de eenheid van de lijst, of geef het afwijkende werk een eigen nummer"
+    },
+    "poz_rate_consistent": {
+      "fail": "Poz '{code}' is in deze begroting tegen {count} verschillende eenheidsprijzen geprijsd ({rates})",
+      "suggestion": "Eén poz-nummer heeft in een begroting één eenheidsprijs. Gebruik één prijs, of nummer de afwijkende post apart als eigen post"
+    },
+    "own_item_analysed": {
+      "fail": "Eigen post '{code}' op positie {ordinal} heeft geen prijsanalyse",
+      "suggestion": "Een post die de lijst niet heeft, wordt geprijsd met een eigen analyse. Voeg de arbeids-, materiaal- en materieelmiddelen onder de regel toe, of schrijf de analyse in de notitie"
+    },
+    "profit_overhead_once": {
+      "fail": "Winst en algemene kosten van de aannemer zijn op {count} regels toegepast, samen {total} procent, boven de enkele {limit} procent",
+      "suggestion": "De 25 procent wordt één keer opgeteld. Houd één regel aan, en verwijder die helemaal wanneer de tarieven gepubliceerde eenheidsprijzen zijn, die het al bevatten"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "De staat van hoeveelheden is geprijsd op basis van gepubliceerde eenheidsprijzen, die de winst van de aannemer en algemene kosten al bevatten, toch worden ze opnieuw toegevoegd ({percent} procent)",
+      "suggestion": "Verwijder de regel voor winst en algemene kosten uit deze staat, of zet de instelling „Prijzen zijn gepubliceerde eenheidsprijzen“ uit als uw tarieven zonder deze kosten zijn"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "Poz '{code}' op post {ordinal} is gemeten in '{unit}', maar het geïnstalleerde eenheidsprijzenboek definieert het in '{book_unit}'",
+      "suggestion": "Een poz-nummer is in één eenheid gedefinieerd. Meet de regel in de eenheid van het boek, of nummer het afwijkende werk als eigen post (ÖZEL-1)",
+      "not_installed": "De nationale eenheidsprijzenbasis ({region}) is niet geïnstalleerd, dus de eenheden en prijzen van {count} poz-nummers zijn niet vergeleken met het gepubliceerde boek. Laad de basis via de importpagina van de kostendatabase",
+      "unavailable": "De nationale eenheidsprijzenbasis ({region}) kon niet worden gelezen, dus de eenheden en prijzen van {count} poz-nummers zijn niet vergeleken met het gepubliceerde boek"
+    },
+    "unit_rate_within_published_price": {
+      "below": "Poz '{code}' op post {ordinal}: de prijs {rate} ligt {percent} procent onder de gepubliceerde prijs van {published} in het geïnstalleerde eenheidsprijzenboek",
+      "above": "Poz '{code}' op post {ordinal}: de prijs {rate} ligt {percent} procent boven de gepubliceerde prijs van {published} in het geïnstalleerde eenheidsprijzenboek",
+      "fail": "Dat is meer dan de {limit} procent die voor deze controle is ingesteld",
+      "suggestion": "De vergelijking gebruikt de hier geïnstalleerde eenheidsprijzenbasis, die het jaar van haar boek niet vastlegt. De gepubliceerde prijzen van de hoofdstukken bouw, werktuigbouw en elektrotechniek bevatten al {markup} procent winst en algemene kosten van de aannemer. Een prijs onder de gepubliceerde prijs is gebruikelijk na een aanbestedingskorting; controleer of het verschil bedoeld is",
+      "repriced": "De nationale eenheidsprijzenbasis ({region}) is omgezet naar een andere markt of valuta, dus de prijzen zijn niet vergeleken met de gepubliceerde prijzen. Zet de basis terug naar haar eigen markt om deze controle uit te voeren",
+      "currency_differs": "De prijzen op {count} regels staan in {currency} terwijl het eenheidsprijzenboek in {book_currency} staat, dus ze zijn niet vergeleken met de gepubliceerde prijzen",
+      "currency_unknown": "De valuta van {count} regels is niet vastgelegd, dus hun prijzen zijn niet vergeleken met de gepubliceerde prijzen in {book_currency}"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "Belastingregel '{line}' berekent KDV tegen {rate} procent, wat geen tarief is dat de Turkse wet kent; KDV is 20, 10 of 1 procent",
+      "fail_superseded": "Belastingregel '{line}' berekent KDV tegen {rate} procent, een tarief dat op 10 juli 2023 is vervangen; KDV is nu 20, 10 of 1 procent",
+      "suggestion": "Zet de KDV-regel op 20 procent, of op 10 of 1 procent als de levering daarvoor in aanmerking komt, of op 0 voor een vrijgestelde levering"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een 積算-code",
+      "suggestion": "Wijs een artikelcode uit 積算基準 toe"
+    },
+    "metric_units": {
+      "fail": "Eenheid '{unit}' in post {ordinal} is geen standaardeenheid",
+      "suggestion": "Gebruik standaard metrische eenheden: m, m2, m3, kg, t, 式 enz."
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "Post {ordinal} mist een FIEBDC-3-conceptcode",
+      "suggestion": "Wijs een FIEBDC-3-code toe (bijvoorbeeld E04CM040 of 01.02.01)"
+    },
+    "valid_code": {
+      "fail": "Ongeldige FIEBDC-3-code '{code}' in post {ordinal}",
+      "suggestion": "Gebruik het alfanumerieke FIEBDC-3-formaat (bijvoorbeeld E04CM040, 01.02.01, CAP01#)"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "Post {ordinal} heeft een onvolledige APU; ontbrekende kostencomponenten: {missing}",
+      "suggestion": "Voeg de ontbrekende directe kostencomponenten (mano de obra, materiales, maquinaria) toe aan de eenheidsprijsanalyse"
+    },
+    "iva_rate_valid": {
+      "fail": "Post {ordinal} heeft een ongeldig IVA-tarief {rate}; de Mexicaanse IVA bedraagt 16, 8 (grensregio) of 0 procent",
+      "suggestion": "Stel het IVA-tarief in op 16 procent (standaard), 8 procent (grensregio) of 0 procent"
+    },
+    "subcontract_retencion": {
+      "fail": "Onderaannemingspost {ordinal} vermeldt niet of IVA/ISR-inhoudingen van toepassing zijn",
+      "suggestion": "Leg de IVA- en ISR-inhoudingen vast voor de onderaannemingsregel, of vermeld dat ze niet van toepassing zijn"
+    },
+    "cfdi_rfc_present": {
+      "missing": "De CFDI-gegevens van de uitgevende partij zijn onvolledig voor de inschrijvingsexport; ontbrekend: {missing}",
+      "invalid_rfc": "RFC '{rfc}' is geen geldige CFDI RFC (12 tekens voor een onderneming, 13 voor een natuurlijk persoon)",
+      "suggestion": "Stel de RFC, het regimen fiscal en het uso CFDI van de uitgevende partij in het projectprofiel in voor CFDI 4.0-facturering"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "Knooppunten met externe gevolgen zonder controlepoort: {nodes}",
+      "suggestion": "Voeg vóór publicatie op elk pad van een trigger-/AI-knooppunt naar een schrijfknooppunt een validatiepoort of menselijke goedkeuringspoort toe."
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "De ontwikkeling vereist een actieve geblokkeerde rekening voor toezichthouder '{regulator}'",
+      "suggestion": "Open onder Compliance → Geblokkeerde rekeningen een rekening bij een bank met een vergunning van de toezichthouder"
+    },
+    "escrow_iban_valid": {
+      "fail": "Geblokkeerde rekening {account}: IBAN '{iban}' voldoet niet aan de structuurcontrole volgens ISO 13616",
+      "suggestion": "Corrigeer het IBAN: landcode, lengte en controlegetal moeten overeenkomen met ISO 13616"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "Geblokkeerde rekening {account}: boekhoudkundig saldo {ledger} wijkt {drift} af van transactietotaal {transactions}",
+      "suggestion": "Stem de geblokkeerde rekening af en onderzoek niet-geboekte ontvangsten of ontbrekende afschrijvingen"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "Contract {contract}: de eigendomsaandelen tellen op tot {total}% (dit moet exact 100% zijn)",
+      "suggestion": "Pas de aandelen van de partijen aan zodat ze samen 100,00% vormen"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "Contract {contract}: de termijnen tellen op tot {instalments}, afwijkend van de contractwaarde {contract_value} (verschil {drift})",
+      "suggestion": "Pas het betalingsschema aan zodat de termijnbedragen samen gelijk zijn aan de contractwaarde"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "Reservering {reservation}: expires_at {expires} ligt niet in de toekomst",
+      "suggestion": "Verleng de reservering of zet deze op verlopen/geannuleerd"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "Commissieovereenkomst {agreement}: {issue}",
+      "suggestion": "Gebruik een percentage tussen 0,1% en 15%, een vast bedrag of een niet-lege staffel"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "Prijsmatrix {matrix}: vermenigvuldigingsfactor {multiplier} voor regel '{factor}' ligt buiten [-0.50, 2.00]",
+      "suggestion": "Beperk prijsaanpassingen tot -50% tot +200% om onrealistische kavelprijzen te voorkomen"
+    },
+    "escrow_release_within_progress": {
+      "fail": "Escrowrekening {account}: vrijgegeven {released} overschrijdt het plafond {cap} (gecertificeerde voortgang {progress}% van het ontvangen geld)",
+      "suggestion": "Houd verdere vrijgaven tegen tot het volgende voortgangscertificaat, of registreer het certificaat dat de voortgang verhoogt"
+    },
+    "broker_licence_default_label": "makelaarsvergunning",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "Makelaar {broker} had op {date} geen geldige {label} voor {deal}",
+      "suggestion": "Registreer een vergunning die de datum van de transactie dekt, of draag de transactie over aan een gecertificeerde makelaar"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "De {label} van makelaar {broker} loopt af op {date}, over {days} dagen",
+      "suggestion": "Verleng de vergunning voordat deze verloopt en werk het vergunningsrecord bij"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "Post {ordinal} '{description}' ({amount}) is geprijsd in het bestek, maar geen activiteit draagt hem, dus de kosten staan niet in de planning",
+      "suggestion": "Geef de post een hoeveelheid of koppel hem aan een activiteit en genereer de planning daarna opnieuw."
+    },
+    "cost_reconciliation": {
+      "fail": "De planning draagt {planned} van de {bill} van het bestek: {difference} van het geprijsde werk staat op geen enkele activiteit",
+      "suggestion": "Controleer de posten die de dekkingscontrole noemt en genereer de planning daarna opnieuw."
+    },
+    "duration_vs_norm": {
+      "fail": "Activiteit '{activity}' duurt {duration} werkdagen, terwijl de normen voor arbeid en materieel {norm} geven",
+      "suggestion": "Controleer hoeveelheid, ploeg en normuren van de post, of een met de hand gewijzigde duur."
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "Activiteit '{activity}' mist een logische relatie met een {ends} (open einde / losstaande activiteit)",
+      "both": "voorganger of opvolger",
+      "predecessor": "voorganger",
+      "successor": "opvolger",
+      "suggestion": "Koppel de activiteit aan een voorganger en een opvolger in het netwerk, of definieer haar als start- of eindmijlpaal"
+    },
+    "negative_lag": {
+      "fail": "Relatie {predecessor} -> {successor} gebruikt een negatieve vertraging ({lag} dagen), dus een vervroeging, die het kritieke pad vertekent",
+      "suggestion": "Vervang de vervroeging door een expliciete activiteit of een SS/FF-relatie, zodat de volgorde onderbouwd blijft"
+    },
+    "excessive_lag": {
+      "fail": "Relatie {predecessor} -> {successor} heeft een vertraging van {lag} dagen, boven de grens van {threshold} dagen",
+      "suggestion": "Modelleer de wachttijd als afzonderlijke activiteit (inkoop, uitharding, goedkeuring), zodat de status kan worden gevolgd en de inzet kan worden geëgaliseerd"
+    },
+    "hard_constraints": {
+      "fail": "Activiteit '{activity}' heeft een harde datumbeperking ({constraint}) die de netwerklogica overschrijft",
+      "suggestion": "Gebruik een zachte beperking (start niet eerder dan) of laat logische relaties de datum bepalen, zodat de activiteit kan verschuiven bij vertraging van voorgangers"
+    },
+    "negative_float": {
+      "fail": "Activiteit '{activity}' heeft negatieve totale speling ({float} dagen); de planning is met deze logische relaties niet haalbaar",
+      "suggestion": "Pas de werkvolgorde aan, versoepel een harde beperking of voeg een gedocumenteerd herstelplan toe om de speling weer op nul of hoger te brengen"
+    },
+    "high_float": {
+      "fail": "Activiteit '{activity}' heeft zeer veel totale speling ({float} dagen), boven de grens van {threshold} dagen",
+      "suggestion": "Controleer of een opvolgerrelatie ontbreekt; grote speling wijst vaak op een te losse koppeling aan het netwerk"
+    },
+    "missing_duration": {
+      "fail": "Activiteit '{activity}' heeft een ongeldige duur ({duration} dagen) voor een taak die geen mijlpaal is",
+      "suggestion": "Geef een positieve duur in werkdagen op, of markeer de regel als mijlpaal als het werkelijk een gebeurtenis zonder duur is"
+    },
+    "duration_on_project_week": {
+      "fail": "Activiteit '{activity}' is opgeslagen met {stored} werkdagen, geteld van maandag tot vrijdag tussen {start} en {end}; volgens de projectwerkweek {calendar} bevatten die datums {expected} werkdagen",
+      "suggestion": "Sla de datums opnieuw op om de duur volgens de projectwerkweek te berekenen, of voer de duur bewust handmatig in"
+    },
+    "dates_match_source": {
+      "fail": "{activity} eindigt {days} dagen verschoven van het einde in het geïmporteerde bestand ({source}).",
+      "suggestion": "Vergelijk de herberekende datums met het bronbestand en accepteer ze of herstel de brondatums."
+    },
+    "constraint_date_missing": {
+      "fail": "Activiteit '{activity}' heeft de beperking {constraint} maar geen beperkingsdatum, dus de beperking wordt genegeerd.",
+      "suggestion": "Voer de beperkingsdatum in of verwijder de beperking."
+    },
+    "constraint_conflict": {
+      "fail": "Activiteit '{activity}' is door {constraint} beperkt tot {date}, maar de voorgangers staan het pas {days} dagen later toe.",
+      "suggestion": "Verschuif de beperkingsdatum, verkort de keten van voorgangers of accepteer de negatieve speling."
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} is berekend op een hoeveelheid van {planned}, de begroting bevat nu {current}.",
+      "suggestion": "Sla de post opnieuw op om de duur te herberekenen, of typ een duur om die vast te zetten."
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "Tekening {sheet} staat in de tekeningenlijst, maar ontbreekt in de geüploade set",
+      "suggestion": "Upload de ontbrekende tekening of bevestig dat deze uit de uitgifte is teruggetrokken"
+    },
+    "extra": {
+      "fail": "Tekening {sheet} staat in de geüploade set, maar ontbreekt in de tekeningenlijst",
+      "suggestion": "Voeg de tekening toe aan de lijst of het uitgifteregister, of verwijder de losstaande tekening"
+    },
+    "revision_mismatch": {
+      "fail": "Tekening {sheet} heeft revisie {actual_rev}, terwijl de lijst {expected_rev} verwacht",
+      "suggestion": "Geef de verwachte revisie uit of werk de lijst bij naar de huidige revisie"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "Deze inkooporder heeft geen regels, waardoor het verplichtingsbedrag niet wordt verantwoord",
+      "suggestion": "Voeg de bestelde artikelen toe voordat u de inkooporder goedkeurt"
+    },
+    "po_line_amount": {
+      "fail": "Regel {line} heeft een totaal van {actual}, maar hoeveelheid maal eenheidsprijs is {expected}",
+      "suggestion": "Corrigeer de hoeveelheid, eenheidsprijs of het regelbedrag zodat ze op elkaar aansluiten"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "Het subtotaal is {actual}, maar de regels tellen op tot {expected}",
+      "suggestion": "Bereken het subtotaal opnieuw vanuit de huidige regels"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "Het totaal is {actual}, maar subtotaal plus belasting is {expected}",
+      "suggestion": "Bereken het totaal opnieuw zodat het gelijk is aan subtotaal plus belasting"
+    },
+    "po_no_negative_line": {
+      "fail": "Regel {line} heeft een hoeveelheid die niet positief is, of een negatieve eenheidsprijs",
+      "suggestion": "Maak voor een terugboeking een creditnota in plaats van een negatieve regel"
+    },
+    "po_currency_set": {
+      "fail": "Deze inkooporder heeft geen valuta, waardoor het bedrag niet kan worden geconsolideerd of betaald",
+      "suggestion": "Stel de valuta in, doorgaans de projectvaluta"
+    },
+    "po_vendor_assigned": {
+      "fail": "Deze inkooporder vermeldt geen leverancier",
+      "suggestion": "Selecteer de leverancier voordat u de verplichting goedkeurt"
+    },
+    "po_retention_within_bounds": {
+      "fail": "Een inhouding van {percent}% valt buiten de aannemelijke bandbreedte van 0 tot {max}%",
+      "suggestion": "Voer de inhouding in als percentage, bijvoorbeeld 5 voor vijf procent"
+    },
+    "po_delivery_after_issue": {
+      "fail": "De levering staat op {delivery}, vóór de uitgiftedatum {issue}",
+      "suggestion": "Verplaats de leverdatum naar de uitgiftedatum of later"
+    },
+    "po_line_cost_coded": {
+      "fail": "Regel {line} heeft geen WBS, kostencategorie of kostenregel en verschijnt daardoor niet in de kostenopbouw",
+      "suggestion": "Wijs een kostencode toe zodat de verplichting tegen een budget wordt gerapporteerd"
+    },
+    "invoice_within_order": {
+      "fail": "Factuur {invoice} overschrijdt het nog openstaande bedrag {remaining} op order {po} met {excess}",
+      "suggestion": "Controleer de factuur tegen de order; als het extra bedrag is overeengekomen, leg dit vóór goedkeuring vast als orderwijziging"
+    },
+    "invoice_quantity_received": {
+      "fail": "Regel {line} zou in totaal voor {invoiced} worden gefactureerd, terwijl slechts {received} is ontvangen",
+      "suggestion": "Wacht op de leverbon of bevestig de goederenontvangst voordat u deze hoeveelheid goedkeurt"
+    },
+    "invoice_value_received": {
+      "fail": "Voor order {po} zouden de facturen samen {invoiced} bedragen, maar de ontvangen goederen zijn tegen de orderprijzen slechts {received} waard",
+      "suggestion": "Wacht op de leverbon of bevestig de goederenontvangst voordat u dit bedrag goedkeurt"
+    },
+    "requisition_quantity_positive": {
+      "fail": "Regel {line} vraagt {quantity}, maar een regel in een inkoopaanvraag moet een hoeveelheid boven nul hebben",
+      "suggestion": "Voer de benodigde hoeveelheid in of verwijder de regel"
+    },
+    "requisition_source_unit": {
+      "fail": "Regel {line} staat in {unit}, maar een van de BOQ-bronnen staat in {source_unit}",
+      "suggestion": "Gebruik de eenheid van de BOQ-resource, of splits de regel zodat elke eenheid apart staat"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "De benodigd-op-datum {date} is al verstreken (vandaag is {today})",
+      "suggestion": "Stel de datum in waarop het materiaal echt op de bouwplaats nodig is"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "Leverancier {vendor} staat niet in het leveranciersregister",
+      "suggestion": "Kies de leverancier uit het leveranciersregister"
+    },
+    "requisition_vendor_active": {
+      "fail": "Leverancier {vendor} is niet actief in het leveranciersregister, dus daar kan niets besteld worden",
+      "suggestion": "Kies een actieve leverancier, of activeer deze eerst opnieuw in het leveranciersregister"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "Inkoopaanvraag {req} vermeldt geen leverancier, en een inkooporder heeft er een nodig",
+      "suggestion": "Kies de leverancier uit het leveranciersregister voordat u omzet"
+    },
+    "requisition_single_currency": {
+      "fail": "Inkoopaanvraag {req} heeft regels met prijzen in {currencies}, maar één inkooporder bevat één valuta",
+      "suggestion": "Prijs alle regels in één valuta, of splits de regels over aparte inkoopaanvragen"
+    },
+    "requisition_line_cost_line": {
+      "fail": "Regel {line} is niet gekoppeld aan een kostenregel, dus de bestelling verschijnt niet als vastgelegd tegen het budget",
+      "suggestion": "Maak de regel aan vanuit de BOQ, of koppel hem vóór het bestellen aan een kostenregel"
+    },
+    "requisition_value_band_currency": {
+      "fail": "Regel {line} is geprijsd in {currency}, maar de waardegrenzen voor goedkeuring staan in {band_currency}, dus de waarde kan de goedkeurders niet bepalen",
+      "suggestion": "Prijs de regel in de valuta van de waardegrenzen of verplaats hem naar een aparte aanvraag"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "Regel {line} heeft geen prijs en telt daarom als nul in de waarde die bepaalt wie deze aanvraag goedkeurt",
+      "suggestion": "Vul een eenheidsprijs voor de regel in voordat u indient"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "Regel {line} stelt leverancier {vendor} voor, die niet in het leveranciersregister staat",
+      "suggestion": "Kies de voorgestelde leverancier uit het leveranciersregister of wis het voorstel"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "Regel {line} stelt {vendor} voor, een leverancier die niet actief is in het leveranciersregister",
+      "suggestion": "Stel een actieve leverancier voor of laat de keuze aan de inkoper"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "De BOQ-bronnen van regel {line} stellen {count} verschillende leveranciers voor",
+      "suggestion": "Kies één leverancier voor de regel of splits de regel zodat elke leverancier een eigen regel krijgt"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "Regel {line} stelt {vendor} voor, maar de materiaalaanvraag wordt bij een andere leverancier besteld",
+      "suggestion": "Controleer of de gekozen leverancier deze regel kan leveren of bestel hem apart"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "Regel {line} is nodig op {date}, een datum die al verstreken is (vandaag is {today})",
+      "suggestion": "Vul de datum in waarop het materiaal echt op de bouwplaats nodig is"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "Regel {line} was gepland voor een activiteit die begon op {anchor}, maar de activiteit begint nu op {start}",
+      "suggestion": "Vergelijk de benodigd-op-datum van de regel met de huidige planning en pas hem zo nodig aan"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "De persoon die inkoopaanvraag {req} heeft aangemaakt, is ook de aangewezen goedkeurder nummer {step}",
+      "suggestion": "Wijs voor die stap een andere goedkeurder aan, zodat iemand anders dan de aanvrager beslist"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "Regel {line} heeft {ordered} {unit} op orders staan, meer dan de aangevraagde {requested} {unit}",
+      "suggestion": "Controleer of de extra hoeveelheid bedoeld is, of verlaag de orderregel"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "Order {order} bevat regel {line} in {unit}, wat niet naar de eenheid {line_unit} van de regel omgerekend kan worden",
+      "suggestion": "Corrigeer de eenheid op de orderregel zodat de hoeveelheid als besteld meetelt"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "Regel {line} vraagt {quantity} {unit}, maar de BOQ-bronnen ervan tellen op tot {sources} {unit}",
+      "suggestion": "Stel de hoeveelheid gelijk aan de som van de bronnen, of haal de bronnen weg die de regel niet dekt"
+    },
+    "requisition_over_allocated": {
+      "fail": "Regel {line} claimt {excess} {unit} meer dan de BOQ nodig heeft ({demand} {unit} in totaal, waarvan {covered} {unit} al is vastgelegd door andere inkoopaanvragen)",
+      "suggestion": "Verlaag de hoeveelheid, of geef op de regel een reden als de extra hoeveelheid bedoeld is"
+    },
+    "receipt_certificate_present": {
+      "fail": "Regel {line} is besteld met {required}, maar de levering bevat {delivered}",
+      "suggestion": "Voeg het certificaat toe dat de bestelling vraagt, of keur de regel af totdat de leverancier het stuurt"
+    },
+    "receipt_certificate_batch": {
+      "fail": "Certificaat {certificate} bij regel {line} hoort bij partij {certificate_batch}, maar partij {batch} is geleverd",
+      "suggestion": "Controleer het partij- of smeltnummer op het materiaal en vraag de leverancier om het certificaat van de geleverde partij"
+    },
+    "receipt_route_approved": {
+      "fail": "Goederenontvangst {receipt} bij bestelling {po} staat in de goedkeuringsroute en is nog niet goedgekeurd",
+      "suggestion": "Wacht tot de goedkeuringsroute van de goederenontvangst is afgerond voordat u de betaling vrijgeeft"
+    },
+    "receipt_inspection_closed": {
+      "fail": "De inkomende keuring van goederenontvangst {receipt} bij bestelling {po} is nog niet geslaagd",
+      "suggestion": "Rond de keuring af, of leg vast waarom het materiaal al vóór de keuring betaald mag worden"
+    },
+    "po_line_budget_line": {
+      "fail": "Regel {line} is niet geboekt op een budgetregel (kostencode en kostensoort)",
+      "suggestion": "Kies de budgetregel waarop deze regel verplicht"
+    },
+    "po_line_budget_type_known": {
+      "fail": "Regel {line} is geboekt op een budgetregel met categorie \"{category}\", die geen kostensoort is",
+      "suggestion": "Boek de regel op een budgetregel van het type arbeid, materiaal, materieel, onderaanneming of overig"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "Deze overeenkomst heeft geen werkpakketten, zodat een betalingsaanvraag nergens op kan worden gebaseerd",
+      "suggestion": "Verdeel de gecontracteerde werkzaamheden in werkpakketten voordat u de overeenkomst activeert"
+    },
+    "package_scope_described": {
+      "fail": "Werkpakket {package} heeft een naam, maar geen omschrijving van het werk dat het omvat",
+      "suggestion": "Leg vast wat het pakket omvat, zodat een latere discussie over wijzigingen een uitgangspunt heeft"
+    },
+    "agreement_value_positive": {
+      "fail": "De contractwaarde is {value}, waardoor de inhouding en de waardeverdeling geen berekeningsgrondslag hebben",
+      "suggestion": "Voer de overeengekomen contractwaarde in voordat u de overeenkomst activeert"
+    },
+    "packages_within_value": {
+      "fail": "De werkpakketten zijn {planned} waard, maar het contract bedraagt {total}",
+      "suggestion": "Prijs de pakketten opnieuw of verhoog de contractwaarde zodat de overeenkomst haar eigen werkbereik dekt"
+    },
+    "agreement_dates_ordered": {
+      "fail": "De overeenkomst eindigt op {end}, vóór de start op {start}",
+      "suggestion": "Corrigeer de start- of einddatum zodat de contractperiode vooruitloopt"
+    },
+    "agreement_currency_set": {
+      "fail": "Deze overeenkomst heeft geen valuta, waardoor betalingen eruit niet kunnen worden geconsolideerd of betaald",
+      "suggestion": "Stel de valuta in, doorgaans de projectvaluta"
+    },
+    "retention_within_bounds": {
+      "fail": "Een inhouding van {percent}% valt buiten de aannemelijke bandbreedte van 0 tot {max}%",
+      "suggestion": "Voer de inhouding in als percentage van elke betaling, niet als bedrag"
+    },
+    "insurance_valid_at_start": {
+      "fail": "De verzekering van de onderaannemer is verlopen op {expiry}, vóór de start van het werk op {reference}",
+      "suggestion": "Vraag een geldig verzekeringsbewijs op voordat u de onderaannemer tot de bouwplaats toelaat"
+    },
+    "unlinked_contract_twin": {
+      "fail": "Onderaannemingsovereenkomst {agreement} en contract {contract} lijken dezelfde onderaanneming te betreffen, waardoor deze financieel dubbel kan worden geteld",
+      "suggestion": "Koppel ze als het dezelfde onderaanneming betreft, of markeer ze als verschillend"
+    },
+    "contact_linked": {
+      "fail": "Contactpersoon {contact} is niet gekoppeld aan de contactenlijst, waardoor dezelfde persoon dubbel kan worden opgeslagen",
+      "suggestion": "Voeg een e-mailadres toe aan de contactpersoon zodat deze met de lijst kan worden gekoppeld"
+    },
+    "change_owner_linked": {
+      "fail": "Subcontractwijziging {code} is back-to-back maar noemt geen meer- of minderwerk of wijzigingsopdracht van de opdrachtgever",
+      "suggestion": "Koppel de wijziging van de opdrachtgever die wordt doorgegeven of verwijder de back-to-back-markering"
+    },
+    "change_amount_set": {
+      "fail": "Subcontractwijziging {code} heeft geen bedrag",
+      "suggestion": "Voer de overeengekomen prijs van de wijziging in, negatief voor minderwerk"
+    },
+    "change_within_owner_value": {
+      "fail": "De subcontractwijzigingen voor {code} bedragen samen {sub_total}, meer dan de waarde van de wijziging van de opdrachtgever {owner_value}",
+      "suggestion": "Controleer de prijzen van de onderaannemer of verhaal het verschil op de opdrachtgever voordat u goedkeurt"
+    },
+    "change_owner_approved": {
+      "fail": "Onderaannemingswijziging {code} is back-to-back, maar de wijziging van de opdrachtgever is nog niet goedgekeurd (status: {status})",
+      "suggestion": "Wacht tot de opdrachtgever de wijziging goedkeurt voordat u de onderaannemingswijziging goedkeurt"
+    },
+    "change_time_within_owner": {
+      "fail": "De tijdseffecten van onderaannemers voor {code} bedragen samen {sub_days} dagen, meer dan de {owner_days} dagen die de opdrachtgever toekende",
+      "suggestion": "Controleer de tijdsclaims van de onderaannemers of vraag de opdrachtgever om een gelijkwaardige verlenging"
+    },
+    "pay_app_over_complete": {
+      "fail": "Regel {line} bereikt na deze periode {percent}% van de geplande waarde ({completed} van {scheduled})",
+      "suggestion": "Verlaag het bedrag van deze periode of leg de reden vast voor facturering boven de geplande waarde"
+    },
+    "pay_app_line_negative": {
+      "fail": "Regel {line} zou tot nu toe {completed} bedragen, dus minder dan nul"
+    },
+    "pay_app_within_agreement": {
+      "fail": "De betalingsaanvragen bedragen samen {billed}, meer dan de overeenkomstwaarde plus goedgekeurde meerwerken van {limit}"
+    },
+    "pay_app_correct": {
+      "suggestion": "Corrigeer de bedragen van deze betalingsaanvraag of verhoog de overeenkomstwaarde via goedgekeurd meerwerk"
+    },
+    "required_documents": {
+      "fail": "Vereist document: {document} ({state})",
+      "suggestion": "Voeg het document, ondertekend en geldig, toe aan de onderaannemingsovereenkomst",
+      "states": {
+        "missing": "ontbreekt",
+        "unsigned": "niet ondertekend",
+        "expired": "verlopen"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "Algemene voorwaarden",
+      "safety_agreement": "Veiligheidsovereenkomst",
+      "safety_plan": "Veiligheidsplan",
+      "insurance": "Verzekering",
+      "method_statement": "Werkmethode",
+      "other": "Overig document"
+    },
+    "levies_reconcile": {
+      "fail": "Werkwaarde min heffingen en inhouding komt op {expected}, maar het te betalen bedrag is {payable}",
+      "suggestion": "Herbereken de staat uit de voorwaarden van het onderaannemingscontract in plaats van bedragen met de hand te wijzigen."
+    },
+    "payment_discount_reconciles": {
+      "fail": "De betalingskorting is {discount}, maar het afgesproken percentage van het te betalen bedrag geeft {expected}",
+      "suggestion": "Herbereken de korting uit het afgesproken percentage en het te betalen bedrag."
+    },
+    "agreement_budget_line": {
+      "fail": "De overeenkomst is niet geboekt op een budgetregel met een bekende kostensoort",
+      "suggestion": "Kies de budgetregel waarop deze onderaanneming verplicht"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "Dit goedkeuringsstuk vermeldt geen beoordelaar, zodat niemand verantwoordelijk is voor de afhandeling",
+      "suggestion": "Wijs vóór indiening de beoordelaar aan die moet reageren"
+    },
+    "required_date_present": {
+      "fail": "Dit goedkeuringsstuk heeft geen vereiste afhandeldatum en kan daardoor nooit als te laat worden gerapporteerd",
+      "suggestion": "Stel de uiterste beoordelingsdatum vast op basis van het werk dat dit stuk moet vrijgeven"
+    },
+    "required_date_after_submitted": {
+      "fail": "De beoordeling is vereist op {required}, vóór de indiening op {submitted}",
+      "suggestion": "Verplaats de vereiste datum naar een werkdag na indiening"
+    },
+    "review_window_sufficient": {
+      "fail": "De beoordelaar heeft {days} dagen, minder dan de gebruikelijke {minimum} dagen voor beoordeling",
+      "suggestion": "Houd de gebruikelijke beoordelingstermijn aan, of spreek vooraf een kortere termijn af met de beoordelaar"
+    },
+    "spec_section_present": {
+      "fail": "Dit goedkeuringsstuk vermeldt geen bestekonderdeel, waardoor het register het niet kan indelen",
+      "suggestion": "Vermeld het bestekonderdeel waarop dit goedkeuringsstuk betrekking heeft"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "Dezelfde persoon ({person}) is zowel beoordelaar als goedkeurder; er is dus geen onafhankelijke tweede controle",
+      "suggestion": "Wijs een andere goedkeurder aan dan de beoordelaar"
+    },
+    "linked_scope_present": {
+      "fail": "Dit goedkeuringsstuk is niet gekoppeld aan een werkpost en wordt daardoor niet bij een werkpakket opgeteld",
+      "suggestion": "Koppel de hoeveelhedenstaatposten waarop dit stuk betrekking heeft"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "Dit verzoek heeft geen werkomschrijving en geen beschrijving, zodat een leverancier niets kan prijzen",
+      "suggestion": "Beschrijf het werk vóór publicatie, zodat de ontvangen offertes vergelijkbaar zijn"
+    },
+    "deadline_present": {
+      "fail": "Dit verzoek vermeldt geen indieningsdeadline, waardoor de inschrijving nooit sluit",
+      "suggestion": "Stel de datum en het tijdstip vast waarop offertes uiterlijk binnen moeten zijn"
+    },
+    "deadline_parseable": {
+      "fail": "De indieningsdeadline {value} is geen herkenbare datum; elke offerte zal worden geweigerd",
+      "suggestion": "Voer de deadline in als datum, bijvoorbeeld 2026-08-31"
+    },
+    "deadline_in_future": {
+      "fail": "De indieningsdeadline {deadline} is op {today} al verstreken, zodat het verzoek bij publicatie al gesloten is",
+      "suggestion": "Verplaats de deadline vóór publicatie naar een toekomstige datum"
+    },
+    "has_recipients": {
+      "fail": "Dit verzoek is aan geen leverancier gericht, zodat publicatie niemand op de hoogte brengt",
+      "suggestion": "Voeg de leveranciers toe aan wie dit verzoek wordt verzonden"
+    },
+    "currency_set": {
+      "fail": "Dit verzoek vermeldt geen valuta, waardoor offertes niet onderling kunnen worden gerangschikt",
+      "suggestion": "Stel de valuta vast waarin de offertes moeten worden uitgebracht"
+    },
+    "bid_currency_matches": {
+      "fail": "Offerte {bid} is geprijsd in {bid_currency}, maar het verzoek gebruikt {rfq_currency}",
+      "suggestion": "Vraag een nieuwe offerte in de gevraagde valuta, of leg de overeengekomen omrekening vast"
+    },
+    "bid_amounts_parseable": {
+      "fail": "Offerte {bid} heeft een bedrag van {value}; dit is geen getal dat kan worden gerangschikt",
+      "suggestion": "Corrigeer het offertebedrag vóór gunning"
+    },
+    "bids_still_valid": {
+      "fail": "Offerte {bid} is verlopen op {expired} en vandaag is {today}; de prijs is niet langer bindend",
+      "suggestion": "Vraag de inschrijver de prijs te bevestigen vóór gunning"
+    },
+    "award_has_competition": {
+      "fail": "Deze gunning is gebaseerd op {count} offertes, minder dan de {minimum} die voor een concurrerende vergelijking nodig zijn",
+      "suggestion": "Leg vast waarom een enkelvoudige gunning gerechtvaardigd is, of nodig meer inschrijvers uit"
+    }
+  },
+  "errors": {
+    "resource_not_found": "Middel niet gevonden",
+    "project_not_found": "Project niet gevonden",
+    "vendor_not_found": "Leverancier niet gevonden",
+    "template_not_found": "Sjabloon niet gevonden",
+    "position_not_found": "Post niet gevonden",
+    "boq_not_found": "Hoeveelhedenstaat niet gevonden",
+    "session_not_found": "Sessie niet gevonden",
+    "document_not_found": "Document niet gevonden",
+    "documents_batch_delete_referenced": "Records elders verwijzen nog naar documenten in deze batch. Controleer welke koppelingen bij verwijdering worden verbroken en bevestig met acknowledge_references.",
+    "invitation_not_found": "Uitnodiging niet gevonden",
+    "agreement_not_found": "Overeenkomst niet gevonden",
+    "rejection_not_found": "Afwijzing niet gevonden",
+    "claim_not_found": "Voortgangsdeclaratie niet gevonden",
+    "gaeb_x89_final_account_unsupported": "Een eindafrekening of gedeeltelijke eindafrekening kan nog niet als GAEB X89 worden geëxporteerd. Daarvoor moet het cumulatieve werk minus eerdere betalingen worden gefactureerd, terwijl een declaratie alleen een termijnfactuur voor één periode oplevert. Exporteer de declaratie als termijnfactuur.",
+    "xpwe_native_file_refused": "Dit is het eigen projectbestand van een calculatieprogramma en kan alleen door dat programma worden geopend. Exporteer de raming vanuit uw calculatieprogramma als XPWE en upload het .xpwe-bestand.",
+    "xpwe_unreadable": "Dit bestand kan niet als XPWE worden gelezen. Het is mogelijk beschadigd of van een ander type. Exporteer de begroting opnieuw als XPWE en upload het .xpwe-bestand.",
+    "plot_not_found": "Kavel niet gevonden",
+    "survey_not_found": "Dronemeting niet gevonden",
+    "diary_video_not_found": "Dagboekvideo niet gevonden",
+    "diary_photo_not_found": "Dagboekfoto niet gevonden",
+    "bidder_not_found": "Inschrijver niet gevonden",
+    "webhook_not_found": "Webhook niet gevonden",
+    "submission_not_found": "Indiening niet gevonden",
+    "measurement_not_found": "Bouwplaatsmeting niet gevonden",
+    "salescontract_not_found": "Verkoopcontract niet gevonden",
+    "prompt_not_found": "Promptsjabloon niet gevonden",
+    "prequalification_not_found": "Prekwalificatie niet gevonden",
+    "purchase_requisition_not_found": "Inkoopaanvraag niet gevonden",
+    "purchase_order_not_found": "Inkooporder niet gevonden",
+    "group_not_found": "Groep niet gevonden",
+    "final_account_not_found": "Eindafrekening niet gevonden",
+    "estimate_job_not_found": "Ramingstaak niet gevonden",
+    "escrow_not_found": "Transactie op geblokkeerde rekening niet gevonden",
+    "commission_accrual_not_found": "Commissieopbouw niet gevonden",
+    "baseline_not_found": "Basisplanning niet gevonden",
+    "fx_rate_set_locked": "De ECB-koersen voor {date} zijn vergrendeld en zijn bij deze vernieuwing niet overschreven. Ontgrendel eerst deze koersset als de nieuwe publicatie moet worden overgenomen.",
+    "boq_locked": "De hoeveelhedenstaat is vergrendeld en kan niet worden gewijzigd. Maak een revisie om wijzigingen door te voeren.",
+    "boq_link_owner_locked": "Code '{code}' is vastgelegd door een regel in de vergrendelde hoeveelhedenstaat '{bill}'; een koppeling zou die staat wijzigen. Ontgrendel eerst die hoeveelhedenstaat of voer de regel onder een nieuwe code in.",
+    "boq_budget_nothing_budgetable": "Geen begrotbare posten gevonden in de bestekstaat.",
+    "boq_fix_position_id_required": "position_id is vereist voor deze correctie",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' moet een niet-lege lijst zijn",
+    "boq_budget_requires_lock": "De bestekstaat moet vergrendeld zijn voordat een budget wordt gemaakt. Vergrendel eerst de raming.",
+    "boq_not_locked": "De bestekstaat is niet vergrendeld.",
+    "boq_fix_unit_required": "Een niet-lege parameter 'unit' is vereist",
+    "project_access_denied": "U hebt geen toegang tot dit project",
+    "boq_costmodel_budget_failed": "Kon de budgetregels van het kostenmodel niet aanmaken. De module voor het kostenmodel is mogelijk niet beschikbaar.",
+    "boq_unlock_role": "Alleen een beheerder of manager kan een bestekstaat ontgrendelen.",
+    "boq_bulk_all_failed": "Alle {count} items zijn bij de validatie mislukt. Eerste fout: {error}",
+    "boq_position_not_in_boq": "Post {position_id} niet gevonden in bestekstaat {boq_id}",
+    "boq_already_locked": "De bestekstaat is al vergrendeld.",
+    "boq_budget_failed": "Kon de budgetregels niet aanmaken. De financiënmodule is mogelijk niet beschikbaar.",
+    "boq_bulk_items_required": "De lijst 'items' is vereist en mag niet leeg zijn",
+    "boq_classification_unavailable": "Classificatieservice niet beschikbaar",
+    "boq_budget_no_positions": "De bestekstaat heeft geen posten: niets om te begroten.",
+    "boq_fix_unit_rate_required": "Een niet-negatieve parameter 'unit_rate' is vereist",
+    "levy_code_taken": "Er staat al een heffing met deze code in de catalogus.",
+    "role_required": "Deze actie vereist de rol {role} of hoger"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "Regel {line} in de hoeveelhedenstaat van deze wijziging heeft geen herkomst: noch een regel in de contractwaardeverdeling, noch een ramingspost",
+      "suggestion": "Vermeld de contractregel waarop de wijziging betrekking heeft, of de ramingspost waaruit het werk is overgenomen, zodat het bedrag kan worden onderbouwd"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "De raming op dit verzoek bedraagt {estimate}, maar de geprijsde hoeveelhedenstaat telt op tot {priced}",
+      "suggestion": "Neem het geprijsde totaal over op het verzoek of corrigeer de hoeveelhedenstaat, zodat er één eenduidig bedrag is"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "Regel {line} is gemarkeerd als vervallen werk, maar heeft een positieve hoeveelheid {quantity}; vervallen werk wordt als negatieve hoeveelheid van het contract afgetrokken",
+      "added_negative": "Regel {line} is gemarkeerd als toegevoegd werk, maar heeft een negatieve hoeveelheid {quantity}; werk dat van het contract afgaat is vervallen, niet toegevoegd",
+      "removed_needs_contract_line": "Regel {line} is gemarkeerd als vervallen werk, maar verwijst niet naar een contractwaardeverdelingsregel; er is dus geen gecontracteerde post om te laten vervallen",
+      "modified_needs_contract_line": "Regel {line} is gemarkeerd als gewijzigd werk, maar verwijst niet naar een contractwaardeverdelingsregel; er is dus geen gecontracteerde post om te wijzigen",
+      "suggestion": "Corrigeer het wijzigingstype of de hoeveelheid in de herkomstregistratie van de regel, of vermeld de betreffende contractregel"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "Deze casus heeft nog geen stappen; de lezer kan daarom niets volgen.",
+      "suggestion": "Voeg minimaal één stap toe met het te openen scherm en de uit te voeren handeling."
+    },
+    "step_titled": {
+      "fail": "Bij {count} stap(pen) ontbreekt een titel of een te openen scherm.",
+      "suggestion": "Geef elke stap een korte titel en kies het bijbehorende scherm."
+    },
+    "step_purpose": {
+      "fail": "{count} van {total} stap(pen) leggen niet uit waarom ze belangrijk zijn, waardoor de casus een kliklijst wordt in plaats van een uitleg.",
+      "suggestion": "Voeg per stap één zin toe over het doel; juist die informatie heeft een nieuwe gebruiker nodig."
+    },
+    "distinct_screens": {
+      "fail": "{count} stap(pen) openen hetzelfde scherm als de voorgaande stap; de lezer ziet geen verandering en kan de stappen niet onderscheiden.",
+      "suggestion": "Voeg ze samen tot één stap, of laat de tweede stap het scherm openen waar het werk werkelijk verdergaat."
+    },
+    "duration_plausible": {
+      "fail": "Deze casus noemt {minutes} minuten voor {steps} stappen. Een lezer die dat tempo niet kan bijhouden, verliest vertrouwen in de overige tijdsinschattingen.",
+      "suggestion": "Verhoog de geschatte duur tot minimaal {minimum} minuten of schrap enkele stappen."
+    },
+    "described": {
+      "fail": "Deze casus heeft geen samenvatting; de lijst toont daarom alleen een titel.",
+      "suggestion": "Voeg één zin toe over wat de lezer aan het einde heeft bereikt."
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "De raming noemt niet de contractvorm waarop de prijzen zijn gebaseerd",
+      "suggestion": "Leg de contractvorm vast. Bouwplaatskosten, risico en betalingsvoorwaarden worden per contractvorm anders geprijsd; zonder die informatie zegt het bedrag weinig"
+    },
+    "payment_regime_declared": {
+      "fail": "Het betalingsmechanisme is onvolledig: {missing} is niet vastgelegd",
+      "suggestion": "Leg beide datums vast. Een bouwcontract dat geen van beide vastlegt, is er niet van vrijgesteld: de Scheme for Construction Contracts vult ze aan. De betalingsvoorwaarden volgen dan uit een wettelijke regeling in plaats van uit de ondertekende overeenkomst"
+    },
+    "retention_declared": {
+      "fail": "De raming vermeldt niet welke inhouding van toepassing is",
+      "suggestion": "Leg het inhoudingspercentage en de vrijgavevoorwaarden vast, of vermeld dat geen inhouding geldt. Ingehouden geld is al door de aannemer verdiend maar nog niet opneembaar; een raming die dit weglaat, verzwijgt de behoefte aan werkkapitaal"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "De verantwoordelijken volgens CDM 2015 zijn niet vastgelegd: {missing} ontbreekt",
+      "suggestion": "Leg de aanstellingen vast. Als meer dan één aannemer aan het project werkt, moet de opdrachtgever schriftelijk een principal designer en principal contractor aanstellen; anders draagt de opdrachtgever die verantwoordelijkheden zelf"
+    },
+    "hrb_regime_declared": {
+      "fail": "De vraag of dit een gebouw met verhoogd risico is, is niet opgelost: {reason}",
+      "unanswered": "de raming vermeldt niet of dit een gebouw met verhoogd risico is",
+      "disagrees": "volgens de raming is de classificatie verhoogd risico {declared}, maar de eigen afmetingen leiden tot {derived}",
+      "suggestion": "Een gebouw heeft verhoogd risico wanneer het minimaal 18 m hoog is of minimaal 7 bouwlagen heeft EN ten minste twee wooneenheden bevat. Beide delen tellen: een hoog gebouw zonder woningen valt hier niet onder; het toch zo behandelen leidt tot een onnodig gateway-goedkeuringstraject"
+    },
+    "vat_treatment_declared": {
+      "fail": "De raming vermeldt niet hoe de btw wordt behandeld",
+      "suggestion": "Leg de behandeling vast: het standaardtarief, een verlaagd of nultarief voor kwalificerend werk, of binnenlandse btw-verlegging als de levering daaronder valt. Verlegging verschuift de btw naar de klant en verandert wat de aannemer mag factureren"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "Het project vermeldt geen land, waardoor prijsbasis, belastingtarief en werkkalender niet kunnen worden bepaald",
+      "suggestion": "Stel het land in bij de projectinstellingen. Het land bepaalt welk regiopakket, welke belasting en welke kalender bij de bedragen horen"
+    },
+    "currency_set": {
+      "fail": "Het project vermeldt geen valuta, waardoor hoeveelhedenstaten, opslagen en contracten niet kunnen worden opgeteld",
+      "suggestion": "Kies de projectvaluta in de instellingen. Elke hoeveelhedenstaat en elk contract wordt daarin geprijsd en elk totaal wordt daarin gelezen"
+    },
+    "currency_matches_bill": {
+      "fail": "Het project is geprijsd in {project_currency}, maar regels van deze hoeveelhedenstaat gebruiken {bill_currencies}",
+      "suggestion": "Reken de regels met een vermelde koers om naar de projectvaluta, of leg de wisselkoers op het project vast, zodat het totaal één bedrag vormt"
+    },
+    "priced_bill_present": {
+      "fail": "Het project heeft geen hoeveelhedenstaat met posten, waardoor er geen basis is voor een raming",
+      "suggestion": "Maak een hoeveelhedenstaat en voeg posten toe, of importeer er een uit een CAD-model, spreadsheet of uitwisselingsbestand"
+    },
+    "bill_base_date_set": {
+      "fail": "Hoeveelhedenstaat \"{bill}\" vermeldt niet de basisdatum waarop de prijzen gelden",
+      "suggestion": "Leg de basisdatum vast. Zonder die datum kunnen prijzen niet worden geïndexeerd, belast tegen het bijbehorende tarief of vergeleken met een andere raming"
+    },
+    "classification_standard_set": {
+      "fail": "Het project heeft geen classificatiestandaard, waardoor de codes van de posten niet kunnen worden gecontroleerd",
+      "suggestion": "Kies de classificatiestandaard waarmee het project is gecodeerd. Die bepaalt ook welke nationale regelsets bij validatie worden uitgevoerd"
+    },
+    "planned_dates_set": {
+      "both_missing": "Het project heeft noch een geplande startdatum, noch een geplande einddatum",
+      "start_missing": "Het project heeft een geplande einddatum, maar geen geplande startdatum",
+      "end_missing": "Het project heeft een geplande startdatum, maar geen geplande einddatum",
+      "unreadable": "De geplande datum \"{value}\" is niet als datum te lezen",
+      "suggestion": "Voer de geplande start- en einddatum in als datums. Tijdsgebonden kosten, prijsstijgingen en de planning worden over die periode berekend"
+    },
+    "planned_dates_ordered": {
+      "fail": "Het project begint volgens planning op {start} en eindigt op {end}, dus vóór de start",
+      "suggestion": "Wissel de geplande datums om of corrigeer ze, zodat de start vóór het einde ligt"
+    },
+    "client_recorded": {
+      "fail": "Het project vermeldt geen klant en geen enkel contract noemt een opdrachtgever",
+      "suggestion": "Leg de klant op het project vast of voeg de opdrachtgever als contractpartij toe, zodat de raming een geadresseerde heeft"
+    },
+    "procurement_started": {
+      "fail": "Het project bevindt zich in fase {phase}, maar heeft geen contract en geen aanbestedingspakket",
+      "suggestion": "Maak een aanbestedingspakket vanuit de hoeveelhedenstaat, leg het contract vast of zet de fase terug naar de ramingsfase waarin het project werkelijk zit"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "Post {ordinal}: de middelenregels bieden geen basis voor de prijs; de eenheidsprijs is daarom niet opnieuw uit die regels afgeleid",
+      "fallback_allowance": "Post {ordinal}: de middelenregels zijn een geschatte verdeling van een reservering en bevatten de totale posthoeveelheid; de eenheidsprijs is daarom niet opnieuw uit die regels afgeleid",
+      "assumed_norm": "Post {ordinal}: de middelenregels bevatten verbruiksnormen die de catalogus nooit vermeldde; de eenheidsprijs is daarom niet opnieuw uit die regels afgeleid",
+      "norm_collapsed": "Post {ordinal}: de middelenregels zijn hun catalogusnorm kwijt en bevatten in plaats daarvan de totale posthoeveelheid; de eenheidsprijs is daarom niet opnieuw uit die regels afgeleid",
+      "whole_position_quantities": "Post {ordinal}: de middelenregels bevatten hoeveelheden voor de hele post in plaats van verbruiksnormen per eenheid; de eenheidsprijs is daarom niet opnieuw uit die regels afgeleid",
+      "suggestion": "Controleer de prijsopbouw: leid de post via de beoordeling van de middelennormen opnieuw af uit de cataloguspost, of corrigeer de regels handmatig"
+    },
+    "aligned_rate_kept": {
+      "fail": "Post {ordinal}: de resourceprijzen zijn gelijkgetrokken met de prijslijst, maar de eenheidsprijs is behouden omdat de resourceregels hem niet opnieuw kunnen afleiden",
+      "suggestion": "Controleer de resourceregels van de post en stel de eenheidsprijs handmatig in, of herstel de opbouw en herbereken de prijzen."
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "Post {ordinal} verwijst niet naar een KNR-catalogustabel",
+      "suggestion": "Vermeld in de podstawa de catalogustabel waaruit de normen komen, bijvoorbeeld KNR 2-02 0201-01, of noteer kalkulacja indywidualna voor een eigen calculatie"
+    },
+    "knr_reference_recognised": {
+      "fail": "Verwijzing '{code}' in post {ordinal} vermeldt geen KNR-catalogusfamilie",
+      "suggestion": "Begin de verwijzing met de catalogusfamilie, zoals KNR, KNNR, KNR-W of KSNR, of markeer de regel als kalkulacja indywidualna"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "Eigenschapsvoorwaarden moeten elke eigenschap noemen met de waarde die nodig is.",
+    "unknown_operator": "De voorwaarde voor \"{prop}\" gebruikt een vergelijking die deze versie niet kent. Kies er een uit de lijst.",
+    "value_not_allowed": "De voorwaarde voor \"{prop}\" controleert of de eigenschap leeg is en neemt geen waarde aan.",
+    "value_required": "De voorwaarde voor \"{prop}\" heeft een waarde nodig.",
+    "value_too_long": "De waarde van de voorwaarde voor \"{prop}\" is te lang, maximaal 500 tekens.",
+    "value_not_number": "De voorwaarde voor \"{prop}\" vergelijkt getallen, en \"{value}\" is geen getal. Voer een getal in, indien nodig met een eenheid zoals mm, m, m2, m3 of kg.",
+    "group_not_found": "De opgeslagen groep of Smart View waaruit deze regel zijn elementen haalt, staat niet in dit project. Kies een andere of maak het veld leeg."
+  },
+  "bim_versions": {
+    "parent_not_found": "Het model waarvan deze upload een nieuwe versie moet zijn, staat niet in dit project. Kies een ander model of upload het als los model.",
+    "parent_not_ready": "\"{name}\" is nog niet klaar met importeren en kan daarom nog geen nieuwe versie krijgen. Wacht tot het klaar is of upload dit bestand als los model.",
+    "parent_superseded": "\"{name}\" heeft al een nieuwere versie, {version}. Upload dit bestand in plaats daarvan als nieuwe versie van de nieuwste."
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "Contract {code} is {amount} waard, maar heeft geen bestekregels, dus het bedrag staat op geen enkele kostenregel.",
+      "suggestion": "Geef het contract een rekening in de kostenbewaking of voeg de bestekregels toe."
+    },
+    "contract_sum_differs": {
+      "fail": "Contract {code} is {total} waard, maar de bestekregels tellen op tot {lines} ({difference} verschil).",
+      "suggestion": "Corrigeer de contractwaarde of de bestekregels zodat ze overeenkomen."
+    },
+    "change_without_agreed_amount": {
+      "fail": "Meerwerk {code} is goedgekeurd zonder overeengekomen bedrag.",
+      "suggestion": "Leg het met de aannemer overeengekomen bedrag vast voordat het meerwerk wordt goedgekeurd."
+    },
+    "change_without_approval_date": {
+      "fail": "Meerwerk {code} is goedgekeurd zonder goedkeuringsdatum.",
+      "suggestion": "Leg vast wanneer het meerwerk is goedgekeurd."
+    },
+    "billed_before_approval": {
+      "fail": "Er is {amount} gefactureerd op contract {contract} voor meerwerk {code}, dat de status {status} heeft en niet is goedgekeurd.",
+      "suggestion": "Keur het meerwerk eerst goed, of haal de facturering van het termijnstaat af."
+    },
+    "contract_over_target": {
+      "fail": "Contract {code} legt {committed} vast, {difference} boven de {target} van het bestek waaruit het is gegund (meer dan {tolerance} %).",
+      "suggestion": "Controleer de gunning en het meerwerk aan de hand van het bestek en leg vast waarom het werk meer kost."
+    },
+    "account_over_plan": {
+      "fail": "Rekening {code} draagt {committed} aan verplichtingen, {difference} boven de raming van {planned} (meer dan {tolerance} %).",
+      "suggestion": "Controleer de verplichtingen op deze rekening of werk de raming bij met een reden."
+    },
+    "quantity_overrun": {
+      "fail": "Regel {code} van contract {contract} is opgemeten op {measured} {unit} tegen {contracted} {unit} contractueel, {over} % te veel (toegestaan {tolerance} %).",
+      "suggestion": "Controleer de opmeting, of spreek de extra hoeveelheid af als meerwerk."
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "Contract {code} is opgemeten op {measured}, {difference} boven de waarde met goedgekeurd meerwerk van {committed}.",
+      "suggestion": "Keur het meerwerk goed dat de extra werkzaamheden dekt, of controleer de opmeting."
+    },
+    "invoice_without_contract": {
+      "fail": "Leveranciersfactuur {number} van {amount} hoort bij geen enkel contract of bestelling.",
+      "suggestion": "Koppel de regels aan een contract, of boek de factuur als directe kosten op één rekening."
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "Factuur {number} op contract {contract} vermeldt {net} tot nu toe, minder dan de {previous} van de voorgaande factuur {previous_number}, terwijl het contract cumulatief gefactureerd wordt.",
+      "suggestion": "Als de factuur alleen het nieuwe werk factureert, wordt het contract incrementeel gefactureerd; als ze het totaal verlaagt, voer haar dan in als creditnota."
+    },
+    "invoice_after_final": {
+      "fail": "Factuur {number} op contract {contract} volgt op de eindfactuur {final}.",
+      "suggestion": "Voer later werk in als regiewerk of creditnota, of markeer de juiste factuur als eindfactuur."
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "Factuur {number} op contract {contract} is opgemaakt uit een claim en factureert één periode, maar het contract wordt cumulatief gefactureerd.",
+      "suggestion": "Gebruik één factureringswijze per contract: zet het contract op incrementele facturatie, of voer in plaats daarvan de cumulatieve facturen van de aannemer in."
+    },
+    "release_differs": {
+      "fail": "De vrijgave die voor factuur {number} op contract {contract} is bevestigd, is {stored}, maar de voorwaarden van het contract geven vandaag {computed}.",
+      "suggestion": "Controleer wat er na de vrijgave is gewijzigd (voorwaarden, factuurbedragen, inhoudingen), heropen de vrijgave en bevestig haar opnieuw."
+    },
+    "rounding_out_of_range": {
+      "fail": "Factuur {number} is afgerond met {rounding}, buiten de afgesproken afrondingsstap van {step}.",
+      "suggestion": "Afronden verlaagt een vrijgave met minder dan één stap; zet afronding aan in de betalingsvoorwaarden of heropen de vrijgave."
+    },
+    "final_retention_without_warranty": {
+      "fail": "De eindfactuur {number} op contract {contract} houdt {amount} retentie in, maar er is geen garantieretentie afgesproken.",
+      "suggestion": "Spreek garantieretentie af in de betalingsvoorwaarden, of heropen de vrijgave zodat alle retentie met de eindfactuur wordt betaald."
+    },
+    "posting_exceeds_held": {
+      "fail": "Op contract {contract} is meer retentie terugbetaald dan er wordt ingehouden: {amount} te veel.",
+      "suggestion": "Boek de te hoge retentieboeking terug en boek het bedrag dat werkelijk is ingehouden."
+    },
+    "posting_before_event": {
+      "fail": "{amount} retentie op contract {contract} is op {posted} terugbetaald, vóór de vrijgavegebeurtenis die op {due} verviel.",
+      "suggestion": "Controleer de datum van de vrijgavegebeurtenis, of boek de vrijgave zodra de gebeurtenis heeft plaatsgevonden."
+    },
+    "posting_without_event_date": {
+      "fail": "{amount} retentie op contract {contract} is terugbetaald, maar de datum van de vrijgavegebeurtenis is niet vastgelegd.",
+      "suggestion": "Leg de datum vast waarop de vrijgavegebeurtenis is bereikt, zodat de betaling daartegen gecontroleerd kan worden."
+    },
+    "retention_still_held": {
+      "fail": "Contract {contract} is opgeleverd en houdt nog {amount} retentie in.",
+      "suggestion": "Geef de retentie vrij bij haar gebeurtenis in het retentieregister, of houd haar in voor de garantieperiode."
+    },
+    "discount_not_agreed": {
+      "fail": "De vrijgave van factuur {number} op contract {contract} past een korting voor vroegtijdige betaling van {amount} toe, maar het contract staat dat niet toe.",
+      "suggestion": "Zet de korting voor vroegtijdige betaling aan in de betalingsvoorwaarden, of heropen de vrijgave zonder korting."
+    },
+    "discount_after_deadline": {
+      "fail": "Op factuur {number} is een korting van {amount} ingehouden, maar de betaling op {paid_on} kwam na de kortingsdatum {until}.",
+      "suggestion": "Betaal ook het kortingsbedrag, of leg vast waarom de aannemer de late korting heeft geaccepteerd."
+    },
+    "invoiced_over_measured": {
+      "fail": "Contract {contract} is gefactureerd voor {invoiced}, {difference} meer dan de {measured} die is opgemeten (hoeveelheid maal tarief).",
+      "suggestion": "Controleer de opmeting voordat u meer geld vrijgeeft, of houd het verschil in bij de volgende vrijgave."
+    },
+    "invoiced_over_contract": {
+      "fail": "Contract {contract} is gefactureerd voor {invoiced}, {difference} meer dan de contractwaarde van {value}, en er is niets opgemeten.",
+      "suggestion": "Registreer de opmeting of het meerwerk dat het extra bedrag dekt voordat u meer vrijgeeft."
+    },
+    "reverse_charge_with_vat": {
+      "fail": "Factuur {number} is verlegd, maar bevat {vat} btw.",
+      "suggestion": "Een verlegde factuur bevat geen btw; corrigeer het btw-bedrag of de btw-categorie van de regels."
+    },
+    "line_without_vat_rate": {
+      "fail": "Factuur {number} bevat btw, maar {count} van de regels vermelden geen btw-tarief.",
+      "suggestion": "Vul op elke regel het btw-tarief in, zodat inhoudingen en exports de juiste belasting gebruiken."
+    },
+    "duplicate_number": {
+      "fail": "Factuurnummer {number} van dezelfde aannemer is {count} keer ingevoerd.",
+      "suggestion": "Annuleer de kopie, of corrigeer het factuurnummer als het om verschillende facturen gaat."
+    },
+    "possible_duplicate": {
+      "fail": "Factuur {number} heeft dezelfde aannemer, hetzelfde bedrag ({amount}) en dezelfde datum ({on}) als factuur {other}.",
+      "suggestion": "Controleer dat het niet dezelfde factuur is die onder een ander nummer dubbel is ingevoerd."
+    },
+    "certificate_missing": {
+      "fail": "Factuur {number} bij contract {contract}: de begunstigde beschikt op {on} niet over een geldig bewijs ({certificate}), dat {reference} vereist voordat de betaling wordt vrijgegeven.",
+      "suggestion": "Leg het bewijs vast in het onderaannemersdossier van de begunstigde, of houd de betaling aan totdat het wordt getoond."
+    },
+    "split_payment_annotation_missing": {
+      "fail": "Factuur {number} bevat bouwwerken of andere goederen onder split payment en overschrijdt {threshold}, maar draagt niet de vermelding «{annotation}».",
+      "suggestion": "Vraag de leverancier om een gecorrigeerde factuur met de vermelding en betaal hem in elk geval via split payment: de verplichting om zo te betalen hangt niet af van de vermelding."
+    },
+    "split_payment_not_used": {
+      "fail": "Factuur {number} valt onder split payment, maar er is een betaling van geregistreerd met een andere methode. De koper is bovendien aansprakelijk voor {sanction}, 30 procent van de btw erop.",
+      "suggestion": "Betaal zulke facturen via split payment vanaf de btw-rekening en registreer de methode bij de betaling als split_payment."
+    },
+    "split_payment_annex_unknown": {
+      "fail": "Factuur {number} overschrijdt {threshold}, en er is niet vastgelegd of er goederen of diensten uit de bijlage voor split payment op staan.",
+      "suggestion": "Leg op de factuur vast of er goederen of diensten uit de bijlage op staan (annex_15), of hun codes (pkwiu_codes), zodat de betaalmethode kan worden gecontroleerd."
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "Factuur {number} berekent {rate} procent btw over de hele prijs, maar de woning heeft {area_m2} m2 bruikbare oppervlakte en het verlaagde tarief geldt tot {limit_m2} m2 ({reference}).",
+      "suggestion": "Reken het verlaagde tarief over {reduced_share_percent} procent van de prijs en het normale tarief over de rest."
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "Factuur {number} berekent het verlaagde woningtarief van {rate} procent, maar het project legt niet vast voor welke woning dat is of wat de bruikbare oppervlakte is ({reference}).",
+      "suggestion": "Leg het woningtype en de bruikbare oppervlakte vast op het project (vat_housing), zodat het tarief en de oppervlaktegrens kunnen worden gecontroleerd."
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "Factuur {number} berekent het verlaagde woningtarief van {rate} procent op {object}, dat daarvoor niet in aanmerking komt ({reference}).",
+      "suggestion": "Reken het normale tarief of corrigeer de woning die op het project is vastgelegd."
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "Factuur {number} verlegt de btw op {count} regel(s), maar de binnenlandse verlegging voor bouwdiensten is in dit land beëindigd.",
+      "suggestion": "Tenzij de leverancier in het buitenland is gevestigd, vraag een factuur met btw; zulke facturen worden via split payment betaald."
+    },
+    "payment_term_over_cap": {
+      "fail": "Contract {contract} spreekt een betalingstermijn af van {days} dagen, langer dan de {cap} dagen die de wet betalingsachterstand tussen bedrijven toestaat.",
+      "suggestion": "Verkort de termijn tot {cap} dagen, of leg vast waarom de langere termijn uitdrukkelijk is overeengekomen en niet grof onbillijk is voor de onderaannemer."
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: de prognose van {forecast} ligt onder de {owed} die al is aangegaan of gevraagd in openstaande wijzigingen ({difference} lager), en niets verklaart dat.",
+      "suggestion": "Voeg het document toe dat het lagere cijfer onderbouwt (creditnota, schikking, notulen), of vermeld op de regel waarom de methode minder oplevert."
+    },
+    "move_without_evidence": {
+      "fail": "{code}: de prognose is sinds de laatste bevroren momentopname verschoven van {previous} naar {current} ({delta}), boven de drempel van het project, en heeft nog geen toelichting en onderbouwing.",
+      "suggestion": "Schrijf op waarom het cijfer is verschoven en koppel het document of de notulen erachter voordat de momentopname wordt bevroren."
+    },
+    "method_override_without_comment": {
+      "fail": "{code} wordt geraamd met {method} in plaats van met de projectmethode ({project_method}), en geen toelichting zegt waarom.",
+      "suggestion": "Voeg een korte toelichting toe bij de methode van de regel, of zet de regel terug op de projectmethode."
+    },
+    "method": {
+      "best_available": "beste beschikbare bron",
+      "maximum": "maximumwaarde",
+      "evm_cpi": "kostenprestatie (CPI)",
+      "manual": "handmatig bedrag"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "verklaring geen schulden sociale verzekering",
+    "construction_tax_exemption": "bewijs van vrijstelling van bouwbelasting",
+    "employers_liability_clearance": "verklaring vrijwaring werkgeversaansprakelijkheid",
+    "insurance": "verzekeringsbewijs",
+    "license": "aannemersvergunning"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "De export met verkoopprijzen wijkt {gap} af van het totaal in de editor, meer dan de tolerantie van {tolerance}",
+      "suggestion": "Controleer de afronding in het exportvoorbeeld of verhoog de tolerantie voor deze begroting"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "Post {ordinal} heeft geen classificatiecode, waardoor deze niet kan worden gegroepeerd onder de werkklasse waartoe hij behoort",
+      "suggestion": "Ken de post een classificatiecode toe (MasterFormat is de standaard voor Pakistan), zodat hoeveelheden per werkklasse worden samengevoegd"
+    },
+    "sales_tax_line_present": {
+      "fail": "De factuur bevat geen regel voor omzetbelasting",
+      "suggestion": "Voeg de omzetbelasting toe als aparte regel na het subtotaal: de provinciale belasting op diensten voor een bouwcontract, of de federale omzetbelasting op goederen voor een levering"
+    },
+    "sales_tax_rate_known": {
+      "fail": "De regel omzetbelasting rekent {percent} procent, wat geen tarief is dat voor de bouw in Pakistan geldt",
+      "suggestion": "Controleer het tarief per provincie en betaler, bijvoorbeeld 16 procent in Punjab of 15 procent in Sindh, een verlaagd tarief voor overheidsbouwwerken, of 18 procent federale omzetbelasting op goederen"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "Prijslijst niet gevonden",
+    "catalog_item_not_found": "Catalogusartikel niet gevonden",
+    "entry_not_found": "De gekozen leveranciersprijs bestaat niet",
+    "entry_other_vendor": "De gekozen prijs hoort bij de prijslijst van een andere leverancier",
+    "price_list_expired": "Prijslijst \"{name}\" is verlopen op {valid_to}. Importeer de actuele lijst of voer de afgesproken prijs handmatig in.",
+    "import_unreadable": "Het bestand kan niet als prijslijst worden gelezen ({reason})",
+    "import_needs_price_column": "Kies de kolom met de prijs",
+    "duplicate_vendor_sku": "Deze artikelnummers van de leverancier komen meerdere keren in het bestand voor: {skus}",
+    "valid_to_before_valid_from": "De einddatum ligt vóór de startdatum",
+    "category_not_found": "Artikelcategorie niet gevonden",
+    "net_above_gross": "Nettoprijs {net} is hoger dan de lijstprijs {gross}",
+    "discount_not_found": "Kortingsafspraak niet gevonden",
+    "discount_basis": "Geef een kortingspercentage of een vaste nettoprijs op (een vaste nettoprijs vereist een artikel)",
+    "attachment_not_found": "Bijlage niet gevonden",
+    "price_missing": "Geen actuele prijs voor regel \"{line}\": voer een eenheidsprijs in of importeer de prijslijst van de leverancier"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "Post {ordinal}: {count} opmeting(en) leveren de hoeveelheid, maar er is geen tekeningrevisie vastgelegd",
+      "suggestion": "Stel de revisie van de tekening in bij Projectbestanden en meet opnieuw of verplaats de meting, zodat blad en revisie worden vastgelegd"
+    },
+    "superseded_revision": {
+      "fail": "Post {ordinal}: de hoeveelheid is opgemeten op tekening {drawing} rev. {revision}, maar rev. {current} is nu actueel",
+      "suggestion": "Vergelijk de twee revisies en pas de hoeveelheid aan, of dien een wijzigingsopdracht in voor het verschil"
+    },
+    "manual_ref_without_revision": {
+      "fail": "Post {ordinal}: tekening {drawing} is ingevoerd zonder revisie",
+      "suggestion": "Voeg de revisie toe van de tekening waarop de hoeveelheid is geprijsd"
+    },
+    "carried_unconfirmed": {
+      "fail": "Post {ordinal}: {count} meting(en) zijn overgenomen uit een eerdere tekeningrevisie en nog niet bevestigd",
+      "suggestion": "Controleer elke overgenomen meting op de nieuwe revisie en bevestig die, of meet opnieuw"
+    },
+    "low_confidence_pending": {
+      "fail": "Post {ordinal}: {count} overgenomen meting(en) zijn met lage betrouwbaarheid op de nieuwe revisie geplaatst en wachten op beoordeling",
+      "suggestion": "Open de beoordeling van overgenomen metingen, controleer elke meting met lage betrouwbaarheid op de nieuwe tekening en bevestig of meet opnieuw"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "Deze registratie is {days} dagen oud, boven de limiet van {limit} dagen voor synchronisatie vanaf een apparaat",
+      "suggestion": "Voer het opnieuw in de app in terwijl u online bent, zodat het de datum van vandaag krijgt"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "Het veld '{field}' is zowel op het apparaat als op de server gewijzigd en heeft geen oplossing",
+      "suggestion": "Kies voor dit veld uw eigen waarde, die van de server of een handmatige waarde en verstuur de samenvoeging opnieuw"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "Rij {row}: geen enkele activiteit van deze planning heeft de ID {ref}.",
+      "duplicate": "Rij {row}: activiteit {ref} komt meer dan eens voor in het blad.",
+      "suggestion": "Exporteer een nieuw blad en voeg geen rijen toe, kopieer ze niet en wijzig de volgorde niet."
+    },
+    "values_in_range": {
+      "percent_not_a_number": "Rij {row}: % voltooid is geen getal.",
+      "actual_start_not_a_date": "Rij {row}: de werkelijke start is geen datum.",
+      "actual_finish_not_a_date": "Rij {row}: het werkelijke einde is geen datum.",
+      "remaining_not_a_whole_number": "Rij {row}: de resterende duur is geen geheel aantal dagen.",
+      "percent_out_of_range": "Rij {row}: % voltooid is {value}, dit moet tussen 0 en 100 liggen.",
+      "remaining_negative": "Rij {row}: de resterende duur is {value}, dit mag niet negatief zijn.",
+      "suggestion": "Voer % voltooid in van 0 tot 100, datums als datums en de resterende duur in hele werkdagen."
+    },
+    "date_logic": {
+      "finish_before_start": "Rij {row}: het werkelijke einde {finish} ligt vóór de werkelijke start {start}.",
+      "finish_without_start": "Rij {row}: er is een werkelijk einde {finish} ingevuld zonder werkelijke start.",
+      "after_status_date": "Rij {row}: de werkelijke datum {value} ligt na de statusdatum {status_date}.",
+      "finish_needs_complete": "Rij {row}: er is een werkelijk einde ingevuld, maar de activiteit is pas {percent}% voltooid.",
+      "suggestion": "Werkelijke datums moeten in volgorde staan, niet later dan de statusdatum, en een werkelijk einde betekent 100% voltooid."
+    },
+    "unchanged_since_export": {
+      "fail": "Rij {row}: {activity} is in de app gewijzigd nadat het blad was geëxporteerd.",
+      "suggestion": "Controleer de huidige waarden voordat u deze rij toepast, of exporteer een nieuw blad."
+    },
+    "plausibility": {
+      "progress_decreased": "Rij {row}: de voortgang daalt van {old}% naar {new}%.",
+      "complete_without_finish": "Rij {row}: 100% voltooid zonder werkelijk einde; de statusdatum wordt als einde gebruikt.",
+      "started_without_start": "Rij {row}: er is voortgang ingevuld zonder werkelijke start.",
+      "suggestion": "Controleer de rij met de bouwplaats voordat u hem toepast."
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "Deze variant staat al {days} dagen open en de hoofdraming is sinds het aanmaken in {changes} posten gewijzigd",
+      "suggestion": "Neem de wijzigingen van de hoofdraming over in de variant, voeg de variant samen of archiveer hem"
+    },
+    "unresolved_conflicts": {
+      "fail": "Post {ordinal} \"{description}\" is zowel in deze variant als in de hoofdraming gewijzigd",
+      "suggestion": "Open het samenvoegvenster en bepaal welke versie van de post blijft"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "De kaspositie daalt in {period} naar min {amount}, onder de financieringsdrempel van {threshold}.",
+      "suggestion": "Regel de financiering vóór {period}, zet ontvangsten naar voren of stel betalingen uit."
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount} was op {due} opeisbaar en staat nog open ({days} dagen te laat).",
+      "suggestion": "Vorder de betaling bij de opdrachtgever of pas de verwachte datum in de prognose aan."
+    },
+    "forecast_missing": {
+      "fail": "{project} is actief, maar heeft geen contract, factuur, bestelling, onderaannemerscontract of planning waarop de cashflow kan worden voorspeld.",
+      "suggestion": "Voer het opdrachtgeverscontract met betalingsschema in, of een geplande cashflow in het kostenmodel."
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "De begroting bevat geen IGV-regel",
+      "suggestion": "Voeg de IGV toe als aparte regel na het subtotaal, tegen 18 procent (16 procent IGV plus 2 procent gemeentelijke promotiebelasting)"
+    },
+    "igv_rate_18": {
+      "fail": "De IGV-regel rekent {percent} procent, niet het wettelijke tarief van 18 procent",
+      "suggestion": "Stel de IGV-regel in op 18 procent, of bevestig in het contract dat de werkzaamheden vrijgesteld zijn of anders belast worden"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "De begroting bevat deze posten niet als eigen regels: {missing}",
+      "suggestion": "Voeg gastos generales en utilidad toe als afzonderlijke regels tussen de directe kosten en de IGV, zoals een publieke aanbesteding die vermeldt"
+    },
+    "partida_numbering": {
+      "fail": "Post {ordinal} is niet genummerd als partida (twee cijfers per niveau, zoals 03.02 of 03.02.01)",
+      "suggestion": "Nummer elke geprijsde regel naar hoofdstuk en post, zoals een Peruaanse presupuesto de partidas indeelt, bijvoorbeeld 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: aangevuld werkpakket is {plug_total} van een genivelleerd totaal van {leveled_total} ({share}%, drempel {threshold}%)",
+      "suggestion": "Vraag de inschrijver de ontbrekende regels te prijzen voordat u op het genivelleerde totaal vertrouwt"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: {count} ontbrekende of uitgesloten regels hebben geen aanvulwaarde (plug)",
+      "suggestion": "Stel per hiaat een plug in op basis van het begrotingstarief, de andere offertes of een handmatige waarde"
+    },
+    "award_leveled": {
+      "fail": "Pakket {package} wordt gegund zonder berekende offertenivellering",
+      "suggestion": "Bereken de nivellering zodat ontbrekend werk vóór de gunning is geprijsd"
+    },
+    "linked_tender_awarded": {
+      "fail": "Pakket {package} is gekoppeld aan de hoofdcontractaanbesteding {tender} en nog niet gegund, dus die aanbesteding heeft geen contract",
+      "suggestion": "Gun het pakket (dat maakt het contract aan) of ontkoppel de aanbesteding zodat die een eigen contract opstelt"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "Verloren inschrijving {bid} heeft geen winnende prijs",
+      "suggestion": "Voer de winnende prijs in om het verschil te meten"
+    },
+    "won_matches_price": {
+      "fail": "Gewonnen inschrijving {bid}: winnende prijs {winning} wijkt af van onze prijs {ours}",
+      "suggestion": "Bij een gewonnen inschrijving is de winnende prijs de onze; corrigeer een van beide"
+    },
+    "second_above_winner": {
+      "fail": "Inschrijving {bid}: tweede prijs {second} ligt onder de winnende prijs {winning}",
+      "suggestion": "De tweede prijs kan niet lager zijn dan die van de winnaar; controleer beide"
+    },
+    "competitors_recorded": {
+      "fail": "Beslechte inschrijving {bid} heeft geen aantal concurrenten",
+      "suggestion": "Voer in hoeveel andere inschrijvers meededen"
+    },
+    "lost_reason_recorded": {
+      "fail": "Verloren inschrijving {bid} heeft geen reden",
+      "suggestion": "Kies de hoofdreden zodat de volgende inschrijving ervan kan leren"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "De wegingen tellen op tot {total}, niet 100."
+    },
+    "all_criteria_rated": {
+      "fail": "Criterium {criterion} is niet beoordeeld."
+    },
+    "override_has_reason": {
+      "fail": "De beslissing wijkt af van het advies; geef een reden op."
+    },
+    "low_rating_has_note": {
+      "fail": "Criterium {criterion} is beoordeeld met 1 zonder toelichting."
+    },
+    "criteria": {
+      "capacity": "Capaciteit",
+      "client": "Opdrachtgever",
+      "competition": "Concurrentie",
+      "margin": "Marge",
+      "risk": "Risico"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "Pagina {page} heeft geen leesbaar bladnummer",
+      "suggestion": "Voer het bladnummer uit het titelblok in; zonder dit kan het blad niet over eerdere revisies heen worden gelegd"
+    },
+    "number_unique_in_set": {
+      "fail": "Blad {sheet} revisie {revision} komt voor op pagina {first_page} en {page} van dezelfde upload",
+      "suggestion": "Controleer de titelblokken van beide pagina's en corrigeer het nummer of de revisie van een van beide"
+    },
+    "revision_not_lower": {
+      "fail": "Blad {sheet} heeft revisie {revision} maar het huidige blad is al op {current_revision}",
+      "suggestion": "Bevestig de uitlezing alleen als dit echt een latere uitgifte is; corrigeer anders de revisie of verwerp het blad"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "Blad {sheet} is uitgelezen met betrouwbaarheid {confidence} en is niet bevestigd",
+      "suggestion": "Vergelijk de velden met het titelblok en bevestig of corrigeer ze"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "Rij {row}: de cel Post-ID begint met een formuleteken en is niet geïmporteerd",
+      "suggestion": "Laat de kolom Post-ID zoals geëxporteerd, of maak de cel leeg om een nieuwe post toe te voegen"
+    },
+    "unknown_id": {
+      "fail": "Rij {row}: de Post-ID hoort niet bij deze bestekstaat, dus de rij is als nieuwe post behandeld",
+      "suggestion": "Exporteer de bestekstaat opnieuw voordat u bewerkt, of maak de cel Post-ID leeg als de rij nieuw moet zijn"
+    },
+    "duplicate_id": {
+      "fail": "Rij {row}: de Post-ID wordt door een eerdere rij gebruikt, dus deze rij is als nieuwe post behandeld",
+      "suggestion": "Maak de Post-ID van gekopieerde rijen leeg, of verwijder de kopieën"
+    },
+    "stale_row": {
+      "fail": "Rij {row}: post {ordinal} is in de app gewijzigd nadat dit blad was geëxporteerd",
+      "suggestion": "Behoud de waarde uit de app, of kies de Excel-waarde voor deze rij om die te overschrijven"
+    },
+    "locked_boq": {
+      "fail": "Deze bestekstaat is vergrendeld, dus wijzigingen uit Excel kunnen niet worden toegepast",
+      "suggestion": "Ontgrendel eerst de bestekstaat, of bewaar het blad voor later"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "Voer de kostenrisicoanalyse opnieuw uit en pas de reservering opnieuw toe, of behoud de regel en noteer waarom",
+      "fail": "Reserveringsregel \"{markup}\" is toegepast op P{percentile} op {applied_at}, maar de bron ({source}) is sindsdien gewijzigd"
+    },
+    "contingency_below_p50": {
+      "suggestion": "Voer de kostenrisicoanalyse opnieuw uit en pas de reservering opnieuw toe, of behoud de regel en noteer waarom",
+      "fail": "Risicoreservering \"{markup}\" bedraagt {amount}, minder dan de huidige P50-raming van {p50}"
+    },
+    "source": {
+      "positions": "totalen van de bestekregels",
+      "register": "risicoregister"
+    },
+    "contingency_double_count": {
+      "suggestion": "Deactiveer een van de twee regels, of noteer waarom beide nodig zijn",
+      "fail": "Reserveringsregel \"{markup}\" is actief naast de risicoreservering \"{risk_markup}\"; dezelfde onzekerheid kan dubbel zijn gereserveerd"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "Post {ref} heeft {hours} u geboekt tussen {date_from} en {date_to} maar geen gemeten voortgang",
+      "suggestion": "Registreer een meting of voortgang voor de post, of verplaats de uren naar de post waaraan echt is gewerkt"
+    },
+    "factor_implausible": {
+      "fail": "Productiviteitsfactor {factor} van post {ref} ligt buiten de aannemelijke band {low} tot {high}",
+      "suggestion": "Controleer de geboekte uren, de geplaatste hoeveelheid en de eenheid van de ramingsnorm"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "Activiteit {activity} ({project}) laadt arbeid maar noemt geen vak, dus de vraag kan aan niemand worden gekoppeld",
+      "suggestion": "Stel een vak in op de arbeidsresource van de activiteit"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "Het opgeslagen antwoord verwijst naar geen enkel projectdocument, dus niets onderbouwt het.",
+      "suggestion": "Vraag opnieuw tot het antwoord een document aanhaalt, of markeer de tekst als eigen notitie."
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "Conceptagent '{title}' wacht al {days} dagen op beoordeling (limiet {limit}).",
+      "suggestion": "Accepteer of weiger het concept, of schakel de agent uit als de concepten niet worden gebruikt."
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "Voer de dag in waarop boven het terrein is gevlogen.",
+      "fail": "De opnamedatum {captured_on} ligt in de toekomst."
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "Kies een activiteit uit de planning van dit project.",
+      "fail": "De activiteit hoort niet bij dit project."
+    },
+    "georeferenced": {
+      "suggestion": "Exporteer de orthofoto als GeoTIFF met het coördinatensysteem.",
+      "fail": "De orthofoto heeft geen coördinatensysteem of begrenzing, dus kan niet op de globe worden geplaatst."
+    },
+    "gsd_reasonable": {
+      "suggestion": "Vlieg lager of exporteer op volle resolutie om hoeveelheden te controleren.",
+      "fail": "De grondresolutie is {gsd_cm} cm per pixel, te grof om hoeveelheden te controleren."
+    },
+    "observed_pct_range": {
+      "suggestion": "Voer een percentage tussen 0 en 100 in.",
+      "fail": "Waargenomen voortgang {observed_pct} ligt buiten 0 tot 100."
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "Controleer de vliegdatum, of de start- en einddatum van het project.",
+      "fail": "De opnamedatum {captured_on} ligt meer dan 30 dagen buiten de projectdata."
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "Controleer het coördinatensysteem van de export, of het ankerpunt van het project.",
+      "fail": "De orthofoto ligt {distance_km} km van het ankerpunt van het project."
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "De posten van deze verschuiving moeten op twee of meer verschillende kostenregels samen nul zijn (verschil: {difference}).",
+      "suggestion": "Haal hetzelfde bedrag van de ene kostenregel af en zet het op een andere."
+    },
+    "below_committed": {
+      "fail": "{line} houdt een budget van {budget} over, minder dan het al vastgelegde {committed}.",
+      "suggestion": "Verschuif een kleiner bedrag of maak eerst verplichtingen op de kostenregel vrij."
+    },
+    "approved_immutable": {
+      "fail": "Over {code} is besloten; het kan niet meer worden gewijzigd of verwijderd.",
+      "suggestion": "Voer een nieuwe verschuiving of budgetwijziging in die het corrigeert."
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "Slechts {coverage}% van het budget zit op elementen die aan taken zijn gekoppeld (limiet {limit}%); de rest kan niet naast het model worden getoond.",
+        "suggestion": "Koppel meer elementen aan taken met kosten of controleer de EAC-koppelregels."
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "Het totaal {label} {stated} komt niet overeen met de som van de regels {expected}.",
+      "suggestion": "Bereken het totaal opnieuw uit de regels of corrigeer de foute regel."
+    },
+    "value_in_range": {
+      "fail": "De waarde {value} van {field} ligt buiten het toegestane bereik {low} tot {high}.",
+      "suggestion": "Controleer het getal en de eenheid; meestal staat er een komma op de verkeerde plek."
+    },
+    "currency_present": {
+      "fail": "Er is geen valuta opgegeven.",
+      "suggestion": "Stel de valuta van het record in voordat u op de bedragen vertrouwt."
+    },
+    "currency_consistent": {
+      "fail": "Het record mengt valuta's ({currencies}).",
+      "suggestion": "Gebruik overal één valuta of reken de bedragen eerst om."
+    },
+    "reference_present": {
+      "fail": "De verplichte verwijzing {field} ontbreekt.",
+      "suggestion": "Koppel het record aan het project, contract of de partij."
+    },
+    "status_transition": {
+      "fail": "De status kan niet van {from_status} naar {to_status} wijzigen.",
+      "suggestion": "Volg de volgorde van de werkstroom; heropen het record eerst als het terug moet."
+    },
+    "dates_ordered": {
+      "fail": "De data {earlier} en {later} staan in de verkeerde volgorde of buiten de periode.",
+      "suggestion": "Corrigeer de data zodat de vroegste eerst komt en elke invoer binnen de periode valt."
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "Status is {state} maar {field} ontbreekt.",
+      "suggestion": "Vul het ontbrekende veld in of zet het record terug naar een eerdere status."
+    },
+    "overdue": {
+      "fail": "Nog {status}, hoewel de deadline {date} was.",
+      "suggestion": "Rond het af of plan opnieuw in, of sluit het af met een reden."
+    },
+    "result_contradicts_checklist": {
+      "fail": "Het resultaat is {result}, maar {count} checklistpunten zijn afgekeurd.",
+      "suggestion": "Corrigeer het resultaat of controleer de afgekeurde punten."
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} staat meer dan eens in de lijst en wordt dus dubbel geteld.",
+      "suggestion": "Houd één regel aan en tel de hoeveelheden op, of verwijder het duplicaat."
+    },
+    "burden_high": {
+      "fail": "De procentuele loonkosten tellen op tot {percent} % van het basisloon, boven de gebruikelijke {limit} %.",
+      "suggestion": "Controleer de regels voor sociale lasten, verzekering en vakantiegeld op een verschoven komma of dubbel geteld bedrag."
+    },
+    "empty_assembly": {
+      "fail": "Samenstelling {code} heeft geen onderdelen of een prijs van nul; de post zou op nul worden geraamd.",
+      "suggestion": "Voeg geprijsde onderdelen toe voordat de samenstelling in een begroting wordt gebruikt."
+    },
+    "unit_mismatch": {
+      "fail": "De eenheid {unit} past niet bij deze meting: afstand in lengte-eenheden, oppervlak in oppervlakte-eenheden, aantal in stuks.",
+      "suggestion": "Corrigeer de eenheid of het markeringstype voordat de hoeveelheid naar de begroting gaat."
+    },
+    "link_without_measurement": {
+      "fail": "Deze markering heeft geen gemeten waarde, dus er is geen hoeveelheid om aan de post te koppelen.",
+      "suggestion": "Meet het element met een markering voor afstand, oppervlak of aantal en koppel die daarna."
+    },
+    "scale_unit_not_length": {
+      "fail": "De schaal is gekalibreerd in {unit}, wat geen lengte is.",
+      "suggestion": "Kalibreer op een bekende afstand, bijvoorbeeld in meters."
+    },
+    "measurement_without_scale": {
+      "fail": "Deze pagina heeft geen gekalibreerde schaal, dus de gemeten waarde is niet betrouwbaar.",
+      "suggestion": "Kalibreer de schaal van de pagina op een bekende afstand."
+    },
+    "unallocated_share": {
+      "fail": "{share} % van de directe kosten ({count} posten) heeft geen bruikbaar NRM 1-element.",
+      "suggestion": "Koppel deze posten aan een NRM 1-element zodat de elementenverdeling compleet is."
+    },
+    "gifa_missing": {
+      "fail": "Er is geen bruto vloeroppervlak opgegeven, dus de kosten per m2 kunnen niet worden getoond.",
+      "suggestion": "Voer het vloeroppervlak in bij het project of voor deze weergave."
+    },
+    "markup_load": {
+      "fail": "De opslagen tellen op tot {percent} % van de directe kosten.",
+      "suggestion": "Controleer de regels voor algemene kosten, winst, risico en prijsstijging op een percentage dat als bedrag is ingevoerd of dubbel geteld is."
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "De datum {value} in {field} bestaat niet in de kalender.",
+      "suggestion": "Voer een bestaande kalenderdatum in."
+    },
+    "checklist_open": {
+      "fail": "{count} van de {total} checklistpunten staan nog open.",
+      "suggestion": "Vink de open punten af of verwijder ze voordat u de taak afrondt."
+    },
+    "decision_unrecorded": {
+      "fail": "De beslistaak is afgerond, maar er is geen besluit vastgelegd.",
+      "suggestion": "Schrijf het besluit in het resultaat, zodat het bouwplaatsteam ernaar kan handelen."
+    },
+    "owner_missing": {
+      "fail": "Er is niemand als verantwoordelijke aangewezen.",
+      "suggestion": "Wijs een verantwoordelijke of contactpersoon aan voordat het werk start."
+    },
+    "high_risk_unmitigated": {
+      "fail": "Een wijziging met risiconiveau {risk_level} kan niet worden geaccepteerd zonder beheersmaatregel.",
+      "suggestion": "Leg de beheersmaatregel vast op een impactregel en accepteer de wijziging daarna."
+    },
+    "decline_reason_missing": {
+      "fail": "De wijziging is zonder reden afgewezen.",
+      "suggestion": "Leg vast waarom ze is afgewezen, zodat indiener en auditspoor het kunnen volgen."
+    },
+    "mitigation_missing": {
+      "fail": "Het risico heeft status {status}, maar er is geen beheersstrategie of -actie vastgelegd.",
+      "suggestion": "Beschrijf de beheersmaatregel voordat u het risico naar deze status zet."
+    },
+    "response_exceeds_exposure": {
+      "fail": "De responskosten {response} liggen hoger dan de volledige impact {impact}.",
+      "suggestion": "Controleer beide bedragen, of accepteer het risico in plaats van meer aan de behandeling uit te geven dan het kan kosten."
+    },
+    "closed_unaddressed": {
+      "fail": "Een risico met ernst {level} is gesloten zonder te zijn beheerst of te zijn opgetreden.",
+      "suggestion": "Beheers het eerst, of noteer waarom het niet meer van toepassing is."
+    },
+    "progress_regression": {
+      "fail": "De meting van {new}% ligt onder de vorige meting van {previous}%.",
+      "suggestion": "Is dit een correctie, noteer dan de reden; controleer anders de invoer."
+    },
+    "completion_unevidenced": {
+      "fail": "100% wordt gemeld zonder foto of notitie als bewijs.",
+      "suggestion": "Voeg een foto of notitie toe zodat de oplevering kan worden gecontroleerd."
+    },
+    "geo_incomplete": {
+      "fail": "Alleen de breedtegraad of de lengtegraad is opgegeven.",
+      "suggestion": "Geef beide coördinaten op of laat de locatie leeg."
+    },
+    "plan_order": {
+      "fail": "De geplande {pct}% voor {period} botst met de {other_pct}% gepland voor {other}; een cumulatieve planning daalt nooit.",
+      "suggestion": "Corrigeer de geplande percentages zodat ze van periode tot periode stijgen."
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "De regelnummers {numbers} komen meer dan eens voor in deze verzending."
+    },
+    "item_identifies_document": {
+      "fail": "Regel {numbers} vermeldt geen document, revisie of omschrijving."
+    },
+    "recipient_identified": {
+      "fail": "{count} ontvanger(s) zonder organisatie, gebruiker, naam of e-mailadres."
+    },
+    "action_needs_deadline": {
+      "fail": "Van {count} ontvanger(s) wordt een actie gevraagd, maar er is geen uiterste reactiedatum."
+    },
+    "suggestion": "Nummer de regels opnieuw, benoem elk verzonden document en elke ontvanger en stel vóór uitgifte een reactiedatum in."
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "De brief is geregistreerd als ontvangen op {received}, vóór verzending op {sent}."
+    },
+    "response_deadline_after_notice": {
+      "fail": "De reactie is verschuldigd op {due}, vóór de datum van de brief {start}."
+    },
+    "notice_cites_clause": {
+      "fail": "Deze kennisgeving noemt geen contractbepaling en geldt mogelijk niet als kennisgeving onder het contract."
+    },
+    "suggestion": "Corrigeer de data en vermeld de contractbepaling waarop de kennisgeving berust."
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "Een ontwerp van categorie {category} vraagt om een aangewezen onafhankelijke toetser voordat het als getoetst geldt."
+    },
+    "checker_is_designer": {
+      "fail": "De toetser {name} is ook de ontwerper; een ontwerp van categorie 2 of 3 vraagt om een onafhankelijke toetsing."
+    },
+    "coordinator_assigned": {
+      "fail": "Er is geen coördinator tijdelijke werken aangewezen, terwijl het onderdeel is goedgekeurd voor belasting of in gebruik is."
+    },
+    "strike_before_load": {
+      "fail": "De ontkistings-/verwijderdatum {strike} ligt vóór de belastingsdatum {load}."
+    },
+    "design_due_after_load": {
+      "fail": "Het ontwerp is verschuldigd op {due}, na de vereiste belastingsdatum {load}."
+    },
+    "valid_to_before_from": {
+      "fail": "De vergunning verloopt op {end}, vóór de ingang op {start}."
+    },
+    "closed_before_issued": {
+      "fail": "De vergunning is gesloten op {closed}, vóór de afgifte op {issued}."
+    },
+    "design_check_not_accepted": {
+      "fail": "Een geldige belastingsvergunning vraagt om de vastgelegde, geaccepteerde ontwerptoetsing."
+    },
+    "inspection_not_passed": {
+      "fail": "Een geldige belastingsvergunning vraagt om de vastgelegde, geslaagde inspectie."
+    },
+    "suggestion": "Wijs de onafhankelijke toetser en de coördinator aan, corrigeer de data en leg ontwerptoetsing en inspectie vast voordat belasting wordt toegestaan."
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "De melding is gesloten zonder vastgelegde oplossing."
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "Testen kunnen niet als voltooid gelden zolang functionele testen openstaan of een kritieke melding onopgelost is."
+    },
+    "prefunctional_failed": {
+      "fail": "{count} voorcontrole(s) van dit systeem zijn mislukt."
+    },
+    "prefunctional_open": {
+      "fail": "{count} voorcontrole(s) van dit systeem staan nog open."
+    },
+    "failed_test_needs_note": {
+      "fail": "De mislukte test heeft geen notitie met wat is waargenomen."
+    },
+    "suggestion": "Leg de oplossing of waarneming vast en rond voorcontroles en functionele testen af vóór afsluiting."
+  },
+  "site": {
+    "future_date": "De datum {field} ({value}) ligt in de toekomst.",
+    "contradiction": "{field} ({value}) is in strijd met {other_field} ({other_value}).",
+    "required_when": "{field} moet worden ingevuld wanneer {other_field} gelijk is aan {other_value}.",
+    "limit_exceeded": "{field} ({value}) overschrijdt de grens {limit} van {limit_field}.",
+    "suggestion": "Controleer het record en corrigeer de onjuiste waarde of datum voordat u opslaat."
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "Het einde {end} ligt niet na het begin {start}.",
+      "suggestion": "Corrigeer de data zodat het einde na het begin ligt."
+    },
+    "period_outside_stay": {
+      "fail": "De factuurperiode {start} tot {end} valt buiten het verblijf {stay_start} tot {stay_end}.",
+      "suggestion": "Vergelijk de factuurperiode met de boekingsdata."
+    },
+    "currency_missing": {
+      "fail": "Een bedrag van {amount} is vermeld zonder valuta.",
+      "suggestion": "Stel de valuta in op het record, het kamertarief of het project."
+    },
+    "capacity_exceeded": {
+      "fail": "De kamers tellen op tot {total} bedden, meer dan de opgegeven capaciteit van {capacity}.",
+      "suggestion": "Verhoog de opgegeven capaciteit of controleer de kamercapaciteiten."
+    },
+    "camp_room_charged": {
+      "fail": "Kamer {label} in een arbeiderskamp heeft een tarief van {rate}.",
+      "suggestion": "Kampverblijf wordt de ploeg normaal gratis geboden; bevestig dat het tarief bedoeld is."
+    },
+    "nothing_recorded": {
+      "fail": "De status is {state} maar het rapport bevat geen werk, vertragingen, notities of personeel.",
+      "suggestion": "Beschrijf de dag voor het indienen, of laat het rapport een concept."
+    },
+    "delay_unexplained": {
+      "fail": "{hours} vertragingsuren zijn vastgelegd zonder oorzaak.",
+      "suggestion": "Beschrijf de oorzaak van de vertraging, bijvoorbeeld weer, late levering of toegang."
+    },
+    "date_in_future": {
+      "fail": "Het record is gedateerd op {date}, dat nog niet is geweest.",
+      "suggestion": "Corrigeer de datum of voer het record in na afloop van de dag."
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: {hours} uur per persoon of machine op één dag, meer dan de 24 uur van een dag.",
+      "suggestion": "Controleer of een ploegtotaal als uren per persoon is ingevoerd, of dat er een eenheidsfout is."
+    },
+    "hours_without_crew": {
+      "fail": "{hours} werkuren zijn vastgelegd maar de bezetting is nul.",
+      "suggestion": "Voer in hoeveel mensen op de bouwplaats waren."
+    },
+    "incident_undescribed": {
+      "fail": "Een incident is vastgelegd zonder beschrijving.",
+      "suggestion": "Beschrijf wat er gebeurde, wie erbij betrokken was en wat is gedaan."
+    },
+    "delay_undescribed": {
+      "fail": "Een vertraging van {hours} u is vastgelegd zonder reden.",
+      "suggestion": "Voeg de oorzaak van de vertraging toe."
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} uur is vastgelegd in een venster van slechts {span} uur.",
+      "suggestion": "Corrigeer de uren of de begin- en eindtijd."
+    },
+    "crew_without_record": {
+      "fail": "Een ploeg van {headcount} was op de bouwplaats, maar er is geen werk, keuring of vertraging vastgelegd.",
+      "suggestion": "Voeg toe wat de ploeg deed, of de vertraging die het werk stillegde."
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "Regel {code} is geen actief item van overeenkomst {agreement}; voer het in als meerwerk.",
+      "suggestion": "Verwijder de regel uit de order en registreer het werk als meerwerk op de order."
+    },
+    "rate_deviates": {
+      "fail": "Tarief {rate} van regel {code} wijkt af van het overeenkomsttarief {expected}.",
+      "suggestion": "Tarieven op een order komen uit de raamovereenkomst; herprijs de regel vanuit de prijslijst."
+    },
+    "order_outside_validity": {
+      "fail": "Orderdatum {date} valt buiten de looptijd van {from} tot {to}.",
+      "suggestion": "Dateer de order binnen de looptijd, of verleng eerst de overeenkomst."
+    },
+    "rate_period_gap": {
+      "fail": "Geen tariefperiode dekt {date}.",
+      "suggestion": "Voeg op het tabblad Tarieven en indexering een tariefperiode toe die deze datum dekt."
+    },
+    "escalation_unresolved": {
+      "fail": "Index {series} heeft geen waarde voor {period}; het tarief kan niet worden aangepast.",
+      "suggestion": "Vul de indexwaarde van die maand in bij Prijsindex en herprijs daarna de order."
+    },
+    "cap_exceeded": {
+      "fail": "Deze order brengt de overeenkomst op {total} van een plafond van {cap}; ruimte {headroom}.",
+      "suggestion": "Verklein de order tot de beschikbare ruimte, of geef hem uit met een gemotiveerde uitzondering."
+    },
+    "cap_threshold": {
+      "fail": "Het gebruik van de overeenkomst heeft {pct} % van het plafond bereikt.",
+      "suggestion": "Meld dit tijdig aan de opdrachtgever zodat een vervolgovereenkomst kan worden voorbereid."
+    },
+    "item_max_qty": {
+      "fail": "Item {code}: tot nu toe {qty} besteld, boven het opgegeven maximum {max}.",
+      "suggestion": "Stem de extra hoeveelheid af met de opdrachtgever vóór de volgende order."
+    },
+    "min_at_risk": {
+      "fail": "Nog {days} dagen en {pct} % van het gegarandeerde minimum is besteld.",
+      "suggestion": "Bespreek het tekort met de opdrachtgever zolang er nog tijd is om te bestellen."
+    },
+    "currency_mismatch": {
+      "fail": "Valuta van de order {cur} wijkt af van de valuta van de overeenkomst {agr}.",
+      "suggestion": "Orders worden geprijsd in de valuta van de overeenkomst."
+    },
+    "adjustment_unknown": {
+      "fail": "Voorwaarde {tag} heeft in deze overeenkomst geen aanpassing.",
+      "suggestion": "Voeg de aanpassing toe op het tabblad Voorwaarden, of verwijder de voorwaarde uit de order."
+    },
+    "direct_claim": {
+      "fail": "Claims worden ingediend op afroeporders, niet op de raamovereenkomst.",
+      "suggestion": "Open de order waaronder het werk is uitgevoerd en dien de claim daar in."
+    },
+    "duplicate_item": {
+      "fail": "Itemcode {code} komt twee keer voor in tariefperiode {period}.",
+      "suggestion": "Houd vóór het opslaan van de prijslijst één regel per itemcode."
+    },
+    "measured_over_ordered": {
+      "fail": "Opgemeten {m} overschrijdt besteld {o} op regel {code}; overweeg meerwerk.",
+      "suggestion": "Registreer de extra hoeveelheid als wijziging op de order."
+    },
+    "term_over_legal_max": {
+      "fail": "Looptijd van {years} jaar overschrijdt de limiet van {max} jaar in {source} (pakket).",
+      "suggestion": "Controleer de looptijd met de opdrachtgever; de limiet staat in het pakket maar wordt niet afgedwongen."
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "Vingerafdruk wijkt af: het record geeft {actual}, het zegel zegt {sealed}. Beschouw het record als gewijzigd."
+    },
+    "arc_total_mismatch": {
+      "fail": "Het verzegelde totaal {seal} wijkt {diff} af van de gunning {award}."
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} posten hebben geen uitsplitsing; hun prijzen zijn later niet te herleiden."
+    },
+    "arc_no_markups": {
+      "fail": "De begroting heeft geen opslagen om te verzegelen."
+    },
+    "arc_sealed_after_signing": {
+      "fail": "Verzegeld {days} dagen na ondertekening van het contract."
+    },
+    "arc_no_receipt": {
+      "fail": "De wederpartij heeft de vingerafdruk nog niet bevestigd."
+    },
+    "arc_open_not_closed": {
+      "fail": "Opening {id} staat al {days} dagen open zonder verslag."
+    },
+    "arc_open_no_reason": {
+      "fail": "Een opening vraagt een reden en een referentie."
+    },
+    "arc_open_one_party": {
+      "fail": "Er staat maar één partij; leg vast waarom de andere ontbreekt."
+    },
+    "var_basis_no_seal": {
+      "fail": "Post {code} is geprijsd op de oorspronkelijke basis, maar er is geen verzegelde begroting."
+    },
+    "var_basis_deviation": {
+      "fail": "Post {code}: {field} gewijzigd van {old} naar {new} zonder notitie."
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "Nieuwe resource {res} heeft geen prijsdatum of offertereferentie."
+    },
+    "var_markup_not_sealed": {
+      "fail": "Post {code} past opslag {m} toe die niet in het zegel staat."
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "Overgenomen kosten {c} wijken {pct} % af van de referentie."
+    },
+    "arc_mutation_refused": {
+      "fail": "Een verzegelde begroting kan niet worden gewijzigd of verwijderd. Verzegel een nieuwe versie die haar vervangt."
+    },
+    "contents_locked": "De inhoud blijft verzegeld tot een formele opening begint.",
+    "market_off": "Verzegelde begrotingen horen niet bij het marktprofiel van dit project.",
+    "contract_required": "Er is een opdrachtgeverscontract nodig voordat een raming als contractbasis kan worden verzegeld."
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "Revisie {label} is nog bewerkbaar terwijl daarna {later} is aangemaakt; wijzigingen hier worden niet overgenomen",
+      "suggestion": "Vergrendel {label} om haar te bevriezen, of werk verder in de nieuwste revisie"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "Deze planning heeft meer dan één goedgekeurde basisplanning ({baselines}).",
+      "suggestion": "Keur de basisplanning goed die moet gelden; goedkeuren van één trekt de goedkeuring van de andere in."
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "Het tarief {code} heeft geen eenheid.",
+      "suggestion": "Vul de eenheid in waarop het tarief betrekking heeft, bijvoorbeeld m2, m3 of h."
+    },
+    "duplicate_code": {
+      "fail": "De code {code} wordt in dit project door meer dan één tarief gebruikt.",
+      "suggestion": "Houd één tarief per code aan of geef de variant een eigen code."
+    },
+    "currency_differs": {
+      "fail": "Het tarief {code} staat in {currency}, maar het project wordt begroot in {project_currency}.",
+      "suggestion": "Reken het tarief om naar de projectvaluta of bevestig dat de vreemde valuta bedoeld is."
+    },
+    "override_far": {
+      "fail": "Het lokale tarief van {code} wijkt {percent} % af van het brontarief {source_rate}.",
+      "suggestion": "Controleer op een verschoven komma of noteer waarom dit project een ander tarief nodig heeft."
+    },
+    "source_changed": {
+      "fail": "Het brontarief van {code} is gewijzigd van {old} naar {new} sinds het project het kopieerde.",
+      "suggestion": "Neem het nieuwe brontarief over of behoud bewust het lokale tarief."
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "Taak {ref} \"{name}\" heeft geen begin- of einddatum.",
+      "finish_before_start": "Taak {ref} \"{name}\" eindigt ({finish}) voordat hij begint ({start}).",
+      "suggestion": "Corrigeer de datums in de bronplanning en exporteer die opnieuw. Datums worden bij import nooit geraden."
+    },
+    "unique_ids": {
+      "duplicate_uid": "Taak-ID {ref} komt meer dan eens voor; alleen de eerste taak wordt behouden.",
+      "suggestion": "Geef elke taak een unieke ID in de bronplanning."
+    },
+    "links_resolve": {
+      "dangling_link": "Taak {ref} \"{name}\": voorganger {predecessor} staat niet in het bestand, de koppeling wordt overgeslagen.",
+      "duplicate_link": "Taak {ref} \"{name}\": een tweede koppeling vanaf voorganger {predecessor} wordt overgeslagen, per paar blijft één koppeling.",
+      "self_link": "Taak {ref} \"{name}\" is aan zichzelf gekoppeld, de koppeling wordt overgeslagen.",
+      "unknown_link_type": "Taak {ref} \"{name}\": koppelingstype {type} is onbekend en wordt gelezen als einde-begin.",
+      "suggestion": "Controleer de logische koppelingen in de bronplanning."
+    },
+    "values_in_range": {
+      "percent_out_of_range": "Taak {ref} \"{name}\": {value}% voltooid ligt buiten 0-100 en wordt begrensd.",
+      "outline_gap": "Taak {ref} \"{name}\" slaat een overzichtsniveau over ({level}); hij wordt onder de dichtstbijzijnde samenvattingstaak erboven geplaatst.",
+      "suggestion": "Controleer % voltooid en het inspringen in de bronplanning."
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "Kalender {calendar} heeft geen werkdag.",
+      "suggestion": "Markeer de werkdagen van deze kalender in de bronplanning."
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "De PDF heeft geen tekstlaag, de tabel kan niet worden gelezen.",
+      "suggestion": "Exporteer de planning als MS Project-XML, XER of Excel en importeer dat bestand."
+    },
+    "dates_parsed": {
+      "fail": "Rij {row}: een begin of einde is geen datum.",
+      "suggestion": "Controleer de datumkolommen en de volgorde dag/maand, of corrigeer de datum in de bron."
+    },
+    "finish_before_start": {
+      "fail": "Rij {row}: het einde ligt vóór het begin.",
+      "suggestion": "Corrigeer de datums in de bronplanning."
+    },
+    "duration_mismatch": {
+      "fail": "Rij {row}: de afgedrukte duur wijkt af van de werkdagen tussen begin en einde.",
+      "suggestion": "De datums blijven behouden; controleer de duurkolom en de projectkalender."
+    },
+    "unique_ids": {
+      "fail": "Rij {row}: de activiteit-ID wordt door een andere rij gebruikt.",
+      "suggestion": "Geef elke activiteit een unieke ID in de bronplanning."
+    },
+    "links_resolve": {
+      "fail": "Rij {row}: een voorganger is geen activiteit uit de tabel.",
+      "suggestion": "Controleer de kolom voorgangers; onopgeloste koppelingen worden overgeslagen."
+    }
+  },
+  "commercial_control": {
+    "ok": "Gecontroleerd, geen bevindingen",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "{missing} van {total} geprijsde posten hebben geen doelprijs en zijn begroot tegen de verkoopprijs (bijvoorbeeld {sample})",
+        "suggestion": "Vul de doelkostprijs in op deze posten zodat het budget de kosten zijn waaraan de bouwplaats wordt gehouden"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} heeft geen WBS of kostencode: verplicht {committed}, werkelijk {actual}",
+        "suggestion": "Boek de orderregel, onderaanneming of factuur op een WBS-element zodat de CVR hem kan plaatsen"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} is {total}, maar eigen regels en onderliggende elementen tellen op tot {parts}",
+        "suggestion": "Vul het rapport opnieuw vanuit de kostenstructuur of controleer regels op een WBS-element buiten dit project"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "Post {ordinal} is overgecontracteerd: {committed_qty} van {budget_qty} besteld, {committed_value} tegenover een budget van {budget_value}",
+        "suggestion": "Controleer op een dubbele bestelling of leg een meerwerk of budgetoverheveling vast voordat u meer vastlegt"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "Bedragen van {low} tot {high} bereiken geen goedkeurder (stap {step})",
+          "suggestion": "Verbreed een aangrenzende band of voeg een stap toe zodat elk bedrag een goedkeurder heeft"
+        },
+        "overlap": {
+          "fail": "Stap {step} overlapt een lagere band van {low} tot {high}; beide goedkeurders tekenen die bedragen",
+          "suggestion": "Laat elke band beginnen waar de vorige eindigt, tenzij beide moeten tekenen"
+        },
+        "empty": {
+          "fail": "Stap {step} heeft een band van {low} tot {high} die geen bedrag bevat",
+          "suggestion": "Zet het minimum onder het maximum of laat het maximum leeg voor geen plafond"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "Regel {line}: beoordeelde hoeveelheid {assessed} ligt boven de ingediende {submitted}",
+        "suggestion": "Beoordeel hooguit wat is ingediend en leg extra werk vast als meerwerk"
+      },
+      "certified_within_assessed": {
+        "fail": "Regel {line}: gecertificeerde hoeveelheid {certified} ligt boven de beoordeelde {assessed}",
+        "suggestion": "Certificeer hooguit wat is beoordeeld, of beoordeel de regel eerst opnieuw"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "Regel {line}: cumulatief {cumulative} ligt onder het vorige {prior} zonder notitie",
+        "suggestion": "Voeg een notitie toe die de hermeting of correctie verklaart"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "Regel {ordinal} noemt geen normcode van {base}. Een normgebaseerde begroting noemt op elke regel een norm.",
+      "suggestion": "Vul de normcode in onder de classificatie {classification} van de regel."
+    },
+    "code_shape": {
+      "fail": "„{code}” op regel {ordinal} is geen code van {base}. Verwacht wordt een code zoals {example}."
+    },
+    "legacy_prefix": {
+      "fail": "„{code}” op regel {ordinal} gebruikt het vervallen voorvoegsel {old}. De geldende code is {new}."
+    },
+    "resource_breakdown": {
+      "fail": "Normregel {code} heeft geen arbeidsuren of geen gemiddelde loongroep.",
+      "suggestion": "Voeg de arbeidsresource toe met de uren per eenheid en de gemiddelde loongroep van de norm."
+    },
+    "grade_range": {
+      "fail": "Loongroep {grade} op regel {ordinal} ligt buiten {min} tot {max} of niet in stappen van {step}."
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} is {percent} %, het plafond is {cap} % van de directe kosten ({source}).",
+      "suggestion": "Verlaag de opslag tot het plafond, of zet de financiering op privaat als geen publiek geld het werk betaalt."
+    },
+    "investor_exact": {
+      "fail": "Begroting van de opdrachtgever met {funding}: {markup} hoort precies {cap} % te zijn ({source})."
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: materiaal {material} op regel {ordinal} heeft {count} van {required} prijsoffertes en geen prijsanalyse.",
+      "suggestion": "Leg de offertes van leveranciers voor het materiaal vast of voeg het prijsanalyserapport toe."
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} is {percent} %; het standaard btw-tarief in {country} is {rate} %.",
+      "suggestion": "Zet de belastingregel op het standaardtarief of leg in de begroting vast waarom een ander tarief of een vrijstelling geldt."
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "Puntenset {name} heeft geen CRS: geef een EPSG of lokaal stelsel op vóór volumes of percelen.",
+      "suggestion": "Stel het coördinatenstelsel van het project in en geef aan in welk stelsel dit bestand is gemeten."
+    },
+    "crs_unconfirmed": {
+      "fail": "CRS automatisch herkend (betrouwbaarheid {confidence}); bevestig vóór gebruik.",
+      "suggestion": "Open Project-CRS instellen en bevestig het herkende stelsel of kies een ander."
+    },
+    "duplicate_point": {
+      "fail": "Dubbel puntnummer {point_id} met verschillende coördinaten.",
+      "suggestion": "Houd één meting: verwijder de puntenset met de foute en importeer die opnieuw."
+    },
+    "traverse_misclosure": {
+      "fail": "Veelhoek {name} sluit op 1:{r}, onder het profielminimum 1:{min}.",
+      "suggestion": "Zoek een grove fout in de zijden, meet de zwakste zijde opnieuw of bevestig de profielwaarde."
+    },
+    "level_misclosure": {
+      "fail": "Sluitfout van de waterpassing {f} mm overschrijdt k·√km met k = {k} mm.",
+      "suggestion": "Waterpas opnieuw of controleer de hoogten van de gebruikte peilmerken."
+    },
+    "cogo_parallel": {
+      "fail": "De lijnen zijn evenwijdig: geen snijpunt.",
+      "suggestion": "Controleer de richtingshoeken of kies twee lijnen die elkaar snijden."
+    },
+    "cogo_two_solutions": {
+      "fail": "Boogsnijding met twee oplossingen; kies er één.",
+      "suggestion": "Houd het punt aan de juiste kant van de basislijn."
+    },
+    "angular_misclosure": {
+      "fail": "Hoeksluitfout {a}\" overschrijdt {k}\" × √{n}.",
+      "suggestion": "Controleer de hoeken op grove fouten, meet ze opnieuw of bevestig de nauwkeurigheidsklasse."
+    },
+    "level_arithmetic": {
+      "fail": "Waterpasboek {name}: rekenkundige controle mislukt, ΣA − ΣV = {d} maar laatste hoogte − eerste = {r}.",
+      "suggestion": "Controleer de aflezingen en de uitwerking van elke regel."
+    },
+    "geoid_missing": {
+      "fail": "Hoogtesysteem {v} heeft het geoïdegrid {g} nodig, dat niet is geïnstalleerd; hoogten blijven zoals gemeten.",
+      "suggestion": "Vraag de beheerder het grid in de PROJ-datamap te installeren, of houd de gemeten hoogten aan."
+    },
+    "legacy_grid": {
+      "fail": "Grid {epsg} is een oud systeem in {country}; het hoofdsysteem is {p}.",
+      "suggestion": "Behoud het als de tekeningen het gebruiken; nieuw werk meestal in het hoofdsysteem."
+    },
+    "local_grid_points": {
+      "fail": "Een lokaal grid heeft minstens 2 gemeenschappelijke punten nodig.",
+      "suggestion": "Voeg punten toe die in het bouwgrid en het landelijke grid bekend zijn."
+    },
+    "local_grid_residual": {
+      "fail": "Restafwijking {r} mm op {id} boven {t} mm.",
+      "suggestion": "Controleer dit punt in beide lijsten, of gebruik het alleen als controlepunt."
+    },
+    "local_grid_scale": {
+      "fail": "Schaal {s} ppm wijkt meer dan {t} ppm af van 1; controleer de eenheden (voet of meter).",
+      "suggestion": "Zorg dat beide coördinatenlijsten dezelfde eenheid gebruiken."
+    },
+    "ground_grid": {
+      "fail": "Afstanden op het uitzetblad zijn gridafstanden; het verschil terrein/grid over {d} m is {mm} mm.",
+      "suggestion": "Op het terrein gemeten afstanden zijn terreinafstanden: deel gridafstanden door de gecombineerde schaalfactor."
+    },
+    "gsi_unit": {
+      "fail": "GSI-woord {wi} heeft onbekende eenheidscode {u}.",
+      "suggestion": "Exporteer het bestand opnieuw in meter of voet."
+    },
+    "foot_definition": {
+      "fail": "Het bestand is in voet maar het project in meter; kies de voetdefinitie.",
+      "suggestion": "Kies de internationale voet (0,3048 m) of de US survey foot (1200/3937 m)."
+    },
+    "raw_skipped": {
+      "fail": "{n} ruwe waarnemingen zonder gereduceerde coördinaten zijn overgeslagen.",
+      "suggestion": "Reduceer de waarnemingen op de controller en exporteer coördinaten."
+    },
+    "export_crs": {
+      "fail": "Export-CRS {a} wijkt af van project-CRS {b}; coördinaten getransformeerd.",
+      "suggestion": "Controleer dat de ontvangende software het exportsysteem verwacht."
+    },
+    "control_check": {
+      "fail": "Vastpunt {id}: de controlemeting wijkt {r} mm af, meer dan de tolerantie van {t} mm.",
+      "suggestion": "Meet het punt opnieuw in; als het verschoven is, zet er niet meer vanaf uit tot het opnieuw is bepaald."
+    },
+    "lsq_global_test": {
+      "fail": "De globale toets van de vereffening faalt: sigma0 {s}, gewogen kwadratensom van de correcties {v} ligt buiten [{lo}, {hi}].",
+      "suggestion": "Vergelijk de a-priori standaardafwijkingen met het gebruikte instrument en zoek daarna een grove fout in de gemarkeerde waarneming."
+    },
+    "lsq_outlier": {
+      "fail": "De waarneming bij {obs} heeft een gestandaardiseerde correctie van {w}, boven de kritieke waarde 3,29.",
+      "suggestion": "Controleer hoe de waarneming is genoteerd of meet opnieuw voordat u de vereffening aanvaardt."
+    },
+    "code_unknown": {
+      "fail": "Code {code} staat niet in de codebibliotheek ({count} punten).",
+      "suggestion": "Voeg de code toe aan de bibliotheek of corrigeer de codes van de punten."
+    },
+    "string_short": {
+      "fail": "String {name} heeft maar één punt, dus er wordt geen lijn getekend.",
+      "suggestion": "Codeer een tweede punt van de string of corrigeer het stringnummer."
+    },
+    "string_short_closed": {
+      "fail": "String {name} is gesloten maar heeft slechts {count} punten.",
+      "suggestion": "Een gesloten string heeft minstens drie punten nodig."
+    },
+    "ring_open": {
+      "fail": "Een getekende polygoon heeft minder dan drie verschillende hoekpunten.",
+      "suggestion": "Voeg hoekpunten toe of verwijder de polygoon."
+    },
+    "ring_crosses": {
+      "fail": "Een getekende polygoon snijdt zichzelf bij E {e}, N {n}.",
+      "suggestion": "Verplaats of verwijder een hoekpunt zodat de zijden elkaar niet meer kruisen."
+    },
+    "code_duplicate": {
+      "fail": "De codebibliotheek bevat code {code} meer dan eens.",
+      "suggestion": "Houd één vermelding per code over."
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "De twee oppervlakken overlappen slechts {p} % van het gebied: het volume is zinloos.",
+      "suggestion": "Controleer of beide oppervlakken in hetzelfde coördinatenstelsel liggen en hetzelfde terrein dekken."
+    },
+    "low_coverage": {
+      "fail": "Slechts {c} % van het gebied heeft gegevens in beide oppervlakken (minimum {min} %).",
+      "suggestion": "Voeg meetpunten toe waar een oppervlak ontbreekt of verklein de begrenzing tot het gedekte gebied."
+    },
+    "coarse_scan": {
+      "fail": "Een grove scan (LOA10) voedt dit volume zonder opgegeven reden.",
+      "suggestion": "Gebruik een scan van meetkwaliteit of leg uit waarom deze scan volstaat."
+    },
+    "bank_volume": {
+      "fail": "De hoeveelheid is vast volume (in de grond); de opbulkingsfactor is niet toegepast.",
+      "suggestion": "Stuur in plaats daarvan de losse ontgraving als de bestekpost in losse grond wordt gemeten."
+    },
+    "no_ground_class": {
+      "fail": "De puntenwolk heeft geen maaiveldpunten (klasse 2); voor oppervlak {code} zijn alle punten gebruikt.",
+      "suggestion": "Classificeer de puntenwolk in de scansoftware, of controleer dat begroeiing en machines niet in het oppervlak zitten."
+    },
+    "breakline_missed": {
+      "fail": "{n} breuklijnsegmenten van oppervlak {code} konden niet als driehoekszijden behouden blijven.",
+      "suggestion": "Controleer dat breuklijnen elkaar niet kruisen en binnen het oppervlak blijven."
+    },
+    "no_factors": {
+      "fail": "Geen factoren voor vast, los en verdicht volume voor {material}: alleen vaste volumes worden getoond.",
+      "suggestion": "Voer de factoren voor dit materiaal in uit het grondonderzoek."
+    },
+    "pad_ring_open": {
+      "fail": "De omtrek van platform {name} is geen gesloten ring met een oppervlakte.",
+      "suggestion": "Teken minstens drie hoeken en sluit de ring."
+    },
+    "pad_self_intersects": {
+      "fail": "De omtrek van platform {name} snijdt zichzelf {n} keer.",
+      "suggestion": "Verplaats de hoeken zodat geen zijden elkaar kruisen."
+    },
+    "pad_no_level": {
+      "fail": "Platform {name} heeft geen peil.",
+      "suggestion": "Voer het ontwerppeil van het platform in meters in."
+    },
+    "pad_batter_open": {
+      "fail": "{n} taludhoeken van platform {name} bereiken het maaiveld niet.",
+      "suggestion": "Breid het maaiveldmodel rond het platform uit of verklein het talud."
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "Uitzetpunt {id} wijkt {d} mm af, tolerantie {t} mm",
+      "suggestion": "Zet het punt opnieuw uit en leg het vast, of maak een NCR-concept."
+    },
+    "record_untraceable": {
+      "fail": "Uitzetregistratie {id} heeft geen instrument of aansluitpunten.",
+      "suggestion": "Vul het instrument en de vaste punten van de opstelling in."
+    },
+    "sheet": {
+      "title": "Uitzetstaat",
+      "project": "Projectnaam",
+      "crs": "Coördinatenstelsel",
+      "request": "Opdracht",
+      "tolerance": "Tolerantie",
+      "element": "Bouwdeel",
+      "generated": "Gemaakt",
+      "point": "Punt",
+      "design_e": "Ontwerp E",
+      "design_n": "Ontwerp N",
+      "design_z": "Ontwerp Z",
+      "measured_e": "Gemeten E",
+      "measured_n": "Gemeten N",
+      "verdict": "Uitslag",
+      "by": "Gemeten door",
+      "verdict_pass": "Goed",
+      "verdict_fail": "Afgekeurd",
+      "verdict_open": "Nog open",
+      "verdict_no_tolerance": "Geen profiel",
+      "counts": "Goed: {passed} · Afgekeurd: {failed} · Open: {open}",
+      "findings": "Bevindingen",
+      "no_profile": "Geen profiel, stel er een in",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "Grid / terrein",
+      "scale_line": "GSF {csf} (k {k}, h {h} m): {grid} m grid = {ground} m terrein"
+    },
+    "profile_uncovered": {
+      "fail": "Het lengteprofiel dekt kilometrering {c} niet.",
+      "suggestion": "Verleng het profiel of beperk de uitzetlijst tot het bereik ervan."
+    },
+    "spiral_skipped": {
+      "fail": "Clothoïdeparameter ontbreekt; element {n} overgeslagen.",
+      "suggestion": "Exporteer de as opnieuw met de clothoïdelengte en beide stralen."
+    },
+    "stake_unresolved": {
+      "fail": "Uitzetpunt {id} valt buiten de tolerantie en heeft geen NCR en geen geaccepteerde afwijking.",
+      "suggestion": "Maak een NCR-concept aan of accepteer de afwijking met een reden."
+    },
+    "radius_below_min": {
+      "fail": "Straal {r} m bij {ip} is kleiner dan het minimum van {rmin} m voor {v} km/u.",
+      "suggestion": "Vergroot de straal of verlaag de ontwerpsnelheid en noteer de reden."
+    },
+    "curves_overlap": {
+      "fail": "Bogen {a} en {b} overlappen: ze hebben {need} m nodig van een rechtstand van {have} m.",
+      "suggestion": "Verklein een van de stralen of verplaats een snijpunt."
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "Perceel {id}: berekende oppervlakte {a} m2 wijkt meer dan de tolerantie af van de kadastrale oppervlakte {l} m2 ({t}).",
+      "suggestion": "Controleer de grenspunten tegen het uittreksel uit het register, of noteer waarom de oppervlakten verschillen."
+    },
+    "ring_invalid": {
+      "fail": "Perceel {id}: contour niet gesloten of zelfdoorsnijdend.",
+      "suggestion": "Corrigeer de grenspunten zodat ze één keer rond het perceel lopen zonder te kruisen."
+    },
+    "zone_not_acquired": {
+      "fail": "Werkzone overlapt het nog niet verworven perceel {id} ({area} m2).",
+      "suggestion": "Verwerf het perceel of spreek toegang af vóór de start van het werk, of verplaats de werkzone."
+    },
+    "overlap": {
+      "fail": "Percelen {a} en {b} overlappen {area} m2.",
+      "suggestion": "Corrigeer de gemeenschappelijke grens zodat beide percelen dezelfde punten gebruiken."
+    },
+    "gap": {
+      "fail": "Kier van {gap} m tussen de percelen {a} en {b}.",
+      "suggestion": "Laat beide percelen dezelfde grenspunten gebruiken, of bevestig dat de strook bij een ander perceel hoort."
+    },
+    "id_format": {
+      "fail": "Perceelnummer {id} volgt het formaat {label} niet (bijvoorbeeld {example}).",
+      "suggestion": "Neem het nummer precies over zoals het register het schrijft."
+    },
+    "pdf": {
+      "title": "Perceelstaat",
+      "project": "Projectnaam",
+      "crs": "Coördinatenstelsel",
+      "method": "Methode",
+      "method_value": "Oppervlakte uit grenscoördinaten (formule van Gauss), afgerond op {decimals} decimalen, m2",
+      "printed": "Afgedrukt door",
+      "legal": "Kadastrale oppervlakte (m2)",
+      "computed": "Berekend (m2)",
+      "diff": "Verschil (m2)",
+      "status": "Perceelstatus",
+      "rights": "Rechten",
+      "cost": "Kosten",
+      "findings": "Bevindingen",
+      "total": "Totaal, {count} percelen",
+      "acquired_of": "Verworven {acquired} van {total}",
+      "findings_title": "Bevindingen",
+      "no_findings": "Geen bevindingen.",
+      "disclaimer": "Eigenaren en rechten worden getoond zoals vastgelegd in dit project. Deze staat is geen juridisch advies en geen uittreksel uit het register.",
+      "status_needed": "Nodig",
+      "status_negotiating": "In onderhandeling",
+      "status_acquired": "Verworven",
+      "status_expropriation": "Onteigening"
+    },
+    "subdivision_area": {
+      "fail": "Oppervlakten van de delen {a} + {b} wijken af van het moederperceel {p} (verschil {d} m²).",
+      "suggestion": "Controleer de deellijn: de delen moeten samen het moederperceel vormen."
+    },
+    "corner_rpp": {
+      "fail": "Nauwkeurigheid van grenspunt {id}, {r} m, overschrijdt {limit} m.",
+      "suggestion": "Meet het grenspunt opnieuw of controleer de toegewezen nauwkeurigheidsklasse."
+    },
+    "setback": {
+      "fail": "Footprint {f} ligt {d} m van grens {b}; vereiste afstand {s} m.",
+      "suggestion": "Controleer de ligging van de footprint ten opzichte van de vereiste afstand."
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "Meetpunt {id}: verplaatsing {d} mm of snelheid {r} mm/day overschreed {level}",
+      "suggestion": "Controleer het meetpunt en de constructie en bevestig daarna de melding met een notitie."
+    },
+    "level": {
+      "ok": "Normaal",
+      "alert": "Signaalwaarde",
+      "action": "Actiewaarde",
+      "alarm": "Alarmwaarde"
+    },
+    "risk": {
+      "title": "Meetpunt {id} bij {level}",
+      "description": "Verplaatsing {d} mm, snelheid {r} mm/day ten opzichte van {profile}. Concept geopend door monitoring: beoordeel het en wijs een eigenaar aan."
+    },
+    "report": {
+      "title": "Alarmrapport monitoring",
+      "project": "Bouwproject",
+      "crs": "Coördinatenstelsel",
+      "profile": "Drempelprofiel",
+      "generated": "Gegenereerd",
+      "point": "Meetpunt",
+      "baseline": "Nulmeting (m)",
+      "latest": "Laatste (m)",
+      "displacement": "Verplaatsing (mm)",
+      "rate": "Snelheid (mm/day)",
+      "level": "Niveau",
+      "acknowledged": "Bevestigd",
+      "counts": "Alarmwaarde: {alarm} · Actiewaarde: {action} · Signaalwaarde: {alert} · Normaal: {ok}",
+      "findings": "Bevindingen",
+      "no_profile": "Geen profiel, stel er een in",
+      "ack_yes": "Ja",
+      "ack_no": "Nee"
+    },
+    "forecast": {
+      "fail": "Punt {id} bereikt naar verwachting {level} over {d} dagen.",
+      "suggestion": "Plan een extra meting en bekijk de trend voordat de drempel wordt bereikt."
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "De dichtheid is aangenomen, niet gemeten: de tonnen zijn zo betrouwbaar als die schatting.",
+      "suggestion": "Weeg een monster of neem de dichtheid uit de leveringsbonnen van de leverancier."
+    },
+    "variance_high": {
+      "fail": "De meting wijkt {v} % af van de boekvoorraad, boven de tolerantie van {t} %.",
+      "suggestion": "Controleer de dichtheid en het basisvlak, stel dan een correctie voor en bevestig die als het verschil echt is."
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "De uitvoering van de periode, {c} %, ligt buiten de bandbreedte {lo}-{hi} %.",
+      "suggestion": "Controleer het plan en de meting en leg het verschil uit in de periodenotitie vóór de claim."
+    },
+    "truck_differs": {
+      "fail": "De tonnen volgens vrachtentelling wijken {v} % af van de gemeten tonnen, boven de controle van {t} %.",
+      "suggestion": "Controleer de lading per rit en de dichtheid en vergelijk daarna de twee oppervlakken opnieuw."
+    },
+    "material_unassigned": {
+      "fail": "De materiaalpolygonen dekken slechts {p} % van de eenheid; de rest heeft geen dichtheid en geen tonnen."
+    },
+    "overbreak": {
+      "fail": "Overmatige uitbraak van de gang van {o} % ({n} profielen onder ontwerp) ligt boven de controle van {t} %."
+    },
+    "profile_outside": {
+      "fail": "Het profiel bij kilometrering {c} m ligt buiten de ontwerpkilometrering van de gang."
+    },
+    "hole_collar": {
+      "fail": "Boorgat {id}: het aanzetpunt ligt {v} m naast het ontwerp, boven de tolerantie van {t} m."
+    },
+    "hole_depth": {
+      "fail": "Boorgat {id}: de diepte wijkt {v} m af van het ontwerp, boven de tolerantie van {t} m."
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Cap. 652 (Security of Payment) geldt voor dit contract: antwoord binnen 30 dagen, betaling binnen 60 dagen na de claim"
+    },
+    "sopo_private_scope_check": {
+      "fail": "Een privécontract valt alleen onder Cap. 652 bij nieuwbouw of werken met goedkeuring van de Building Authority: bevestig de omvang"
+    },
+    "sopo_response_late": {
+      "fail": "Vóór {date} is geen betalingsantwoord betekend: het geclaimde bedrag is betwist en kan naar adjudicatie"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "De betalingstermijn van {n} dagen overschrijdt de 60 dagen die Cap. 652 toestaat"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "De antwoordtermijn van {n} dagen overschrijdt de 30 dagen die Cap. 652 toestaat"
+    },
+    "sopo_adjudication_window": {
+      "fail": "Er is een betalingsgeschil ontstaan: betekent de adjudicatiekennisgeving vóór {date}"
+    },
+    "contract_pay_when_paid": {
+      "fail": "Pay-when-paid-clausule: Cap. 652 maakt voorwaardelijke betaling onafdwingbaar"
+    },
+    "levy_missing": {
+      "fail": "Het werk overschrijdt HK$3,000,000 maar de begroting mist de CIC-heffing (0,5%) of de CWR-heffing (0,03%)"
+    },
+    "levy_below_threshold": {
+      "fail": "Het werk bedraagt ten hoogste HK$3,000,000: geen CIC- of CWR-heffing verschuldigd"
+    },
+    "tax_nonzero": {
+      "fail": "Er wordt btw of GST berekend, maar Hongkong kent die belasting niet: zet op nul"
+    },
+    "retention_over_limit": {
+      "fail": "De inhouding van {x} overschrijdt de contractuele grens van {limit}"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "Een prime-cost-som heeft geen posten voor winst en bijstand"
+    },
+    "index_attribution": {
+      "fail": "De ArchSD-prijsindex vermeldt geen bron: vermeld het Architectural Services Department"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "Het bedrijf ligt {distance} km van de bouwplaats, buiten de zoekstraal van {radius} km",
+      "suggestion": "Houd het bedrijf als het in deze regio werkt, of vergroot de straal."
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "Betalingskorting van {discount} toegepast maar niet in het contract afgesproken (VOB/B 16 (5) 2)",
+      "suggestion": "Leg percentage en termijn van de korting vast in het contract, of betaal zonder korting."
+    },
+    "retention_over_vob_cap": {
+      "fail": "Inhouding van {rate}% per betaling ligt boven {maximum}% (VOB/B 17 (6) 1)",
+      "suggestion": "Verlaag de inhouding per betaling tot het VOB/B-maximum."
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "Regel {code} heeft geen aandeel voor project {project}; de kosten kunnen niet worden verdeeld.",
+      "suggestion": "Vul de hoeveelheid van het project in, of 0 als het niets van deze regel afneemt."
+    },
+    "share_sum_mismatch": {
+      "fail": "De aandelen van regel {code} tellen op tot {sum}, de regelhoeveelheid is {qty}.",
+      "suggestion": "Corrigeer aandelen of hoeveelheid tot ze precies overeenkomen."
+    },
+    "share_cost_line_missing": {
+      "fail": "Het aandeel van {project} in regel {code} heeft geen kostenregel; het verschijnt niet in het kostenrapport.",
+      "suggestion": "Kies de kostenregel van het project voor dit aandeel."
+    },
+    "entity_missing": {
+      "fail": "Project {project} heeft geen rechtspersoon; het contract kan de koper niet noemen.",
+      "suggestion": "Koppel het project in de projectinstellingen aan een bedrijf van de groep."
+    },
+    "project_over_budget": {
+      "fail": "{project}: gunning {net} overschrijdt het budget {budget} met {delta}.",
+      "suggestion": "Controleer het projectbudget of stem de overschrijding af vóór de gunning."
+    },
+    "award_split_unreconciled": {
+      "fail": "De projectaandelen tellen op tot {sum}, de gunning is {total}.",
+      "suggestion": "Bereken de verdeling opnieuw; de afrondingscent gaat naar het grootste project."
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "Project {project} hoort niet bij deze gebundelde inkoop.",
+      "suggestion": "Plaats afroepen alleen voor projecten van de gebundelde inkoop."
+    },
+    "calloff_over_share": {
+      "fail": "{project} heeft {used} van {share} {unit} afgeroepen op regel {code}.",
+      "suggestion": "Verhoog het aandeel van het project of stem de extra hoeveelheid eerst af."
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} is geblokkeerd in het onderaannemersregister en kan niet worden gegund.",
+      "suggestion": "Hef de blokkade in het register op of gun aan een ander bedrijf."
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "Post {ordinal} heeft geen tekst",
+      "suggestion": "Geef de post een korte omschrijving; de ontvanger leest de hoeveelheidsstaat daarop"
+    },
+    "unit_specified_per_item": {
+      "fail": "Post {ordinal} heeft geen eenheid",
+      "suggestion": "Vul de eenheid van de post in (m, m2, m3, st, ...)"
+    },
+    "quantity_present_x83": {
+      "fail": "Post {ordinal} heeft geen hoeveelheid",
+      "suggestion": "Vul de hoeveelheid in die de inschrijvers moeten prijzen"
+    },
+    "unit_price_present_x84": {
+      "fail": "Post {ordinal} heeft geen eenheidsprijs",
+      "suggestion": "Prijs elke post voordat het bestand wordt verstuurd"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "Post {ordinal}: totaal {total} is niet gelijk aan hoeveelheid x eenheidsprijs ({expected})",
+      "suggestion": "Bereken het totaal van de post opnieuw"
+    },
+    "lv_numbering_consistent": {
+      "fail": "Postnummer {ordinal} komt meer dan één keer voor",
+      "suggestion": "Geef elke post een eigen postnummer"
+    },
+    "oz_format_valid": {
+      "fail": "Postnummer '{ordinal}' past niet in een GAEB-postnummer",
+      "suggestion": "Gebruik maximaal vijf niveaus van elk tot 14 letters of cijfers, bijv. 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "De uitwisseling vermeldt geen valuta",
+      "suggestion": "Stel de valuta van het project in, zodat het bestand deze vermeldt"
+    },
+    "xml_schema_valid": {
+      "fail": "Het bestand is geen geldig GAEB DA XML 3.3 ({reason})",
+      "suggestion": "Exporteer het bestand opnieuw uit het verzendende programma als GAEB DA XML 3.3"
+    },
+    "phase_structure_valid": {
+      "fail": "Het bestand {phase} heeft niet de structuur van zijn fase: {problems}",
+      "suggestion": "Controleer of het bestand van de juiste fase is en compleet is"
+    },
+    "bidder_info_present_x84": {
+      "fail": "Het bestand vermeldt geen inschrijver",
+      "suggestion": "Vul de bedrijfsnaam in bij de inschrijvergegevens in het bestand"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{share} % van de scanpunten boven {surface} ligt buiten de tolerantie van ±{tol} mm; de grens is {limit} %.",
+      "suggestion": "Open de heatmap, controleer de rode en blauwe zones op de bouwplaats en herstel of meet ze opnieuw in voordat de hoeveelheid wordt gebruikt."
+    },
+    "low_coverage": {
+      "fail": "De scan dekt {share} % van ontwerpoppervlak {surface}; minstens {floor} % wordt verwacht.",
+      "suggestion": "Scan de ontbrekende zones, of lees de statistiek als alleen geldig voor het gescande deel."
+    },
+    "no_overlap": {
+      "fail": "Geen enkel scanpunt ligt boven ontwerpoppervlak {surface}.",
+      "suggestion": "Controleer of scan en ontwerp in hetzelfde coördinatenstelsel liggen en of het juiste oppervlak is gekozen."
+    }
+  },
+  "pointcloud_report": {
+    "title": "Scan tegen ontwerp",
+    "scan": "Opname",
+    "design": "Ontwerpoppervlak",
+    "tolerance": "Tolerantie",
+    "points": "Punten vergeleken / gelezen",
+    "mean": "Gemiddelde afwijking",
+    "rms": "Kwadratisch gemiddelde",
+    "p95": "P95 van de absolute afwijking",
+    "within": "Binnen tolerantie",
+    "high": "Boven ontwerp",
+    "low": "Onder ontwerp",
+    "coverage": "Gedekt ontwerpoppervlak",
+    "findings": "Bevindingen",
+    "map": "Afwijkingskaart (slechtste cel per blok)"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "De post '{position}' heeft geen eenheidsprijs, daarom laat de ontwerpraming hem weg.",
+      "suggestion": "Voer een eenheidsprijs in of kies een kostenpost voor deze post."
+    },
+    "revision_awaiting_decision": {
+      "fail": "Modelrevisie {number} wacht al {days} dagen op acceptatie.",
+      "suggestion": "Accepteer of weiger de revisie, zodat de raming het huidige model volgt."
+    },
+    "estimate_quantity_missing": {
+      "fail": "De post '{position}' heeft geen hoeveelheid uit het model, of sommige elementen hebben geen gemeten hoeveelheid.",
+      "suggestion": "Controleer of de gekozen elementen de gemeten hoeveelheid hebben, of voer de hoeveelheid handmatig in."
+    },
+    "brief_plausible": {
+      "unknown_type": "Het gebouwtype '{value}' is niet bekend.",
+      "gfa_invalid": "Het bruto vloeroppervlak moet een positief getal zijn.",
+      "storeys_invalid": "Het aantal bouwlagen moet een geheel getal van minstens 1 zijn.",
+      "storeys_over_type_max": "Dit gebouwtype wordt met hoogstens {max} bouwlagen ontworpen.",
+      "quality_invalid": "De kwaliteit moet sober, standaard of hoog zijn.",
+      "height_over_limit": "De bouwlagen reiken tot {height} m, boven de hoogtegrens van {limit} m.",
+      "clear_height_below_minimum": "De vrije hoogte van {clear} m ligt onder het landelijke minimum van {minimum} m.",
+      "storey_too_small": "Elke bouwlaag zou {footprint} m2 zijn, onder het minimum van {minimum} m2.",
+      "footprint_over_plot": "Het bebouwd oppervlak van {footprint} m2 is groter dan het perceel van {plot} m2.",
+      "fx_invalid": "De wisselkoers moet een positief getal zijn.",
+      "source_missing": "Geen bron geeft '{field}' voor dit gebouwtype; vul het in het programma in.",
+      "wwr_invalid": "Het raamaandeel moet tussen 0 en 1 liggen.",
+      "value_invalid": "'{field}' moet een positief getal binnen een aannemelijk bereik zijn."
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "Model {model}: {count} elementen van type {element_type} zijn aan geen enkele begrotingspost gekoppeld.",
+      "suggestion": "Koppel de elementen in de BIM-viewer of geef de post een eenheid die het model meet (m, m2, m3, kg, stuks)."
+    },
+    "position_no_elements": {
+      "fail": "Post {ordinal} is aan model {model} gebonden, maar geen element van dat model is eraan gekoppeld.",
+      "suggestion": "Koppel de elementen in de BIM-viewer of geef de post een eenheid die het model meet (m, m2, m3, kg, stuks)."
+    },
+    "unit_no_quantity": {
+      "fail": "Post {ordinal} in {unit} krijgt geen hoeveelheid van de {count} gekoppelde elementen: het model heeft voor hen geen waarde in die dimensie.",
+      "suggestion": "Koppel de elementen in de BIM-viewer of geef de post een eenheid die het model meet (m, m2, m3, kg, stuks)."
+    },
+    "suggestion": "Koppel de elementen in de BIM-viewer of geef de post een eenheid die het model meet (m, m2, m3, kg, stuks)."
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} heeft geen middelen, dus het hele budget ging naar Overig",
+      "suggestion": "Voeg de middelen van de post toe of verplaats het bedrag naar de juiste kostensoort"
+    },
+    "resources_unpriced": {
+      "fail": "{line} heeft resources met een prijs in een valuta zonder wisselkoers naar de projectvaluta, daarom zijn ze niet meegenomen in de verdeling: {resources}",
+      "suggestion": "Voeg de wisselkoers toe onder de instellingen van de projectvaluta en genereer daarna het budget opnieuw"
+    },
+    "unknown_type": {
+      "fail": "{line} heeft de categorie \"{category}\", die geen kostensoort is",
+      "suggestion": "Zet de regel op arbeid, materiaal, materieel, onderaanneming of overig"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "Factuur {invoice} is {excess} hoger dan de {remaining} die nog openstaat op {commitment}",
+      "suggestion": "Keur een wijzigingsopdracht goed die de verplichting verhoogt, of corrigeer het factuurbedrag"
+    },
+    "commitment_currency": {
+      "fail": "Factuur {invoice} is in {invoice_currency}, maar {commitment} is in {commitment_currency}",
+      "suggestion": "Voer de factuur in de valuta van de bestelling of onderaanneming in"
+    },
+    "commitment_retention": {
+      "fail": "Factuur {invoice} houdt {retention} in, minder dan de op {commitment} afgesproken inhouding van {expected} ({percent}%)",
+      "suggestion": "Houd de afgesproken inhouding in of noteer waarom die niet geldt"
+    },
+    "duplicate_number": {
+      "fail": "Factuurnummer {invoice} van deze leverancier is al ingevoerd",
+      "fail_other_project": "Factuurnummer {invoice} van deze leverancier is al ingevoerd in een ander project",
+      "suggestion": "Open de eerdere factuur; annuleer deze als het hetzelfde document is"
+    },
+    "possible_duplicate": {
+      "fail": "Factuur {invoice} heeft dezelfde leverancier, hetzelfde bedrag ({amount}) en dezelfde datum ({on}) als factuur {other}",
+      "suggestion": "Controleer of niet dezelfde factuur twee keer onder een ander nummer is ingevoerd"
+    },
+    "payment_date_before_invoice": {
+      "fail": "De betaling is gepland op {scheduled}, vóór de factuurdatum {invoice_date}",
+      "suggestion": "Plan de betaling op of na de factuurdatum"
+    },
+    "unallocated_change_order": {
+      "fail": "Wijzigingsopdrachten die op {commitment} pas na verdeling meetellen: {count}",
+      "suggestion": "Verdeel deze wijzigingsopdracht: geef het deel per betrokken bestelling of onderaanneming op"
+    },
+    "po_line_within_balance": {
+      "fail": "Regel {line} van factuur {invoice} ligt {excess} boven het restant van {balance}",
+      "suggestion": "Keur een wijzigingsopdracht goed die de overschrijding dekt, of corrigeer het regelbedrag"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "Factuur {invoice} moest op {scheduled} betaald worden en is niet aan de boekhouding doorgegeven",
+      "suggestion": "Neem haar op in een boekingsexport, of verschuif de geplande betaaldatum"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "De verdeling van wijzigingsopdracht {code} komt op {allocated}, niet op het bedrag van {amount}",
+      "suggestion": "Pas de verdeling aan zodat ze het bedrag van de wijzigingsopdracht geeft"
+    },
+    "missing": {
+      "fail": "Wijzigingsopdracht {code} raakt {count} verplichtingen en is niet verdeeld",
+      "suggestion": "Verdeel deze wijzigingsopdracht: geef het bedrag per bestelling of onderaanneming op"
+    }
+  }
+}

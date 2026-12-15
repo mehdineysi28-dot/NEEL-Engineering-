@@ -66,9 +66,37 @@ class AppFactoryTests(unittest.TestCase):
             self.assertTrue((__import__("pathlib").Path(temp) / "chat.sqlite3").exists())
             self.assertTrue((__import__("pathlib").Path(temp) / "projects.sqlite3").exists())
             self.assertIsNotNone(app.chat_api.project_memory)
+            self.assertIsNotNone(app.development_task_api)
+            self.assertTrue((__import__("pathlib").Path(temp) / "development.sqlite3").exists())
             self.assertIs(app.task_api.queue, app.bridge.queue)
             self.assertIs(app.sandbox_gateway.queue, app.bridge.queue)
             self.assertNotEqual(app.bridge.store.path, app.bridge.queue.store.path)
+
+    def test_development_task_api_is_mounted_and_requires_chat_session(self):
+        with tempfile.TemporaryDirectory() as temp:
+            env = {
+                "NEEL_OWNER_ID": "owner-test",
+                "NEEL_APPROVAL_SECRET_HEX": "aa" * 32,
+                "NEEL_BRIDGE_CLIENT_KEYS": '{"test-client":"' + "bb" * 32 + '"}',
+                "NEEL_STATE_DIR": temp,
+                "NEEL_BRIDGE_DB": "bridge.sqlite3",
+                "NEEL_QUEUE_DB": "queue/worker.sqlite3",
+                "NEEL_OWNER_USERNAME": "owner",
+                "NEEL_OWNER_PASSWORD_PBKDF2": hash_password("a-long-test-password-2026", salt=b"p" * 16),
+                "NEEL_PUBLIC_ORIGIN": "https://neel.example.test",
+                "NEEL_MODEL_ENDPOINT": "https://api.example.test/v1/chat/completions",
+                "NEEL_MODEL_API_KEY": "test-provider-key",
+                "NEEL_MODEL_NAME": "test-model",
+                "NEEL_SANDBOX_GATEWAY_TOKEN": "sandbox-gateway-test-token-32-bytes",
+            }
+            with patch.dict(os.environ, env, clear=False):
+                app = build_application_from_environment()
+            captured = {}
+            environ = {"REQUEST_METHOD": "GET", "PATH_INFO": "/api/v1/development/tasks/example-task-01",
+                       "CONTENT_LENGTH": "0", "wsgi.input": io.BytesIO(b"")}
+            body = b"".join(app(environ, lambda status, headers: captured.update(status=status)))
+            self.assertEqual(captured["status"], "401 Unauthorized")
+            self.assertEqual(json.loads(body)["error"], "authentication_required")
 
     def test_sandbox_gateway_is_configured_on_the_shared_queue(self):
         with tempfile.TemporaryDirectory() as temp:

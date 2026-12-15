@@ -1,0 +1,3022 @@
+{
+  "cost_control": {
+    "unassigned_money": {
+      "fail": "コミット済みの金額がどの原価明細にも割り当てられていません。",
+      "suggestion": "契約または発注の明細を原価明細に紐付けて、金額が正しい場所に表示されるようにしてください。"
+    },
+    "certified_over_committed": {
+      "fail": "出来高認定額が発注額に承認済み変更を加えた額を超えています。",
+      "suggestion": "追加工事をカバーする変更を承認するか、請求内容を確認してください。"
+    },
+    "forecast_over_plan": {
+      "fail": "予測が計画額を上回っています。",
+      "suggestion": "予測の根拠を確認してください。削減を見込む場合は、理由を付けて手動予測を登録してください。"
+    },
+    "forecast_over_target": {
+      "fail": "予測がこの原価行に属する明細の目標原価を上回っています。",
+      "suggestion": "発注と下請契約を目標単価と比較してください。目標が維持できない場合は、理由を付けて手動予測を登録してください。"
+    },
+    "partly_awarded": {
+      "fail": "計画額の一部しか発注されていません。これから発注する工事が予測に含まれていない可能性があります。",
+      "suggestion": "この明細にまだ発注予定の工事がある場合は、手動予測を入力してください。"
+    },
+    "pending_changes": {
+      "fail": "変更指示が判断待ちです。",
+      "suggestion": "保留中の変更指示を判断してください。予測にはまだ含まれていません。"
+    },
+    "snapshot_stale": {
+      "fail": "1か月以上、予測が保存されていません。",
+      "suggestion": "原価の履歴を読み取れる状態に保つため、予測のスナップショットを保存してください。"
+    }
+  },
+  "cost_structure": {
+    "account_code_duplicate": {
+      "fail": "勘定コード {code} が原価構成内に複数あります。",
+      "suggestion": "コードごとに勘定を1つに絞り、その原価明細を移してください。"
+    },
+    "mixed_standard": {
+      "fail": "原価構成に複数のコード体系が混在しています: {standards}。",
+      "suggestion": "構成を1つのコード体系で組み直し、他のコードをそれに対応付けてください。"
+    },
+    "account_parent_cycle": {
+      "fail": "勘定 {code} は {count} 件の勘定を経由して自分自身の上位になっています。",
+      "suggestion": "これらの勘定のうち1つに、ループの外にある親勘定を設定してください。"
+    },
+    "account_too_deep": {
+      "fail": "勘定 {code} は第{level}階層にあり、コード体系の {max} 階層より深くなっています。",
+      "suggestion": "コード体系の深さの範囲内にある親勘定に付け替えてください。"
+    },
+    "no_account": {
+      "fail": "金額 {amount} の原価明細 {count} 件がどの勘定にも属していません(最初: {code})。",
+      "suggestion": "これらの積算項目に構成のコード体系のコードを付けるか、原価明細を勘定に割り当ててください。"
+    },
+    "invalid_account": {
+      "fail": "金額 {amount} の原価明細 {count} 件が、閉鎖済みまたは計上できない勘定にあります(最初: {code})。",
+      "suggestion": "原価明細を、計上可能な有効な勘定に移してください。"
+    },
+    "own_amount_on_parent": {
+      "fail": "勘定 {code} には下位勘定があり、さらに自身の金額 {amount} もあります。",
+      "suggestion": "自身の金額を下位勘定に移すか、意図的な予備費として残してください。"
+    },
+    "rollup_mismatch": {
+      "fail": "構成の合計 {reported} が、内訳の合計 {expected} と {difference} ずれています。",
+      "suggestion": "構成を再読み込みしてください。差が残る場合は、親勘定のない勘定を確認してください。"
+    },
+    "allocation_incomplete": {
+      "fail": "項目 {ordinal} の配分の合計が {expected}{unit} ではなく {total}{unit} です。",
+      "suggestion": "項目全体が過不足なく配分されるよう、配分を調整してください。"
+    },
+    "allocation_mixed_modes": {
+      "fail": "項目 {ordinal} が、一部は割合、一部は数量で分割されています。",
+      "suggestion": "項目は1つの方法だけで分割してください。"
+    },
+    "vector_not_inherited": {
+      "fail": "契約明細 {code} が、その数量書項目の配分先ではない原価明細に付いています。",
+      "suggestion": "明細を項目の原価明細に戻すか、理由を付けて例外を記録してください。"
+    }
+  },
+  "boq_markup": {
+    "contingency_not_on_profit": {
+      "fail": "予備費「{markup}」の計算基礎に利益項目「{profit}」が既に含まれているため、リスクに備えた資金にも利益率が適用されています",
+      "suggestion": "市場の標準方式でリスク費を一般管理費と利益の後に計上する場合を除き、この項目は直接工事費を基礎として計算してください"
+    },
+    "order_is_declared": {
+      "fail": "計算順序 {order} が複数の加算項目に割り当てられています: {markups}",
+      "suggestion": "各加算項目に固有の順序を設定し、どの費用を次の計算基礎に含めるかを明確にしてください"
+    },
+    "percentage_within_band": {
+      "fail": "「{markup}」は区分 {category} で {percentage}% となっており、妥当な範囲である 0～{ceiling}% を外れています",
+      "suggestion": "小数点の位置を確認してください。いずれの場合も、入力された値をそのまま使って計算されます"
+    },
+    "cumulative_base_is_settled": {
+      "fail": "「{markup}」は「{apply_to}」に適用されますが、先行する項目がないため、直接工事費だけを基礎として計算されます",
+      "suggestion": "計算基礎に含める項目の後に移動するか、直接工事費に適用してください"
+    },
+    "tender_adjustment_plausible": {
+      "fail": "\"{markup}\" は単価表に対して {percentage}% で入札しており、許容範囲 ±{band}% の外にあります",
+      "duplicate": "\"{markup}\" は \"{other}\" と同じ範囲に対する2つ目の入札割増または割引で、両方が重ねて適用されます",
+      "suggestion": "内訳書または章ごとに割増または割引は1つにし、符号と小数点を確認してください。いずれの場合も、行は入力どおりの単価で計算されます"
+    }
+  },
+  "common": {
+    "ok": "OK"
+  },
+  "export": {
+    "generated": "生成",
+    "content_digest": "内容のハッシュ値"
+  },
+  "field_time": {
+    "hours_per_day_max": {
+      "fail": "作業員 {worker} の当日の計上時間は {hours} 時間で、上限の {max} 時間を超えています",
+      "suggestion": "提出前に、正しい日付または作業員に時間を振り分けてください"
+    },
+    "line_complete": {
+      "fail": "行 {line} が未完成です: {reason}",
+      "labour_xor_plant": "労務または機械のどちらか一方を計上してください。両方の指定や両方の未指定はできません",
+      "hours_positive": "時間はゼロより大きい値にしてください",
+      "cost_code_required": "原価コードが必要です",
+      "suggestion": "作業時間表を提出する前に行を完成させてください"
+    },
+    "cost_code_resolves": {
+      "fail": "行 {line} のコード「{code}」に一致する内訳書の項目または WBS が、このプロジェクトにありません",
+      "suggestion": "プロジェクトの内訳書に存在する原価コードまたは WBS を選択してください"
+    },
+    "daywork_needs_variation": {
+      "fail": "実費精算工事の行 {line} が、未完了の変更に関連付けられていません",
+      "suggestion": "実費精算工事を、その実施指示の根拠となった変更に関連付けてください"
+    },
+    "plant_needs_equipment": {
+      "fail": "機械作業の行 {line} に機械が指定されていません",
+      "suggestion": "機械の稼働時間を原価計算できるように、機械を関連付けてください"
+    },
+    "approved_immutable": {
+      "fail": "この作業時間表の状態は {status} のため、編集できません",
+      "suggestion": "承認済みの時間を訂正するには、取消計上用の作業時間表を登録してください"
+    },
+    "offline_clock_plausible": {
+      "fail": "この日の記録に使用した端末の時計は、サーバーの時計より {minutes} 分進んでいました",
+      "suggestion": "記録時刻の順序を正しく把握できるように、端末の時計を合わせてください"
+    },
+    "offline_sync_delay": {
+      "fail": "この作業日は {date} ですが、事務所に届いたのは {days} 日後です",
+      "suggestion": "承認前に当日の実績と照合してください。該当する出来高査定が既に締め切られている可能性があります"
+    },
+    "outdoor_heat_ban": {
+      "fail": "行 {line} は {date} の {start} から {end} までの作業を記録しており、{ban_from} から {ban_to} までの日中の屋外作業禁止時間帯に含まれています",
+      "suggestion": "この作業が直射日光下の屋外作業であった場合は、禁止時間帯の外に移してください。屋内作業および適用除外の業種は対象外です"
+    },
+    "clock_outside_unapproved": {
+      "fail": "{worker} が {time} に、現場の囲いから {distance} m 外で打刻しており、承認した監督者はいません",
+      "suggestion": "監督者に理由を添えて、この打刻の承認または却下を依頼してください"
+    },
+    "clock_overlapping_shifts": {
+      "fail": "{worker} のシフトが重複しています（開始時刻: {first} と {second}）",
+      "suggestion": "シフトが重ならないよう、出勤または退勤の時刻を修正してください"
+    },
+    "clock_missing_clock_out": {
+      "fail": "{worker} は {time} に出勤打刻をしましたが、退勤打刻がありません",
+      "suggestion": "退勤時刻を記録するか、タイムシートにシフトを手入力してください"
+    }
+  },
+  "ai_takeoff": {
+    "unreviewed_proposals": {
+      "fail": "{count} 件の数量拾い提案が未確認のため、ここでは金額に含まれていません",
+      "suggestion": "確認待ちの提案を処理し、確定数量を図面と一致させてください"
+    }
+  },
+  "boq_quality": {
+    "position_has_quantity": {
+      "fail": "項目 {ordinal} の数量は、ゼロまたは未入力にできません",
+      "suggestion": "0 より大きい数量を設定してください"
+    },
+    "position_has_unit_rate": {
+      "fail": "項目 {ordinal} に単価を設定してください",
+      "suggestion": "原価データベースから単価を割り当ててください"
+    },
+    "position_has_description": {
+      "fail": "項目 {ordinal} の説明を空にすることはできません"
+    },
+    "no_duplicate_ordinals": {
+      "fail": "番号「{ordinal}」が {count} 項目で重複しています"
+    },
+    "unit_rate_in_range": {
+      "fail": "項目 {ordinal}: 単価 {rate} が {threshold}（中央値の 5 倍）を超えています",
+      "suggestion": "この単価は通常より高いため、確認してください"
+    },
+    "negative_values": {
+      "fail": "項目 {ordinal} に負の値があります: {details}",
+      "suggestion": "負の値を修正し、正の数値を使用してください"
+    },
+    "unrealistic_rate": {
+      "fail": "項目 {ordinal}: {details}",
+      "suggestion": "この値は現実的な範囲を大きく超えているようです。確認してください",
+      "not_assessed_no_currency": "{count} 項目を評価できませんでした。内訳書に通貨がないため、{reference} 建ての金額しきい値を換算できませんでした",
+      "not_assessed_no_currency_suggestion": "プロジェクトの通貨を設定するか、各項目に通貨を記録してください",
+      "not_assessed_no_rate": "{currency} 建ての {count} 項目を評価できませんでした。{reference} から {currency} への為替レートが未登録のため、金額しきい値をこの内訳書に換算できませんでした",
+      "not_assessed_no_rate_suggestion": "為替レート台帳またはプロジェクトの為替レートに、{reference} から {currency} へのレートを追加してください"
+    },
+    "total_mismatch": {
+      "fail": "項目 {ordinal}: 計算値 {computed} != 保存値 {stored}（差額={diff}）",
+      "suggestion": "合計 = 数量 × 単価として再計算してください"
+    },
+    "resource_split_mismatch": {
+      "fail": "項目 {ordinal}: 資源の小計 {subtotal} と単価 {rate} に {diff} の差があります",
+      "suggestion": "資源の数量と単価を確認してください。単位当たりの合計は、項目の単価と一致する必要があります"
+    },
+    "empty_unit": {
+      "fail": "項目 {ordinal} の単位が空または未入力です",
+      "suggestion": "計量単位を割り当ててください（m、m2、m3、kg、pcs、lsum など）"
+    },
+    "section_without_items": {
+      "fail": "区分 {ordinal}（{title}）に下位項目がありません",
+      "suggestion": "この区分に項目を追加するか、空の区分を削除してください"
+    },
+    "rate_vs_benchmark": {
+      "fail": "項目 {ordinal}: 単価 {rate}/{unit} が基準しきい値 {threshold}/{unit} を超えており、非現実的な可能性があります",
+      "suggestion": "この単価を確認してください。通常の {unit} 当たりの単価は {threshold} 未満です。単位や小数点の誤りを確認してください。",
+      "not_assessed_no_currency": "{count} 項目を評価できませんでした。内訳書に通貨がないため、{reference} 建ての基準しきい値を換算できませんでした",
+      "not_assessed_no_currency_suggestion": "プロジェクトの通貨を設定するか、各項目に通貨を記録してください",
+      "not_assessed_no_rate": "{currency} 建ての {count} 項目を評価できませんでした。{reference} から {currency} への為替レートが未登録のため、基準しきい値をこの内訳書に換算できませんでした",
+      "not_assessed_no_rate_suggestion": "為替レート台帳またはプロジェクトの為替レートに、{reference} から {currency} へのレートを追加してください"
+    },
+    "lump_sum_ratio": {
+      "fail": "全 {total_count} 項目のうち {lsum_count} 項目（{percent}）が一式計上で、しきい値 {threshold} を超えています",
+      "suggestion": "積算精度を高めるため、一式項目を測定可能な数量（m、m2、m3、kg、pcs）に分解してください"
+    },
+    "cost_concentration": {
+      "fail": "項目 {ordinal} が内訳書の総額の {share}（{grand_total} のうち {value}）を占め、しきい値 {threshold} を超えています",
+      "suggestion": "この項目を小さな項目に分割するか、費用を確認してください。単一項目が見積額の大部分を占める状態は避けてください"
+    },
+    "currency_consistency": {
+      "fail": "通貨が混在しています: {currencies}",
+      "suggestion": "内訳書全体で単一の通貨を使用してください"
+    },
+    "measurement_consistency": {
+      "fail": "内訳書にメートル法とヤード・ポンド法の単位が混在しています。単位系を統一してください",
+      "suggestion": "すべての数量をメートル法またはヤード・ポンド法のいずれかに換算してください"
+    },
+    "revision_cost_impact_review": {
+      "fail": "改訂による費用への影響額 {amount} が、まだ変更として記録されていません",
+      "suggestion": "この改訂比較から変更申請の下書きを作成し、費用の変化を追跡してください"
+    },
+    "base_date_readable": {
+      "fail": "基準日「{base_date}」を日付として解釈できないため、内訳書には基準日の税率ではなく本日の税率が適用されています",
+      "suggestion": "価格の基準時点を日、月、四半期、または年で指定してください（{shapes}）"
+    },
+    "tax_date_readable": {
+      "fail": "課税日「{tax_date}」を日付として解釈できないため、内訳書には課税日の税率ではなく本日の税率が適用されています",
+      "suggestion": "課税日を日、月、四半期、または年で指定してください（{shapes}）。内訳書の基準日で課税する場合は空にしてください"
+    },
+    "exchange_fidelity": {
+      "fail_import": "{format} からのインポート: 項目 {ordinal}、{field} が正しく届きませんでした (ファイル: {original}、内訳書: {written})",
+      "fail_export": "{format} へのエクスポート: 項目 {ordinal}、{field} が正しく出力されませんでした (内訳書: {original}、ファイル: {written})",
+      "suggestion": "このファイルの交換レポートを開き、行または元データを修正して、交換をやり直してください"
+    }
+  },
+  "din276": {
+    "cost_group_required": {
+      "fail": "項目 {ordinal} に DIN 276 の費用グループ（KG）がありません",
+      "suggestion": "3 桁の DIN 276 費用グループを割り当ててください（例: 壁は 330）"
+    },
+    "valid_cost_group": {
+      "fail": "項目 {ordinal} の DIN 276 コード「{code}」が無効です"
+    },
+    "hierarchy": {
+      "fail": "項目 {ordinal}: KG {child} は上位 KG {parent} に属していません（必要な接頭辞:「{prefix}」）",
+      "suggestion": "正しい上位区分に項目を移動するか、上位階層に合う KG コード（{prefix}xx）に変更してください"
+    },
+    "completeness": {
+      "fail": "内訳書に KG グループ {group} — {group_name} がありません",
+      "suggestion": "対象範囲を網羅するため、KG {group}（{group_name}）の項目を追加してください"
+    }
+  },
+  "gaeb": {
+    "ordinal_format": {
+      "fail": "番号「{ordinal}」が、このファイルの GAEB OZ-Maske と一致しません",
+      "suggestion": "ファイルの OZ-Maske に従ってください（例: 001.001.0010 または 01.02.0030）"
+    },
+    "lv_structure": {
+      "fail": "項目 {ordinal}: 末端項目に上位区分がありません。GAEB LV の階層では上位の Leistungsgruppe が必要です",
+      "suggestion": "この項目を上位区分（Leistungsgruppe / Titel）に割り当ててください"
+    },
+    "einheitspreis_sanity": {
+      "negative": "項目 {ordinal}: Einheitspreis（単価）{rate} が負です（単位='{unit}'）。負の価格は GAEB で転送できません",
+      "zero": "項目 {ordinal}: Einheitspreis（単価）が 0.00 です（単位='{unit}'）。単価の未入力ではなく、提示価格がゼロであることを確認してください",
+      "suggestion": "正の Einheitspreis を入力するか、項目を Bedarfsposition（任意工事範囲）または一式（単位='lsum'）に設定してください"
+    },
+    "trade_section_code": {
+      "fail": "最上位区分「{ordinal}」に GAEB Leistungsbereich コードがありません（「012」などの 3 桁の工種コードが必要です）",
+      "suggestion": "区分に 3 桁の工種コード（Leistungsbereich）を追加してください。例: 土工は「012」、組積工事は「013」"
+    },
+    "quantity_decimals": {
+      "fail": "項目 {ordinal}: 数量 {quantity} の小数点以下は {decimals} 桁です。GAEB X83 の慣例では 3 桁までです",
+      "suggestion": "GAEB X83 に従い、数量を小数点以下 3 桁以内に丸めてください"
+    },
+    "provis_without_total": {
+      "fail": "項目 {ordinal} は合計に含めない予備項目です：金額 {total} は表示されますが、どの合計にも算入されません",
+      "suggestion": "発注者が呼び出した場合は別途発注してください。GAEB では入札総額の外に置かれます"
+    },
+    "ordinal_changed": {
+      "fail": "項目 {ordinal}：OZ が元ファイルから変更されています（{source}）。発注者は OZ で入札を照合します",
+      "suggestion": "元の OZ に戻し、入札と発注者の参照を一致させてください"
+    },
+    "unit_exportable": {
+      "fail": "項目 {ordinal}：単位「{unit}」は 4 文字の GAEB QU 欄に収まらず、エクスポート時に切り詰められます",
+      "suggestion": "4 文字以内の GAEB 単位コードを使用してください（m、m2、m3、St、h、psch、kg、t）"
+    },
+    "short_text_length": {
+      "fail": "項目 {ordinal}: 短文が {length} 文字あります。GAEB エクスポートでは 70 文字に切り詰められます",
+      "suggestion": "短文を 70 文字以内に短くし、詳細は長文に記載してください"
+    }
+  },
+  "nrm": {
+    "classification_required": {
+      "fail": "項目 {ordinal} に NRM 要素コードがありません",
+      "suggestion": "NRM 1/2 要素コードを割り当ててください（例: 外壁は 2.6.1）"
+    },
+    "valid_element": {
+      "fail": "項目 {ordinal} の NRM コード「{code}」が無効です"
+    },
+    "completeness": {
+      "fail": "内訳書に NRM グループ {group} — {group_name} がありません",
+      "suggestion": "NRM グループ {group}（{group_name}）の項目を追加してください"
+    },
+    "base_date_declared": {
+      "fail": "コスト計画に、単価の基準日が記載されていません",
+      "suggestion": "内訳書に基準日を記録してください。基準日がなければ、単価が古いかどうか、また追加すべき物価上昇分を判断できません"
+    },
+    "cost_plan_stage_declared": {
+      "fail": "コスト計画に、対象となる設計段階が記載されていません",
+      "suggestion": "設計段階を記録してください。コスト計画に期待できる精度は作成時の設計段階によって決まるため、段階が不明だと誤った期待を招きます"
+    },
+    "contractor_costs_present": {
+      "preliminaries": "コスト計画に元請業者の仮設・現場運営費がなく、グループ {group} にも加算項目にも計上されていません",
+      "overheads_and_profit": "コスト計画に元請業者の一般管理費と利益がなく、グループ {group} にも加算項目にも計上されていません",
+      "suggestion": "NRM グループの要素または数量計上した工事への加算として追加してください。どちらの方式でも構いませんが、省略すると工事費が不完全になります"
+    },
+    "risk_allowance_present": {
+      "fail": "コスト計画にリスク引当額がありません",
+      "suggestion": "NRM グループ 13 または予備費の項目としてリスク引当額を追加してください。リスク引当額がない計画は、単一の推定額を確実な値のように示してしまいます"
+    }
+  },
+  "masterformat": {
+    "classification_required": {
+      "fail": "項目 {ordinal} に MasterFormat コードがありません",
+      "suggestion": "MasterFormat コードを割り当ててください（例: 現場打ちコンクリート工事は 03 30 00）"
+    },
+    "valid_division": {
+      "fail": "項目 {ordinal} の MasterFormat コード「{code}」が無効です",
+      "suggestion": "6 桁の MasterFormat 形式 XX XX XX を使用してください（例: 03 30 00）"
+    },
+    "completeness": {
+      "fail": "内訳書に部門 {division} — {division_name} がありません",
+      "suggestion": "部門 {division}（{division_name}）の項目を追加してください"
+    }
+  },
+  "sinapi": {
+    "code_required": {
+      "fail": "項目 {ordinal} に SINAPI コードがありません",
+      "suggestion": "SINAPI 複合単価コードを割り当ててください（例: コンクリート C30 は 87878）"
+    },
+    "valid_code": {
+      "fail": "項目 {ordinal} の SINAPI コード「{code}」が無効です"
+    }
+  },
+  "nbr": {
+    "classification_required": {
+      "fail": "項目 {ordinal} に NBR 12721 区分がありません",
+      "suggestion": "項目に NBR 12721 区分を付けてください（S1 = preliminares、S2 = infra-estrutura、...、S11 = serviços complementares）"
+    },
+    "valid_section": {
+      "fail": "項目 {ordinal} の NBR 12721 区分「{code}」は S1～S11 のいずれでもありません",
+      "suggestion": "S1～S11 のコードを使用してください（例: supra-estrutura は S3）"
+    }
+  },
+  "gesn": {
+    "code_required": {
+      "fail": "項目 {ordinal} に ГЭСН/ФЕР コードがありません",
+      "suggestion": "ГЭСН コードを割り当ててください（例: コンクリートは 06-01-001-01）"
+    },
+    "valid_code": {
+      "fail": "ГЭСН コード「{code}」が XX-XX-XXX-XX 形式に一致しません",
+      "suggestion": "NN-NN-NNN-NN 形式を使用してください（例: 06-01-001-01）"
+    },
+    "resource_breakdown": {
+      "fail": "項目 {ordinal} は標準 {code} を引用していますが、資源内訳がありません",
+      "suggestion": "標準に定められた労務・機械・材料の数量を取り込むか、この項目が標準と異なる理由を記載してください"
+    },
+    "labour_hours_present": {
+      "fail": "項目 {ordinal}（{code}）の資源内訳に労務時間がありません",
+      "suggestion": "標準に定められた労務時間を追加してください。一般管理費と予定利益は労務費を基礎とするため、労務時間がないと計算できません"
+    },
+    "price_level_declared": {
+      "fail": "見積額がどの時点の価格水準に基づくか記載されていません",
+      "suggestion": "価格水準（日付）と適用した換算指数を明記し、確認者が同じ合計を再現できるようにしてください"
+    }
+  },
+  "dpgf": {
+    "lot_required": {
+      "fail": "項目 {ordinal} がどの専門工事区分（Lot technique）にも割り当てられていません",
+      "suggestion": "専門工事区分を割り当ててください（例: Lot 01 Gros Œuvre）"
+    },
+    "pricing_complete": {
+      "fail": "価格が設定された項目は {priced}/{total}（{percent}）のみで、80% のしきい値を下回っています",
+      "suggestion": "DPGF を提出する前に、すべての項目の価格を設定してください"
+    }
+  },
+  "onorm": {
+    "position_format": {
+      "fail": "番号「{ordinal}」が ÖNORM の XX.XX.XXXXA 形式に一致しません",
+      "suggestion": "ÖNORM B 2063 形式を使用してください（例: 01.02.01A）"
+    },
+    "description_length": {
+      "fail": "項目 {ordinal}: 説明が短すぎます（{length} 文字、最低 20 文字）",
+      "suggestion": "ÖNORM B 2063 に従い、項目の説明を詳しくしてください"
+    }
+  },
+  "gbt50500": {
+    "code_required": {
+      "fail": "項目 {ordinal} に GB/T 50500 コードがありません",
+      "suggestion": "9 桁の GB/T 50500 コードを割り当ててください（例: 010101001）"
+    },
+    "valid_code": {
+      "fail": "GB/T 50500 コード「{code}」が無効です。9 桁、12 桁、または 01B001 のような補充コードが必要です"
+    },
+    "code_unique": {
+      "fail": "項目コード「{code}」が同じ単項工事内で複数回使われています"
+    }
+  },
+  "cpwd": {
+    "code_required": {
+      "fail": "項目 {ordinal} に CPWD/DSR コードがありません",
+      "suggestion": "CPWD DSR の項目参照を割り当ててください（例: 4.1.1）"
+    },
+    "measurement_units": {
+      "fail": "項目 {ordinal} の単位「{unit}」は IS 1200 の標準単位ではありません",
+      "suggestion": "IS 1200 の標準単位を使用してください（m、m2、m3、kg、nos、rm など）"
+    }
+  },
+  "hungary": {
+    "item_code_required": {
+      "fail": "項目 {ordinal} にハンガリーの項目コードがありません",
+      "invalid": "項目 {ordinal} のコード「{code}」は、どちらの項目体系にも一致しません",
+      "suggestion": "建築工事には MA-CC-SS-II（章 01～17）を使用し、インフラ工事にはプロジェクトのコード辞書にある 6 桁または 7 桁の項目番号を使用してください"
+    },
+    "chapter_recognised": {
+      "fail": "項目 {ordinal} の章 {chapter} は、項目体系の 17 章のいずれでもありません"
+    },
+    "material_fee_split": {
+      "fail": "項目 {ordinal}: 材料費 {material} と施工費 {fee} の合計が単価 {rate} に一致しません",
+      "suggestion": "材料費と施工費の単価、または項目の単価を修正し、内訳を一致させてください"
+    },
+    "item_number_unique": {
+      "fail": "項目番号 {number} は {count} 項目で使用されていますが、1 項目だけを識別する必要があります",
+      "suggestion": "内訳書を顧客に提出する前に、各項目にプロジェクト内で固有の項目番号を付けてください"
+    }
+  },
+  "prezzario": {
+    "voce_code_format_valid": {
+      "fail": "項目 {ordinal} のコード「{code}」から、出典の価格表を特定できません",
+      "suggestion": "正式な voce コードは、価格表の地域名と版の年から始まります。例: TOS25_01.A03.001.001（Toscana 2025）。地域価格表のコードを正確に転記するか、その表から項目を取り込むか、新規価格を NP.01 として採番してください"
+    },
+    "voce_reference_present": {
+      "fail": "項目 {ordinal} に prezzario の voce が引用されていません",
+      "suggestion": "取り込んだ地域価格表から項目を選択するか、単価分析に基づく nuovo prezzo（NP）として指定してください"
+    },
+    "costi_sicurezza_separated": {
+      "fail": "内訳書に、入札値引きの対象外となる安全費の独立項目がありません",
+      "suggestion": "価格表の安全費の章または安全計画に基づいて、oneri della sicurezza を独立した区分または加算項目として追加してください"
+    },
+    "incidenza_manodopera_documented": {
+      "fail": "項目 {ordinal}（{code}）に労務費の割合が記載されていません",
+      "suggestion": "価格表の incidenza della manodopera を採用するか、労務資源を追加して、入札時に労務費を別途明示できるようにしてください"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "地域価格表の単価には、一般管理費（13～17%）と利益（10%）が既に含まれています。再度加算すると合計が約 {percent}% 増加します。",
+      "suggestion": "この内訳書から一般管理費と利益の加算を削除するか、独自の単価分析（NP）で見積もった項目だけに適用してください。"
+    }
+  },
+  "romania": {
+    "deviz_chapter_required": {
+      "fail": "項目 {ordinal} に deviz general の章が指定されていません",
+      "suggestion": "該当する HG 907/2016 の章と節に項目を分類してください。例: 建設・設備工事は 4.1、現場整備は 5.1"
+    },
+    "deviz_chapter_recognised": {
+      "fail": "項目 {ordinal} の deviz コード「{code}」は、deviz general の章または節ではありません",
+      "suggestion": "HG 907/2016 の deviz general の第 1～6 章のコードを使用してください（例: 1.2、2、3.5、4.1、5.1、6.2）"
+    }
+  },
+  "greece": {
+    "net_article_required": {
+      "fail": "項目 {ordinal} に統一価格表（ΝΕΤ）の項目番号がありません",
+      "suggestion": "単価の根拠となる ΝΕΤ 項目を指定してください（例: ΟΙΚ 32.01.06）。新規項目の場合は ΝΑΟΙΚ を使用してください"
+    },
+    "net_article_valid": {
+      "invalid": "項目 {ordinal} の「{code}」は ΝΕΤ 項目の形式ではありません",
+      "chapter": "項目 {ordinal} の「{code}」は章 {chapter} を指定していますが、建築工事価格表にその章はありません",
+      "suggestion": "価格表の接頭辞と項目番号を記載してください（例: ΟΙΚ 38.20.02、ΟΔΟ Α-2、ΑΤΗΕ 8151.1）"
+    }
+  },
+  "ukraine": {
+    "zkr_chapter_required": {
+      "fail": "項目 {ordinal} に総括見積の章が指定されていません",
+      "suggestion": "項目を зведений кошторисний розрахунок の第 1～12 章に分類してください。主要施設の建築工事は第 2 章に属します"
+    },
+    "zkr_chapter_recognised": {
+      "fail": "項目 {ordinal} の章 {chapter} は、総括見積の 12 章のいずれでもありません",
+      "suggestion": "1～12 の章番号を使用してください"
+    }
+  },
+  "birimfiyat": {
+    "code_required": {
+      "fail": "項目 {ordinal} に birim fiyat の poz 番号がありません",
+      "suggestion": "Bayındırlık の poz 番号を割り当ててください（例: 04.013/1）"
+    },
+    "valid_poz": {
+      "fail": "Poz「{code}」は、現行の単価表番号（XX.XXX.XXXX）にも旧形式（XX.XXX/X）にも一致しません",
+      "suggestion": "単価表の番号（例: 15.140.1002）を使用してください。旧契約では 04.013/1 などを使用し、独自に分析した項目は ÖZEL-1 のように採番してください"
+    },
+    "chapter_recognised": {
+      "fail": "明細 {ordinal} の poz '{code}' は {chapter} で始まっていますが、これはこのチェックが把握している単価表のどの章でもありません",
+      "suggestion": "省の単価書は、建築工事を15、機械設備工事を25、電気設備工事を35、資源単価を10未満、機械の分析を19未満で採番します。番号は採った単価表と照合するか、自社の項目を ÖZEL-1 として採番してください"
+    },
+    "unit_recognised": {
+      "fail": "明細 {ordinal} の単位 '{unit}' は、単価表が計測に用いる単位ではありません",
+      "suggestion": "単価表がその項目に定めている単位を使用してください。例: m, m², m³, Ad, Tk, Kg, Ton, Sa"
+    },
+    "poz_unit_consistent": {
+      "fail": "poz '{code}' はこの内訳書で {count} 種類の異なる単位で計測されています ({units})",
+      "suggestion": "poz 番号は1つの単位で定義されます。行を単価表の単位にそろえるか、異なる工事には独自の番号を付けてください"
+    },
+    "poz_rate_consistent": {
+      "fail": "poz '{code}' はこの内訳書で {count} 種類の異なる単価で積算されています ({rates})",
+      "suggestion": "1つの poz 番号には内訳書内で1つの単価しかありません。単価を1つにそろえるか、異なる項目を別に独自項目として採番してください"
+    },
+    "own_item_analysed": {
+      "fail": "明細 {ordinal} の独自項目 '{code}' には単価分析がありません",
+      "suggestion": "単価表にない項目は独自の分析で積算します。行の下に労務、材料、機械の資源を追加するか、分析を備考に記載してください"
+    },
+    "profit_overhead_once": {
+      "fail": "請負者の利益と一般管理費が {count} 行に適用され、合計 {total} パーセントで、単独の {limit} パーセントを超えています",
+      "suggestion": "この25パーセントは1回だけ加算します。1行だけ残し、単価が公表された単価でこれを既に含む場合は完全に削除してください"
+    },
+    "overheads_not_applied_twice": {
+      "fail": "この内訳書は、請負者の利益と一般管理費が既に含まれた公表単価で積算されていますが、それらを再度加算しています（{percent}％）",
+      "suggestion": "この内訳書から利益・一般管理費の行を削除するか、単価がそれらを含まない純額である場合は設定「価格は公表単価です」をオフにしてください"
+    },
+    "unit_matches_poz_definition": {
+      "fail": "項目 {ordinal} の poz「{code}」は「{unit}」で数量算出されていますが、インストール済みの単価表では「{book_unit}」で定義されています",
+      "suggestion": "poz 番号は 1 つの単位で定義されます。その行を単価表の単位で算出するか、異なる作業を独自の項目（ÖZEL-1）として採番してください",
+      "not_installed": "国の単価ベース（{region}）がインストールされていないため、{count} 件の poz 番号の単位と単価は公表された単価表と照合されませんでした。コストデータベースのインポート画面から読み込んでください",
+      "unavailable": "国の単価ベース（{region}）を読み取れなかったため、{count} 件の poz 番号の単位と単価は公表された単価表と照合されませんでした"
+    },
+    "unit_rate_within_published_price": {
+      "below": "項目 {ordinal} の poz「{code}」: 単価 {rate} は、インストール済みの単価表の公表価格 {published} より {percent} パーセント低くなっています",
+      "above": "項目 {ordinal} の poz「{code}」: 単価 {rate} は、インストール済みの単価表の公表価格 {published} より {percent} パーセント高くなっています",
+      "fail": "この差は、このチェックに設定された {limit} パーセントを超えています",
+      "suggestion": "比較には、ここにインストールされている単価ベースを使用しますが、これは単価表の年度を記録していません。建築、機械設備、電気設備の各章の公表価格には、請負業者の利益と一般管理費 {markup} パーセントがすでに含まれています。入札値引き後は公表価格を下回る単価が一般的です。差が意図したものか確認してください",
+      "repriced": "国の単価ベース（{region}）は別の市場または通貨に切り替えられているため、単価は公表価格と比較されませんでした。このチェックを実行するには、ベースを本来の市場に戻してください",
+      "currency_differs": "{count} 行の単価は {currency} ですが、単価表は {book_currency} のため、公表価格と比較されませんでした",
+      "currency_unknown": "{count} 行の通貨が記録されていないため、その単価は {book_currency} の公表価格と比較されませんでした"
+    }
+  },
+  "turkey": {
+    "kdv_rate_in_force": {
+      "fail": "税行「{line}」は KDV を {rate} パーセントで計上していますが、トルコの法令に定められた税率ではありません。KDV は 20、10 または 1 パーセントです",
+      "fail_superseded": "税行「{line}」は KDV を {rate} パーセントで計上していますが、この税率は 2023年7月10日 に置き換えられました。現在の KDV は 20、10 または 1 パーセントです",
+      "suggestion": "KDV の行を 20 パーセントに設定してください。対象となる供給は 10 または 1 パーセント、免税の供給は 0 に設定します"
+    }
+  },
+  "sekisan": {
+    "code_required": {
+      "fail": "項目 {ordinal} に積算コードがありません",
+      "suggestion": "積算基準の項目コードを割り当ててください"
+    },
+    "metric_units": {
+      "fail": "項目 {ordinal} の単位「{unit}」は標準単位ではありません",
+      "suggestion": "標準のメートル法単位を使用してください（m、m2、m3、kg、t、式など）"
+    }
+  },
+  "bc3": {
+    "code_required": {
+      "fail": "項目 {ordinal} に FIEBDC-3 の概念コードがありません",
+      "suggestion": "FIEBDC-3 コードを割り当ててください（例: E04CM040 または 01.02.01）"
+    },
+    "valid_code": {
+      "fail": "項目 {ordinal} の FIEBDC-3 コード「{code}」が無効です",
+      "suggestion": "FIEBDC-3 の英数字形式を使用してください（例: E04CM040、01.02.01、CAP01#）"
+    }
+  },
+  "mexico": {
+    "apu_completeness": {
+      "fail": "項目 {ordinal} の単価分析 APU が不完全です。不足している原価要素: {missing}",
+      "suggestion": "単価分析に、不足している直接費の要素（労務、材料、機械）を追加してください"
+    },
+    "iva_rate_valid": {
+      "fail": "項目 {ordinal} の IVA 税率 {rate} が無効です。メキシコの IVA は 16%、8%（国境地域）、または 0% です",
+      "suggestion": "IVA 税率を 16%（標準）、8%（国境地域）、または 0% に設定してください"
+    },
+    "subcontract_retencion": {
+      "fail": "下請項目 {ordinal} に IVA/ISR の源泉徴収の適用有無が記録されていません",
+      "suggestion": "下請項目の IVA と ISR の源泉徴収を記録するか、適用なしと指定してください"
+    },
+    "cfdi_rfc_present": {
+      "missing": "入札データのエクスポートに必要な CFDI 発行者情報が不完全です。不足情報: {missing}",
+      "invalid_rfc": "RFC「{rfc}」は有効な CFDI RFC ではありません（法人は 12 文字、個人は 13 文字）",
+      "suggestion": "CFDI 4.0 の請求に備え、プロジェクト設定に発行者の RFC、regimen fiscal、uso CFDI を設定してください"
+    }
+  },
+  "pipeline": {
+    "side_effecting_requires_gate": {
+      "fail": "外部への変更を伴うノードに制御ゲートがありません: {nodes}",
+      "suggestion": "公開前に、トリガーまたは AI ノードから各書き込みノードに至るすべての経路に、検証ゲートまたは人による承認ゲートを追加してください。"
+    }
+  },
+  "property_dev": {
+    "escrow_account_required": {
+      "fail": "この開発事業には、規制当局「{regulator}」に対応する有効なエスクロー口座が必要です",
+      "suggestion": "「コンプライアンス → エスクロー口座」で、規制当局が認可した銀行にエスクロー口座を開設してください"
+    },
+    "escrow_iban_valid": {
+      "fail": "エスクロー口座 {account}: IBAN「{iban}」が ISO 13616 の構造チェックに合格しません",
+      "suggestion": "IBAN を修正してください。国コード、桁数、チェックサムが ISO 13616 に適合する必要があります"
+    },
+    "escrow_balance_reconciled": {
+      "fail": "エスクロー口座 {account}: 帳簿残高 {ledger} が取引合計 {transactions} と {drift} 相違しています",
+      "suggestion": "エスクロー口座を照合し、未記帳の入金や不足している出金記録を調べてください"
+    },
+    "sales_contract_party_ownership_sums_to_100": {
+      "fail": "契約 {contract}: 所有持分の合計が {total}% です（正確に 100% である必要があります）",
+      "suggestion": "各当事者の持分を調整し、合計を 100.00% にしてください"
+    },
+    "payment_schedule_instalments_sum_to_contract_value": {
+      "fail": "契約 {contract}: 分割払額の合計 {instalments} が契約金額 {contract_value} と一致しません（差額 {drift}）",
+      "suggestion": "支払予定を調整し、分割払額の合計を契約総額に一致させてください"
+    },
+    "reservation_expiry_in_future": {
+      "fail": "予約 {reservation}: 有効期限 expires_at {expires} が将来の日時ではありません",
+      "suggestion": "予約期限を延長するか、状態を期限切れまたはキャンセルに変更してください"
+    },
+    "broker_commission_rate_within_bounds": {
+      "fail": "仲介手数料契約 {agreement}: {issue}",
+      "suggestion": "0.1～15% の料率、定額、または空でない段階別料率表を使用してください"
+    },
+    "price_matrix_no_negative_modifier": {
+      "fail": "価格マトリクス {matrix}: ルール「{factor}」の係数 {multiplier} が [-0.50, 2.00] の範囲外です",
+      "suggestion": "土地価格が非現実的にならないように、調整率を -50～+200% に制限してください"
+    },
+    "escrow_release_within_progress": {
+      "fail": "エスクロー口座 {account}：解除額 {released} が上限 {cap} を超えています（回収済み資金に対する認定進捗率 {progress}%）",
+      "suggestion": "次の出来高証明書が出るまで追加の解除を保留するか、進捗を引き上げる証明書を登録してください"
+    },
+    "broker_licence_default_label": "宅建業免許",
+    "broker_licence_valid_on_deal_date": {
+      "fail": "取引業者{broker}は、{deal}に関して{date}時点で有効な{label}を保有していません",
+      "suggestion": "取引日をカバーする免許を登録するか、取引を免許を持つ業者に移管してください"
+    },
+    "broker_licence_expiring_soon": {
+      "fail": "取引業者{broker}の{label}は{date}に満了し、あと{days}日です",
+      "suggestion": "満了前に免許を更新し、免許記録を更新してください"
+    }
+  },
+  "schedule_5d": {
+    "boq_coverage": {
+      "fail": "明細 {ordinal}「{description}」（{amount}）は内訳書で単価が付いていますが、どの作業にも割り当てられていないため、その費用が工程表に含まれていません",
+      "suggestion": "明細に数量を入力するか作業に関連付けてから、工程表を再生成してください。"
+    },
+    "cost_reconciliation": {
+      "fail": "工程表には内訳書の {bill} のうち {planned} が含まれています。単価の付いた工事のうち {difference} はどの作業にも載っていません",
+      "suggestion": "網羅チェックが挙げた明細を確認してから、工程表を再生成してください。"
+    },
+    "duration_vs_norm": {
+      "fail": "作業「{activity}」は {duration} 稼働日ですが、労務と機械の歩掛りからは {norm} になります",
+      "suggestion": "明細の数量、作業班、歩掛り時間、または手動で変更した期間を確認してください。"
+    }
+  },
+  "schedule_quality": {
+    "open_ends": {
+      "fail": "作業「{activity}」に {ends} の論理関係がありません（開放端／未接続の作業）",
+      "both": "先行作業または後続作業",
+      "predecessor": "先行作業",
+      "successor": "後続作業",
+      "suggestion": "先行作業と後続作業への関係を設定してネットワークに組み込むか、開始または終了のマイルストーンに設定してください"
+    },
+    "negative_lag": {
+      "fail": "関係 {predecessor} -> {successor} に負のラグ（{lag} 日）があります。これは前倒しであり、クリティカルパスを歪めます",
+      "suggestion": "前倒しを明示的な作業または開始－開始／終了－終了の関係に置き換え、順序を説明できるようにしてください"
+    },
+    "excessive_lag": {
+      "fail": "関係 {predecessor} -> {successor} のラグは {lag} 日で、しきい値 {threshold} 日を超えています",
+      "suggestion": "待ち時間を独立した作業（調達、養生、承認）として表し、進捗状態の管理と資源平準化を可能にしてください"
+    },
+    "hard_constraints": {
+      "fail": "作業「{activity}」に、ネットワークの論理より優先される厳格な日付制約（{constraint}）があります",
+      "suggestion": "緩やかな制約（指定日以降に開始）を使うか、論理関係から日付を決め、先行作業が遅れたときに作業を移動できるようにしてください"
+    },
+    "negative_float": {
+      "fail": "作業「{activity}」のトータルフロートが負（{float} 日）であり、現在の論理関係では工程を実現できません",
+      "suggestion": "作業順序を見直す、厳格な制約を緩める、または文書化した挽回計画を追加し、フロートをゼロ以上にしてください"
+    },
+    "high_float": {
+      "fail": "作業「{activity}」のトータルフロートが非常に大きく（{float} 日）、しきい値 {threshold} 日を超えています",
+      "suggestion": "後続作業への関係が欠けていないか確認してください。大きなフロートは通常、作業とネットワークの結び付きが弱いことを示します"
+    },
+    "missing_duration": {
+      "fail": "作業「{activity}」の期間（{duration} 日）は、マイルストーン以外の作業として無効です",
+      "suggestion": "正の稼働日数を設定するか、実際に期間ゼロのイベントである場合はマイルストーンに設定してください"
+    },
+    "duration_on_project_week": {
+      "fail": "作業「{activity}」には、{start} から {end} までの月曜～金曜を数えた {stored} 稼働日が保存されています。プロジェクトの稼働週 {calendar} では、この期間は {expected} です",
+      "suggestion": "作業の日付を再保存し、プロジェクトの稼働週に従って期間を再計算するか、意図する期間を直接入力してください"
+    },
+    "dates_match_source": {
+      "fail": "{activity} の完了日は、インポートしたファイルの完了日 ({source}) と {days} 日ずれています。",
+      "suggestion": "再計算した日付をソースファイルと比較し、承認するかソースの日付に戻してください。"
+    },
+    "constraint_date_missing": {
+      "fail": "アクティビティ「{activity}」には制約 {constraint} がありますが制約日がないため、制約は無視されます。",
+      "suggestion": "制約日を入力するか、制約を解除してください。"
+    },
+    "constraint_conflict": {
+      "fail": "アクティビティ「{activity}」は {constraint} により {date} に制約されていますが、先行作業では {days} 日後でないと可能になりません。",
+      "suggestion": "制約日を動かす、先行作業の連鎖を短くする、または負のフロートを受け入れてください。"
+    },
+    "duration_follows_bill_quantity": {
+      "fail": "{activity} は数量 {planned} で工期を算定しましたが、内訳書は現在 {current} です。",
+      "suggestion": "項目を再保存して工期を再計算するか、工期を入力して固定してください。"
+    }
+  },
+  "sheet_completeness": {
+    "missing": {
+      "fail": "図面 {sheet} は図面目録にありますが、アップロードした図面一式に含まれていません",
+      "suggestion": "不足している図面をアップロードするか、この発行分から取り下げられたことを確認してください"
+    },
+    "extra": {
+      "fail": "図面 {sheet} はアップロードした図面一式に含まれていますが、図面目録にありません",
+      "suggestion": "目録または発行台帳に追加するか、余分な図面を削除してください"
+    },
+    "revision_mismatch": {
+      "fail": "図面 {sheet} の改訂番号は {actual_rev} ですが、目録では {expected_rev} となっています",
+      "suggestion": "指定された改訂版を発行するか、目録を現在の改訂番号に更新してください"
+    }
+  },
+  "procurement": {
+    "po_has_lines": {
+      "fail": "この発注書には明細行がないため、発注済み金額が集計されません",
+      "suggestion": "発注書を承認する前に、発注品目を追加してください"
+    },
+    "po_line_amount": {
+      "fail": "行 {line} の金額は {actual} ですが、数量と単価の積は {expected} です",
+      "suggestion": "数量、単価、または行の金額を修正し、整合させてください"
+    },
+    "po_subtotal_matches_lines": {
+      "fail": "小計は {actual} ですが、明細行の合計は {expected} です",
+      "suggestion": "現在の明細行から小計を再計算してください"
+    },
+    "po_total_matches_subtotal": {
+      "fail": "合計は {actual} ですが、小計と税額の合計は {expected} です",
+      "suggestion": "小計と税額の合計に一致するように、総額を再計算してください"
+    },
+    "po_no_negative_line": {
+      "fail": "行 {line} の数量がゼロ以下、または単価が負です",
+      "suggestion": "取消計上には、負の明細行ではなくクレジットノートを発行してください"
+    },
+    "po_currency_set": {
+      "fail": "この発注書に通貨がないため、金額を集計または支払うことができません",
+      "suggestion": "通貨を設定してください。通常はプロジェクトと同じ通貨を使用します"
+    },
+    "po_vendor_assigned": {
+      "fail": "この発注書に仕入先が指定されていません",
+      "suggestion": "発注額を承認する前に仕入先を選択してください"
+    },
+    "po_retention_within_bounds": {
+      "fail": "留保率 {percent}% が、妥当な範囲の 0～{max}% を外れています",
+      "suggestion": "留保率を百分率で入力してください。例えば 5% の場合は 5 と入力します"
+    },
+    "po_delivery_after_issue": {
+      "fail": "納品日 {delivery} が発行日 {issue} より前に設定されています",
+      "suggestion": "納品日を発行日以降に変更してください"
+    },
+    "po_line_cost_coded": {
+      "fail": "行 {line} に WBS、原価区分、原価明細のいずれもないため、原価内訳に表示されません",
+      "suggestion": "原価コードを割り当て、発注済み金額を予算と対比できるようにしてください"
+    },
+    "invoice_within_order": {
+      "fail": "請求書 {invoice} が、発注 {po} の未消化残高 {remaining} を {excess} 超過しています",
+      "suggestion": "請求書と発注内容を照合してください。追加分が合意済みなら、承認前に発注変更として記録してください"
+    },
+    "invoice_quantity_received": {
+      "fail": "行 {line} の累計請求数量は {invoiced} になりますが、受領済み数量は {received} のみです",
+      "suggestion": "この数量を承認する前に、納品書を待つか、受領を確認してください"
+    },
+    "invoice_value_received": {
+      "fail": "発注 {po} の請求合計は {invoiced} になりますが、発注単価での受領済み品の価額は {received} のみです",
+      "suggestion": "この金額を承認する前に、納品書を待つか、受領を確認してください"
+    },
+    "requisition_quantity_positive": {
+      "fail": "明細 {line} は {quantity} を要求していますが、購買依頼の明細は数量がゼロより大きい必要があります",
+      "suggestion": "必要な数量を入力するか、明細を削除してください"
+    },
+    "requisition_source_unit": {
+      "fail": "明細 {line} の単位は {unit} ですが、内訳書の参照元の1つは {source_unit} です",
+      "suggestion": "内訳書リソースの単位を使うか、単位ごとに明細を分割してください"
+    },
+    "requisition_needed_by_not_past": {
+      "fail": "納入希望日 {date} はすでに過ぎています(本日は {today})",
+      "suggestion": "資材が現場で実際に必要になる日付を設定してください"
+    },
+    "requisition_vendor_in_directory": {
+      "fail": "仕入先 {vendor} は仕入先台帳にありません",
+      "suggestion": "仕入先台帳から仕入先を選択してください"
+    },
+    "requisition_vendor_active": {
+      "fail": "仕入先 {vendor} は仕入先台帳で有効になっていないため、発注できません",
+      "suggestion": "有効な仕入先を選ぶか、先にこの仕入先を仕入先台帳で再度有効にしてください"
+    },
+    "requisition_vendor_chosen": {
+      "fail": "購買依頼 {req} に仕入先が指定されていませんが、発注書には仕入先が必要です",
+      "suggestion": "変換する前に、仕入先台帳から仕入先を選択してください"
+    },
+    "requisition_single_currency": {
+      "fail": "購買依頼 {req} には {currencies} で価格設定された明細がありますが、発注書1件は1つの通貨のみ扱います",
+      "suggestion": "すべての明細を1つの通貨で価格設定するか、明細を別々の購買依頼に分けてください"
+    },
+    "requisition_line_cost_line": {
+      "fail": "明細 {line} は原価明細に紐付いていないため、その発注は予算に対する発注済み金額として表示されません",
+      "suggestion": "内訳書から明細を作成するか、発注前に原価明細に紐付けてください"
+    },
+    "requisition_value_band_currency": {
+      "fail": "行 {line} は {currency} で価格設定されていますが、承認の金額区分は {band_currency} で設定されているため、この行の金額では承認者を決められません",
+      "suggestion": "行を金額区分の通貨で価格設定するか、別の購買依頼に移してください"
+    },
+    "requisition_unpriced_under_bands": {
+      "fail": "行 {line} には価格がないため、この購買依頼の承認者を決める金額ではゼロとして扱われます",
+      "suggestion": "提出前に行の単価を入力してください"
+    },
+    "requisition_suggested_vendor_in_directory": {
+      "fail": "明細 {line} は仕入先 {vendor} を提案していますが、仕入先台帳にありません",
+      "suggestion": "提案された仕入先を仕入先台帳から選ぶか、提案を削除してください"
+    },
+    "requisition_suggested_vendor_active": {
+      "fail": "明細 {line} は {vendor} を提案していますが、この仕入先は仕入先台帳で有効になっていません",
+      "suggestion": "有効な仕入先を提案するか、選定を購買担当に任せてください"
+    },
+    "requisition_suggestion_conflict": {
+      "fail": "明細 {line} の内訳書の参照元が、{count} 社の異なる仕入先を提案しています",
+      "suggestion": "明細の仕入先を1社に決めるか、仕入先ごとに明細を分割してください"
+    },
+    "requisition_suggested_vendor_differs": {
+      "fail": "明細 {line} は {vendor} を提案していますが、この請求は別の仕入先に発注される予定です",
+      "suggestion": "選んだ仕入先がこの明細を納入できるか確認するか、別に発注してください"
+    },
+    "requisition_line_needed_by_not_past": {
+      "fail": "明細 {line} の納入希望日は {date} ですが、すでに過ぎています(本日は {today})",
+      "suggestion": "資材が現場で実際に必要になる日を入力してください"
+    },
+    "requisition_line_schedule_moved": {
+      "fail": "明細 {line} は {anchor} 開始の工程に合わせて計画されていましたが、工程は現在 {start} に開始します",
+      "suggestion": "明細の納入希望日を現在の工程表と照らし合わせ、必要なら変更してください"
+    },
+    "requisition_approver_not_requester": {
+      "fail": "購買依頼 {req} の起票者が、指定された承認者 {step} 番目も兼ねています",
+      "suggestion": "その承認段階には別の承認者を指定し、依頼者以外が判断するようにしてください"
+    },
+    "requisition_line_over_ordered": {
+      "fail": "明細 {line} は発注済みが {ordered} {unit} で、依頼数量 {requested} {unit} を超えています",
+      "suggestion": "超過分が意図したものか確認し、必要なら発注明細を減らしてください"
+    },
+    "requisition_order_unit_mismatch": {
+      "fail": "発注 {order} は明細 {line} を {unit} で保持しており、明細の単位 {line_unit} に換算できません",
+      "suggestion": "発注明細の単位を修正し、数量が発注済みとして集計されるようにしてください"
+    },
+    "requisition_sources_reconcile": {
+      "fail": "明細 {line} は {quantity} {unit} を要求していますが、内訳書の参照元の合計は {sources} {unit} です",
+      "suggestion": "数量を参照元の合計に合わせるか、明細がカバーしていない参照元を削除してください"
+    },
+    "requisition_over_allocated": {
+      "fail": "明細 {line} は内訳書の必要量より {excess} {unit} 多く要求しています(合計 {demand} {unit} のうち {covered} {unit} はすでに他の購買依頼で確保済み)",
+      "suggestion": "数量を減らすか、超過分が意図的であれば明細に理由を記載してください"
+    },
+    "receipt_certificate_present": {
+      "fail": "明細{line}は{required}付きで発注されましたが、納品には{delivered}が含まれています",
+      "suggestion": "発注で求められた証明書を添付するか、サプライヤーから届くまで該当明細を保留してください"
+    },
+    "receipt_certificate_batch": {
+      "fail": "明細{line}の証明書{certificate}はロット{certificate_batch}のものですが、納品されたのはロット{batch}です",
+      "suggestion": "資材に記載のロット番号または溶解番号を確認し、到着したロットの証明書をサプライヤーに請求してください"
+    },
+    "receipt_route_approved": {
+      "fail": "発注{po}の入荷記録{receipt}は承認ルートを通過中で、まだ承認されていません",
+      "suggestion": "支払いを承認する前に、入荷記録の承認ルートが完了するのを待ってください"
+    },
+    "receipt_inspection_closed": {
+      "fail": "発注{po}の入荷記録{receipt}の受入検査が、まだ合格していません",
+      "suggestion": "検査を完了するか、検査前に支払いが認められる理由を記録してください"
+    },
+    "po_line_budget_line": {
+      "fail": "明細 {line} は予算行（原価コードと原価区分）に計上されていません",
+      "suggestion": "この明細が計上される予算行を選んでください"
+    },
+    "po_line_budget_type_known": {
+      "fail": "明細 {line} は区分「{category}」の予算行に計上されていますが、これは原価区分ではありません",
+      "suggestion": "明細を労務費、材料費、機械費、外注費、その他のいずれかの予算行に計上してください"
+    }
+  },
+  "subcontract": {
+    "agreement_has_scope": {
+      "fail": "この契約には工事パッケージがないため、支払申請の対象となる範囲がありません",
+      "suggestion": "契約を有効化する前に、契約範囲を工事パッケージに分割してください"
+    },
+    "package_scope_described": {
+      "fail": "工事パッケージ {package} には名称がありますが、対象工事の説明がありません",
+      "suggestion": "後の変更に関する議論の基準となるように、パッケージに含まれる工事を記載してください"
+    },
+    "agreement_value_positive": {
+      "fail": "契約金額が {value} のため、留保金と契約金額内訳の計算基礎がありません",
+      "suggestion": "契約を有効化する前に、合意した契約金額を入力してください"
+    },
+    "packages_within_value": {
+      "fail": "工事パッケージの金額は {planned} ですが、契約金額は {total} です",
+      "suggestion": "パッケージを再評価するか契約金額を増額し、契約の対象範囲を金額でカバーしてください"
+    },
+    "agreement_dates_ordered": {
+      "fail": "契約終了日 {end} が開始日 {start} より前になっています",
+      "suggestion": "開始日または終了日を修正し、契約期間を時系列順にしてください"
+    },
+    "agreement_currency_set": {
+      "fail": "この契約に通貨がないため、契約上の支払額を集計または支払うことができません",
+      "suggestion": "通貨を設定してください。通常はプロジェクトと同じ通貨を使用します"
+    },
+    "retention_within_bounds": {
+      "fail": "留保率 {percent}% が、妥当な範囲の 0～{max}% を外れています",
+      "suggestion": "留保を金額ではなく、各支払額に対する割合で入力してください"
+    },
+    "insurance_valid_at_start": {
+      "fail": "下請業者の保険は {expiry} に失効しており、工事開始日 {reference} をカバーしていません",
+      "suggestion": "下請業者を現場に入れる前に、有効な保険証明書を取得してください"
+    },
+    "unlinked_contract_twin": {
+      "fail": "下請契約 {agreement} と契約 {contract} は同じ下請契約の可能性があり、金額が二重計上されるおそれがあります",
+      "suggestion": "同じ下請契約であれば関連付け、異なる契約であれば別物として指定してください"
+    },
+    "contact_linked": {
+      "fail": "担当者 {contact} が連絡先ディレクトリにリンクされていないため、同一人物が二重に登録される可能性があります",
+      "suggestion": "担当者にメールアドレスを追加すると、ディレクトリと照合できます"
+    },
+    "change_owner_linked": {
+      "fail": "下請変更 {code} はバックトゥバックですが、発注者の変更指示や変更契約が指定されていません",
+      "suggestion": "引き継ぐ発注者の変更を紐付けるか、バックトゥバックの指定を外してください"
+    },
+    "change_amount_set": {
+      "fail": "下請変更 {code} に金額がありません",
+      "suggestion": "変更の合意金額を入力してください(減額は負の値)"
+    },
+    "change_within_owner_value": {
+      "fail": "{code} の下請変更の合計は {sub_total} で、発注者の変更額 {owner_value} を上回っています",
+      "suggestion": "承認する前に下請の単価を確認するか、差額を発注者に請求してください"
+    },
+    "change_owner_approved": {
+      "fail": "下請変更 {code} はバックツーバックですが、発注者の変更がまだ承認されていません（状態：{status}）",
+      "suggestion": "下請変更を承認する前に、発注者による変更の承認をお待ちください"
+    },
+    "change_time_within_owner": {
+      "fail": "{code} の下請の工期影響は合計 {sub_days} 日で、発注者が認めた {owner_days} 日を超えています",
+      "suggestion": "下請業者の工期の請求を確認するか、発注者に同等の延長を依頼してください"
+    },
+    "pay_app_over_complete": {
+      "fail": "明細 {line} は今期で予定額の {percent}% に達します（{scheduled} 中 {completed}）",
+      "suggestion": "今期の金額を下げるか、予定額を超えて請求する理由を記録してください"
+    },
+    "pay_app_line_negative": {
+      "fail": "明細 {line} の累計は {completed} となり、ゼロを下回ります"
+    },
+    "pay_app_within_agreement": {
+      "fail": "出来高請求の合計 {billed} が、契約額と承認済み変更の合計 ({limit}) を超えています"
+    },
+    "pay_app_correct": {
+      "suggestion": "この出来高請求の金額を修正するか、承認済みの変更で契約額を引き上げてください"
+    },
+    "required_documents": {
+      "fail": "必須書類: {document} ({state})",
+      "suggestion": "署名済みで有効な書類を下請契約に添付してください",
+      "states": {
+        "missing": "未提出",
+        "unsigned": "未署名",
+        "expired": "期限切れ"
+      }
+    },
+    "document_roles": {
+      "terms_and_conditions": "契約条件",
+      "safety_agreement": "安全協定",
+      "safety_plan": "安全計画",
+      "insurance": "保険",
+      "method_statement": "施工方法書",
+      "other": "その他の書類"
+    },
+    "levies_reconcile": {
+      "fail": "出来高から賦課金と保留金を差し引くと {expected} ですが、支払額は {payable} です",
+      "suggestion": "金額を手で直さず、下請契約の条件から明細を再計算してください。"
+    },
+    "payment_discount_reconciles": {
+      "fail": "支払割引は {discount} ですが、支払額に合意した率を掛けると {expected} です",
+      "suggestion": "合意した率と支払額から割引を再計算してください。"
+    },
+    "agreement_budget_line": {
+      "fail": "契約は既知の原価区分を持つ予算行に計上されていません",
+      "suggestion": "この下請契約が計上される予算行を選んでください"
+    }
+  },
+  "submittal": {
+    "reviewer_assigned": {
+      "fail": "この承認用提出資料には確認担当者が指定されておらず、回答責任者がいません",
+      "suggestion": "提出前に、回答する確認担当者を指定してください"
+    },
+    "required_date_present": {
+      "fail": "この承認用提出資料には必要期日がないため、遅延として報告できません",
+      "suggestion": "この資料の承認によって着手できる工事に合わせ、確認完了が必要な日を設定してください"
+    },
+    "required_date_after_submitted": {
+      "fail": "確認期日 {required} が、資料の提出日 {submitted} より前です",
+      "suggestion": "必要期日を提出後の稼働日に変更してください"
+    },
+    "review_window_sufficient": {
+      "fail": "確認担当者に与えられた期間は {days} 日で、通常必要な {minimum} 日を下回っています",
+      "suggestion": "通常の確認期間を確保するか、短縮する場合は事前に確認担当者と合意してください"
+    },
+    "spec_section_present": {
+      "fail": "この承認用提出資料には仕様書の節が指定されておらず、台帳で分類できません",
+      "suggestion": "この提出資料が対応する仕様書の節を入力してください"
+    },
+    "approver_distinct_from_reviewer": {
+      "fail": "同じ人（{person}）が確認と承認を担当しており、別の担当者による確認がありません",
+      "suggestion": "確認担当者とは別の承認者を指定してください"
+    },
+    "linked_scope_present": {
+      "fail": "この承認用提出資料は工事範囲の項目に関連付けられていないため、パッケージに集計されません",
+      "suggestion": "この提出資料が対象とする内訳書の項目を関連付けてください"
+    }
+  },
+  "rfq": {
+    "scope_described": {
+      "fail": "この見積依頼には工事範囲も説明もなく、業者が見積もる対象がありません",
+      "suggestion": "比較可能な見積を得られるように、公開前に工事範囲を記載してください"
+    },
+    "deadline_present": {
+      "fail": "この見積依頼には提出期限がなく、見積受付が終了しません",
+      "suggestion": "見積の必着日時を設定してください"
+    },
+    "deadline_parseable": {
+      "fail": "提出期限 {value} をシステムが日付として解釈できず、すべての見積が拒否されます",
+      "suggestion": "提出期限を日付で入力してください（例: 2026-08-31）"
+    },
+    "deadline_in_future": {
+      "fail": "提出期限 {deadline} は本日 {today} の時点で過ぎているため、この依頼は受付終了状態で届きます",
+      "suggestion": "公開前に提出期限を将来の日付に変更してください"
+    },
+    "has_recipients": {
+      "fail": "この見積依頼には送信先の業者がなく、公開しても誰にも通知されません",
+      "suggestion": "見積依頼の送信先となる業者を追加してください"
+    },
+    "currency_set": {
+      "fail": "この見積依頼には通貨がないため、各見積を比較して順位付けできません",
+      "suggestion": "見積価格を提示する通貨を設定してください"
+    },
+    "bid_currency_matches": {
+      "fail": "見積 {bid} は {bid_currency} 建てですが、見積依頼は {rfq_currency} 建てです",
+      "suggestion": "依頼の通貨で再見積を求めるか、合意した換算内容を記録してください"
+    },
+    "bid_amounts_parseable": {
+      "fail": "見積 {bid} の金額 {value} は、順位付けに使用できる数値ではありません",
+      "suggestion": "発注先を決定する前に見積金額を修正してください"
+    },
+    "bids_still_valid": {
+      "fail": "見積 {bid} の有効期限は {expired} で、本日は {today} のため、その価格は既に拘束力を失っています",
+      "suggestion": "発注先を決定する前に、業者へ価格の再確認を依頼してください"
+    },
+    "award_has_competition": {
+      "fail": "この発注先決定は {count} 件の見積に基づいており、競争比較に必要な {minimum} 件を下回っています",
+      "suggestion": "単独業者からの調達が妥当な理由を記録するか、追加の業者に見積を依頼してください"
+    }
+  },
+  "errors": {
+    "resource_not_found": "資源が見つかりません",
+    "project_not_found": "プロジェクトが見つかりません",
+    "vendor_not_found": "業者が見つかりません",
+    "template_not_found": "テンプレートが見つかりません",
+    "position_not_found": "項目が見つかりません",
+    "boq_not_found": "内訳書が見つかりません",
+    "session_not_found": "セッションが見つかりません",
+    "document_not_found": "文書が見つかりません",
+    "documents_batch_delete_referenced": "この一括処理の文書は、他のレコードからまだ参照されています。削除によって失われる関連を確認し、acknowledge_references で承認してください。",
+    "invitation_not_found": "招待が見つかりません",
+    "agreement_not_found": "契約が見つかりません",
+    "rejection_not_found": "却下記録が見つかりません",
+    "claim_not_found": "出来高支払申請が見つかりません",
+    "gaeb_x89_final_account_unsupported": "最終精算または部分的な最終精算は、まだ GAEB X89 にエクスポートできません。最終精算では累計出来高から過去の支払を控除する必要がありますが、支払申請から作成されるのは単一期間の出来高請求書のみです。出来高請求書としてエクスポートしてください。",
+    "xpwe_native_file_refused": "これは積算ソフト専用のプロジェクトファイルで、そのソフトでしか開けません。元の積算ソフトから見積を XPWE 形式で出力し、.xpwe ファイルをアップロードしてください。",
+    "xpwe_unreadable": "このファイルは XPWE として読み取れません。破損しているか、別の形式の可能性があります。見積を XPWE として書き出し直し、.xpwe ファイルをアップロードしてください。",
+    "plot_not_found": "区画が見つかりません",
+    "survey_not_found": "ドローン測量が見つかりません",
+    "diary_video_not_found": "日報の動画が見つかりません",
+    "diary_photo_not_found": "日報の写真が見つかりません",
+    "bidder_not_found": "入札者が見つかりません",
+    "webhook_not_found": "Webhook が見つかりません",
+    "submission_not_found": "提出記録が見つかりません",
+    "measurement_not_found": "現場の出来形計測が見つかりません",
+    "salescontract_not_found": "売買契約が見つかりません",
+    "prompt_not_found": "プロンプトテンプレートが見つかりません",
+    "prequalification_not_found": "事前資格審査が見つかりません",
+    "purchase_requisition_not_found": "購買申請が見つかりません",
+    "purchase_order_not_found": "発注書が見つかりません",
+    "group_not_found": "グループが見つかりません",
+    "final_account_not_found": "最終精算が見つかりません",
+    "estimate_job_not_found": "積算ジョブが見つかりません",
+    "escrow_not_found": "エスクロー取引が見つかりません",
+    "commission_accrual_not_found": "未払手数料の計上記録が見つかりません",
+    "baseline_not_found": "ベースラインが見つかりません",
+    "fx_rate_set_locked": "{date} の ECB 為替レートはロックされているため、この更新では上書きされませんでした。新しい公表値を反映する場合は、先にそのレートセットのロックを解除してください。",
+    "boq_locked": "内訳書はロックされているため変更できません。変更するには改訂版を作成してください。",
+    "boq_link_owner_locked": "コード「{code}」はロック済みの内訳書「{bill}」の項目で定義されており、関連付けるとその内訳書が変更されます。先にその内訳書のロックを解除するか、新しいコードで項目を入力してください。",
+    "boq_budget_nothing_budgetable": "数量表に予算化できる項目が見つかりません。",
+    "boq_fix_position_id_required": "この修正には position_id が必要です",
+    "boq_fix_duplicates_required": "'duplicate_position_ids' は空でないリストである必要があります",
+    "boq_budget_requires_lock": "予算を作成する前に数量表をロックする必要があります。先に見積をロックしてください。",
+    "boq_not_locked": "数量表はロックされていません。",
+    "boq_fix_unit_required": "空でない 'unit' パラメータが必要です",
+    "project_access_denied": "このプロジェクトへのアクセス権がありません",
+    "boq_costmodel_budget_failed": "コストモデルの予算行を作成できませんでした。コストモデルモジュールが利用できない可能性があります。",
+    "boq_unlock_role": "数量表のロックを解除できるのは管理者またはマネージャーのみです。",
+    "boq_bulk_all_failed": "{count} 件すべての項目が検証に失敗しました。最初のエラー: {error}",
+    "boq_position_not_in_boq": "項目 {position_id} が数量表 {boq_id} に見つかりません",
+    "boq_already_locked": "数量表はすでにロックされています。",
+    "boq_budget_failed": "予算行を作成できませんでした。財務モジュールが利用できない可能性があります。",
+    "boq_bulk_items_required": "'items' リストは必須で、空にできません",
+    "boq_classification_unavailable": "分類サービスは利用できません",
+    "boq_budget_no_positions": "数量表に項目がありません。予算化するものがありません。",
+    "boq_fix_unit_rate_required": "負でない 'unit_rate' パラメータが必要です",
+    "levy_code_taken": "このコードの賦課金はすでにカタログにあります。",
+    "role_required": "この操作には {role} 以上のロールが必要です"
+  },
+  "variations": {
+    "boq_lines_are_traced": {
+      "fail": "この変更の内訳書の行 {line} には、契約金額内訳の行も積算項目も、出典として関連付けられていません",
+      "suggestion": "金額の根拠を説明できるように、この変更が対象とする契約明細、または工事範囲の出典となる積算項目を指定してください"
+    },
+    "boq_total_matches_estimate": {
+      "fail": "この申請に示された見積額は {estimate} ですが、価格設定済みの内訳書の合計は {priced} です",
+      "suggestion": "内訳書の合計を申請に反映するか内訳書を修正し、金額を統一してください"
+    },
+    "change_kind_matches_numbers": {
+      "removed_positive": "行 {line} は削除範囲として指定されていますが、数量が正の {quantity} です。工事範囲の削除は負の数量として契約から差し引きます",
+      "added_negative": "行 {line} は追加範囲として指定されていますが、数量が負の {quantity} です。契約から差し引く範囲は追加ではなく削除です",
+      "removed_needs_contract_line": "行 {line} は削除範囲として指定されていますが、契約金額内訳の行に関連付けられていないため、削除対象の契約項目がありません",
+      "modified_needs_contract_line": "行 {line} は変更範囲として指定されていますが、契約金額内訳の行に関連付けられていないため、変更対象の契約項目がありません",
+      "suggestion": "行の追跡情報にある変更種別または数量を修正するか、変更対象の契約明細を指定してください"
+    }
+  },
+  "cases": {
+    "has_steps": {
+      "fail": "このケースにはまだ手順がないため、読む人が実行できる内容がありません。",
+      "suggestion": "開く画面とそこで行う操作を示した手順を、少なくとも 1 つ追加してください。"
+    },
+    "step_titled": {
+      "fail": "{count} 件の手順に、見出しまたは開く画面がありません。",
+      "suggestion": "各手順に短い見出しを付け、開く画面を選択してください。"
+    },
+    "step_purpose": {
+      "fail": "全 {total} 件のうち {count} 件の手順に目的の説明がなく、ケースが説明ではなくクリック操作の一覧になっています。",
+      "suggestion": "各手順の目的を 1 文で追加してください。新しい担当者に必要なのはその説明です。"
+    },
+    "distinct_screens": {
+      "fail": "{count} 件の手順が直前の手順と同じ画面を開くため、読む人には変化が見えず、手順を区別できません。",
+      "suggestion": "1 つの手順にまとめるか、後の手順を実際に作業が移る画面に向けてください。"
+    },
+    "duration_plausible": {
+      "fail": "このケースは {steps} 件の手順に {minutes} 分を見込んでいます。追い付けない読者は、他の所要時間の見積も信頼しなくなります。",
+      "suggestion": "所要時間を少なくとも {minimum} 分に増やすか、手順を減らしてください。"
+    },
+    "described": {
+      "fail": "このケースには要約がないため、一覧に見出ししか表示されません。",
+      "suggestion": "完了時に何を達成できるかを 1 文で追加してください。"
+    }
+  },
+  "uk": {
+    "contract_form_declared": {
+      "fail": "見積に、価格算定の前提となる契約形式が記載されていません",
+      "suggestion": "契約形式を記録してください。仮設・現場運営費、リスク、支払条件の見積は契約形式によって変わるため、形式がなければ金額の意味が不明確です"
+    },
+    "payment_regime_declared": {
+      "fail": "支払方式が不完全です。未記録の項目: {missing}",
+      "suggestion": "両方の日付を記録してください。工事契約がどちらも定めていなくても免除されるわけではありません。Scheme for Construction Contracts が両方を補完するため、当事者は署名した契約ではなく法令の中に支払条件を求めることになります"
+    },
+    "retention_declared": {
+      "fail": "見積に、適用される留保金が記載されていません",
+      "suggestion": "留保率と解除条件を記録するか、留保なしと明記してください。留保金は施工者が既に稼得していても引き出せない資金であり、これを省略すると運転資金の必要額が見えなくなります"
+    },
+    "cdm_duty_holders_declared": {
+      "fail": "CDM 2015 に基づく責任者が記録されていません。不足: {missing}",
+      "suggestion": "責任者の選任を記録してください。複数の施工者が関与する場合、発注者は principal designer と principal contractor を書面で選任する必要があり、選任しなければ発注者自身がその義務を負います"
+    },
+    "hrb_regime_declared": {
+      "fail": "高リスク建築物に該当するか未確定です: {reason}",
+      "unanswered": "見積に、高リスク建築物に該当するか記載されていません",
+      "disagrees": "見積では高リスクの該当性を {declared} としていますが、その寸法からは {derived} となります",
+      "suggestion": "高リスク建築物は、高さ 18 m 以上または 7 階建て以上で、かつ 2 戸以上の住宅を含む建物です。両方の条件が必要です。住宅のない高い建物は該当せず、該当すると扱えば不要なゲートウェイ承認工程が発生します"
+    },
+    "vat_treatment_declared": {
+      "fail": "見積に VAT の取扱いが記載されていません",
+      "suggestion": "標準税率、対象工事に認められる軽減税率またはゼロ税率、あるいは対象取引に適用される国内リバースチャージを記録してください。リバースチャージは VAT の納税義務を顧客に移し、施工者が請求できる内容を変えます"
+    }
+  },
+  "project_completeness": {
+    "country_set": {
+      "fail": "プロジェクトに国が指定されていないため、価格基準、税率、稼働カレンダーを決定できません",
+      "suggestion": "プロジェクト設定で国を指定してください。国によって、各金額の解釈に使用する地域パック、税制、カレンダーが決まります"
+    },
+    "currency_set": {
+      "fail": "プロジェクトに通貨が指定されていないため、内訳書、加算額、契約金額を合算できません",
+      "suggestion": "プロジェクト設定で通貨を選択してください。すべての内訳書、契約、合計はその通貨で表されます"
+    },
+    "currency_matches_bill": {
+      "fail": "プロジェクトは {project_currency} 建てですが、この内訳書の行は {bill_currencies} 建てです",
+      "suggestion": "内訳書の合計を単一の金額にするため、明示したレートで各行をプロジェクト通貨に換算するか、プロジェクトに為替レートを記録してください"
+    },
+    "priced_bill_present": {
+      "fail": "プロジェクトに項目を含む内訳書がないため、積算の基礎がありません",
+      "suggestion": "内訳書を作成して項目を追加するか、CAD モデル、表計算ファイル、または交換ファイルから取り込んでください"
+    },
+    "bill_base_date_set": {
+      "fail": "内訳書「{bill}」に単価の基準日が記載されていません",
+      "suggestion": "内訳書に基準日を記録してください。基準日がなければ、指数による価格調整、該当日の税率適用、他の見積との比較ができません"
+    },
+    "classification_standard_set": {
+      "fail": "プロジェクトに分類規格がないため、各項目のコードを検証できません",
+      "suggestion": "プロジェクトで使用する分類規格を選択してください。検証で実行する国別ルールセットも、この規格によって決まります"
+    },
+    "planned_dates_set": {
+      "both_missing": "プロジェクトに予定開始日も予定終了日もありません",
+      "start_missing": "プロジェクトに予定終了日はありますが、予定開始日がありません",
+      "end_missing": "プロジェクトに予定開始日はありますが、予定終了日がありません",
+      "unreadable": "予定日「{value}」を日付として解釈できません",
+      "suggestion": "プロジェクトの予定開始日と予定終了日を日付として入力してください。期間に応じた費用、物価変動分、工程はその間を対象に計算されます"
+    },
+    "planned_dates_ordered": {
+      "fail": "プロジェクトは {start} に開始して {end} に終了する予定ですが、終了日が開始日より前です",
+      "suggestion": "予定日を入れ替えるか修正し、開始日が終了日より前になるようにしてください"
+    },
+    "client_recorded": {
+      "fail": "プロジェクトに顧客が記録されておらず、どの契約にも発注者が指定されていません",
+      "suggestion": "見積の提出先が分かるように、プロジェクトに顧客を記録するか、契約当事者として発注者を追加してください"
+    },
+    "procurement_started": {
+      "fail": "プロジェクトは {phase} 段階ですが、契約も入札パッケージもありません",
+      "suggestion": "内訳書から入札パッケージを作成するか契約を記録してください。実際には積算段階である場合は、段階をその状態に戻してください"
+    }
+  },
+  "boq_resources": {
+    "unit_rate_not_rederived": {
+      "fail": "項目 {ordinal}: 資源行から項目を見積もれないため、資源行に基づく単価の再計算は行われませんでした",
+      "fallback_allowance": "項目 {ordinal}: 資源行は概算引当額を配分したもので、項目全体の数量を保持しているため、資源行に基づく単価の再計算は行われませんでした",
+      "assumed_norm": "項目 {ordinal}: 資源行にはカタログに記載のない歩掛が設定されているため、資源行に基づく単価の再計算は行われませんでした",
+      "norm_collapsed": "項目 {ordinal}: 資源行のカタログ歩掛が失われ、代わりに項目の数量が設定されているため、資源行に基づく単価の再計算は行われませんでした",
+      "whole_position_quantities": "項目 {ordinal}: 資源行には単位当たりの歩掛ではなく項目全体の数量が設定されているため、資源行に基づく単価の再計算は行われませんでした",
+      "suggestion": "単価構成を確認してください。資源歩掛の確認を通じてカタログ項目から再計算するか、各行を手作業で修正してください"
+    },
+    "aligned_rate_kept": {
+      "fail": "項目 {ordinal}: 資源単価を単価表に合わせましたが、資源行から単価を再算出できないため、単価は据え置きました",
+      "suggestion": "項目の資源行を確認して単価を手入力するか、内訳を修正して単価を再計算してください。"
+    }
+  },
+  "poland": {
+    "knr_reference_required": {
+      "fail": "項目 {ordinal} に KNR カタログの表が引用されていません",
+      "suggestion": "podstawa に歩掛の出典となるカタログ表（例: KNR 2-02 0201-01）を記載してください。独自計算で見積もった項目には kalkulacja indywidualna と記載してください"
+    },
+    "knr_reference_recognised": {
+      "fail": "項目 {ordinal} の参照「{code}」は、KNR カタログの系列を指定していません",
+      "suggestion": "参照を KNR、KNNR、KNR-W、KSNR などのカタログ系列名で始めるか、項目を kalkulacja indywidualna と指定してください"
+    }
+  },
+  "bim_rules": {
+    "filter_not_object": "プロパティ条件では、各プロパティに必要な値を指定してください。",
+    "unknown_operator": "\"{prop}\" の条件は、このバージョンが認識しない比較を使っています。一覧から選んでください。",
+    "value_not_allowed": "\"{prop}\" の条件はプロパティが空かどうかを判定するため、値は指定できません。",
+    "value_required": "\"{prop}\" の条件には値が必要です。",
+    "value_too_long": "\"{prop}\" の条件の値が長すぎます。500 文字までです。",
+    "value_not_number": "\"{prop}\" の条件は数値を比較しますが、\"{value}\" は数値ではありません。数値を入力してください。必要なら mm、m、m2、m3、kg などの単位を付けられます。",
+    "group_not_found": "このルールが要素を取得する保存済みグループまたは Smart View は、このプロジェクトにありません。別のものを選ぶか、選択を解除してください。"
+  },
+  "bim_versions": {
+    "parent_not_found": "このアップロードの元になるモデルが、このプロジェクトに見つかりません。別のモデルを選ぶか、別モデルとしてアップロードしてください。",
+    "parent_not_ready": "「{name}」のインポートがまだ完了していないため、新バージョンを受け付けられません。完了するまで待つか、別モデルとしてアップロードしてください。",
+    "parent_superseded": "「{name}」にはすでに新しいバージョン {version} があります。代わりに、最新のモデルの新バージョンとしてアップロードしてください。"
+  },
+  "cost_chain": {
+    "contract_without_schedule": {
+      "fail": "契約{code}は{amount}ですが、明細行がないため、その金額はどの原価行にも入っていません。",
+      "suggestion": "原価管理でこの契約に勘定を1つ設定するか、明細行を追加してください。"
+    },
+    "contract_sum_differs": {
+      "fail": "契約{code}は{total}ですが、明細行の合計は{lines}です(差額{difference})。",
+      "suggestion": "契約金額か明細行を直して、一致させてください。"
+    },
+    "change_without_agreed_amount": {
+      "fail": "変更{code}は合意金額がないまま承認されています。",
+      "suggestion": "変更を承認する前に、請負業者と合意した金額を記録してください。"
+    },
+    "change_without_approval_date": {
+      "fail": "変更{code}は承認日がないまま承認されています。",
+      "suggestion": "変更がいつ承認されたかを記録してください。"
+    },
+    "billed_before_approval": {
+      "fail": "契約{contract}に変更{code}の{amount}が請求されていますが、この変更は{status}で、承認されていません。",
+      "suggestion": "先に変更を承認するか、出来高請求から請求を外してください。"
+    },
+    "contract_over_target": {
+      "fail": "契約{code}の拘束額は{committed}で、発注元の内訳書の{target}を{difference}上回っています({tolerance}%超)。",
+      "suggestion": "発注と変更を内訳書と照合し、工事費が上がった理由を記録してください。"
+    },
+    "account_over_plan": {
+      "fail": "勘定{code}のコミット額は{committed}で、計画{planned}を{difference}上回っています({tolerance}%超)。",
+      "suggestion": "この勘定のコミット額を確認するか、理由を付けて計画を更新してください。"
+    },
+    "quantity_overrun": {
+      "fail": "契約{contract}の行{code}は{measured}{unit}で計測され、契約数量{contracted}{unit}を{over}%超えています(許容{tolerance}%)。",
+      "suggestion": "計測を確認するか、増量分を変更として合意してください。"
+    },
+    "measurement_exceeds_commitment": {
+      "fail": "契約{code}の計測額は{measured}で、承認済み変更を含む契約額{committed}を{difference}上回っています。",
+      "suggestion": "追加工事をカバーする変更を承認するか、計測を確認してください。"
+    },
+    "invoice_without_contract": {
+      "fail": "仕入先請求書{number}({amount})は、どの契約にも発注にも属していません。",
+      "suggestion": "明細行を契約に紐付けるか、1つの勘定に直接費として記録してください。"
+    }
+  },
+  "payment_release": {
+    "cumulative_total_fell": {
+      "fail": "契約{contract}の請求書{number}は累計{net}ですが、直前の請求書{previous_number}の{previous}より少なくなっています。この契約は累計請求です。",
+      "suggestion": "請求書が新規出来高のみを請求しているなら、この契約は差分請求です。合計を減らす場合は、クレジットノートとして入力してください。"
+    },
+    "invoice_after_final": {
+      "fail": "契約{contract}の請求書{number}は、最終請求書{final}の後に出ています。",
+      "suggestion": "その後の作業は日当作業(ダイワーク)またはクレジットノートとして入力するか、正しい請求書を最終請求書にしてください。"
+    },
+    "claim_invoice_in_cumulative": {
+      "fail": "契約{contract}の請求書{number}はクレームから作成され1期間分を請求していますが、この契約は累計請求です。",
+      "suggestion": "契約ごとに請求方式を1つに統一してください。契約を差分請求に切り替えるか、請負業者の累計請求書を入力してください。"
+    },
+    "release_differs": {
+      "fail": "契約{contract}の請求書{number}で確定した支払承認額は{stored}ですが、現在の契約条件では{computed}になります。",
+      "suggestion": "承認後に何が変わったか(条件、請求額、控除)を確認し、承認を再オープンしてもう一度確定してください。"
+    },
+    "rounding_out_of_range": {
+      "fail": "請求書{number}の端数処理額は{rounding}で、合意した端数単位{step}の範囲外です。",
+      "suggestion": "端数処理は支払承認額を1単位未満だけ切り下げるものです。支払条件で端数処理を有効にするか、承認を再オープンしてください。"
+    },
+    "final_retention_without_warranty": {
+      "fail": "契約{contract}の最終請求書{number}で保留金{amount}が留保されていますが、瑕疵担保の保留金は合意されていません。",
+      "suggestion": "支払条件で瑕疵担保の保留金を合意するか、承認を再オープンして保留金を全額最終請求書で支払ってください。"
+    },
+    "posting_exceeds_held": {
+      "fail": "契約{contract}で、留保額より多い保留金が返還されています。超過は{amount}です。",
+      "suggestion": "高すぎる保留金の仕訳を取り消し、実際に留保している額で仕訳し直してください。"
+    },
+    "posting_before_event": {
+      "fail": "契約{contract}の保留金{amount}が{posted}に返還されていますが、解除イベントの期日は{due}です。",
+      "suggestion": "解除イベントの日付を確認するか、イベントが発生してから解除を仕訳してください。"
+    },
+    "posting_without_event_date": {
+      "fail": "契約{contract}の保留金{amount}が返還されていますが、解除イベントの日付が記録されていません。",
+      "suggestion": "解除イベントに到達した日付を記録してください。支払との照合に使います。"
+    },
+    "retention_still_held": {
+      "fail": "契約{contract}は完了していますが、保留金{amount}がまだ留保されています。",
+      "suggestion": "保留金台帳でイベント時に保留金を解除するか、瑕疵担保期間中は留保したままにしてください。"
+    },
+    "discount_not_agreed": {
+      "fail": "契約{contract}の請求書{number}の支払承認で早期支払割引{amount}が適用されていますが、この契約では割引が認められていません。",
+      "suggestion": "支払条件で早期支払割引を有効にするか、割引なしで承認を再オープンしてください。"
+    },
+    "discount_after_deadline": {
+      "fail": "請求書{number}から割引{amount}が差し引かれましたが、{paid_on}の支払は割引期限{until}を過ぎています。",
+      "suggestion": "割引額も支払うか、請負業者が期限後の割引を認めた理由を記録してください。"
+    },
+    "invoiced_over_measured": {
+      "fail": "契約{contract}の請求額は{invoiced}で、出来高{measured}(数量×単価)を{difference}上回っています。",
+      "suggestion": "追加で支払承認する前に出来高を確認するか、差額を次回の承認で留保してください。"
+    },
+    "invoiced_over_contract": {
+      "fail": "契約{contract}の請求額は{invoiced}で、契約金額{value}を{difference}上回っており、出来高も記録されていません。",
+      "suggestion": "追加の支払承認の前に、超過分を裏付ける出来高または変更を記録してください。"
+    },
+    "reverse_charge_with_vat": {
+      "fail": "請求書{number}はリバースチャージ対象ですが、VAT {vat}が計上されています。",
+      "suggestion": "リバースチャージの請求書にはVATは付きません。VAT額または明細行のVAT区分を修正してください。"
+    },
+    "line_without_vat_rate": {
+      "fail": "請求書{number}にはVATがありますが、{count}行にVAT率が入っていません。",
+      "suggestion": "控除や出力で正しい税額が使われるよう、すべての行にVAT率を入力してください。"
+    },
+    "duplicate_number": {
+      "fail": "同じ請負業者の請求書番号{number}が{count}回入力されています。",
+      "suggestion": "重複分を取り消すか、別の請求書であれば請求書番号を修正してください。"
+    },
+    "possible_duplicate": {
+      "fail": "請求書{number}は、請負業者、金額({amount})、日付({on})が請求書{other}と同じです。",
+      "suggestion": "別の番号で同じ請求書を二重に入力していないか確認してください。"
+    },
+    "certificate_missing": {
+      "fail": "契約 {contract} の請求書 {number}: 受取人は {on} 時点で有効な{certificate}を保有しておらず、{reference} は支払の解除前にこれを要求しています。",
+      "suggestion": "証明書を受取人の下請業者レコードに記録するか、提示されるまで支払を保留してください。"
+    },
+    "split_payment_annotation_missing": {
+      "fail": "請求書{number}には建設工事またはsplit payment対象のその他の物品が含まれ、{threshold}を超えていますが、注記「{annotation}」がありません。",
+      "suggestion": "サプライヤーに注記付きの修正請求書を依頼し、いずれにしてもsplit paymentで支払ってください。この方法での支払義務は注記に左右されません。"
+    },
+    "split_payment_not_used": {
+      "fail": "請求書{number}はsplit payment対象ですが、その支払が別の方法で記録されています。買主は追加で{sanction}、つまりそのVATの30パーセントの責任を負います。",
+      "suggestion": "このような請求書はVAT口座からsplit paymentで支払い、支払の方法をsplit_paymentとして記録してください。"
+    },
+    "split_payment_annex_unknown": {
+      "fail": "請求書{number}は{threshold}を超えており、split payment付属書の物品またはサービスが含まれるか記録されていません。",
+      "suggestion": "支払方法を確認できるよう、請求書に付属書の物品またはサービス(annex_15)、またはそのコード(pkwiu_codes)が含まれるかを記録してください。"
+    },
+    "reduced_rate_above_area_limit": {
+      "fail": "請求書{number}は価格全体にVAT {rate}パーセントを課していますが、住戸の使用可能面積は{area_m2} m2で、軽減税率は{limit_m2} m2まで適用されます({reference})。",
+      "suggestion": "軽減税率は価格の{reduced_share_percent}パーセントに、標準税率は残りに適用してください。"
+    },
+    "reduced_rate_object_unknown": {
+      "fail": "請求書{number}は住宅の軽減税率{rate}パーセントを課していますが、プロジェクトにはどの住戸か、またその使用可能面積が記録されていません({reference})。",
+      "suggestion": "税率と面積上限を確認できるよう、プロジェクトに住戸の種別と使用可能面積を記録してください(vat_housing)。"
+    },
+    "reduced_rate_not_eligible": {
+      "fail": "請求書{number}は{object}に住宅の軽減税率{rate}パーセントを課していますが、これは対象外です({reference})。",
+      "suggestion": "標準税率を適用するか、プロジェクトに記録された住戸を修正してください。"
+    },
+    "domestic_reverse_charge_ended": {
+      "fail": "請求書{number}は{count}行にリバースチャージを適用していますが、建設サービスの国内リバースチャージはこの国では終了しています。",
+      "suggestion": "サプライヤーが国外に所在する場合を除き、VAT付きの請求書を依頼してください。そのような請求書はsplit paymentで支払います。"
+    },
+    "payment_term_over_cap": {
+      "fail": "契約{contract}は支払期限を{days}日と定めており、支払遅延法が事業者間で認める{cap}日より長くなっています。",
+      "suggestion": "期限を{cap}日に短縮するか、より長い期限が明示的に合意され、下請業者にとって著しく不公正ではない理由を記録してください。"
+    }
+  },
+  "cost_forecast": {
+    "below_commitment": {
+      "fail": "{code}: 予測額 {forecast} が、すでに契約済または保留中の変更で請求されている {owed} を下回っています({difference} 少ない)。その理由が示されていません。",
+      "suggestion": "低い数値の根拠となる文書(クレジットノート、精算書、議事録)を添付するか、その方法で金額が少なくなる理由を明細に記入してください。"
+    },
+    "move_without_evidence": {
+      "fail": "{code}: 前回の確定済みスナップショット以降、予測が {previous} から {current}({delta})に動き、プロジェクトのしきい値を超えていますが、コメントと根拠資料がありません。",
+      "suggestion": "スナップショットを確定する前に、数値が動いた理由を記入し、根拠となる文書または議事録を紐づけてください。"
+    },
+    "method_override_without_comment": {
+      "fail": "{code} はプロジェクトの {project_method} ではなく {method} で予測されていますが、理由を説明するコメントがありません。",
+      "suggestion": "明細の方法に短いコメントを追加するか、明細をプロジェクトの方法に戻してください。"
+    },
+    "method": {
+      "best_available": "最良の入手可能な情報源",
+      "maximum": "最大値",
+      "evm_cpi": "コスト効率(CPI)",
+      "manual": "手入力額"
+    }
+  },
+  "payment_release_certificate_types": {
+    "social_security_clearance": "社会保険納付証明書",
+    "construction_tax_exemption": "建設税免除証明書",
+    "employers_liability_clearance": "使用者責任に関する無債務証明書",
+    "insurance": "保険証券",
+    "license": "請負業者免許"
+  },
+  "boq_export": {
+    "embedding_rounding_gap": {
+      "fail": "販売単価でのエクスポートはエディターの合計と {gap} 異なり、許容差 {tolerance} を超えています",
+      "suggestion": "エクスポートのプレビューで端数処理を確認するか、この内訳書の許容差を引き上げてください"
+    }
+  },
+  "pakistan": {
+    "item_classified": {
+      "fail": "項目 {ordinal} に分類コードが設定されていないため、所属する工種区分にまとめることができません",
+      "suggestion": "項目に分類コードを割り当ててください（パキスタンの既定は MasterFormat です）。工種区分ごとに数量を集計できるようになります"
+    },
+    "sales_tax_line_present": {
+      "fail": "請求書に売上税の行がありません",
+      "suggestion": "小計の後に売上税を独立した行として追加してください。建設契約の場合は州の役務税、物品の供給の場合は連邦売上税です"
+    },
+    "sales_tax_rate_known": {
+      "fail": "売上税の行は{percent}パーセントを課していますが、これはパキスタンの建設工事に適用される税率ではありません",
+      "suggestion": "州と支払者に応じて税率を確認してください。例えばパンジャブ州は16パーセント、シンド州は15パーセントです。政府の土木工事には軽減税率、物品には連邦売上税18パーセントがあります"
+    }
+  },
+  "supplier_catalogs": {
+    "price_list_not_found": "価格表が見つかりません",
+    "catalog_item_not_found": "カタログ品目が見つかりません",
+    "entry_not_found": "選択した業者の単価は存在しません",
+    "entry_other_vendor": "選択した単価は別の業者の価格表のものです",
+    "price_list_expired": "価格表「{name}」は {valid_to} に失効しました。最新の価格表を取り込むか、合意した単価を手入力してください。",
+    "import_unreadable": "ファイルを価格表として読み取れません ({reason})",
+    "import_needs_price_column": "単価が入っている列を選択してください",
+    "duplicate_vendor_sku": "次の業者品番がファイル内で複数回出現しています: {skus}",
+    "valid_to_before_valid_from": "終了日が開始日より前です",
+    "category_not_found": "品目分類が見つかりません",
+    "net_above_gross": "ネット単価 {net} が定価 {gross} を上回っています",
+    "discount_not_found": "値引き協定が見つかりません",
+    "discount_basis": "値引率か固定ネット単価のどちらかを指定してください(固定ネット単価には品目が必要です)",
+    "attachment_not_found": "添付ファイルが見つかりません",
+    "price_missing": "明細「{line}」に有効な単価がありません。単価を入力するか、業者の価格表を取り込んでください"
+  },
+  "boq_drawing": {
+    "takeoff_without_revision": {
+      "fail": "項目 {ordinal}: 数量拾い{count}件は数量を示していますが、図面のリビジョンが記録されていません",
+      "suggestion": "プロジェクトファイルで図面のリビジョンを設定し、図面番号とリビジョンが記録されるよう拾いを取り直すか移動してください"
+    },
+    "superseded_revision": {
+      "fail": "項目 {ordinal}: 数量は図面 {drawing} リビジョン {revision} から拾われていますが、現在はリビジョン {current} が有効です",
+      "suggestion": "二つのリビジョンを比較して数量を更新するか、差分について変更指示書を発行してください"
+    },
+    "manual_ref_without_revision": {
+      "fail": "項目 {ordinal}: 図面 {drawing} がリビジョンなしで入力されています",
+      "suggestion": "数量の単価根拠となった図面のリビジョンを追加してください"
+    },
+    "carried_unconfirmed": {
+      "fail": "項目 {ordinal}: {count} 件の計測値が以前の図面改訂から引き継がれ、まだ確認されていません",
+      "suggestion": "新しい改訂で引き継がれた各計測値を確認して承認するか、測り直してください"
+    },
+    "low_confidence_pending": {
+      "fail": "明細 {ordinal}：引き継がれた数量 {count} 件が低い信頼度で新しい改訂に配置され、確認待ちです",
+      "suggestion": "引き継ぎレビューを開き、新しい図面上の信頼度の低い数量を一件ずつ確認して、承認するか測り直してください"
+    }
+  },
+  "field_diary": {
+    "offline_op_fresh": {
+      "fail": "この記録は {days} 日前のもので、端末からの同期期限 {limit} 日を超えています",
+      "suggestion": "オンラインでアプリから入力し直すと、今日の日付になります"
+    }
+  },
+  "offline_sync": {
+    "merge_complete": {
+      "fail": "フィールド '{field}' は端末とサーバーの両方で変更されており、解決方法が選ばれていません",
+      "suggestion": "このフィールドについて、自分の値、サーバーの値、または手入力の値を選んでから、マージを再送信してください"
+    }
+  },
+  "schedule_progress_sheet": {
+    "known_activity": {
+      "fail": "{row} 行目: このスケジュールに ID {ref} のアクティビティはありません。",
+      "duplicate": "{row} 行目: アクティビティ {ref} がシート内に複数あります。",
+      "suggestion": "新しいシートを書き出し、行の追加、コピー、並べ替えはしないでください。"
+    },
+    "values_in_range": {
+      "percent_not_a_number": "{row} 行目: 進捗率が数値ではありません。",
+      "actual_start_not_a_date": "{row} 行目: 実績開始が日付ではありません。",
+      "actual_finish_not_a_date": "{row} 行目: 実績完了が日付ではありません。",
+      "remaining_not_a_whole_number": "{row} 行目: 残り期間が整数の日数ではありません。",
+      "percent_out_of_range": "{row} 行目: 進捗率が {value} です。0 から 100 の間にしてください。",
+      "remaining_negative": "{row} 行目: 残り期間が {value} です。負の値にはできません。",
+      "suggestion": "進捗率は 0 から 100、日付は日付形式、残り期間は整数の稼働日で入力してください。"
+    },
+    "date_logic": {
+      "finish_before_start": "{row} 行目: 実績完了 {finish} が実績開始 {start} より前です。",
+      "finish_without_start": "{row} 行目: 実績開始がないまま実績完了 {finish} が入力されています。",
+      "after_status_date": "{row} 行目: 実績日 {value} がステータス日 {status_date} より後です。",
+      "finish_needs_complete": "{row} 行目: 実績完了が入力されていますが、アクティビティの進捗率は {percent}% です。",
+      "suggestion": "実績日は順序どおりで、ステータス日より後にならないようにしてください。実績完了は進捗率 100% を意味します。"
+    },
+    "unchanged_since_export": {
+      "fail": "{row} 行目: シートの書き出し後に {activity} がアプリで変更されました。",
+      "suggestion": "この行を適用する前に現在の値を確認するか、新しいシートを書き出してください。"
+    },
+    "plausibility": {
+      "progress_decreased": "{row} 行目: 進捗が {old}% から {new}% に下がっています。",
+      "complete_without_finish": "{row} 行目: 実績完了がないまま進捗率 100% です。ステータス日が完了日として使われます。",
+      "started_without_start": "{row} 行目: 実績開始がないまま進捗が入力されています。",
+      "suggestion": "適用する前に現場とこの行を確認してください。"
+    }
+  },
+  "boq_branch": {
+    "diverged_from_main": {
+      "fail": "このブランチは{days}日間開いたままで、作成以降にメイン見積の{changes}件の項目が変更されました",
+      "suggestion": "メイン見積の変更をブランチに取り込むか、ブランチをマージするか、アーカイブしてください"
+    },
+    "unresolved_conflicts": {
+      "fail": "項目 {ordinal}「{description}」がこのブランチとメイン見積の両方で変更されました",
+      "suggestion": "マージダイアログを開き、残す項目の版を決定してください"
+    }
+  },
+  "cashflow_forecast": {
+    "negative_position": {
+      "fail": "{period}に資金残高がマイナス{amount}となり、資金調達の基準{threshold}を下回ります。",
+      "suggestion": "{period}までに資金調達を手配するか、入金を前倒しし、支払いを後ろに回してください。"
+    },
+    "receipt_overdue": {
+      "fail": "{document}: {amount}は{due}が支払期日でしたが、まだ未入金です（{days}日遅延）。",
+      "suggestion": "顧客に入金を催促するか、予測の見込日を修正してください。"
+    },
+    "forecast_missing": {
+      "fail": "{project}は進行中ですが、キャッシュフローを予測するための契約・請求書・発注書・下請契約・計画がありません。",
+      "suggestion": "支払計画を含む顧客契約を登録するか、原価モデルに予定キャッシュフローを入力してください。"
+    }
+  },
+  "peru": {
+    "igv_line_present": {
+      "fail": "予算書にIGVの行がありません",
+      "suggestion": "小計の後にIGVを独立した行として追加し、税率は18%とします（IGV 16%と自治体振興税 2%）"
+    },
+    "igv_rate_18": {
+      "fail": "IGVの行は法定税率18%ではなく{percent}%が課されています",
+      "suggestion": "IGVの行を18%に設定するか、工事が免税または別の税区分であることを契約書で確認してください"
+    },
+    "gastos_generales_utilidad_stated": {
+      "fail": "予算書に次の項目が独立した行として記載されていません: {missing}",
+      "suggestion": "公共入札の書式に従い、gastos generales と utilidad を直接費とIGVの間に独立した行として追加してください"
+    },
+    "partida_numbering": {
+      "fail": "項目{ordinal}はpartidaとして番号付けされていません（各階層は2桁、例: 03.02 や 03.02.01）",
+      "suggestion": "ペルーのpresupuestoにあるpartidaのように、各単価行を章と項目で番号付けしてください。例: 03.02"
+    }
+  },
+  "bid_leveling": {
+    "plug_share": {
+      "fail": "{bidder}: 補填(plug)した範囲は調整後合計 {leveled_total} のうち {plug_total} です({share}%、しきい値 {threshold}%)",
+      "suggestion": "調整後合計を信用する前に、入札者に不足項目の価格を入れてもらってください"
+    },
+    "gaps_plugged": {
+      "fail": "{bidder}: 不足または除外の {count} 項目に補填値(plug)がありません",
+      "suggestion": "各欠落について、積算単価・他社入札・手入力のいずれかで plug を設定してください"
+    },
+    "award_leveled": {
+      "fail": "パッケージ {package} は入札調整(bid leveling)の計算なしで発注されようとしています",
+      "suggestion": "発注前に不足範囲が積算されるよう、入札調整を計算してください"
+    },
+    "linked_tender_awarded": {
+      "fail": "パッケージ {package} は主契約の入札 {tender} にリンクされていますが、まだ落札されていないため、その入札には契約がありません",
+      "suggestion": "パッケージを落札する (契約が作成されます) か、入札のリンクを解除して独自の契約を作成させてください"
+    }
+  },
+  "bid_outcome": {
+    "winner_recorded": {
+      "fail": "失注した入札 {bid} に落札価格がありません",
+      "suggestion": "差額を測るため落札価格を入力してください"
+    },
+    "won_matches_price": {
+      "fail": "受注した入札 {bid}: 落札価格 {winning} が当社価格 {ours} と異なります",
+      "suggestion": "受注した入札では落札価格は当社の価格です。どちらかを修正してください"
+    },
+    "second_above_winner": {
+      "fail": "入札 {bid}: 2位の価格 {second} が落札価格 {winning} を下回っています",
+      "suggestion": "2位の価格は落札者より低くできません。両方を確認してください"
+    },
+    "competitors_recorded": {
+      "fail": "結果が出た入札 {bid} に競合数がありません",
+      "suggestion": "参加した他の入札者の数を入力してください"
+    },
+    "lost_reason_recorded": {
+      "fail": "失注した入札 {bid} に理由がありません",
+      "suggestion": "次の入札に生かせるよう主な理由を選んでください"
+    }
+  },
+  "bid_no_bid": {
+    "weights_sum_100": {
+      "fail": "重みの合計が100ではなく{total}です。"
+    },
+    "all_criteria_rated": {
+      "fail": "評価項目「{criterion}」が未評価です。"
+    },
+    "override_has_reason": {
+      "fail": "決定が推奨と異なります。理由を入力してください。"
+    },
+    "low_rating_has_note": {
+      "fail": "評価項目「{criterion}」が1点で、メモがありません。"
+    },
+    "criteria": {
+      "capacity": "対応能力",
+      "client": "発注者",
+      "competition": "競合",
+      "margin": "利益率",
+      "risk": "リスク"
+    }
+  },
+  "sheet_intake": {
+    "number_present": {
+      "fail": "{page} ページには読み取れる図面番号がありません",
+      "suggestion": "表題欄から図面番号を入力してください。番号がないと図面を以前の改訂版に重ねられません"
+    },
+    "number_unique_in_set": {
+      "fail": "図面 {sheet} の改訂 {revision} が同じアップロードの {first_page} ページと {page} ページに現れています",
+      "suggestion": "両ページの表題欄を確認し、どちらかの番号または改訂を修正してください"
+    },
+    "revision_not_lower": {
+      "fail": "図面 {sheet} は改訂 {revision} ですが、現行の図面はすでに {current_revision} です",
+      "suggestion": "本当に新しい発行である場合にのみ読み取りを確認してください。そうでなければ改訂を修正するか図面を破棄してください"
+    },
+    "low_confidence_unconfirmed": {
+      "fail": "図面 {sheet} は信頼度 {confidence} で読み取られ、確認されていません",
+      "suggestion": "各項目を表題欄と照合し、確認または修正してください"
+    }
+  },
+  "boq_roundtrip": {
+    "formula_in_id": {
+      "fail": "{row} 行目: 項目 ID のセルが数式文字で始まっているため取り込まれませんでした",
+      "suggestion": "項目 ID 列はエクスポートされたままにするか、新しい項目を追加するにはセルを空にしてください"
+    },
+    "unknown_id": {
+      "fail": "{row} 行目: 項目 ID がこの数量表に属していないため、新しい項目として扱われました",
+      "suggestion": "編集の前に数量表を再エクスポートするか、新規行にする場合は項目 ID のセルを空にしてください"
+    },
+    "duplicate_id": {
+      "fail": "{row} 行目: 項目 ID が前の行で使われているため、この行は新しい項目として扱われました",
+      "suggestion": "コピーした行の項目 ID を空にするか、コピーを削除してください"
+    },
+    "stale_row": {
+      "fail": "{row} 行目: このシートのエクスポート後に、項目 {ordinal} がアプリで変更されました",
+      "suggestion": "アプリの値を維持するか、この行で Excel の値を選んで上書きしてください"
+    },
+    "locked_boq": {
+      "fail": "この数量表はロックされているため、Excel からの変更は適用できません",
+      "suggestion": "先に数量表のロックを解除するか、シートを後で保存してください"
+    }
+  },
+  "boq_risk": {
+    "contingency_stale": {
+      "suggestion": "コストリスク分析を再実行して予備費を再適用するか、行を残して理由を記録してください",
+      "fail": "予備費行「{markup}」は {applied_at} に P{percentile} で適用されましたが、その後ソース ({source}) が変更されました"
+    },
+    "contingency_below_p50": {
+      "suggestion": "コストリスク分析を再実行して予備費を再適用するか、行を残して理由を記録してください",
+      "fail": "リスク予備費「{markup}」は {amount} で、現在の P50 見積 {p50} を下回っています"
+    },
+    "source": {
+      "positions": "数量表の行合計",
+      "register": "リスク登録簿"
+    },
+    "contingency_double_count": {
+      "suggestion": "2 つの行のうち一方を無効にするか、両方が必要な理由を記録してください",
+      "fail": "予備費行「{markup}」がリスク予備費「{risk_markup}」と並んで有効です。同じ不確実性が二重に確保されている可能性があります"
+    }
+  },
+  "field_productivity": {
+    "hours_without_progress": {
+      "fail": "項目 {ref} には {date_from} から {date_to} の間に {hours} 時間が計上されていますが、計測された進捗がありません",
+      "suggestion": "項目の計測または進捗を記録するか、実際に作業した項目に時間を移してください"
+    },
+    "factor_implausible": {
+      "fail": "項目 {ref} の生産性係数 {factor} が妥当な範囲 {low} から {high} の外にあります",
+      "suggestion": "計上時間、設置数量、積算基準の単位を確認してください"
+    }
+  },
+  "workforce": {
+    "activity_labour_without_trade": {
+      "fail": "アクティビティ {activity} ({project}) は労務を割り当てていますが職種がないため、その需要を誰にも割り当てられません",
+      "suggestion": "アクティビティの労務リソースに職種を設定してください"
+    }
+  },
+  "doc_assistant": {
+    "citations_present": {
+      "fail": "保存された回答はプロジェクト文書を引用していないため、裏付けがありません。",
+      "suggestion": "回答が文書を引用するまで再度質問するか、テキストを自分のメモとしてマークしてください。"
+    }
+  },
+  "ai_agent_drafts": {
+    "review_overdue": {
+      "fail": "エージェントの下書き「{title}」は {days} 日間レビュー待ちです (上限 {limit})。",
+      "suggestion": "下書きを承認または却下するか、下書きが使われていない場合はエージェントをオフにしてください。"
+    }
+  },
+  "geo_hub_survey": {
+    "captured_on_not_future": {
+      "suggestion": "現場を空撮した日を入力してください。",
+      "fail": "撮影日 {captured_on} は未来の日付です。"
+    },
+    "observation_requires_activity_in_project": {
+      "suggestion": "このプロジェクトの工程表からアクティビティを選んでください。",
+      "fail": "このアクティビティはこのプロジェクトに属していません。"
+    },
+    "georeferenced": {
+      "suggestion": "オルソ画像を座標系付きの GeoTIFF としてエクスポートしてください。",
+      "fail": "オルソ画像に座標系または範囲がないため、地球儀上に配置できません。"
+    },
+    "gsd_reasonable": {
+      "suggestion": "数量確認のため、低く飛行するか、フル解像度でエクスポートしてください。",
+      "fail": "地上解像度は 1 ピクセルあたり {gsd_cm} cm で、数量確認には粗すぎます。"
+    },
+    "observed_pct_range": {
+      "suggestion": "0 から 100 の間のパーセンテージを入力してください。",
+      "fail": "観測された進捗 {observed_pct} が 0 から 100 の範囲外です。"
+    },
+    "captured_on_in_project_window": {
+      "suggestion": "飛行日、またはプロジェクトの開始日と終了日を確認してください。",
+      "fail": "撮影日 {captured_on} がプロジェクト期間から 30 日以上外れています。"
+    },
+    "bbox_intersects_anchor": {
+      "suggestion": "エクスポートの座標系、またはプロジェクトのアンカーを確認してください。",
+      "fail": "オルソ画像はプロジェクトのアンカーから {distance_km} km 離れています。"
+    }
+  },
+  "budget_ledger": {
+    "net_zero": {
+      "fail": "この振替の内訳は、異なる2つ以上の原価項目で合計がゼロになる必要があります（差額: {difference}）。",
+      "suggestion": "ある原価項目から同額を減らし、別の原価項目に加えてください。"
+    },
+    "below_committed": {
+      "fail": "{line} の予算は {budget} となり、すでに発注済みの {committed} を下回ります。",
+      "suggestion": "振替額を小さくするか、先に原価項目の発注を解除してください。"
+    },
+    "approved_immutable": {
+      "fail": "{code} は決裁済みのため、変更も削除もできません。",
+      "suggestion": "修正するには、新しい振替または予算変更を入力してください。"
+    }
+  },
+  "schedule": {
+    "4d": {
+      "cost_coverage_low": {
+        "fail": "予算のうちタスクに紐づく要素にあるのは {coverage}% のみです（上限 {limit}%）。残りはモデルと並べて表示できません。",
+        "suggestion": "コストが割り当てられたタスクにより多くの要素を紐づけるか、EAC のリンク規則を確認してください。"
+      }
+    }
+  },
+  "money": {
+    "total_matches_lines": {
+      "fail": "{label}の合計 {stated} が明細の合計 {expected} と一致しません。",
+      "suggestion": "明細から合計を再計算するか、誤っている明細を修正してください。"
+    },
+    "value_in_range": {
+      "fail": "{field} の値 {value} が許容範囲 {low} ～ {high} の外にあります。",
+      "suggestion": "数値と単位を確認してください。小数点の位置ずれが原因であることが多いです。"
+    },
+    "currency_present": {
+      "fail": "通貨が指定されていません。",
+      "suggestion": "金額を信頼する前に、レコードの通貨を設定してください。"
+    },
+    "currency_consistent": {
+      "fail": "レコード内で通貨が混在しています ({currencies})。",
+      "suggestion": "全体で単一の通貨を使うか、先に金額を換算してください。"
+    },
+    "reference_present": {
+      "fail": "必須の参照 {field} がありません。",
+      "suggestion": "レコードをプロジェクト、契約、または当事者に関連付けてください。"
+    },
+    "status_transition": {
+      "fail": "ステータスを {from_status} から {to_status} へ変更することはできません。",
+      "suggestion": "ワークフローの順序に従ってください。戻す必要がある場合は、先にレコードを再度開いてください。"
+    },
+    "dates_ordered": {
+      "fail": "日付 {earlier} と {later} の順序が正しくないか、期間外です。",
+      "suggestion": "早い日付が先になり、すべての項目が期間内に収まるよう日付を修正してください。"
+    }
+  },
+  "quality": {
+    "field_required_for_state": {
+      "fail": "ステータスは {state} ですが {field} が未入力です。",
+      "suggestion": "未入力の項目を入力するか、レコードを以前のステータスに戻してください。"
+    },
+    "overdue": {
+      "fail": "期限は {date} でしたが、まだ {status} です。",
+      "suggestion": "完了または再スケジュールするか、理由を付けてクローズしてください。"
+    },
+    "result_contradicts_checklist": {
+      "fail": "結果は {result} ですが、チェックリストの {count} 項目が不合格です。",
+      "suggestion": "結果を修正するか、不合格の項目を確認してください。"
+    }
+  },
+  "cost_rules": {
+    "duplicate_line": {
+      "fail": "{label} が複数回記載されており、二重に計上されます。",
+      "suggestion": "数量を合算して1行にまとめるか、重複を削除してください。"
+    },
+    "burden_high": {
+      "fail": "率で加算される付加費用が基本賃金の {percent} % に達し、通常の {limit} % を超えています。",
+      "suggestion": "社会保険料、保険、有給休暇の行で小数点の位置違いや二重計上がないか確認してください。"
+    },
+    "empty_assembly": {
+      "fail": "複合単価 {code} に構成要素がないか単価がゼロのため、明細がゼロ円で積算されます。",
+      "suggestion": "複合単価を内訳書に適用する前に、単価付きの構成要素を追加してください。"
+    },
+    "unit_mismatch": {
+      "fail": "単位 {unit} はこの計測に合いません。距離は長さの単位、面積は面積の単位、数量は個数で指定します。",
+      "suggestion": "数量が内訳書に渡る前に、単位またはマークアップの種類を修正してください。"
+    },
+    "link_without_measurement": {
+      "fail": "このマークアップには計測値がないため、明細に紐づける数量がありません。",
+      "suggestion": "距離、面積、または個数のマークアップで対象を計測してから紐づけてください。"
+    },
+    "scale_unit_not_length": {
+      "fail": "縮尺が {unit} で校正されていますが、これは長さの単位ではありません。",
+      "suggestion": "既知の距離、たとえばメートルで校正してください。"
+    },
+    "measurement_without_scale": {
+      "fail": "このページには校正済みの縮尺がないため、計測値は信頼できません。",
+      "suggestion": "既知の距離を使ってページの縮尺を校正してください。"
+    },
+    "unallocated_share": {
+      "fail": "直接工事費の {share} %({count} 明細)に使える NRM 1 要素がありません。",
+      "suggestion": "要素別の内訳を完成させるため、これらの明細を NRM 1 の要素に割り当ててください。"
+    },
+    "gifa_missing": {
+      "fail": "延床面積が未入力のため、m2 当たり単価を表示できません。",
+      "suggestion": "プロジェクトまたはこの表示用に面積を入力してください。"
+    },
+    "markup_load": {
+      "fail": "諸経費等の加算が直接工事費の {percent} % に達しています。",
+      "suggestion": "一般管理費、利益、リスク、物価変動の行で、率が金額として入力されていないか、二重計上がないか確認してください。"
+    }
+  },
+  "control": {
+    "date_invalid": {
+      "fail": "{field} の日付 {value} はカレンダーに存在しません。",
+      "suggestion": "カレンダー上に実在する日付を入力してください。"
+    },
+    "checklist_open": {
+      "fail": "チェックリスト {total} 項目のうち {count} 項目が未完了です。",
+      "suggestion": "タスクを完了する前に、未完了の項目をチェックするか削除してください。"
+    },
+    "decision_unrecorded": {
+      "fail": "判断タスクは完了していますが、決定事項が記録されていません。",
+      "suggestion": "現場チームが対応できるよう、決定事項を結果に記入してください。"
+    },
+    "owner_missing": {
+      "fail": "責任者が指定されていません。",
+      "suggestion": "作業開始前に責任者または連絡窓口を指定してください。"
+    },
+    "high_risk_unmitigated": {
+      "fail": "リスクレベル {risk_level} の変更は、低減策なしでは承認できません。",
+      "suggestion": "低減策を影響行に記録してから、変更を承認してください。"
+    },
+    "decline_reason_missing": {
+      "fail": "この変更は理由なしで却下されています。",
+      "suggestion": "申請者と監査証跡が追えるよう、却下の理由を記録してください。"
+    },
+    "mitigation_missing": {
+      "fail": "リスクのステータスは {status} ですが、低減策または対応が記録されていません。",
+      "suggestion": "このステータスに移す前に、低減策を記述してください。"
+    },
+    "response_exceeds_exposure": {
+      "fail": "対応コスト {response} が影響額の全体 {impact} を上回っています。",
+      "suggestion": "両方の金額を確認するか、想定損失を超える費用をかけずにリスクを受容してください。"
+    },
+    "closed_unaddressed": {
+      "fail": "重大度 {level} のリスクが、低減も発生もしていない状態で終了されています。",
+      "suggestion": "先に低減するか、もう該当しない理由を記録してください。"
+    },
+    "progress_regression": {
+      "fail": "測定値 {new}% が前回の測定値 {previous}% を下回っています。",
+      "suggestion": "訂正であれば理由を記録し、そうでなければ入力を確認してください。"
+    },
+    "completion_unevidenced": {
+      "fail": "写真もメモも根拠として添えずに 100% が報告されています。",
+      "suggestion": "完了を確認できるよう、写真を添付するかメモを追加してください。"
+    },
+    "geo_incomplete": {
+      "fail": "緯度と経度の片方しか入力されていません。",
+      "suggestion": "両方の座標を入力するか、位置を空にしてください。"
+    },
+    "plan_order": {
+      "fail": "{period} の計画 {pct}% は {other} の計画 {other_pct}% と矛盾します。累計計画は減少しません。",
+      "suggestion": "計画の割合が期間ごとに増えるように修正してください。"
+    }
+  },
+  "transmittals": {
+    "unique_item_numbers": {
+      "fail": "この文書送付票で行番号 {numbers} が重複しています。"
+    },
+    "item_identifies_document": {
+      "fail": "行 {numbers} に文書、改訂版、説明のいずれも記載がありません。"
+    },
+    "recipient_identified": {
+      "fail": "{count} 件の宛先に、組織、ユーザー、氏名、メールアドレスのいずれもありません。"
+    },
+    "action_needs_deadline": {
+      "fail": "{count} 件の宛先に対応を依頼していますが、回答期限が設定されていません。"
+    },
+    "suggestion": "行を振り直し、送付する各文書と各宛先を明記し、発行前に回答期限を設定してください。"
+  },
+  "correspondence": {
+    "received_not_before_sent": {
+      "fail": "この書簡の受領日 {received} が発信日 {sent} より前に記録されています。"
+    },
+    "response_deadline_after_notice": {
+      "fail": "回答期限 {due} が書簡の日付 {start} より前です。"
+    },
+    "notice_cites_clause": {
+      "fail": "この通知は契約条項を引用しておらず、契約上の通知として認められない可能性があります。"
+    },
+    "suggestion": "日付を訂正し、通知の根拠となる契約条項を明記してください。"
+  },
+  "temporary_works": {
+    "checker_missing": {
+      "fail": "カテゴリー {category} の設計は、確認済みにする前に独立した照査者を指名する必要があります。"
+    },
+    "checker_is_designer": {
+      "fail": "照査者 {name} は設計者でもあります。カテゴリー 2 または 3 の設計には独立した照査が必要です。"
+    },
+    "coordinator_assigned": {
+      "fail": "載荷が承認済みまたは使用中ですが、仮設工事コーディネーターが指名されていません。"
+    },
+    "strike_before_load": {
+      "fail": "解体日 {strike} が載荷日 {load} より前です。"
+    },
+    "design_due_after_load": {
+      "fail": "設計期限 {due} が、必要な載荷日 {load} より後です。"
+    },
+    "valid_to_before_from": {
+      "fail": "許可は開始日 {start} より前の {end} に失効します。"
+    },
+    "closed_before_issued": {
+      "fail": "許可は発行日 {issued} より前の {closed} に終了しています。"
+    },
+    "design_check_not_accepted": {
+      "fail": "有効な載荷許可には、承認済みの設計照査の記録が必要です。"
+    },
+    "inspection_not_passed": {
+      "fail": "有効な載荷許可には、合格した検査の記録が必要です。"
+    },
+    "suggestion": "独立した照査者とコーディネーターを指名し、日付を訂正し、載荷を許可する前に設計照査と検査を記録してください。"
+  },
+  "commissioning": {
+    "issue_closed_has_resolution": {
+      "fail": "この指摘事項は是正内容が記録されないまま完了されています。"
+    },
+    "tests_complete_requires_passed_tests": {
+      "fail": "機能試験が未完了、または重大な指摘事項が未解決のうちは、試験を完了にできません。"
+    },
+    "prefunctional_failed": {
+      "fail": "このシステムの事前点検 {count} 件が不合格です。"
+    },
+    "prefunctional_open": {
+      "fail": "このシステムの事前点検 {count} 件が未完了です。"
+    },
+    "failed_test_needs_note": {
+      "fail": "不合格の試験に、確認内容を記した結果メモがありません。"
+    },
+    "suggestion": "是正内容または所見を記録し、完了前に事前点検と機能試験を終えてください。"
+  },
+  "site": {
+    "future_date": "日付 {field}（{value}）が未来になっています。",
+    "contradiction": "{field}（{value}）が {other_field}（{other_value}）と矛盾しています。",
+    "required_when": "{other_field} が {other_value} の場合は {field} の入力が必要です。",
+    "limit_exceeded": "{field}（{value}）が {limit_field} で定められた上限 {limit} を超えています。",
+    "suggestion": "記録を確認し、保存する前に誤った値または日付を修正してください。"
+  },
+  "site_records": {
+    "dates_not_ordered": {
+      "fail": "終了 {end} が開始 {start} より後になっていません。",
+      "suggestion": "終了が開始より後になるよう日付を修正してください。"
+    },
+    "period_outside_stay": {
+      "fail": "請求期間 {start} から {end} が滞在期間 {stay_start} から {stay_end} の外にあります。",
+      "suggestion": "請求期間を予約日と照合してください。"
+    },
+    "currency_missing": {
+      "fail": "金額 {amount} が通貨なしで記載されています。",
+      "suggestion": "記録、部屋の料金、またはプロジェクトに通貨を設定してください。"
+    },
+    "capacity_exceeded": {
+      "fail": "部屋の合計は {total} ベッドで、定格収容数 {capacity} を超えています。",
+      "suggestion": "定格収容数を引き上げるか、各部屋の収容数を見直してください。"
+    },
+    "camp_room_charged": {
+      "fail": "作業員宿舎の部屋 {label} に料金 {rate} が設定されています。",
+      "suggestion": "宿舎は通常、班に無償で提供されます。意図した料金か確認してください。"
+    },
+    "nothing_recorded": {
+      "fail": "ステータスは {state} ですが、報告に作業、遅延、メモ、人員の記載がありません。",
+      "suggestion": "提出前にその日の内容を記入するか、下書きのままにしてください。"
+    },
+    "delay_unexplained": {
+      "fail": "遅延 {hours} 時間が原因なしで記録されています。",
+      "suggestion": "天候、納品遅れ、アクセスなど遅延の原因を記入してください。"
+    },
+    "date_in_future": {
+      "fail": "記録の日付 {date} はまだ来ていません。",
+      "suggestion": "日付を修正するか、その日の終了後に入力してください。"
+    },
+    "hours_exceed_day": {
+      "fail": "{item}: 1日に1人または1台あたり {hours} 時間で、1日の24時間を超えています。",
+      "suggestion": "班の合計が1人あたり時間として入力されていないか、単位の誤りがないか確認してください。"
+    },
+    "hours_without_crew": {
+      "fail": "作業時間 {hours} 時間が記録されていますが、人数がゼロです。",
+      "suggestion": "現場にいた人数を入力してください。"
+    },
+    "incident_undescribed": {
+      "fail": "事案が説明なしで記録されています。",
+      "suggestion": "何が起きたか、関係者、対応内容を記入してください。"
+    },
+    "delay_undescribed": {
+      "fail": "遅延 {hours} 時間が理由なしで記録されています。",
+      "suggestion": "遅延の原因を追加してください。"
+    },
+    "hours_exceed_window": {
+      "fail": "{hours} 時間がわずか {span} 時間の枠内に記録されています。",
+      "suggestion": "時間または開始・終了時刻を修正してください。"
+    },
+    "crew_without_record": {
+      "fail": "現場に {headcount} 人の班がいましたが、作業、検査、遅延の記録がありません。",
+      "suggestion": "班の作業内容、または作業を止めた遅延を追加してください。"
+    }
+  },
+  "framework_agreement": {
+    "item_not_in_agreement": {
+      "fail": "行 {code} は契約 {agreement} の有効な項目ではありません。追加工事として登録してください。",
+      "suggestion": "発注書からこの行を削除し、作業を発注書の追加工事として登録してください。"
+    },
+    "rate_deviates": {
+      "fail": "行 {code} の単価 {rate} が契約単価 {expected} と異なります。",
+      "suggestion": "発注の単価は基本契約から取得されます。単価表から行を再計算してください。"
+    },
+    "order_outside_validity": {
+      "fail": "発注日 {date} が契約期間 {from} から {to} の外にあります。",
+      "suggestion": "発注日を期間内にするか、先に契約を延長してください。"
+    },
+    "rate_period_gap": {
+      "fail": "{date} を含む単価期間がありません。",
+      "suggestion": "「単価・スライド」タブで、この日付を含む単価期間を追加してください。"
+    },
+    "escalation_unresolved": {
+      "fail": "指数 {series} の {period} の値がないため、単価を調整できません。",
+      "suggestion": "価格指数にその月の指数値を入力し、発注を再計算してください。"
+    },
+    "cap_exceeded": {
+      "fail": "この発注により契約額が上限 {cap} のうち {total} に達します。残額は {headroom} です。",
+      "suggestion": "発注を残額以内に減らすか、理由を付けた例外承認で発行してください。"
+    },
+    "cap_threshold": {
+      "fail": "契約の利用が上限の {pct} % に達しました。",
+      "suggestion": "次の契約を準備できるよう、早めに発注者へお伝えください。"
+    },
+    "item_max_qty": {
+      "fail": "項目 {code}: これまでの発注数量 {qty} が、定められた上限 {max} を超えています。",
+      "suggestion": "次の発注の前に、追加数量を発注者と合意してください。"
+    },
+    "min_at_risk": {
+      "fail": "残り {days} 日で、保証最低数量の {pct} % が発注済みです。",
+      "suggestion": "発注できるうちに、不足分を発注者と話し合ってください。"
+    },
+    "currency_mismatch": {
+      "fail": "発注の通貨 {cur} が契約通貨 {agr} と異なります。",
+      "suggestion": "発注は契約通貨で単価計算されます。"
+    },
+    "adjustment_unknown": {
+      "fail": "条件 {tag} に対応する調整がこの契約にありません。",
+      "suggestion": "「条件」タブで調整を追加するか、発注から条件を削除してください。"
+    },
+    "direct_claim": {
+      "fail": "請求は契約ではなく個別発注に対して行います。",
+      "suggestion": "作業を行った発注を開き、そこで請求してください。"
+    },
+    "duplicate_item": {
+      "fail": "項目コード {code} が単価期間 {period} で2回登録されています。",
+      "suggestion": "単価表を保存する前に、項目コードごとに1行にしてください。"
+    },
+    "measured_over_ordered": {
+      "fail": "行 {code} の実測 {m} が発注数量 {o} を超えています。追加工事を検討してください。",
+      "suggestion": "追加数量を発注の変更として登録してください。"
+    },
+    "term_over_legal_max": {
+      "fail": "期間 {years} 年が、{source}（パック）に定める {max} 年の上限を超えています。",
+      "suggestion": "期間を発注者と確認してください。上限はパックが示すもので、強制はされません。"
+    }
+  },
+  "estimate_archive": {
+    "arc_hash_mismatch": {
+      "fail": "フィンガープリントが一致しません。記録は {actual}、封印は {sealed} です。記録は改変されたものとして扱ってください。"
+    },
+    "arc_total_mismatch": {
+      "fail": "封印された合計 {seal} は契約額 {award} と {diff} 異なります。"
+    },
+    "arc_no_breakdown": {
+      "fail": "{n} 件の項目に資源内訳がなく、後で単価を追跡できません。"
+    },
+    "arc_no_markups": {
+      "fail": "見積に封印する諸経費がありません。"
+    },
+    "arc_sealed_after_signing": {
+      "fail": "契約署名の {days} 日後に封印されました。"
+    },
+    "arc_no_receipt": {
+      "fail": "相手方がまだフィンガープリントを確認していません。"
+    },
+    "arc_open_not_closed": {
+      "fail": "開封 {id} は議事録なしで {days} 日間開いたままです。"
+    },
+    "arc_open_no_reason": {
+      "fail": "開封には理由と参照が必要です。"
+    },
+    "arc_open_one_party": {
+      "fail": "当事者が一方のみです。もう一方が不在の理由を記録してください。"
+    },
+    "var_basis_no_seal": {
+      "fail": "項目 {code} は当初の基準で価格付けされていますが、封印された見積がありません。"
+    },
+    "var_basis_deviation": {
+      "fail": "項目 {code}: {field} が注記なしで {old} から {new} に変更されました。"
+    },
+    "var_new_resource_no_evidence": {
+      "fail": "新しい資源 {res} に価格日付または見積参照がありません。"
+    },
+    "var_markup_not_sealed": {
+      "fail": "項目 {code} は封印にない諸経費 {m} を適用しています。"
+    },
+    "var_abnormal_carried_rate": {
+      "fail": "繰越コスト {c} は基準値から {pct} % 乖離しています。"
+    },
+    "arc_mutation_refused": {
+      "fail": "封印済み見積は変更も削除もできません。置き換える新しい版を封印してください。"
+    },
+    "contents_locked": "正式な開封が始まるまで内容は封印されたままです。",
+    "market_off": "封印された見積はこのプロジェクトの市場プロファイルに含まれていません。",
+    "contract_required": "見積を契約の基礎として封印するには、発注者との契約が必要です。"
+  },
+  "boq_revision": {
+    "superseded_still_editable": {
+      "fail": "改訂 {label} はまだ編集できますが、その後 {later} が作成されています。ここでの変更は引き継がれません",
+      "suggestion": "{label} をロックするか、最新の改訂で作業を続けてください"
+    }
+  },
+  "schedule_baseline": {
+    "single_approved": {
+      "fail": "この工程表には承認済みの基準計画が複数あります（{baselines}）。",
+      "suggestion": "有効にする基準計画を承認してください。1つを承認すると他の承認は取り消されます。"
+    }
+  },
+  "project_catalogue": {
+    "unit_present": {
+      "fail": "単価 {code} に単位がありません。",
+      "suggestion": "単価の基準となる単位を入力してください(例: m2、m3、h)。"
+    },
+    "duplicate_code": {
+      "fail": "コード {code} はこのプロジェクトで複数の単価に使われています。",
+      "suggestion": "コードごとに単価を1つにするか、別案に独自のコードを付けてください。"
+    },
+    "currency_differs": {
+      "fail": "単価 {code} は {currency} ですが、プロジェクトは {project_currency} で積算されています。",
+      "suggestion": "単価をプロジェクト通貨に換算するか、外貨が意図したものであることを確認してください。"
+    },
+    "override_far": {
+      "fail": "{code} のローカル単価は元単価 {source_rate} から {percent} % 離れています。",
+      "suggestion": "小数点のずれがないか確認するか、このプロジェクトで別の価格が必要な理由を記録してください。"
+    },
+    "source_changed": {
+      "fail": "{code} の元単価は、プロジェクトにコピーした後に {old} から {new} に変わりました。",
+      "suggestion": "新しい元単価を採用するか、意図してローカル単価を維持してください。"
+    }
+  },
+  "schedule_mspdi_import": {
+    "task_dates": {
+      "missing_dates": "タスク {ref}「{name}」に開始日または終了日がありません。",
+      "finish_before_start": "タスク {ref}「{name}」は開始日 ({start}) より前に終了します ({finish})。",
+      "suggestion": "元の工程表で日付を修正し、再度エクスポートしてください。インポート時に日付を推測することはありません。"
+    },
+    "unique_ids": {
+      "duplicate_uid": "タスク ID {ref} が複数回出現します。最初のタスクのみ保持されます。",
+      "suggestion": "元の工程表ですべてのタスクに一意の ID を付けてください。"
+    },
+    "links_resolve": {
+      "dangling_link": "タスク {ref}「{name}」: 先行タスク {predecessor} がファイルにないため、リンクをスキップします。",
+      "duplicate_link": "タスク {ref} \"{name}\": 先行タスク {predecessor} からの 2 本目のリンクはスキップされます。ペアごとに 1 本のリンクを保持します。",
+      "self_link": "タスク {ref}「{name}」は自身にリンクされているため、リンクをスキップします。",
+      "unknown_link_type": "タスク {ref}「{name}」: リンクの種類 {type} は不明のため、終了-開始として読み込みます。",
+      "suggestion": "元の工程表の論理リンクを確認してください。"
+    },
+    "values_in_range": {
+      "percent_out_of_range": "タスク {ref}「{name}」: 達成率 {value}% が 0～100 の範囲外のため、上限で制限します。",
+      "outline_gap": "タスク {ref}「{name}」はアウトラインレベルを飛ばしています ({level})。上にある最も近いサマリータスクの下に配置します。",
+      "suggestion": "元の工程表で達成率とインデントを確認してください。"
+    },
+    "calendar_work_days": {
+      "calendar_no_work_days": "カレンダー {calendar} に稼働日がありません。",
+      "suggestion": "元の工程表でこのカレンダーの稼働日を指定してください。"
+    }
+  },
+  "schedule_pdf_import": {
+    "no_text_layer": {
+      "fail": "PDFにテキストレイヤーがないため、表を読み取れません。",
+      "suggestion": "工程表を MS Project XML、XER または Excel で書き出し、そのファイルをインポートしてください。"
+    },
+    "dates_parsed": {
+      "fail": "{row} 行目: 開始日または終了日が日付ではありません。",
+      "suggestion": "日付列と日/月の順序を確認するか、元データの日付を修正してください。"
+    },
+    "finish_before_start": {
+      "fail": "{row} 行目: 終了日が開始日より前です。",
+      "suggestion": "元の工程表の日付を修正してください。"
+    },
+    "duration_mismatch": {
+      "fail": "{row} 行目: 印刷された期間が開始日から終了日までの稼働日数と一致しません。",
+      "suggestion": "日付はそのまま使います。期間列とプロジェクトカレンダーを確認してください。"
+    },
+    "unique_ids": {
+      "fail": "{row} 行目: 作業IDが他の行と重複しています。",
+      "suggestion": "元の工程表で各作業に一意のIDを付けてください。"
+    },
+    "links_resolve": {
+      "fail": "{row} 行目: 先行作業が表の作業ではありません。",
+      "suggestion": "先行作業列を確認してください。解決できないリンクはスキップされます。"
+    }
+  },
+  "commercial_control": {
+    "ok": "確認済み、問題なし",
+    "cvr": {
+      "target_rate_basis": {
+        "fail": "単価設定済みの {total} 項目のうち {missing} 項目に目標単価がなく、販売単価で予算化されています（例: {sample}）",
+        "suggestion": "予算が現場の目標原価になるよう、これらの項目に目標原価単価を入力してください"
+      },
+      "unmapped_cost": {
+        "fail": "{kind} {label} に WBS もコストコードもありません: 発注済 {committed}、実績 {actual}",
+        "suggestion": "CVR に計上できるよう、発注明細・下請契約・請求書を WBS 要素に紐づけてください"
+      },
+      "wbs_rollup_reconciles": {
+        "fail": "WBS {label}: {field} は {total} ですが、自身の行と子要素の合計は {parts} です",
+        "suggestion": "コスト構造からレポートを更新するか、プロジェクト外の WBS 要素に紐づく行を確認してください"
+      }
+    },
+    "procurement": {
+      "line_over_committed": {
+        "fail": "項目 {ordinal} は予算超過の発注です: {budget_qty} のうち {committed_qty} 発注済、予算 {budget_value} に対し {committed_value}",
+        "suggestion": "さらに発注する前に二重発注を確認するか、変更または予算振替を登録してください"
+      }
+    },
+    "approval_routes": {
+      "bands_contiguous": {
+        "gap": {
+          "fail": "{low} 以上 {high} 未満の金額はどの承認者にも届きません（ステップ {step}）",
+          "suggestion": "隣の範囲を広げるかステップを追加し、すべての金額に承認者がいるようにしてください"
+        },
+        "overlap": {
+          "fail": "ステップ {step} は下位の範囲（{low} 以上 {high} 未満）と重なっており、その金額は両方の承認者が署名します",
+          "suggestion": "両者の署名が必要な場合を除き、各範囲は前の範囲の終わりから始めてください"
+        },
+        "empty": {
+          "fail": "ステップ {step} の範囲 {low}〜{high} にはどの金額も含まれません",
+          "suggestion": "最小値を最大値より小さくするか、上限がない場合は最大値を空欄にしてください"
+        }
+      }
+    },
+    "valuation": {
+      "assessed_within_submitted": {
+        "fail": "明細 {line}: 査定数量 {assessed} が申請数量 {submitted} を超えています",
+        "suggestion": "査定は申請数量までとし、追加工事は変更として登録してください"
+      },
+      "certified_within_assessed": {
+        "fail": "明細 {line}: 認定数量 {certified} が査定数量 {assessed} を超えています",
+        "suggestion": "認定は査定数量までとするか、先に明細を再査定してください"
+      },
+      "cumulative_not_decreasing": {
+        "fail": "行 {line}: 累計 {cumulative} が前回の {prior} を下回っていますが、注記がありません",
+        "suggestion": "再計測または訂正の理由を注記してください"
+      }
+    }
+  },
+  "norm_base": {
+    "code_present": {
+      "fail": "{ordinal} 行目に {base} の基準コードがありません。基準に基づく積算では各行に基準を記載します。",
+      "suggestion": "行の分類 {classification} に基準コードを入力してください。"
+    },
+    "code_shape": {
+      "fail": "{ordinal} 行目の「{code}」は {base} のコードではありません。{example} のようなコードが必要です。"
+    },
+    "legacy_prefix": {
+      "fail": "{ordinal} 行目の「{code}」は廃止された接頭辞 {old} を使っています。現行のコードは {new} です。"
+    },
+    "resource_breakdown": {
+      "fail": "基準行 {code} に労務時間または平均等級がありません。",
+      "suggestion": "単位当たりの時間と基準の平均等級を付けて労務資源を追加してください。"
+    },
+    "grade_range": {
+      "fail": "{ordinal} 行目の等級 {grade} は {min}〜{max} の範囲外か、{step} 刻みではありません。"
+    }
+  },
+  "public_funding": {
+    "markup_cap": {
+      "fail": "{funding}: {markup} は {percent} %、上限は直接費の {cap} % です ({source})。",
+      "suggestion": "上限まで率を下げるか、公的資金で支払われない工事なら資金区分を民間にしてください。"
+    },
+    "investor_exact": {
+      "fail": "{funding} による発注者積算: {markup} はちょうど {cap} % にすべきです ({source})。"
+    },
+    "material_price_evidence": {
+      "fail": "{funding}: {ordinal} 行目の材料 {material} の見積は {required} 件中 {count} 件で、価格分析がありません。",
+      "suggestion": "材料の供給者見積を記録するか、価格分析報告書を添付してください。"
+    }
+  },
+  "vat_rate": {
+    "standard_rate": {
+      "fail": "{markup} は {percent} % です。{country} の付加価値税の標準税率は {rate} % です。",
+      "suggestion": "税の行を標準税率にするか、別の税率や免税が適用される理由を見積に記録してください。"
+    }
+  },
+  "survey": {
+    "no_crs": {
+      "fail": "点群セット {name} に座標参照系がありません。土量や筆の計算の前に EPSG またはローカル座標系を指定してください。",
+      "suggestion": "プロジェクトの座標系を設定し、このファイルがどの座標系で測量されたかを指定してください。"
+    },
+    "crs_unconfirmed": {
+      "fail": "座標系を自動検出しました（信頼度 {confidence}）。使用前に確認してください。",
+      "suggestion": "「プロジェクト座標系の設定」を開き、検出された座標系を確認するか別の座標系を選んでください。"
+    },
+    "duplicate_point": {
+      "fail": "点番号 {point_id} が異なる座標で重複しています。",
+      "suggestion": "測定値を一つ残してください。誤った値を含むセットを削除し、再度インポートしてください。"
+    },
+    "traverse_misclosure": {
+      "fail": "トラバース {name} の閉合比は 1:{r} で、プロファイル最小値 1:{min} を下回っています。",
+      "suggestion": "各辺の過誤を確認し、最も弱い辺を再観測するか、プロファイル値を確認してください。"
+    },
+    "level_misclosure": {
+      "fail": "水準測量の閉合差 {f} mm が k·√km（k = {k} mm）を超えています。",
+      "suggestion": "水準測量をやり直すか、使用した水準点の標高を確認してください。"
+    },
+    "cogo_parallel": {
+      "fail": "直線が平行です。交点はありません。",
+      "suggestion": "方向角を確認するか、交わる2本の直線を選んでください。"
+    },
+    "cogo_two_solutions": {
+      "fail": "距離による交会に解が2つあります。1つを選んでください。",
+      "suggestion": "基線の正しい側にある点を残してください。"
+    },
+    "angular_misclosure": {
+      "fail": "角閉合差 {a}\" が {k}\" × √{n} を超えています。",
+      "suggestion": "角度の過誤を確認し、再観測するか精度区分を確認してください。"
+    },
+    "level_arithmetic": {
+      "fail": "水準手簿 {name}: 計算点検が一致しません。ΣBS − ΣFS = {d}、最終標高 − 初期標高 = {r}。",
+      "suggestion": "読み値と各行の計算を再確認してください。"
+    },
+    "geoid_missing": {
+      "fail": "高さ基準 {v} にはジオイド格子 {g} が必要ですが、インストールされていません。高さは観測値のまま保持します。",
+      "suggestion": "管理者に格子ファイルを PROJ データフォルダーへインストールしてもらうか、観測した高さを保持してください。"
+    },
+    "legacy_grid": {
+      "fail": "座標系 {epsg} は {country} の旧系です。主な系は {p} です。",
+      "suggestion": "図面が使っていれば保持してください。新しい作業は通常主な系で行います。"
+    },
+    "local_grid_points": {
+      "fail": "ローカル座標系には共通点が 2 点以上必要です。",
+      "suggestion": "現場座標系と国家座標系の両方で既知の点を追加してください。"
+    },
+    "local_grid_residual": {
+      "fail": "{id} の残差 {r} mm が {t} mm を超えています。",
+      "suggestion": "両方のリストでこの点を確認するか、検査点としてのみ使ってください。"
+    },
+    "local_grid_scale": {
+      "fail": "縮尺 {s} ppm が 1 から {t} ppm 以上ずれています。単位（フィートかメートル）を確認してください。",
+      "suggestion": "両方の座標リストが同じ単位であることを確認してください。"
+    },
+    "ground_grid": {
+      "fail": "杭打ちシートの距離は平面距離です。{d} m での地上/平面の差は {mm} mm です。",
+      "suggestion": "現場で測った距離は地上距離です。平面距離を合成縮尺係数で割ってください。"
+    },
+    "gsi_unit": {
+      "fail": "GSI ワード {wi} の単位コード {u} は不明です。",
+      "suggestion": "メートルまたはフィートでファイルを再出力してください。"
+    },
+    "foot_definition": {
+      "fail": "ファイルはフィートですが、プロジェクトはメートルです。フィートの定義を選んでください。",
+      "suggestion": "国際フィート（0.3048 m）か米国測量フィート（1200/3937 m）を選んでください。"
+    },
+    "raw_skipped": {
+      "fail": "計算座標のない生観測 {n} 件をスキップしました。",
+      "suggestion": "コントローラーで観測を計算し、座標を出力してください。"
+    },
+    "export_crs": {
+      "fail": "出力座標系 {a} がプロジェクト座標系 {b} と異なります。座標を変換しました。",
+      "suggestion": "受け取るソフトウェアが出力座標系を想定しているか確認してください。"
+    },
+    "control_check": {
+      "fail": "基準点 {id}: 点検観測が {r} mm ずれており、許容値 {t} mm を超えています。",
+      "suggestion": "点を再観測してください。動いている場合は、再設置するまでこの点から測設しないでください。"
+    },
+    "lsq_global_test": {
+      "fail": "調整の全体検定が不合格です: sigma0 {s}、残差の重み付き二乗和 {v} が [{lo}, {hi}] の範囲外です。",
+      "suggestion": "事前標準偏差を使用した器械と照合し、印の付いた観測に過誤がないか確認してください。"
+    },
+    "lsq_outlier": {
+      "fail": "{obs} の観測の標準化残差は {w} で、臨界値 3.29 を超えています。",
+      "suggestion": "調整を採用する前に、観測の記帳を確認するか再観測してください。"
+    },
+    "code_unknown": {
+      "fail": "コード {code} はコードライブラリにありません({count} 点)。",
+      "suggestion": "ライブラリにコードを追加するか、点のコードを修正してください。"
+    },
+    "string_short": {
+      "fail": "ストリング {name} は点が1つしかないため、線は描画されません。",
+      "suggestion": "ストリングの2点目をコード付けするか、ストリング番号を修正してください。"
+    },
+    "string_short_closed": {
+      "fail": "ストリング {name} は閉じていますが、点が {count} 点しかありません。",
+      "suggestion": "閉じたストリングには3点以上が必要です。"
+    },
+    "ring_open": {
+      "fail": "描画したポリゴンの異なる頂点が3つ未満です。",
+      "suggestion": "頂点を追加するか、ポリゴンを削除してください。"
+    },
+    "ring_crosses": {
+      "fail": "描画したポリゴンが E {e}、N {n} 付近で自己交差しています。",
+      "suggestion": "辺が交差しないように頂点を移動または削除してください。"
+    },
+    "code_duplicate": {
+      "fail": "コードライブラリにコード {code} が複数あります。",
+      "suggestion": "コードごとに1件だけ残してください。"
+    }
+  },
+  "volumes": {
+    "no_overlap": {
+      "fail": "2 つのサーフェスは面積の {p} % しか重なっていません。体積は意味を持ちません。",
+      "suggestion": "両方のサーフェスが同じ座標系で同じ地面を覆っているか確認してください。"
+    },
+    "low_coverage": {
+      "fail": "両方のサーフェスにデータがあるのは面積の {c} % だけです（最小 {min} %）。",
+      "suggestion": "サーフェスがない場所に測点を追加するか、境界を覆われた範囲に狭めてください。"
+    },
+    "coarse_scan": {
+      "fail": "この体積は理由の記載なしに粗いスキャン（LOA10）から求められています。",
+      "suggestion": "測量精度のスキャンを使うか、このスキャンで十分な理由を記入してください。"
+    },
+    "bank_volume": {
+      "fail": "数量は地山土量です。ほぐし率は適用されていません。",
+      "suggestion": "内訳行がほぐし土量で計測される場合は、ほぐし切土量を送ってください。"
+    },
+    "no_ground_class": {
+      "fail": "点群に地表点(クラス2)がないため、サーフェス {code} にはすべての点を使用しました。",
+      "suggestion": "スキャンソフトで点群を分類するか、植生や重機がサーフェスに含まれていないか確認してください。"
+    },
+    "breakline_missed": {
+      "fail": "サーフェス {code} のブレークライン {n} 区間を三角形の辺として保持できませんでした。",
+      "suggestion": "ブレークライン同士が交差せず、サーフェスの内側にあることを確認してください。"
+    },
+    "no_factors": {
+      "fail": "{material} にほぐし・締固めの係数がありません。地山土量のみを表示しています。",
+      "suggestion": "土質調査報告書からこの材料の係数を入力してください。"
+    },
+    "pad_ring_open": {
+      "fail": "造成面 {name} の外形が面積を持つ閉じたリングではありません。",
+      "suggestion": "3 点以上の頂点を描き、リングを閉じてください。"
+    },
+    "pad_self_intersects": {
+      "fail": "造成面 {name} の外形が自己交差しています ({n} か所)。",
+      "suggestion": "辺が交差しないように頂点を移動してください。"
+    },
+    "pad_no_level": {
+      "fail": "造成面 {name} に計画高がありません。",
+      "suggestion": "造成面の計画高をメートルで入力してください。"
+    },
+    "pad_batter_open": {
+      "fail": "造成面 {name} の法面の {n} か所の角が地表に届きませんでした。",
+      "suggestion": "造成面の周囲の地表面を広げるか、法勾配を緩めてください。"
+    }
+  },
+  "setting_out": {
+    "stake_off": {
+      "fail": "杭 {id} のずれ {d} mm、許容差 {t} mm",
+      "suggestion": "点を再度設置して記録するか、NCR 下書きを作成してください。"
+    },
+    "record_untraceable": {
+      "fail": "丁張記録 {id} に機器または基準点がありません。",
+      "suggestion": "使用した機器と器械点を設置した基準点を入力してください。"
+    },
+    "sheet": {
+      "title": "丁張シート",
+      "project": "プロジェクト",
+      "crs": "座標系",
+      "request": "依頼",
+      "tolerance": "許容差",
+      "element": "要素",
+      "generated": "作成日時",
+      "point": "点",
+      "design_e": "設計 E",
+      "design_n": "設計 N",
+      "design_z": "設計 Z",
+      "measured_e": "実測 E",
+      "measured_n": "実測 N",
+      "verdict": "判定",
+      "by": "測定者",
+      "verdict_pass": "合格",
+      "verdict_fail": "不合格",
+      "verdict_open": "未測定",
+      "verdict_no_tolerance": "プロファイルなし",
+      "counts": "合格: {passed} · 不合格: {failed} · 未測定: {open}",
+      "findings": "指摘事項",
+      "no_profile": "プロファイルがありません。設定してください",
+      "d": "d (mm)",
+      "dz": "dZ (mm)",
+      "scale": "平面 / 地上",
+      "scale_line": "合成縮尺係数 {csf}（k {k}、h {h} m）：平面 {grid} m = 地上 {ground} m"
+    },
+    "profile_uncovered": {
+      "fail": "縦断面が測点 {c} をカバーしていません。",
+      "suggestion": "縦断面を延長するか、杭打ちリストをその範囲に限定してください。"
+    },
+    "spiral_skipped": {
+      "fail": "クロソイドのパラメータがありません。要素 {n} をスキップしました。",
+      "suggestion": "クロソイド長と両方の半径を含めて線形を再出力してください。"
+    },
+    "stake_unresolved": {
+      "fail": "杭 {id} は許容差を超えており、NCR も承認済みの偏差もありません。",
+      "suggestion": "NCR の下書きを作成するか、理由を添えて偏差を承認してください。"
+    },
+    "radius_below_min": {
+      "fail": "{ip} の半径 {r} m は {v} km/h の最小半径 {rmin} m 未満です。",
+      "suggestion": "半径を大きくするか設計速度を下げ、理由を記録してください。"
+    },
+    "curves_overlap": {
+      "fail": "曲線 {a} と {b} が重なっています: 長さ {have} m の直線のうち {need} m が必要です。",
+      "suggestion": "いずれかの半径を小さくするか、交点を移動してください。"
+    }
+  },
+  "land_parcels": {
+    "area_mismatch": {
+      "fail": "筆 {id}: 計算面積 {a} m2 と登記面積 {l} m2 の差が許容差を超えています ({t})。",
+      "suggestion": "境界点を登記事項証明と照合するか、面積が異なる理由を記録してください。"
+    },
+    "ring_invalid": {
+      "fail": "筆 {id}: 境界が閉じていないか、自己交差しています。",
+      "suggestion": "境界点が交差せずに筆を一周するよう修正してください。"
+    },
+    "zone_not_acquired": {
+      "fail": "作業範囲が未取得の筆 {id} に掛かっています ({area} m2)。",
+      "suggestion": "工事開始前に筆を取得するか立入りを合意する、または作業範囲を移してください。"
+    },
+    "overlap": {
+      "fail": "筆 {a} と {b} が {area} m2 重なっています。",
+      "suggestion": "両方の筆が同じ点を使うよう共通の境界を修正してください。"
+    },
+    "gap": {
+      "fail": "筆 {a} と {b} の間に {gap} m の隙間があります。",
+      "suggestion": "両方の筆で同じ境界点を使うか、その帯が別の筆に属することを確認してください。"
+    },
+    "id_format": {
+      "fail": "地番 {id} は {label} の形式に合いません (例: {example})。",
+      "suggestion": "地番は登記簿の表記どおりに写してください。"
+    },
+    "pdf": {
+      "title": "用地調書",
+      "project": "プロジェクト",
+      "crs": "座標系",
+      "method": "方法",
+      "method_value": "境界座標による面積 (座標法)、小数 {decimals} 桁に丸め、m2",
+      "printed": "印刷者",
+      "legal": "登記面積 (m2)",
+      "computed": "計算面積 (m2)",
+      "diff": "差 (m2)",
+      "status": "状況",
+      "rights": "権利",
+      "cost": "費用",
+      "findings": "指摘",
+      "total": "合計 {count} 筆",
+      "acquired_of": "取得済み {acquired} / {total}",
+      "findings_title": "指摘",
+      "no_findings": "指摘はありません。",
+      "disclaimer": "所有者と権利はこのプロジェクトに記録されたとおりに示しています。本調書は法的意見でも登記事項証明でもありません。",
+      "status_needed": "必要",
+      "status_negotiating": "交渉中",
+      "status_acquired": "取得済み",
+      "status_expropriation": "収用"
+    },
+    "subdivision_area": {
+      "fail": "分割後の面積 {a} + {b} が元の筆 {p} と一致しません(差 {d} m²)。",
+      "suggestion": "分割線を確認してください。各部分の合計は元の筆と等しい必要があります。"
+    },
+    "corner_rpp": {
+      "fail": "境界点 {id} の精度 {r} m が {limit} m を超えています。",
+      "suggestion": "境界点を再測量するか、割り当てた精度区分を確認してください。"
+    },
+    "setback": {
+      "fail": "建築範囲 {f} は境界 {b} から {d} m です。必要な後退距離は {s} m です。",
+      "suggestion": "建築範囲の位置を必要な後退距離と照合してください。"
+    }
+  },
+  "monitoring": {
+    "crossed": {
+      "fail": "点 {id} の変位 {d} mm または変化速度 {r} mm/day が {level} を超過",
+      "suggestion": "測点と構造物を確認のうえ、メモを添えてアラートを確認してください。"
+    },
+    "level": {
+      "ok": "正常",
+      "alert": "注意値",
+      "action": "管理値",
+      "alarm": "限界値"
+    },
+    "risk": {
+      "title": "計測点 {id}（{level}）",
+      "description": "変位 {d} mm、変化速度 {r} mm/day（{profile} 基準）。監視により下書きが作成されました。内容を確認し、担当者を指定してください。"
+    },
+    "report": {
+      "title": "計測管理 警報レポート",
+      "project": "プロジェクト",
+      "crs": "座標系",
+      "profile": "管理基準プロファイル",
+      "generated": "作成日時",
+      "point": "計測点",
+      "baseline": "基準値 (m)",
+      "latest": "最新値 (m)",
+      "displacement": "変位 (mm)",
+      "rate": "変化速度 (mm/day)",
+      "level": "レベル",
+      "acknowledged": "確認済み",
+      "counts": "限界値: {alarm} · 管理値: {action} · 注意値: {alert} · 正常: {ok}",
+      "findings": "所見",
+      "no_profile": "プロファイル未設定、設定してください",
+      "ack_yes": "はい",
+      "ack_no": "いいえ"
+    },
+    "forecast": {
+      "fail": "点 {id} は {d} 日後に {level} に達すると予測されます。",
+      "suggestion": "閾値に達する前に追加観測を計画し、傾向を確認してください。"
+    }
+  },
+  "stockpiles": {
+    "density_assumed": {
+      "fail": "密度は仮定であり実測ではありません。トン数はその推定と同程度の信頼性です。",
+      "suggestion": "試料を量るか、供給元の納品書から密度を取ってください。"
+    },
+    "variance_high": {
+      "fail": "測量は帳簿在庫と {v} % 異なり、許容値 {t} % を超えています。",
+      "suggestion": "密度と基準サーフェスを確認し、差異が実際のものなら調整を提案して確認してください。"
+    }
+  },
+  "mine_survey": {
+    "compliance_outside": {
+      "fail": "期間の達成率 {c} % が許容帯 {lo}-{hi} % の外です。",
+      "suggestion": "計画と測量を確認し、請求の前に期間メモで差の理由を説明してください。"
+    },
+    "truck_differs": {
+      "fail": "ダンプ台数による重量が測量重量と {v} % 異なり、確認値 {t} % を超えています。",
+      "suggestion": "1台あたりの積載量と密度を確認し、2つの面を再度比較してください。"
+    },
+    "material_unassigned": {
+      "fail": "材料ポリゴンはユニットの {p} % しか覆っていません。残りは密度もトン数もありません。"
+    },
+    "overbreak": {
+      "fail": "坑道の余掘り {o} %（設計未満の断面 {n} 件）が確認値 {t} % を超えています。"
+    },
+    "profile_outside": {
+      "fail": "測点 {c} m の断面が坑道の設計測点範囲外にあります。"
+    },
+    "hole_collar": {
+      "fail": "孔 {id}: 孔口が設計から {v} m ずれ、許容値 {t} m を超えています。"
+    },
+    "hole_depth": {
+      "fail": "孔 {id}: 深さが設計と {v} m 異なり、許容値 {t} m を超えています。"
+    }
+  },
+  "hongkong": {
+    "sopo_applicability": {
+      "fail": "Cap. 652（支払保証）がこの契約に適用されます：請求から30日以内に支払回答、60日以内に支払い"
+    },
+    "sopo_private_scope_check": {
+      "fail": "民間契約は新築または Building Authority の承認を要する工事の場合のみ Cap. 652 の対象です：範囲を確認してください"
+    },
+    "sopo_response_late": {
+      "fail": "{date} までに支払回答が送達されていません：請求額は争議となり裁定に付すことができます"
+    },
+    "sopo_payment_term_exceeds_60": {
+      "fail": "支払期間 {n} 日は Cap. 652 が認める60日を超えています"
+    },
+    "sopo_response_term_exceeds_30": {
+      "fail": "支払回答期間 {n} 日は Cap. 652 が認める30日を超えています"
+    },
+    "sopo_adjudication_window": {
+      "fail": "支払争議が発生しました：{date} までに裁定通知を送達してください"
+    },
+    "contract_pay_when_paid": {
+      "fail": "pay-when-paid 条項：Cap. 652 は条件付き支払条項を無効とします"
+    },
+    "levy_missing": {
+      "fail": "工事は HK$3,000,000 を超えていますが、CIC 賦課金（0.5%）または CWR 賦課金（0.03%）がありません"
+    },
+    "levy_below_threshold": {
+      "fail": "工事は HK$3,000,000 以下です：CIC・CWR 賦課金は不要です"
+    },
+    "tax_nonzero": {
+      "fail": "VAT または GST の行が計上されていますが、香港にはその税はありません：ゼロにしてください"
+    },
+    "retention_over_limit": {
+      "fail": "保留金 {x} が契約上限 {limit} を超えています"
+    },
+    "pc_sum_no_attendance": {
+      "fail": "プライムコスト金額に利益とアテンダンス項目がありません"
+    },
+    "index_attribution": {
+      "fail": "ArchSD 入札価格指数に出典表示がありません：Architectural Services Department を明記してください"
+    }
+  },
+  "tender": {
+    "recipient_outside_radius": {
+      "fail": "会社は現場から {distance} km、検索半径 {radius} km の外にあります",
+      "suggestion": "この地域に対応する会社なら残すか、半径を広げてください。"
+    }
+  },
+  "de": {
+    "payment_discount_unagreed": {
+      "fail": "{discount} の支払割引が契約で合意されないまま適用されています (VOB/B 16 (5) 2)",
+      "suggestion": "割引率と日数を下請契約に記録するか、割引なしで支払ってください。"
+    },
+    "retention_over_vob_cap": {
+      "fail": "1回の支払あたりの保留金 {rate}% が {maximum}% を超えています (VOB/B 17 (6) 1)",
+      "suggestion": "支払ごとの保留金を VOB/B の上限まで下げてください。"
+    }
+  },
+  "bundle": {
+    "project_share_missing": {
+      "fail": "明細 {code} にプロジェクト {project} の配分がありません。費用を分割できません。",
+      "suggestion": "プロジェクトの数量を入力してください。この明細を使わない場合は 0 です。"
+    },
+    "share_sum_mismatch": {
+      "fail": "明細 {code} の配分合計は {sum}、明細数量は {qty} です。",
+      "suggestion": "配分または数量を修正して完全に一致させてください。"
+    },
+    "share_cost_line_missing": {
+      "fail": "明細 {code} の {project} の配分に原価科目がありません。原価レポートに表示されません。",
+      "suggestion": "この配分にプロジェクトの原価科目を選んでください。"
+    },
+    "entity_missing": {
+      "fail": "プロジェクト {project} に法人がありません。契約書に発注者を記載できません。",
+      "suggestion": "プロジェクト設定でグループ会社に割り当ててください。"
+    },
+    "project_over_budget": {
+      "fail": "{project}: 発注額 {net} は予算 {budget} を {delta} 超えています。",
+      "suggestion": "プロジェクト予算を確認するか、発注前に超過を承認してください。"
+    },
+    "award_split_unreconciled": {
+      "fail": "プロジェクト配分の合計は {sum}、発注額は {total} です。",
+      "suggestion": "配分を再計算してください。端数は最大のプロジェクトに入ります。"
+    },
+    "calloff_project_not_in_bundle": {
+      "fail": "プロジェクト {project} はこの集中購買に含まれていません。",
+      "suggestion": "集中購買のプロジェクトに対してのみ発注してください。"
+    },
+    "calloff_over_share": {
+      "fail": "{project} は明細 {code} で {share} {unit} のうち {used} を発注済みです。",
+      "suggestion": "プロジェクトの配分を増やすか、追加数量を先に承認してください。"
+    },
+    "bidder_blocked": {
+      "fail": "{vendor} は協力会社名簿で取引停止中のため、発注できません。",
+      "suggestion": "名簿で停止を解除するか、別の会社に発注してください。"
+    }
+  },
+  "gaeb_exchange": {
+    "item_description_not_empty": {
+      "fail": "明細 {ordinal} に文章がありません",
+      "suggestion": "明細に短い内容を入力してください。受領者はこれを基に内訳を確認します"
+    },
+    "unit_specified_per_item": {
+      "fail": "明細 {ordinal} に単位がありません",
+      "suggestion": "明細の単位（m, m2, m3, 個, ...）を設定してください"
+    },
+    "quantity_present_x83": {
+      "fail": "明細 {ordinal} に数量がありません",
+      "suggestion": "入札者に単価を入力してもらう数量を入力してください"
+    },
+    "unit_price_present_x84": {
+      "fail": "明細 {ordinal} に単価がありません",
+      "suggestion": "ファイルを送付する前に、すべての明細に単価を入力してください"
+    },
+    "total_price_calculated_correctly": {
+      "fail": "明細 {ordinal}: 合計 {total} が数量 × 単価（{expected}）と一致しません",
+      "suggestion": "明細の合計金額を再計算してください"
+    },
+    "lv_numbering_consistent": {
+      "fail": "明細番号 {ordinal} が複数回使われています",
+      "suggestion": "明細ごとに別々の明細番号を付けてください"
+    },
+    "oz_format_valid": {
+      "fail": "明細番号 '{ordinal}' はGAEBの明細番号の形式に合っていません",
+      "suggestion": "最大5階層まで、各階層は14文字以内の英数字を使用してください。例: 01.02.0030"
+    },
+    "currency_element_present": {
+      "fail": "データ交換に通貨が指定されていません",
+      "suggestion": "ファイルに記載されるよう、プロジェクトの通貨を設定してください"
+    },
+    "xml_schema_valid": {
+      "fail": "ファイルは有効な GAEB DA XML 3.3 ではありません（{reason}）",
+      "suggestion": "送信元のプログラムから GAEB DA XML 3.3 形式でファイルを再出力してください"
+    },
+    "phase_structure_valid": {
+      "fail": "{phase} のファイルは、そのフェーズの構造になっていません: {problems}",
+      "suggestion": "正しいフェーズのファイルで、内容が完全か確認してください"
+    },
+    "bidder_info_present_x84": {
+      "fail": "ファイルに入札者の名称がありません",
+      "suggestion": "ファイルの入札者情報に会社名を入力してください"
+    }
+  },
+  "pointcloud": {
+    "out_of_tolerance": {
+      "fail": "{surface} 上のスキャン点の {share} % が許容差 ±{tol} mm を外れています。上限は {limit} % です。",
+      "suggestion": "ヒートマップを開き、赤と青の範囲を現場で確認し、数量を使う前に手直しまたは再測量してください。"
+    },
+    "low_coverage": {
+      "fail": "スキャンは設計面 {surface} の {share} % をカバーしています。{floor} % 以上が必要です。",
+      "suggestion": "不足範囲をスキャンするか、統計はスキャン済み部分のみのものとして読んでください。"
+    },
+    "no_overlap": {
+      "fail": "設計面 {surface} の上にスキャン点がありません。",
+      "suggestion": "スキャンと設計が同じ座標系にあり、正しい面が選ばれているか確認してください。"
+    }
+  },
+  "pointcloud_report": {
+    "title": "スキャンと設計の比較",
+    "scan": "スキャン",
+    "design": "設計面",
+    "tolerance": "許容差",
+    "points": "比較点数 / 読込点数",
+    "mean": "平均偏差",
+    "rms": "二乗平均平方根",
+    "p95": "絶対偏差の P95",
+    "within": "許容差内",
+    "high": "設計より高い",
+    "low": "設計より低い",
+    "coverage": "設計面積のカバー率",
+    "findings": "指摘事項",
+    "map": "偏差マップ（ブロックごとの最悪セル）"
+  },
+  "design": {
+    "estimate_unpriced": {
+      "fail": "項目 '{position}' に単価がないため、設計見積に含まれていません。",
+      "suggestion": "この項目の単価を入力するか、コスト項目を選択してください。"
+    },
+    "revision_awaiting_decision": {
+      "fail": "モデル改訂 {number} は {days} 日間承認を待っています。",
+      "suggestion": "見積が現在のモデルに従うよう、改訂を承認または却下してください。"
+    },
+    "estimate_quantity_missing": {
+      "fail": "項目「{position}」にモデルからの数量がないか、一部の要素に計測数量がありません。",
+      "suggestion": "選択した要素に計測数量があるか確認するか、数量を手入力してください。"
+    },
+    "brief_plausible": {
+      "unknown_type": "建物種別 '{value}' は不明です。",
+      "gfa_invalid": "延床面積は正の数でなければなりません。",
+      "storeys_invalid": "階数は1以上の整数でなければなりません。",
+      "storeys_over_type_max": "この建物種別は最大 {max} 階で計画されます。",
+      "quality_invalid": "品質はエコノミー、標準、高のいずれかです。",
+      "height_over_limit": "階の高さが {height} m に達し、高さ制限 {limit} m を超えています。",
+      "clear_height_below_minimum": "天井高 {clear} m は国の最低値 {minimum} m を下回っています。",
+      "storey_too_small": "各階は {footprint} m2 となり、最小値 {minimum} m2 を下回ります。",
+      "footprint_over_plot": "建築面積 {footprint} m2 が敷地 {plot} m2 より大きいです。",
+      "fx_invalid": "為替レートは正の数でなければなりません。",
+      "source_missing": "この建物種別の '{field}' を示す出典がありません。ブリーフに入力してください。",
+      "wwr_invalid": "窓面積率は0から1の間でなければなりません。",
+      "value_invalid": "'{field}' は妥当な範囲の正の数でなければなりません。"
+    }
+  },
+  "bim_link": {
+    "elements_unlinked": {
+      "fail": "モデル {model}：タイプ {element_type} の要素 {count} 件が、どの数量明細にもリンクされていません。",
+      "suggestion": "BIM ビューアで要素をリンクするか、モデルが計測する単位（m、m2、m3、kg、個）を明細に設定してください。"
+    },
+    "position_no_elements": {
+      "fail": "明細 {ordinal} はモデル {model} に紐づいていますが、そのモデルの要素は 1 件もリンクされていません。",
+      "suggestion": "BIM ビューアで要素をリンクするか、モデルが計測する単位（m、m2、m3、kg、個）を明細に設定してください。"
+    },
+    "unit_no_quantity": {
+      "fail": "単位 {unit} の明細 {ordinal} は、リンクされた {count} 件の要素から数量を得られません。モデルにその次元の値がありません。",
+      "suggestion": "BIM ビューアで要素をリンクするか、モデルが計測する単位（m、m2、m3、kg、個）を明細に設定してください。"
+    },
+    "suggestion": "BIM ビューアで要素をリンクするか、モデルが計測する単位（m、m2、m3、kg、個）を明細に設定してください。"
+  },
+  "cost_types": {
+    "position_unsplit": {
+      "fail": "{line} には資源がないため、予算全額がその他に入りました",
+      "suggestion": "項目の資源を追加するか、金額を正しい原価区分に移してください"
+    },
+    "resources_unpriced": {
+      "fail": "{line} には、プロジェクト通貨への為替レートがない通貨で単価が設定された資源があるため、配分に含まれませんでした: {resources}",
+      "suggestion": "プロジェクト通貨の設定で為替レートを追加してから、予算を再生成してください"
+    },
+    "unknown_type": {
+      "fail": "{line} の区分は「{category}」で、原価区分ではありません",
+      "suggestion": "行を労務費、材料費、機械費、外注費、その他のいずれかに設定してください"
+    }
+  },
+  "invoice_posting": {
+    "within_commitment": {
+      "fail": "請求書 {invoice} は {commitment} の未請求残高 {remaining} を {excess} 超えています",
+      "suggestion": "コミットメントを増やす変更指示を承認するか、請求額を修正してください"
+    },
+    "commitment_currency": {
+      "fail": "請求書 {invoice} は {invoice_currency} ですが、{commitment} は {commitment_currency} です",
+      "suggestion": "請求書は発注書または下請契約の通貨で入力してください"
+    },
+    "commitment_retention": {
+      "fail": "請求書 {invoice} の留保額は {retention} で、{commitment} で合意した留保額 {expected}（{percent}%）を下回っています",
+      "suggestion": "合意した留保額を差し引くか、適用しない理由を記録してください"
+    },
+    "duplicate_number": {
+      "fail": "この仕入先の請求書番号 {invoice} はすでに入力されています",
+      "fail_other_project": "この仕入先の請求書番号 {invoice} は別のプロジェクトですでに入力されています",
+      "suggestion": "以前の請求書を開いてください。同じ書類であればこちらを取り消してください"
+    },
+    "possible_duplicate": {
+      "fail": "請求書 {invoice} は請求書 {other} と仕入先、金額（{amount}）、日付（{on}）が同じです",
+      "suggestion": "同じ請求書が別の番号で二重に入力されていないか確認してください"
+    },
+    "payment_date_before_invoice": {
+      "fail": "支払予定日 {scheduled} が請求日 {invoice_date} より前になっています",
+      "suggestion": "支払予定日は請求日以降に設定してください"
+    },
+    "unallocated_change_order": {
+      "fail": "配分されるまで {commitment} に計上されない変更指示: {count}",
+      "suggestion": "この変更指示を配分してください：関係する各発注または下請の配分額を入力します"
+    },
+    "po_line_within_balance": {
+      "fail": "請求書 {invoice} の明細 {line} は残額 {balance} を {excess} 超えています",
+      "suggestion": "超過分をカバーする変更指示を承認するか、明細金額を修正してください"
+    }
+  },
+  "invoice_release": {
+    "overdue_unreleased": {
+      "fail": "請求書 {invoice} は {scheduled} に支払予定でしたが、経理に引き渡されていません",
+      "suggestion": "仕訳エクスポートに含めるか、支払予定日を変更してください"
+    }
+  },
+  "co_allocation": {
+    "sum": {
+      "fail": "変更指示 {code} の配分合計は {allocated} で、金額 {amount} と一致しません",
+      "suggestion": "配分を変更指示の金額と一致するよう調整してください"
+    },
+    "missing": {
+      "fail": "変更指示 {code} は複数のコミットメントに関係し（{count}）、配分されていません",
+      "suggestion": "この変更指示を配分してください：各発注または下請の金額を入力します"
+    }
+  }
+}

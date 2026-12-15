@@ -1,0 +1,86 @@
+name: Vendor LangGraph source
+# Pinned package snapshot; source import only, no execution.
+
+on:
+  push:
+    branches:
+      - feature/neel-independent-developer-runtime-v0.1
+    paths:
+      - .github/workflows/vendor-langgraph.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vendor-langgraph-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor:
+    name: Fetch and vendor pinned LangGraph package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout NEEL feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/neel-independent-developer-runtime-v0.1
+          fetch-depth: 0
+
+      - name: Fetch exact upstream revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init /tmp/langgraph
+          git -C /tmp/langgraph remote add origin https://github.com/langchain-ai/langgraph.git
+          git -C /tmp/langgraph fetch --depth 1 origin 3e3dbd42c5329dd404669ccd923c005c814bee3a
+          git -C /tmp/langgraph checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/langgraph rev-parse HEAD)" = "3e3dbd42c5329dd404669ccd923c005c814bee3a"
+
+      - name: Copy LangGraph core package and notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf vendor/langgraph
+          mkdir -p vendor/langgraph
+          cp -a /tmp/langgraph/libs/langgraph/langgraph vendor/langgraph/langgraph
+          cp /tmp/langgraph/libs/langgraph/LICENSE vendor/langgraph/LICENSE
+          cp /tmp/langgraph/libs/langgraph/README.md vendor/langgraph/README.md
+          cp /tmp/langgraph/libs/langgraph/pyproject.toml vendor/langgraph/pyproject.toml
+          cat > vendor/langgraph/UPSTREAM.md <<'EOF'
+          Upstream: https://github.com/langchain-ai/langgraph
+          Source package: libs/langgraph
+          Version: 1.2.24 (from pinned pyproject.toml)
+          Commit: 3e3dbd42c5329dd404669ccd923c005c814bee3a
+          License: MIT (see LICENSE)
+          Imported by NEEL GitHub Actions; no upstream code was executed.
+          EOF
+          test -d vendor/langgraph/langgraph
+          test -n "$(find vendor/langgraph/langgraph -type f -name '*.py' -print -quit)"
+          test -s vendor/langgraph/LICENSE
+          test -s vendor/langgraph/pyproject.toml
+          grep -q 'version = "1.2.24"' vendor/langgraph/pyproject.toml
+
+      - name: Validate source tree without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          find vendor/langgraph/langgraph -type f -name '*.py' | sort > /tmp/langgraph-python-files.txt
+          test -s /tmp/langgraph-python-files.txt
+          echo "LangGraph package Python files copied: $(wc -l < /tmp/langgraph-python-files.txt)"
+          echo "No package installation, import, provider call, or agent execution was performed."
+
+      - name: Commit vendored source to the same feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/langgraph
+          if git diff --cached --quiet; then
+            echo "Pinned source is already present; no commit required."
+            exit 0
+          fi
+          git commit -m "vendor(langgraph): import pinned v1.2.24 source"
+          git push origin HEAD:feature/neel-independent-developer-runtime-v0.1

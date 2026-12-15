@@ -1,0 +1,684 @@
+import '../space/space_storage.dart';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../agent_core/model_client.dart';
+import '../agent_core/model_settings.dart';
+import '../agent_core/provider_credentials.dart';
+
+enum VoicePipeline { integrated, cascaded }
+
+enum IntegratedVoiceService { qwen, stepfun, openai, gemini }
+
+enum SpeechProvider {
+  gemini,
+  selfHosted,
+  volcengine,
+  openaiCompatible,
+  siliconFlow,
+  groq,
+  openRouter,
+  zhipu,
+  stepfun,
+  together,
+  togetherKokoro,
+  mistral,
+}
+
+enum FastLlmProtocol { chatCompletions, arkResponses, responses }
+
+/// Official realtime endpoints and built-in model/voice catalog for the
+/// integrated (realtime) voice service. The phone app only connects to these
+/// official endpoints, so historical custom endpoints are replaced on load and
+/// the settings sheet never exposes an endpoint field. Keys remain user supplied
+/// and are stored in the device secure storage.
+class IntegratedVoiceCatalog {
+  const IntegratedVoiceCatalog._();
+
+  static const qwenEndpoint = 'wss://dashscope.aliyuncs.com/api-ws/v1/realtime';
+  static const stepfunEndpoint = 'wss://api.stepfun.com/v1/realtime';
+  static const openaiEndpoint = 'wss://api.openai.com/v1/realtime';
+  static const geminiEndpoint =
+      'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+
+  static const qwenDefaultModel = 'qwen-audio-3.0-realtime-plus';
+  static const qwenDefaultVoice = 'longanqian';
+  static const qwenV31Model = 'qwen-audio-3.1-realtime-plus';
+  static const qwenV31Voice = 'longanqian_v3.1';
+  static const qwenOmniVoice = 'Ethan';
+  static const stepfunDefaultModel = 'stepaudio-3-realtime-preview';
+  static const stepfunDefaultVoice = 'default';
+  static const openaiDefaultModel = 'gpt-realtime-2.1-mini';
+  static const openaiDefaultVoice = 'marin';
+  static const geminiDefaultModel = 'gemini-3.8-live';
+  static const geminiDefaultVoice = 'Kore';
+
+  static const _qwenModels = <String>[
+    qwenV31Model,
+    qwenDefaultModel,
+    'qwen-audio-3.0-realtime-flash',
+    'qwen3.5-omni-flash-realtime',
+    'qwen3.5-omni-plus-realtime',
+  ];
+  static const _qwenStandardVoices = <String>[
+    qwenDefaultVoice,
+    'longanlingxin',
+    'longanlingxi',
+    'longanxiaoxin',
+    'longanlufeng',
+  ];
+  static const _stepfunModels = <String>[stepfunDefaultModel];
+  static const _stepfunVoices = <String>[stepfunDefaultVoice];
+  static const _openaiModels = <String>[openaiDefaultModel, 'gpt-realtime-2.1'];
+  static const _openaiVoices = <String>[
+    openaiDefaultVoice,
+    'cedar',
+    'alloy',
+    'coral',
+  ];
+  static const _geminiModels = <String>[geminiDefaultModel];
+  static const _geminiVoices = <String>[
+    geminiDefaultVoice,
+    'Puck',
+    'Aoede',
+    'Charon',
+    'Fenrir',
+  ];
+
+  static String officialEndpoint(IntegratedVoiceService provider) =>
+      switch (provider) {
+        IntegratedVoiceService.qwen => qwenEndpoint,
+        IntegratedVoiceService.stepfun => stepfunEndpoint,
+        IntegratedVoiceService.openai => openaiEndpoint,
+        IntegratedVoiceService.gemini => geminiEndpoint,
+      };
+
+  static List<String> models(IntegratedVoiceService provider) =>
+      switch (provider) {
+        IntegratedVoiceService.qwen => _qwenModels,
+        IntegratedVoiceService.stepfun => _stepfunModels,
+        IntegratedVoiceService.openai => _openaiModels,
+        IntegratedVoiceService.gemini => _geminiModels,
+      };
+
+  /// The default model is a product decision per provider, not the first entry
+  /// of the dropdown catalog (newest Qwen models are listed first).
+  static String defaultModel(IntegratedVoiceService provider) =>
+      switch (provider) {
+        IntegratedVoiceService.qwen => qwenDefaultModel,
+        IntegratedVoiceService.stepfun => stepfunDefaultModel,
+        IntegratedVoiceService.openai => openaiDefaultModel,
+        IntegratedVoiceService.gemini => geminiDefaultModel,
+      };
+
+  /// Model-specific voices. Unknown saved models keep the general Qwen voice
+  /// list so historical values remain selectable.
+  static List<String> voices(IntegratedVoiceService provider, String model) =>
+      switch (provider) {
+        IntegratedVoiceService.qwen =>
+          model == qwenV31Model
+              ? const [qwenV31Voice]
+              : model.startsWith('qwen3.5-omni-')
+              ? const [qwenOmniVoice]
+              : _qwenStandardVoices,
+        IntegratedVoiceService.stepfun => _stepfunVoices,
+        IntegratedVoiceService.openai => _openaiVoices,
+        IntegratedVoiceService.gemini => _geminiVoices,
+      };
+
+  static String defaultVoice(IntegratedVoiceService provider, String model) =>
+      switch (provider) {
+        IntegratedVoiceService.qwen =>
+          model == qwenV31Model
+              ? qwenV31Voice
+              : model.startsWith('qwen3.5-omni-')
+              ? qwenOmniVoice
+              : qwenDefaultVoice,
+        IntegratedVoiceService.stepfun => stepfunDefaultVoice,
+        IntegratedVoiceService.openai => openaiDefaultVoice,
+        IntegratedVoiceService.gemini => geminiDefaultVoice,
+      };
+}
+
+/// Drafts may have empty credentials. Validate the selected pipeline before use.
+class VoiceServiceConfiguration {
+  const VoiceServiceConfiguration({
+    this.endpoint = '',
+    this.model = '',
+    this.key = '',
+    this.voice = '',
+    this.resourceId = '',
+    this.credentialId,
+  });
+  final String endpoint, model, key, voice, resourceId;
+  final String? credentialId;
+
+  VoiceServiceConfiguration copyWith({
+    String? endpoint,
+    String? model,
+    String? key,
+    String? voice,
+    String? resourceId,
+    String? credentialId,
+  }) => VoiceServiceConfiguration(
+    endpoint: endpoint ?? this.endpoint,
+    model: model ?? this.model,
+    key: key ?? this.key,
+    voice: voice ?? this.voice,
+    resourceId: resourceId ?? this.resourceId,
+    credentialId:
+        credentialId ??
+        (endpoint == null || endpoint.trim() == this.endpoint.trim()
+            ? this.credentialId
+            : null),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'endpoint': endpoint,
+    'model': model,
+    'key': key,
+    'voice': voice,
+    'resourceId': resourceId,
+    if (credentialId != null) 'credentialId': credentialId,
+  };
+  factory VoiceServiceConfiguration.fromJson(Map<String, dynamic> value) =>
+      VoiceServiceConfiguration(
+        endpoint: value['endpoint'] as String,
+        model: value['model'] as String,
+        key: value['key'] as String? ?? '',
+        voice: value['voice'] as String,
+        resourceId: value['resourceId'] as String? ?? '',
+        credentialId: value['credentialId'] as String?,
+      );
+
+  void validate({
+    required bool websocket,
+    bool requireKey = true,
+    bool requireModel = true,
+    bool requireVoice = false,
+    bool requireResourceId = false,
+  }) {
+    final uri = Uri.tryParse(endpoint);
+    final host = uri?.host.replaceAll('[', '').replaceAll(']', '');
+    final loopback =
+        host == 'localhost' ||
+        (host != null && InternetAddress.tryParse(host)?.isLoopback == true);
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        endpoint.length > 4096 ||
+        RegExp(r'\s').hasMatch(endpoint) ||
+        !(uri.scheme == (websocket ? 'wss' : 'https') ||
+            (loopback && uri.scheme == (websocket ? 'ws' : 'http'))) ||
+        (requireModel && model.trim().isEmpty) ||
+        model.length > 200 ||
+        (requireKey && key.trim().isEmpty) ||
+        key.length > 8192 ||
+        RegExp(r'[\x00-\x1f\x7f]').hasMatch('$model$key$voice$resourceId') ||
+        (requireVoice && voice.trim().isEmpty) ||
+        voice.length > 200 ||
+        resourceId.length > 256 ||
+        (requireResourceId && resourceId.trim().isEmpty)) {
+      throw const AgentFailure('invalid_voice_settings');
+    }
+  }
+}
+
+class VoiceConfiguration {
+  const VoiceConfiguration({
+    this.recordingCompatible = false,
+    this.pipeline = VoicePipeline.integrated,
+    this.integratedProfile = IntegratedVoiceService.qwen,
+    this.integrated = const VoiceServiceConfiguration(
+      endpoint: IntegratedVoiceCatalog.qwenEndpoint,
+      model: IntegratedVoiceCatalog.qwenDefaultModel,
+      voice: IntegratedVoiceCatalog.qwenDefaultVoice,
+    ),
+    this.asrProvider = SpeechProvider.gemini,
+    this.asr = const VoiceServiceConfiguration(
+      endpoint: 'https://generativelanguage.googleapis.com/v1beta',
+      model: 'gemini-3.5-flash',
+    ),
+    this.ttsProvider = SpeechProvider.gemini,
+    this.tts = const VoiceServiceConfiguration(
+      endpoint: 'https://generativelanguage.googleapis.com/v1beta',
+      model: 'gemini-3.8-flash-tts',
+      voice: 'Kore',
+    ),
+    this.fastLlm = const VoiceServiceConfiguration(),
+    this.fastLlmProtocol = FastLlmProtocol.chatCompletions,
+  });
+  final bool recordingCompatible;
+  final VoicePipeline pipeline;
+  final FastLlmProtocol fastLlmProtocol;
+  final IntegratedVoiceService integratedProfile;
+  final SpeechProvider asrProvider, ttsProvider;
+  final VoiceServiceConfiguration integrated, asr, tts, fastLlm;
+
+  // Public service defaults mirror runtime/src/config/config.ts. No private
+  // service, preset or credential is bundled with the phone application.
+  static VoiceServiceConfiguration integratedDefaults(
+    IntegratedVoiceService p,
+  ) {
+    final model = IntegratedVoiceCatalog.defaultModel(p);
+    return VoiceServiceConfiguration(
+      endpoint: IntegratedVoiceCatalog.officialEndpoint(p),
+      model: model,
+      voice: IntegratedVoiceCatalog.defaultVoice(p, model),
+    );
+  }
+
+  static VoiceServiceConfiguration speechDefaults(
+    SpeechProvider provider, {
+    required bool asr,
+  }) => switch (provider) {
+    SpeechProvider.groq => const VoiceServiceConfiguration(
+      endpoint: 'https://api.groq.com/openai/v1',
+      model: 'whisper-large-v3-turbo',
+    ),
+    SpeechProvider.openRouter => VoiceServiceConfiguration(
+      endpoint: 'https://openrouter.ai/api/v1',
+      model: asr
+          ? 'openai/whisper-large-v3'
+          : 'openai/gpt-4o-mini-tts-2025-12-15',
+      voice: asr ? '' : 'alloy',
+    ),
+    SpeechProvider.stepfun => VoiceServiceConfiguration(
+      endpoint: 'https://api.stepfun.com/v1',
+      model: asr ? 'stepaudio-2.5-asr' : 'stepaudio-3-tts',
+      voice: asr ? '' : 'cixingnansheng',
+    ),
+    SpeechProvider.together ||
+    SpeechProvider.togetherKokoro => VoiceServiceConfiguration(
+      endpoint: 'https://api.together.ai/v1',
+      model: asr
+          ? 'openai/whisper-large-v3'
+          : provider == SpeechProvider.togetherKokoro
+          ? 'hexgrad/Kokoro-82M'
+          : 'canopylabs/orpheus-3b-0.1-ft',
+      voice: asr
+          ? ''
+          : provider == SpeechProvider.togetherKokoro
+          ? 'af_alloy'
+          : 'tara',
+    ),
+    SpeechProvider.mistral => const VoiceServiceConfiguration(
+      endpoint: 'https://api.mistral.ai/v1',
+      model: 'voxtral-mini-latest',
+    ),
+    SpeechProvider.zhipu => VoiceServiceConfiguration(
+      endpoint: 'https://open.bigmodel.cn/api/paas/v4',
+      model: asr ? 'glm-asr-2512' : 'glm-tts',
+      voice: asr ? '' : 'tongtong',
+    ),
+    SpeechProvider.openaiCompatible => VoiceServiceConfiguration(
+      endpoint: 'https://api.openai.com/v1',
+      model: asr ? 'whisper-1' : 'tts-1',
+      voice: asr ? '' : 'alloy',
+    ),
+    SpeechProvider.siliconFlow => VoiceServiceConfiguration(
+      endpoint: 'https://api.siliconflow.cn/v1',
+      model: asr
+          ? 'FunAudioLLM/SenseVoiceSmall'
+          : 'FunAudioLLM/CosyVoice2-0.5B',
+      voice: asr ? '' : 'FunAudioLLM/CosyVoice2-0.5B:alex',
+    ),
+    SpeechProvider.gemini =>
+      asr ? const VoiceConfiguration().asr : const VoiceConfiguration().tts,
+    _ => const VoiceServiceConfiguration(),
+  };
+
+  ModelConfiguration get fastLlmConfiguration => ModelConfiguration(
+    endpoint: fastLlm.endpoint,
+    model: fastLlm.model,
+    key: fastLlm.key,
+    protocol: fastLlmProtocol == FastLlmProtocol.responses
+        ? ModelProtocol.responses
+        : ModelProtocol.chatCompletions,
+  );
+
+  void validateAsr() => asr.validate(
+    websocket:
+        asrProvider == SpeechProvider.selfHosted ||
+        asrProvider == SpeechProvider.volcengine,
+    requireKey: asrProvider != SpeechProvider.selfHosted,
+    requireResourceId: asrProvider == SpeechProvider.volcengine,
+    requireModel:
+        asrProvider != SpeechProvider.selfHosted &&
+        asrProvider != SpeechProvider.volcengine,
+  );
+
+  void validate() {
+    if (pipeline == VoicePipeline.integrated) {
+      integrated.validate(
+        websocket: true,
+        requireVoice: integratedProfile != IntegratedVoiceService.stepfun,
+      );
+    } else {
+      validateAsr();
+      tts.validate(
+        websocket: ttsProvider == SpeechProvider.volcengine,
+        requireKey: ttsProvider != SpeechProvider.selfHosted,
+        requireResourceId: ttsProvider == SpeechProvider.volcengine,
+        requireModel:
+            ttsProvider != SpeechProvider.selfHosted &&
+            ttsProvider != SpeechProvider.volcengine,
+        requireVoice: ttsProvider != SpeechProvider.selfHosted,
+      );
+      fastLlm.validate(websocket: false);
+      fastLlmConfiguration;
+    }
+  }
+
+  VoiceConfiguration copyWith({
+    bool? recordingCompatible,
+    VoicePipeline? pipeline,
+    FastLlmProtocol? fastLlmProtocol,
+    IntegratedVoiceService? integratedProfile,
+    VoiceServiceConfiguration? integrated,
+    SpeechProvider? asrProvider,
+    VoiceServiceConfiguration? asr,
+    SpeechProvider? ttsProvider,
+    VoiceServiceConfiguration? tts,
+    VoiceServiceConfiguration? fastLlm,
+  }) => VoiceConfiguration(
+    recordingCompatible: recordingCompatible ?? this.recordingCompatible,
+    pipeline: pipeline ?? this.pipeline,
+    fastLlmProtocol: fastLlmProtocol ?? this.fastLlmProtocol,
+    integratedProfile: integratedProfile ?? this.integratedProfile,
+    integrated: integrated ?? this.integrated,
+    asrProvider: asrProvider ?? this.asrProvider,
+    asr: asr ?? this.asr,
+    ttsProvider: ttsProvider ?? this.ttsProvider,
+    tts: tts ?? this.tts,
+    fastLlm: fastLlm ?? this.fastLlm,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'version': 1,
+    'recordingCompatible': recordingCompatible,
+    'pipeline': pipeline.name,
+    'fastLlmProtocol': fastLlmProtocol.name,
+    'integratedProfile': integratedProfile.name,
+    'integrated': integrated.toJson(),
+    'asrProvider': asrProvider.name,
+    'asr': asr.toJson(),
+    'ttsProvider': ttsProvider.name,
+    'tts': tts.toJson(),
+    'fastLlm': fastLlm.toJson(),
+  };
+  factory VoiceConfiguration.fromJson(Map<String, dynamic> value) {
+    if (value['version'] != 1) {
+      throw const AgentFailure('invalid_voice_settings');
+    }
+    return VoiceConfiguration(
+      recordingCompatible: value['recordingCompatible'] as bool? ?? false,
+      pipeline: VoicePipeline.values.byName(value['pipeline'] as String),
+      fastLlmProtocol: FastLlmProtocol.values.byName(
+        value['fastLlmProtocol'] as String? ?? 'chatCompletions',
+      ),
+      integratedProfile: IntegratedVoiceService.values.byName(
+        value['integratedProfile'] as String,
+      ),
+      integrated: VoiceServiceConfiguration.fromJson(
+        value['integrated'] as Map<String, dynamic>,
+      ),
+      asrProvider: SpeechProvider.values.byName(value['asrProvider'] as String),
+      asr: VoiceServiceConfiguration.fromJson(
+        value['asr'] as Map<String, dynamic>,
+      ),
+      ttsProvider: SpeechProvider.values.byName(value['ttsProvider'] as String),
+      tts: VoiceServiceConfiguration.fromJson(
+        value['tts'] as Map<String, dynamic>,
+      ),
+      fastLlm: VoiceServiceConfiguration.fromJson(
+        value['fastLlm'] as Map<String, dynamic>,
+      ),
+    );
+  }
+}
+
+/// Independent of text settings and never projected to a other Spaces.
+class VoiceSettings {
+  VoiceSettings({this.storage = const FlutterSecureStorage()})
+    : modelSettings = ModelSettings(storage: storage);
+  final FlutterSecureStorage storage;
+  final ModelSettings modelSettings;
+  ProviderCredentials get credentials => modelSettings.credentials;
+  final String _scopedKey = SpaceStorage.secureKey(storageKey);
+  static const storageKey = 'nova.voice.v1';
+
+  Future<VoiceConfiguration?> read() async {
+    try {
+      final draft = await readDraft();
+      final config = draft == null ? null : await _resolve(draft);
+      config?.validate();
+      return config;
+    } catch (_) {
+      throw const AgentFailure('voice_settings_unavailable');
+    }
+  }
+
+  /// Dictation needs only ASR, independent of conversation/LLM/TTS settings.
+  Future<VoiceConfiguration?> readForDictation() async {
+    try {
+      final draft = await readDraft();
+      if (draft == null) return null;
+      final config = draft.copyWith(
+        asr: await _resolveService(
+          draft.asr,
+          useDefault: draft.asrProvider != SpeechProvider.selfHosted,
+        ),
+      );
+      config.validateAsr();
+      return config;
+    } catch (_) {
+      throw const AgentFailure('dictation_settings_required');
+    }
+  }
+
+  Future<VoiceConfiguration?> readDraft() async {
+    try {
+      await credentials.list();
+      final raw = await storage.read(key: _scopedKey);
+      if (raw == null) return null;
+      final value = VoiceConfiguration.fromJson(
+        jsonDecode(raw) as Map<String, dynamic>,
+      );
+      if ([
+        value.integrated,
+        value.asr,
+        value.tts,
+        value.fastLlm,
+      ].any((s) => s.key.isNotEmpty)) {
+        throw const AgentFailure('voice_settings_unavailable');
+      }
+      return value;
+    } catch (_) {
+      throw const AgentFailure('voice_settings_unavailable');
+    }
+  }
+
+  Future<VoiceConfiguration> save(VoiceConfiguration draft) async {
+    final value = await _prepare(_mergeDraft(draft, await readDraft()));
+    final resolved = await _resolve(value);
+    resolved.validate();
+    await _write(value);
+    return resolved;
+  }
+
+  Future<VoiceServiceConfiguration> _resolveService(
+    VoiceServiceConfiguration service, {
+    bool useDefault = true,
+  }) async {
+    if (service.endpoint.isEmpty ||
+        service.key.isNotEmpty ||
+        (!useDefault && service.credentialId == null)) {
+      return service;
+    }
+    final credential = await credentials.resolve(
+      service.endpoint,
+      credentialId: service.credentialId,
+    );
+    return service.copyWith(
+      key: credential?.key ?? '',
+      credentialId: credential?.id,
+    );
+  }
+
+  Future<VoiceConfiguration> _resolve(VoiceConfiguration value) async {
+    if (value.pipeline == VoicePipeline.integrated) {
+      return value.copyWith(
+        integrated: await _resolveService(value.integrated),
+      );
+    }
+    return value.copyWith(
+      asr: await _resolveService(
+        value.asr,
+        useDefault: value.asrProvider != SpeechProvider.selfHosted,
+      ),
+      tts: await _resolveService(
+        value.tts,
+        useDefault: value.ttsProvider != SpeechProvider.selfHosted,
+      ),
+      fastLlm: await _resolveService(value.fastLlm),
+    );
+  }
+
+  Future<VoiceConfiguration> saveAsr({
+    required SpeechProvider provider,
+    required VoiceServiceConfiguration asr,
+  }) async {
+    final old = await readDraft();
+    final draft = (old ?? const VoiceConfiguration()).copyWith(
+      asrProvider: provider,
+      asr: asr,
+    );
+    final value = await _prepare(_mergeDraft(draft, old), asrOnly: true);
+    final resolved = value.copyWith(
+      asr: await _resolveService(
+        value.asr,
+        useDefault: provider != SpeechProvider.selfHosted,
+      ),
+    );
+    resolved.validateAsr();
+    await _write(value);
+    return resolved;
+  }
+
+  Future<VoiceConfiguration> _prepare(
+    VoiceConfiguration value, {
+    bool asrOnly = false,
+  }) async {
+    Future<VoiceServiceConfiguration> prepare(
+      VoiceServiceConfiguration service,
+      bool useDefault,
+      bool active,
+    ) async {
+      if (service.endpoint.isEmpty) return service;
+      ProviderCredential? credential;
+      if (service.key.isNotEmpty) {
+        final referenced = service.credentialId == null
+            ? null
+            : await credentials.resolve(
+                service.endpoint,
+                credentialId: service.credentialId,
+              );
+        credential = await credentials.save(
+          id: referenced?.id,
+          endpoint: service.endpoint,
+          key: service.key,
+        );
+      } else if (active && (service.credentialId != null || useDefault)) {
+        credential = await credentials.resolve(
+          service.endpoint,
+          credentialId: service.credentialId,
+        );
+      }
+      return service.copyWith(key: '', credentialId: credential?.id);
+    }
+
+    return value.copyWith(
+      integrated: await prepare(
+        value.integrated,
+        true,
+        !asrOnly && value.pipeline == VoicePipeline.integrated,
+      ),
+      asr: await prepare(
+        value.asr,
+        value.asrProvider != SpeechProvider.selfHosted,
+        asrOnly || value.pipeline == VoicePipeline.cascaded,
+      ),
+      tts: await prepare(
+        value.tts,
+        value.ttsProvider != SpeechProvider.selfHosted,
+        !asrOnly && value.pipeline == VoicePipeline.cascaded,
+      ),
+      fastLlm: await prepare(
+        value.fastLlm,
+        true,
+        !asrOnly && value.pipeline == VoicePipeline.cascaded,
+      ),
+    );
+  }
+
+  VoiceConfiguration _mergeDraft(
+    VoiceConfiguration draft,
+    VoiceConfiguration? old,
+  ) {
+    VoiceServiceConfiguration merge(
+      VoiceServiceConfiguration next,
+      VoiceServiceConfiguration? previous,
+      bool sameProvider,
+    ) {
+      final sameEndpoint = next.endpoint.trim() == previous?.endpoint;
+      return VoiceServiceConfiguration(
+        endpoint: next.endpoint.trim(),
+        model: next.model.trim(),
+        voice: next.voice.trim(),
+        resourceId: next.resourceId.isEmpty && sameProvider && sameEndpoint
+            ? previous!.resourceId
+            : next.resourceId.trim(),
+        key: next.key,
+        credentialId: sameProvider && sameEndpoint
+            ? next.credentialId ?? previous?.credentialId
+            : next.credentialId == previous?.credentialId
+            ? null
+            : next.credentialId,
+      );
+    }
+
+    if (old != null &&
+        draft.integratedProfile != old.integratedProfile &&
+        draft.integrated.endpoint.trim() == old.integrated.endpoint &&
+        draft.integrated.key.isEmpty) {
+      throw const AgentFailure('invalid_voice_settings');
+    }
+    return draft.copyWith(
+      integrated: merge(
+        draft.integrated,
+        old?.integrated,
+        draft.integratedProfile == old?.integratedProfile,
+      ),
+      asr: merge(draft.asr, old?.asr, draft.asrProvider == old?.asrProvider),
+      tts: merge(draft.tts, old?.tts, draft.ttsProvider == old?.ttsProvider),
+      fastLlm: merge(draft.fastLlm, old?.fastLlm, true),
+    );
+  }
+
+  Future<void> _write(VoiceConfiguration value) async {
+    try {
+      final record = value.toJson();
+      for (final slot in ['integrated', 'asr', 'tts', 'fastLlm']) {
+        (record[slot] as Map).remove('key');
+      }
+      await storage.write(key: _scopedKey, value: jsonEncode(record));
+    } catch (_) {
+      throw const AgentFailure('voice_settings_save_failed');
+    }
+  }
+}

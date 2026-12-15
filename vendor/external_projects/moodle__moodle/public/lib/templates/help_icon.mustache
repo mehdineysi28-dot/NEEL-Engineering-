@@ -1,0 +1,32 @@
+{{!
+    @template core/help_icon
+
+    Help icon.
+
+    The alt context value names the button, and should say what the help is for, as
+    help_icon::export_for_template() does. Callers that build the context by hand and omit it
+    fall back to a generic name.
+
+    Example context (json):
+    {
+        "title": "Help with something",
+        "alt": "Help with something",
+        "url": "http://example.org/help",
+        "linktext": "",
+        "icon":{
+            "attributes": [
+                {"name": "class", "value": ""},
+                {"name": "src", "value": "../../../pix/help.svg"},
+                {"name": "alt", "value": "Help icon"}
+            ]
+        }
+    }
+}}
+<button class="btn btn-link p-0 me-2 icon-no-margin help-icon" type="button"
+    data-bs-container="body" data-bs-toggle="popover"
+    data-bs-custom-class="help-popover"
+    data-bs-placement="{{#ltr}}right{{/ltr}}{{^ltr}}left{{/ltr}}" data-bs-content="{{text}} {{completedoclink}}"
+    data-bs-html="true" aria-label="{{#alt}}{{.}}{{/alt}}{{^alt}}{{#str}} help, core {{/str}}{{/alt}}"
+>
+    {{#pix}} help, core {{/pix}}
+</button>

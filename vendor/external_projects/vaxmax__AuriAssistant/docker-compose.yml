@@ -1,0 +1,132 @@
+x-gpu-deploy: &gpu-deploy
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: 1
+          capabilities: [gpu, compute, utility]
+
+x-common-env: &common-env
+  NVIDIA_VISIBLE_DEVICES: all
+  NVIDIA_DRIVER_CAPABILITIES: compute,utility
+
+services:
+  llm:
+    build:
+      context: ./llm
+      dockerfile: Dockerfile
+    image: auri-llm:latest
+    environment:
+      <<: *common-env
+    volumes:
+      - ./models/llm:/models:ro
+    deploy:
+      <<: *gpu-deploy
+    ports:
+      - "127.0.0.1:8081:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    restart: unless-stopped
+
+  stt:
+    build:
+      context: ./stt
+      dockerfile: Dockerfile
+    environment:
+      <<: *common-env
+      WHISPER_MODEL: /models/ggml-large-v3-turbo.bin
+      WHISPER_THREADS: ${WHISPER_THREADS:-4}
+      WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-es}
+      WHISPER_BEAM_SIZE: ${WHISPER_BEAM_SIZE:-3}
+      WHISPER_BEST_OF: ${WHISPER_BEST_OF:-3}
+    volumes:
+      - ./models/stt:/models:ro
+    deploy:
+      <<: *gpu-deploy
+    ports:
+      - "127.0.0.1:8082:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  tts:
+    build:
+      context: ./tts
+      dockerfile: Dockerfile
+    environment:
+      <<: *common-env
+      KOKORO_MODEL_PATH: /models/kokoro-v1_0.pth
+      KOKORO_VOICES_DIR: /models/voices
+      KOKORO_DEFAULT_LANG: ${KOKORO_DEFAULT_LANG:-es}
+    volumes:
+      - ./models/tts:/models:ro
+    shm_size: "1g"
+    deploy:
+      <<: *gpu-deploy
+    ports:
+      - "127.0.0.1:8083:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: auri-backend:latest
+    environment:
+      LLM_MODEL_URL: http://llm:8080
+      STT_MODEL_URL: http://stt:8080
+      TTS_MODEL_URL: http://tts:8080
+      DATABASE_PATH: /data/auri.db
+      MODELS_DIR: /data/models
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-es}
+      DEFAULT_SYSTEM_PROMPT: ${DEFAULT_SYSTEM_PROMPT:-Eres un asistente útil y amigable.}
+      DEFAULT_TEMPERATURE: ${DEFAULT_TEMPERATURE:-0.7}
+      DEFAULT_TOP_P: ${DEFAULT_TOP_P:-0.9}
+      DEFAULT_MAX_TOKENS: ${DEFAULT_MAX_TOKENS:-2048}
+      DEFAULT_LLM_MODEL: ${DEFAULT_LLM_MODEL:-Qwen2.5-14B-Instruct-Q4_K_M}
+      DEFAULT_TTS_VOICE: ${DEFAULT_TTS_VOICE:-ef_dora}
+      CORS_ORIGINS: '["*"]'
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      llm:
+        condition: service_healthy
+      stt:
+        condition: service_healthy
+      tts:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: auri-frontend:latest
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

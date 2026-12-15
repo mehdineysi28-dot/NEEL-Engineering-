@@ -1,0 +1,148 @@
+# Must match DESKTOP_APP_ID in src/main/desktop-identity.mjs (also the Windows AppUserModelId).
+# Changing it resets macOS camera/microphone (TCC) grants; see docs/releases for the 1.0 identity change.
+appId: ai.deepnovacore.nova-personal-agent
+productName: Nova Personal Agent
+electronVersion: 43.2.0
+artifactName: "Nova-Personal-Agent-${version}-${arch}.${ext}"
+asar: true
+asarUnpack:
+  - '**/node_modules/sherpa-onnx/**'
+npmRebuild: true
+beforeBuild: scripts/before-build.cjs
+afterPack: scripts/after-pack.cjs
+afterSign: scripts/after-sign.cjs
+
+directories:
+  app: build/release-app
+  output: dist
+
+files:
+  - src/**/*
+  - build/renderer/**/*
+  - package.json
+  - THIRD_PARTY_NOTICES.md
+  - LICENSES/**/*
+  - node_modules
+  - node_modules/**/*
+  - '!node_modules/**/test/**/*'
+  - '!node_modules/**/tests/**/*'
+  - '!node_modules/**/__tests__/**/*'
+  - '!node_modules/**/fixtures/**/*'
+  - '!node_modules/**/coverage/**/*'
+  - '!node_modules/**/*.test.js'
+  - '!node_modules/**/*.test.cjs'
+  - '!node_modules/**/*.test.mjs'
+  - '!node_modules/**/*.map'
+  - '!node_modules/**/*.ts'
+  - '!node_modules/**/*.cts'
+  - '!node_modules/**/*.mts'
+  - '!node_modules/**/*.snap'
+  - '!node_modules/**/*.png'
+  - '!node_modules/@livekit/agents/resources/*.ogg'
+  - '!node_modules/@livekit/av-darwin-arm64/**/*'
+  - '!node_modules/@livekit/av-darwin-x64/**/*'
+  - '!node_modules/@livekit/av-linux-arm64/**/*'
+  - '!node_modules/@livekit/av-linux-x64/**/*'
+  - '!node_modules/@livekit/av-win32-x64/**/*'
+  - '!node_modules/@nova-personal-agent/runtime/**/*'
+  - node_modules/@nova-personal-agent/runtime/package.json
+  - node_modules/@nova-personal-agent/runtime/dist/src/**/*.js
+  - node_modules/@nova-personal-agent/runtime/dist/src/memory/voicemem-sdk/LICENSE
+  - node_modules/@nova-personal-agent/runtime/dist/src/memory/voicemem-sdk/NOTICE.md
+  - node_modules/@nova-personal-agent/runtime/dist/src/memory/voicemem-sdk/PATCH-NOTICE.md
+
+# The tray reads these with nativeImage.createFromPath, so they stay outside
+# the asar and top-level (every platform's tray needs them), while the
+# macOS-only Swift AEC helper below moves under `mac:` so win/linux builds
+# don't fail on a missing file.
+extraResources:
+  - from: ../../scripts/lib/experience-assets.mjs
+    to: experience-assets.mjs
+  - from: resources/tray
+    to: tray
+  - from: build/endpointing/volcengine-v1
+    to: endpointing/volcengine-v1
+    filter:
+      - MANIFEST.json
+      - LICENSE.silero-vad.txt
+      - silence-16k-s16le.pcm
+      - speech-16k-s16le.pcm
+  - from: build/native/project-native/nova_project_native.node
+    to: native/project-native/nova_project_native.node
+
+mac:
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  notarize: true
+  sign: scripts/sign-mac-with-native-manifest.cjs
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.inherit.plist
+  extendInfo:
+    NSCalendarsFullAccessUsageDescription: Nova 读取你选择的日历和日程以提供提醒。系统要求完整日历访问权限，Nova 不修改日程。
+    NSAppleEventsUsageDescription: Nova 通过 Apple 邮件只读取你选择的邮箱，不发送或修改邮件。
+    NSCalendarsUsageDescription: Nova 读取你选择的日历和日程，不修改日程。
+    NSMicrophoneUsageDescription: Nova Personal Agent 使用麦克风进行带系统级回声消除的实时语音交互。
+    NSCameraUsageDescription: Nova Personal Agent 使用摄像头按需捕获画面，用于本地视觉观察和安全提醒。
+  icon: build/icon.icns
+  target:
+    - dir
+  extraResources:
+    - from: ../../runtime/scripts/pair-device.swift
+      to: pair-device.swift
+    - from: build/native/macos_gui
+      to: native/macos_gui
+    - from: build/native/macos_mail
+      to: native/macos_mail
+    - from: build/native/macos_calendar
+      to: native/macos_calendar
+    - from: build/macos_voice_io
+      to: native/macos_voice_io
+    - from: build/native/codex-sandbox-probe
+      to: native/codex-sandbox-probe
+
+win:
+  target:
+    - nsis
+  signExts:
+    - .exe
+    - .node
+    - .dll
+  icon: build/icon.ico
+  extraResources:
+    - from: build/native/codex-sandbox-probe.exe
+      to: native/codex-sandbox-probe.exe
+    - from: build/native/windows-job-guardian.exe
+      to: native/windows-job-guardian.exe
+
+nsis:
+  oneClick: false
+  perMachine: false
+  # Compatibility: the GUID electron-builder derived from the retired appId (ai.deepnovacore.nova-audio-agent.orb,
+  # UUID v5 in electron-builder's namespace). Pinning it keeps the uninstall key and install directory, so the
+  # 1.0 installer upgrades an existing installation in place instead of installing beside it.
+  guid: 0cda9643-065f-51ce-a568-5bb6995f3f55
+
+linux:
+  desktop:
+    entry:
+      Name: Nova Personal Agent
+  target:
+    - AppImage
+    - deb
+  category: Utility
+  icon: build/icons
+  executableName: nova-personal-agent-desktop
+  synopsis: "Nova ambient voice orb"
+  artifactName: "Nova-Personal-Agent-${version}-${arch}.${ext}"
+  extraResources:
+    - from: build/native/codex-sandbox-probe
+      to: native/codex-sandbox-probe
+
+deb:
+  packageName: nova-personal-agent-desktop
+  fpm:
+    # Compatibility: upgrades over the retired nova-audio-agent-desktop package replace it in place.
+    - --replaces=nova-audio-agent-desktop
+    - --conflicts=nova-audio-agent-desktop
+  recommends:
+    - fonts-noto-cjk

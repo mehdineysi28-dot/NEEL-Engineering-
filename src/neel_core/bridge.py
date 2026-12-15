@@ -109,7 +109,9 @@ class BridgeStore:
                 raise PermissionError("Bridge database path must not be a symlink")
         with closing(self._connect()) as db:
             db.execute("PRAGMA busy_timeout=10000")
-            db.execute("PRAGMA journal_mode=WAL")
+            # Rollback journaling avoids WAL shared-memory sidecar I/O on constrained tmpfs sandboxes.
+            # BEGIN IMMEDIATE still serializes writers and preserves atomic capacity claims.
+            db.execute("PRAGMA journal_mode=DELETE")
             db.execute("PRAGMA synchronous=FULL")
             db.execute("""CREATE TABLE IF NOT EXISTS used_nonces (
                 nonce TEXT PRIMARY KEY, expires_at INTEGER NOT NULL

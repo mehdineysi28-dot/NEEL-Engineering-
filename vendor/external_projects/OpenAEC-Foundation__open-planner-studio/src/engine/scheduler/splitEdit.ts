@@ -1,0 +1,216 @@
+import type { Task, TaskSplitGap } from '@/types/task';
+import { formatDate, formatInstant, parseDate, parseInstant, utcDayStart } from '@/utils/dateUtils';
+import {
+  durationMinutesOf, splitTotalSpanDays, splitTotalSpanMinutes, taskDurationUnit,
+  type DurationCalendar,
+} from './duration';
+import type { CalendarEngine } from './CalendarEngine';
+
+export type SplitPiece =
+  | { kind: 'work'; minutes: number }
+  | { kind: 'gap'; minutes: number; source?: 'leveling' | 'user' };
+
+const EPS = 1e-6;
+
+export function isWellFormedSplit(gaps: readonly TaskSplitGap[] | undefined, totalWorkMinutes: number): boolean {
+  if (!gaps || gaps.length === 0) return true;
+  if (!(totalWorkMinutes > 0)) return false;
+  let axis = 0;
+  let work = 0;
+  for (const g of gaps) {
+    if (!Number.isFinite(g.afterMinutes) || !Number.isFinite(g.gapMinutes) || !(g.gapMinutes > 0)) return false;
+    const segment = g.afterMinutes - axis;
+    if (!(segment > EPS)) return false;
+    work += segment;
+    if (!(work < totalWorkMinutes - EPS)) return false;
+    axis = g.afterMinutes + g.gapMinutes;
+  }
+  return true;
+}
+
+export function toSplitPieces(gaps: readonly TaskSplitGap[] | undefined, totalWorkMinutes: number): SplitPiece[] | null {
+  if (!isWellFormedSplit(gaps, totalWorkMinutes)) return null;
+  const pieces: SplitPiece[] = [];
+  let axis = 0;
+  let work = 0;
+  for (const g of gaps ?? []) {
+    const segment = g.afterMinutes - axis;
+    pieces.push({ kind: 'work', minutes: segment });
+    pieces.push(g.source ? { kind: 'gap', minutes: g.gapMinutes, source: g.source } : { kind: 'gap', minutes: g.gapMinutes });
+    work += segment;
+    axis = g.afterMinutes + g.gapMinutes;
+  }
+  pieces.push({ kind: 'work', minutes: totalWorkMinutes - work });
+  return pieces;
+}
+
+export function fromSplitPieces(pieces: readonly SplitPiece[], original?: readonly TaskSplitGap[]): { gaps: TaskSplitGap[]; totalWorkMinutes: number } {
+  const gaps: TaskSplitGap[] = [];
+  let axis = 0;
+  let work = 0;
+  for (const p of pieces) {
+    if (p.kind === 'work') { axis += p.minutes; work += p.minutes; continue; }
+    const o = original?.[gaps.length];
+    const same = o && Math.abs(o.afterMinutes - axis) < EPS && Math.abs(o.gapMinutes - p.minutes) < EPS && o.source === p.source;
+    if (same) { gaps.push({ ...o }); axis = o.afterMinutes + o.gapMinutes; continue; }
+    gaps.push(p.source ? { afterMinutes: axis, gapMinutes: p.minutes, source: p.source } : { afterMinutes: axis, gapMinutes: p.minutes });
+    axis += p.minutes;
+  }
+  return { gaps, totalWorkMinutes: work };
+}
+
+export type SplitEditRefusal = 'position-out-of-range' | 'position-on-gap' | 'before-completed-work' | 'work-too-short' | 'index-out-of-range';
+export type SplitEditResult = { ok: true; pieces: SplitPiece[] } | { ok: false; reason: SplitEditRefusal };
+
+const snap = (minutes: number, unit: number): number => (unit > 0 ? Math.round(minutes / unit) * unit : minutes);
+const totalWork = (pieces: readonly SplitPiece[]): number => pieces.reduce((s, p) => (p.kind === 'work' ? s + p.minutes : s), 0);
+
+function arrayIndexOf(pieces: readonly SplitPiece[], kind: SplitPiece['kind'], n: number): number {
+  let seen = -1;
+  for (let i = 0; i < pieces.length; i++) if (pieces[i].kind === kind && ++seen === n) return i;
+  return -1;
+}
+
+export function splitAt(pieces: readonly SplitPiece[], workOffsetMinutes: number, gapMinutes: number, unitMinutes: number, minOffsetMinutes = 0): SplitEditResult {
+  const at = snap(workOffsetMinutes, unitMinutes);
+  if (!(at > EPS) || !(at < totalWork(pieces) - EPS)) return { ok: false, reason: 'position-out-of-range' };
+  if (at < minOffsetMinutes - EPS) return { ok: false, reason: 'before-completed-work' };
+  const gap = Math.max(unitMinutes, snap(gapMinutes, unitMinutes));
+  let before = 0;
+  for (let i = 0; i < pieces.length; i++) {
+    const p = pieces[i];
+    if (p.kind !== 'work') continue;
+    const left = at - before;
+    const right = p.minutes - left;
+    if (left > EPS && right > EPS) {
+      if (left < unitMinutes - EPS || right < unitMinutes - EPS) return { ok: false, reason: 'work-too-short' };
+      return { ok: true, pieces: [...pieces.slice(0, i), { kind: 'work', minutes: left },
+        { kind: 'gap', minutes: gap, source: 'user' }, { kind: 'work', minutes: right }, ...pieces.slice(i + 1)] };
+    }
+    if (Math.abs(left) <= EPS || Math.abs(right) <= EPS) return { ok: false, reason: 'position-on-gap' };
+    before += p.minutes;
+  }
+  return { ok: false, reason: 'position-out-of-range' };
+}
+
+export function workAxisMinutesBetween(from: Date, to: Date, eng: CalendarEngine, hourMode: boolean): number {
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return 0;
+  if (hourMode) return to.getTime() <= from.getTime() ? 0 : eng.workMinutesBetween(from, to);
+  const a = utcDayStart(from);
+  const b = utcDayStart(to);
+  if (b.getTime() <= a.getTime()) return 0;
+  const days = Math.max(0, eng.workDaysBetween(a, b) - (eng.isWorkDay(b) ? 1 : 0));
+  return days * Math.max(1, eng.hoursPerDay * 60);
+}
+
+export function workOffsetAtDate(
+  pieces: readonly SplitPiece[],
+  taskStart: Date,
+  at: Date,
+  eng: CalendarEngine,
+  hourMode: boolean,
+): { workMinutes: number; inGap: boolean } {
+  const total = totalWork(pieces);
+  if (Number.isNaN(taskStart.getTime()) || Number.isNaN(at.getTime())) return { workMinutes: 0, inGap: false };
+  const axis = workAxisMinutesBetween(taskStart, at, eng, hourMode);
+  let work = 0;
+  let rest = axis;
+  for (const p of pieces) {
+    if (rest < p.minutes - EPS) {
+      if (p.kind === 'gap') return { workMinutes: work, inGap: true };
+      return { workMinutes: work + rest, inGap: false };
+    }
+    rest -= p.minutes;
+    if (p.kind === 'work') work += p.minutes;
+  }
+  return { workMinutes: Math.min(total, work), inGap: false };
+}
+
+export function removeGap(pieces: readonly SplitPiece[], gapIndex: number): SplitEditResult {
+  const i = arrayIndexOf(pieces, 'gap', gapIndex);
+  if (i < 0) return { ok: false, reason: 'index-out-of-range' };
+  const merged: SplitPiece = { kind: 'work', minutes: pieces[i - 1].minutes + pieces[i + 1].minutes };
+  return { ok: true, pieces: [...pieces.slice(0, i - 1), merged, ...pieces.slice(i + 2)] };
+}
+
+export function setGapLength(pieces: readonly SplitPiece[], gapIndex: number, minutes: number, unitMinutes: number): SplitEditResult {
+  const i = arrayIndexOf(pieces, 'gap', gapIndex);
+  if (i < 0) return { ok: false, reason: 'index-out-of-range' };
+  const next = snap(minutes, unitMinutes);
+  if (!(next > EPS)) return removeGap(pieces, gapIndex);
+  return { ok: true, pieces: pieces.map((p, k) => (k === i ? { kind: 'gap', minutes: next, source: 'user' } : p)) };
+}
+
+export function setWorkLength(pieces: readonly SplitPiece[], workIndex: number, minutes: number, unitMinutes: number, minimumMinutes = unitMinutes): SplitEditResult {
+  const i = arrayIndexOf(pieces, 'work', workIndex);
+  if (i < 0) return { ok: false, reason: 'index-out-of-range' };
+  const next = Math.max(minimumMinutes, snap(minutes, unitMinutes));
+  return { ok: true, pieces: pieces.map((p, k) => (k === i ? { kind: 'work', minutes: next } : p)) };
+}
+
+export function removeAllGaps(pieces: readonly SplitPiece[]): SplitPiece[] {
+  return [{ kind: 'work', minutes: totalWork(pieces) }];
+}
+
+export function adoptLevelingGaps(pieces: readonly SplitPiece[]): SplitPiece[] {
+  return pieces.map(p => (p.kind === 'gap' && p.source === 'leveling' ? { ...p, source: 'user' as const } : p));
+}
+
+export type SplitRefusal = 'milestone' | 'summary' | 'hammock' | 'elapsed' | 'manual' | 'too-short' | 'not-editable';
+
+const durCal = (task: Task, hoursPerDay: number): DurationCalendar =>
+  ({ isHourMode: taskDurationUnit(task) === 'hours', hoursPerDay });
+
+export function splitUnitMinutes(task: Task, hoursPerDay: number, hourSnapMinutes = 60): number {
+  return taskDurationUnit(task) === 'hours' ? hourSnapMinutes : hoursPerDay * 60;
+}
+
+export function canSplitTask(task: Task, hoursPerDay: number, isSummary: boolean): SplitRefusal | null {
+  if (task.isMilestone) return 'milestone';
+  if (isSummary) return 'summary';
+  if (task.isHammock) return 'hammock';
+  if (task.time.durationType === 'ELAPSEDTIME') return 'elapsed';
+  if (task.manuallyScheduled) return 'manual';
+  const work = durationMinutesOf(task, durCal(task, hoursPerDay));
+  if (!isWellFormedSplit(task.splitGaps, work)) return 'not-editable';
+  if (work < 2 * splitUnitMinutes(task, hoursPerDay) - EPS) return 'too-short';
+  return null;
+}
+
+export function completedWorkMinutes(task: Task, hoursPerDay: number): number {
+  const total = durationMinutesOf(task, durCal(task, hoursPerDay));
+  const remaining = taskDurationUnit(task) === 'hours' ? task.time.remainingMinutes
+    : task.time.remainingTime !== undefined ? task.time.remainingTime * hoursPerDay * 60 : undefined;
+  if (remaining !== undefined && Number.isFinite(remaining)) return Math.min(total, Math.max(0, total - remaining));
+  return Math.min(total, Math.max(0, (task.time.completion || 0) * total));
+}
+
+export function splitScheduleFinish(task: Task, eng: CalendarEngine, startStr = task.time.scheduleStart): string {
+  const hasTime = task.time.scheduleStart.includes('T');
+  const start = startStr.includes('T') ? parseInstant(startStr) : parseDate(startStr);
+  if (Number.isNaN(start.getTime())) return task.time.scheduleFinish;
+  if (eng.isHourMode && taskDurationUnit(task) === 'hours') {
+    const minutes = splitTotalSpanMinutes(task.splitGaps, durationMinutesOf(task, eng));
+    return formatInstant(eng.addWorkMinutes(start, minutes), 'hour');
+  }
+  const totalDays = splitTotalSpanDays(task, eng);
+  const lastDay = eng.addWorkDays(utcDayStart(start), totalDays);
+  if (!hasTime) return formatDate(lastDay);
+  const bands = eng.effectiveBandsOn(lastDay);
+  const finish = new Date(lastDay.getTime());
+  if (bands.length > 0) finish.setUTCMinutes(bands[bands.length - 1].end);
+  return formatInstant(finish, 'hour');
+}
+
+export function clipUserGapsToWork(gaps: readonly TaskSplitGap[] | undefined, totalWorkMinutes: number): TaskSplitGap[] | undefined {
+  if (!gaps || gaps.length === 0) return gaps ? [...gaps] : gaps;
+  let axis = 0; let work = 0;
+  const kept: TaskSplitGap[] = [];
+  for (const g of gaps) {
+    work += Math.max(0, g.afterMinutes - axis);
+    axis = Math.max(axis, g.afterMinutes + g.gapMinutes);
+    if (g.source === 'user' && !(work < totalWorkMinutes - EPS)) continue;
+    kept.push({ ...g });
+  }
+  return kept;
+}

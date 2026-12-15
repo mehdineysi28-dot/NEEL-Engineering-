@@ -10,8 +10,10 @@ from pathlib import Path
 
 from .worker_runtime import WorkerContext
 from .process_supervisor import ProcessSupervisor
-from .sandbox import BubblewrapSandbox, SandboxPolicy, SandboxUnavailable
-from .development_agent import build_read_only_development_plan
+from .sandbox import SandboxPolicy, SandboxUnavailable
+from .docker_sandbox import create_sandbox
+from .development_agent import PersistedDevelopmentPlanHandler
+from .workspace import WorkspaceGuard
 
 
 def calculate(payload: dict, context: WorkerContext) -> dict:
@@ -73,7 +75,8 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     workspace = Path(os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))).expanduser()
     policy = _sandbox_policy()
-    sandbox = BubblewrapSandbox(workspace, policy)
+    backend = os.environ.get("NEEL_SANDBOX_BACKEND", "bubblewrap").strip().lower()
+    sandbox = create_sandbox(workspace, policy, backend=backend)
     result = sandbox.run_with_input_files(
         sys.executable,
         ["-I", "-S", "-B", "/workspace/main.py"],
@@ -82,7 +85,7 @@ def sandbox_python(payload: dict, context: WorkerContext) -> dict:
     )
     if result.cancelled or context.cancel_event.is_set():
         return {
-            "execution": "bubblewrap",
+            "execution": backend,
             "exit_code": -1,
             "stdout": result.stdout.decode("utf-8", "replace"),
             "stderr": result.stderr.decode("utf-8", "replace"),
@@ -116,12 +119,17 @@ def main() -> None:
     state_dir = Path(os.environ.get("NEEL_STATE_DIR", "/var/lib/neel/queue")).expanduser()
     database_path = Path(os.environ.get("NEEL_QUEUE_DB", "worker.sqlite3")).expanduser()
     sandbox_enabled = os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
-    require_bubblewrap = os.environ.get("NEEL_REQUIRE_BUBBLEWRAP", "0").strip() == "1"
-    if sandbox_enabled or require_bubblewrap:
+    require_sandbox = os.environ.get("NEEL_REQUIRE_SANDBOX", os.environ.get("NEEL_REQUIRE_BUBBLEWRAP", "0")).strip() == "1"
+    if sandbox_enabled or require_sandbox:
         workspace = Path(
             os.environ.get("NEEL_SANDBOX_WORKSPACE", str(state_dir / "sandbox"))
         ).expanduser()
-        preflight = BubblewrapSandbox(workspace, _sandbox_policy(timeout_seconds=5))
+        backend = os.environ.get("NEEL_SANDBOX_BACKEND", "bubblewrap")
+        preflight = create_sandbox(
+            workspace,
+            _sandbox_policy(timeout_seconds=8),
+            backend=backend,
+        )
         preflight.verify_runtime(sys.executable)
 
     # The supervisor is PID 1; workers run in child processes and are restarted
@@ -134,7 +142,10 @@ def main() -> None:
             "calculate": calculate,
             "analyze_text": analyze_text,
             "concrete_volume": concrete_volume,
-            "development_plan": build_read_only_development_plan,
+            "development_plan": PersistedDevelopmentPlanHandler(
+                str((WorkspaceGuard(state_dir).root / "development.sqlite3").resolve()),
+                str((WorkspaceGuard(state_dir).root / "development-artifacts").resolve()),
+            ),
             **({"sandbox_python": sandbox_python}
                if os.environ.get("NEEL_ENABLE_SANDBOX_PYTHON", "0").strip() == "1"
                else {}),

@@ -1,0 +1,406 @@
+{
+ "version": 2,
+ "models": [
+  {
+   "slug": "stt-whisper-turbo-fa",
+   "kind": "stt",
+   "engine": "whisper",
+   "order": 5,
+   "title": "Whisper turbo فارسی (پیشنهادی)",
+   "description": "نسخهٔ فاین‌تیون‌شده روی ۵۳۴ ساعت گفتار فارسی (کتاب‌خوانی، یوتیوب و فیلم). غلط املایی بسیار کمتر از Whisper اصلی؛ حجم نصف.",
+   "repo": "github:itwman/zaal",
+   "revision": "models-v1",
+   "license": "MIT",
+   "tiers": "light,medium,strong",
+   "ram_mb": 2300,
+   "quality": 5,
+   "benchmark": {
+    "wer": 14.1,
+    "cer": 7.4,
+    "wer_cv": 19.8,
+    "cer_cv": 3.6,
+    "rtf_2core": 0.53,
+    "summary": "FLEURS: WER 14.1% · CER 7.4% | CommonVoice: WER 19.8% · CER 3.6% · RTF 0.53 (2 cores)",
+    "summary_fa": "خطای واژه ۱۴٪ (FLEURS) و ۲۰٪ (CommonVoice) — هر دقیقه صدا در حدود ۳۲ ثانیه"
+   },
+   "options": {
+    "recommended": true,
+    "fallback": "stt-whisper-turbo",
+    "source_note": "تبدیل‌شده به CTranslate2 int8 از MohammadGholizadeh/whisper-large-v3-turbo-persian"
+   },
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2263,
+     "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e"
+    },
+    {
+     "path": "model.bin",
+     "size": 820316291,
+     "sha256": "1520649f39533bee309f1cdcfe6cf68d9c69e7080bbc9e5d878cb25e92385562"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 340,
+     "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711"
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 3931381,
+     "sha256": "826d9a9e02130598d138f73598bc96821d9e05b0ef7e99f03fe9a4bcedaf6c77"
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 1068114,
+     "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1"
+    }
+   ]
+  },
+  {
+   "slug": "stt-whisper-turbo",
+   "kind": "stt",
+   "engine": "whisper",
+   "order": 20,
+   "title": "Whisper large-v3-turbo (اصلی)",
+   "description": "نسخهٔ اصلی OpenAI؛ اگر مدل فارسی در دسترس نبود. علائم نگارشی خوب ولی غلط املایی بیشتر (مثل «سخره» به‌جای «صخره»).",
+   "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+   "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+   "license": "MIT",
+   "tiers": "light,medium,strong",
+   "ram_mb": 3300,
+   "quality": 5,
+   "benchmark": {
+    "wer": 19.7,
+    "cer": 7.3,
+    "rtf_2core": 0.57,
+    "summary": "FLEURS: WER 19.7% · CER 7.3% | CommonVoice: WER 36.6% · CER 12.8% · RTF 0.57 (2 cores)",
+    "summary_fa": "خطای واژه ۲۰٪ (FLEURS) و ۳۷٪ (CommonVoice) — هر دقیقه صدا در حدود ۳۴ ثانیه",
+    "wer_cv": 36.6,
+    "cer_cv": 12.8
+   },
+   "options": {
+    "recommended": false
+   },
+   "files": [
+    {
+     "path": "config.json",
+     "size": 2263
+    },
+    {
+     "path": "model.bin",
+     "size": 1617884929,
+     "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da"
+    },
+    {
+     "path": "preprocessor_config.json",
+     "size": 340
+    },
+    {
+     "path": "tokenizer.json",
+     "size": 2710337
+    },
+    {
+     "path": "vocabulary.json",
+     "size": 1068114
+    }
+   ]
+  },
+  {
+   "slug": "stt-vosk-small",
+   "kind": "stt",
+   "engine": "vosk",
+   "order": 30,
+   "title": "Vosk فارسی (سبک)",
+   "description": "برای سیستم‌های خیلی ضعیف یا رم کم: ۳۰۰ مگابایت رم، ۱۲ برابر سریع‌تر از زمان واقعی. بدون علائم نگارشی.",
+   "repo": "alphacephei/vosk-model-small-fa-0.42",
+   "revision": "0.42",
+   "license": "Apache-2.0",
+   "tiers": "light",
+   "ram_mb": 400,
+   "quality": 3,
+   "benchmark": {
+    "wer": 21.8,
+    "cer": 11.8,
+    "rtf_2core": 0.08,
+    "summary": "FLEURS: WER 21.8% · CER 11.8% | CommonVoice: WER 21.8% · CER 6.9% · RTF 0.08 (2 cores)",
+    "summary_fa": "خطای واژه ۲۲٪ — هر دقیقه صدا در حدود ۵ ثانیه؛ بدون علائم نگارشی",
+    "wer_cv": 21.8,
+    "cer_cv": 6.9
+   },
+   "options": {
+    "recommended": true,
+    "archive": {
+     "name": "vosk-model-small-fa-0.42.zip",
+     "url": "https://alphacephei.com/vosk/models/vosk-model-small-fa-0.42.zip",
+     "size": 53431220,
+     "sha256": "977cb5faa538f3a835ccfd35f5f6d8284b5c450b89c700b9bd4736b66536ad46",
+     "prefix": "vosk-model-small-fa-0.42/"
+    }
+   },
+   "files": [
+    {
+     "path": "am/final.mdl",
+     "size": 15379548
+    },
+    {
+     "path": "graph/disambig_tid.int",
+     "size": 50
+    },
+    {
+     "path": "graph/HCLr.fst",
+     "size": 33718634
+    },
+    {
+     "path": "graph/Gr.fst",
+     "size": 41476165
+    },
+    {
+     "path": "graph/phones/word_boundary.int",
+     "size": 1266
+    },
+    {
+     "path": "conf/model.conf",
+     "size": 289
+    },
+    {
+     "path": "conf/mfcc.conf",
+     "size": 128
+    },
+    {
+     "path": "ivector/splice.conf",
+     "size": 35
+    },
+    {
+     "path": "ivector/final.dubm",
+     "size": 168048
+    },
+    {
+     "path": "ivector/final.ie.id",
+     "size": 33
+    },
+    {
+     "path": "ivector/global_cmvn.stats",
+     "size": 1083
+    },
+    {
+     "path": "ivector/final.ie",
+     "size": 9927287
+    },
+    {
+     "path": "ivector/online_cmvn.conf",
+     "size": 95
+    },
+    {
+     "path": "ivector/final.mat",
+     "size": 44975
+    },
+    {
+     "path": "README",
+     "size": 24
+    }
+   ]
+  },
+  {
+   "slug": "tts-piper-mana",
+   "kind": "tts",
+   "engine": "piper",
+   "order": 10,
+   "title": "مانا (پیشنهادی)",
+   "description": "آموزش‌دیده روی دادگان مانا همراه با واج‌گذاری آگاه از کسرهٔ اضافه؛ بهترین هماهنگی با لایهٔ تلفظ زال.",
+   "repo": "MahtaFetrat/Mana-Persian-Piper",
+   "revision": "ad9dd8518bedf517bd7cbc9f63b8e5c844bf5bc0",
+   "license": "MIT (دادگان CC0)",
+   "tiers": "light,medium,strong",
+   "ram_mb": 300,
+   "quality": 4,
+   "options": {
+    "onnx": "fa_IR-mana-medium.onnx",
+    "recommended": true
+   },
+   "files": [
+    {
+     "path": "fa_IR-mana-medium.onnx",
+     "size": 63531379,
+     "sha256": "e390c0e74ba71fd97c49ba662ee0c6e1724b462ba2d4561698af4f564840f126"
+    },
+    {
+     "path": "fa_IR-mana-medium.onnx.json",
+     "size": 7088
+    }
+   ]
+  },
+  {
+   "slug": "tts-piper-amir",
+   "kind": "tts",
+   "engine": "piper",
+   "order": 20,
+   "title": "امیر",
+   "description": "دادگان Datacula (CC0).",
+   "repo": "rhasspy/piper-voices",
+   "revision": "5041a7a49ae5b3a0f30e6837769eb03fdbb231bd",
+   "license": "دادگان CC0",
+   "tiers": "light,medium,strong",
+   "ram_mb": 300,
+   "quality": 3,
+   "options": {
+    "onnx": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx"
+   },
+   "files": [
+    {
+     "path": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
+     "size": 63531379,
+     "sha256": "fb815380d969ea372b0b21b0de14421f58fe481047e153e69685d079b6e1a9d1"
+    },
+    {
+     "path": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx.json",
+     "size": 4958
+    }
+   ]
+  },
+  {
+   "slug": "tts-piper-ganji",
+   "kind": "tts",
+   "engine": "piper",
+   "order": 30,
+   "title": "گنجی",
+   "description": "دادگان Datacula (CC0).",
+   "repo": "rhasspy/piper-voices",
+   "revision": "5041a7a49ae5b3a0f30e6837769eb03fdbb231bd",
+   "license": "دادگان CC0",
+   "tiers": "light,medium,strong",
+   "ram_mb": 300,
+   "quality": 3,
+   "options": {
+    "onnx": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx"
+   },
+   "files": [
+    {
+     "path": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx",
+     "size": 63516050,
+     "sha256": "6a98504bb77dc2fd3a863c977d37e67a6a525fdf661917385d569a3ff78e6cae"
+    },
+    {
+     "path": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx.json",
+     "size": 4958
+    }
+   ]
+  },
+  {
+   "slug": "tts-piper-ganji-adabi",
+   "kind": "tts",
+   "engine": "piper",
+   "order": 40,
+   "title": "گنجی ادبی",
+   "description": "لحن ادبی؛ برای شعر و متن ادبی.",
+   "repo": "rhasspy/piper-voices",
+   "revision": "5041a7a49ae5b3a0f30e6837769eb03fdbb231bd",
+   "license": "دادگان CC0",
+   "tiers": "light,medium,strong",
+   "ram_mb": 300,
+   "quality": 3,
+   "options": {
+    "onnx": "fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx"
+   },
+   "files": [
+    {
+     "path": "fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx",
+     "size": 63516050,
+     "sha256": "e9073b41ae65759dcf95778e569c8f3780406dac99549436f6ab8e7d2336ed72"
+    },
+    {
+     "path": "fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx.json",
+     "size": 4964
+    }
+   ]
+  },
+  {
+   "slug": "tts-piper-reza",
+   "kind": "tts",
+   "engine": "piper",
+   "order": 50,
+   "title": "رضا ابراهیم",
+   "description": "صدای Piper فارسی.",
+   "repo": "rhasspy/piper-voices",
+   "revision": "5041a7a49ae5b3a0f30e6837769eb03fdbb231bd",
+   "license": "دادگان CC0",
+   "tiers": "light,medium,strong",
+   "ram_mb": 300,
+   "quality": 3,
+   "options": {
+    "onnx": "fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx"
+   },
+   "files": [
+    {
+     "path": "fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx",
+     "size": 63511038,
+     "sha256": "99f0c31464a2120831ca87d079e10a9a2b3e426cc1ee662d80ff9042df15cd3c"
+    },
+    {
+     "path": "fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx.json",
+     "size": 4967
+    }
+   ]
+  },
+  {
+   "slug": "tts-piper-gyro",
+   "kind": "tts",
+   "engine": "piper",
+   "order": 60,
+   "title": "جایرو",
+   "description": "صدای Piper فارسی.",
+   "repo": "rhasspy/piper-voices",
+   "revision": "5041a7a49ae5b3a0f30e6837769eb03fdbb231bd",
+   "license": "MIT",
+   "tiers": "light,medium,strong",
+   "ram_mb": 300,
+   "quality": 3,
+   "options": {
+    "onnx": "fa/fa_IR/gyro/medium/fa_IR-gyro-medium.onnx"
+   },
+   "files": [
+    {
+     "path": "fa/fa_IR/gyro/medium/fa_IR-gyro-medium.onnx",
+     "size": 63122309,
+     "sha256": "37dfae43c82ee38ca9e6aac4ffef76a74d6b282ccbc397b27761f35d355c99ba"
+    },
+    {
+     "path": "fa/fa_IR/gyro/medium/fa_IR-gyro-medium.onnx.json",
+     "size": 7210
+    }
+   ]
+  },
+  {
+   "slug": "g2p-ezafe-albert",
+   "kind": "g2p",
+   "engine": "onnx",
+   "order": 10,
+   "title": "تشخیص کسرهٔ اضافه (ALBERT)",
+   "description": "مدل کمکی ۴۰ مگابایتی برای تلفظ درست کسرهٔ اضافه در متن به گفتار.",
+   "repo": "abreza/persian-ezafe-albert",
+   "revision": "e6614371c6cd93fca2ad2e192a978613a14d92d6",
+   "license": "نامشخص (مدل پایه Apache-2.0)",
+   "license_warning": "سازندهٔ این مدل مجوز مشخصی اعلام نکرده است؛ مدل پایهٔ آن (HooshvareLab ALBERT) با Apache-2.0 منتشر شده.",
+   "tiers": "light,medium,strong",
+   "ram_mb": 200,
+   "quality": 4,
+   "options": {
+    "subdir": "quantized"
+   },
+   "files": [
+    {
+     "path": "quantized/model_quantized.onnx",
+     "size": 40132062,
+     "sha256": "0c9f87e3caf44b0e9c5fb631c7ca68846cbbcf42d1892e52b299e7ea957eb0b3"
+    },
+    {
+     "path": "quantized/tokenizer.json",
+     "size": 2381296
+    },
+    {
+     "path": "quantized/config.json",
+     "size": 1032
+    }
+   ]
+  }
+ ]
+}

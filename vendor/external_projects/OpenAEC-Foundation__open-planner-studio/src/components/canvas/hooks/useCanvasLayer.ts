@@ -1,0 +1,122 @@
+import { RefObject, useCallback, useEffect, useEffectEvent } from 'react';
+
+interface MeasuredCanvasBox {
+  width: number;
+  height: number;
+  dpr: number;
+  pixels: ResizeObserverSize;
+}
+
+const measuredBoxes = new WeakMap<HTMLElement, MeasuredCanvasBox>();
+
+export function isTimelineCanvasX(x: number, width: number): boolean {
+  return x >= 0 && x < width;
+}
+
+export function sizeCanvasToContainer(
+  canvas: HTMLCanvasElement,
+  container: HTMLElement,
+): { ctx: CanvasRenderingContext2D; width: number; height: number } | null {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = container.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  const box = measuredBoxes.get(container);
+  const pixels = box?.dpr === dpr && box.width === rect.width && box.height === rect.height
+    ? box.pixels
+    : undefined;
+  canvas.width = Math.max(1, pixels?.inlineSize ?? Math.round(rect.right * dpr) - Math.round(rect.left * dpr));
+  canvas.height = Math.max(1, pixels?.blockSize ?? Math.round(rect.bottom * dpr) - Math.round(rect.top * dpr));
+  canvas.style.width = `${rect.width}px`;
+  canvas.style.height = `${rect.height}px`;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.setTransform(canvas.width / rect.width, 0, 0, canvas.height / rect.height, 0, 0);
+  return { ctx, width: rect.width, height: rect.height };
+}
+
+export function readAccentColor(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue('--theme-accent').trim() || '#F59E0B';
+}
+
+export interface UseCanvasLayerOptions {
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  containerRef: RefObject<HTMLElement | null>;
+  containerNode?: HTMLElement | null;
+  draw: (ctx: CanvasRenderingContext2D, width: number, height: number) => void;
+  enabled?: boolean;
+  renderRevision?: string | number;
+}
+
+export function useCanvasLayer({
+  canvasRef,
+  containerRef,
+  containerNode,
+  draw,
+  enabled = true,
+  renderRevision,
+}: UseCanvasLayerOptions): () => void {
+  const paint = useCallback(() => {
+    if (!enabled) return;
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    const layer = sizeCanvasToContainer(canvas, container);
+    if (layer) draw(layer.ctx, layer.width, layer.height);
+  }, [canvasRef, containerRef, draw, enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const frame = requestAnimationFrame(paint);
+    return () => cancelAnimationFrame(frame);
+  }, [paint, enabled, renderRevision]);
+
+  const paintObservedSize = useEffectEvent(paint);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const container = containerNode === undefined ? containerRef.current : containerNode;
+    if (!container) return;
+    let frame: number | undefined;
+    const schedulePaint = () => {
+      if (frame !== undefined) return;
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        paintObservedSize();
+      });
+    };
+    const measure: ResizeObserverCallback = ([entry]) => {
+      const pixels = entry.devicePixelContentBoxSize?.[0];
+      if (pixels) {
+        const { width, height } = container.getBoundingClientRect();
+        measuredBoxes.set(container, { width, height, dpr: window.devicePixelRatio || 1, pixels });
+      }
+      schedulePaint();
+    };
+    const cssObserver = new ResizeObserver(measure);
+    cssObserver.observe(container);
+    const pixelObserver = new ResizeObserver(measure);
+    if ('devicePixelContentBoxSize' in ResizeObserverEntry.prototype) {
+      pixelObserver.observe(container, { box: 'device-pixel-content-box' });
+    }
+
+    let resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    const onResolutionChange = () => {
+      resolution.removeEventListener('change', onResolutionChange);
+      resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      resolution.addEventListener('change', onResolutionChange);
+      schedulePaint();
+    };
+    resolution.addEventListener('change', onResolutionChange);
+    return () => {
+      resolution.removeEventListener('change', onResolutionChange);
+      cssObserver.disconnect();
+      pixelObserver.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      measuredBoxes.delete(container);
+    };
+  }, [enabled, containerRef, containerNode]);
+
+  return paint;
+}
